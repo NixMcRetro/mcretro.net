@@ -843,11 +843,6 @@ pre code {
   font-size: inherit;
   font-family: inherit;
 }
-.post-meta .post-author,
-.post-meta .post-date,
-.post-meta .post-categories {
-  white-space: nowrap;
-}
 .post-meta a {
   color: var(--text);
   text-decoration: none;
@@ -859,6 +854,7 @@ pre code {
 .post-meta .post-author,
 .post-meta .post-date,
 .post-meta .post-categories {
+  white-space: nowrap;
   font-size: inherit;
   font-family: inherit;
   font-weight: inherit;
@@ -1150,6 +1146,8 @@ a.page-number:hover,
   --pagefind-ui-background: var(--panel);
   --pagefind-ui-border: var(--border-soft);
   --pagefind-ui-tag: var(--panel-subtle);
+  max-width: 85%;
+  margin: 2rem auto 0 auto;
 }
 
 /* CSS-DOC: Pagefind: third-party UI is themed here; search-page.js initialises it. */
@@ -1184,10 +1182,6 @@ a.page-number:hover,
 }
 #search .pagefind-ui__form {
   margin-bottom: 1rem;
-}
-#search {
-  max-width: 85%;
-  margin: 2rem auto 0 auto;
 }
 
 #search .pagefind-ui__results {

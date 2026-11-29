@@ -40,7 +40,7 @@ def strip_stylesheet_documentation(data):
     quote = None
     while i < len(data):
         char = data[i:i+1]
-        if char == b'\\\\':
+        if char == bytes([92]):
             i += 2
             continue
         if quote:
@@ -57,8 +57,8 @@ def strip_stylesheet_documentation(data):
             require(end >= 0, 'Unterminated stylesheet comment')
             end += 2
             if (data.startswith(b'/* CSS-DOC:', i)
-                    and (i == 0 or data[i-1:i] == b'\\n')
-                    and data[end:end+1] == b'\\n'):
+                    and (i == 0 or data[i-1:i] == bytes([10]))
+                    and data[end:end+1] == bytes([10])):
                 pieces.append(data[start:i])
                 start = end + 1
             i = end

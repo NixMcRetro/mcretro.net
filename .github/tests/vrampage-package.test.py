@@ -76,7 +76,7 @@ class PackageBoundaryTests(unittest.TestCase):
         if approved is None:
             self.skipTest('No hosted documentation variant')
         css = self.site / 'style.css'
-        css.write_bytes(css.read_bytes() + b'\\nbody { display: none; }\\n')
+        css.write_bytes(css.read_bytes() + b'\nbody { display: none; }\n')
         # Even an attacker who changes the hosted hash and public checksum
         # cannot satisfy the original reviewed stylesheet hash.
         sums = self.site / 'SHA256SUMS.txt'

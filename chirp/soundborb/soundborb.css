@@ -3,22 +3,21 @@
  * See CSS-ARCHITECTURE.md for the site-wide map and maintenance workflow.
  */
 /* Soundborb: native Channel Chirp controls, scoped to this page. */
-#soundborb { min-width: 0; font: inherit; }
+#soundborb { min-width: 0; font: inherit; display: grid; gap: 1.25rem; }
 #soundborb * { box-sizing: border-box; }
 #soundborb [hidden] { display: none !important; }
 /* CSS-DOC: Controls: use the shared colour tokens and Montserrat; preserve focus, disabled and pressed states. */
 #soundborb h2 { font-size: 1.2rem; margin: 0; color: var(--text); }
 #soundborb input { font: inherit; }
-#soundborb button { font: 600 .85rem/1.35 Montserrat, sans-serif; }
-#soundborb button { background: var(--panel); color: var(--link); border: 1px solid var(--border-soft); border-radius: 2px; padding: .45rem .7rem; min-height: 40px; cursor: pointer; line-height: 1.35; }
+#soundborb button { font: 600 .85rem/1.35 Montserrat, sans-serif; background: var(--panel); color: var(--link); border: 1px solid var(--border-soft); border-radius: 2px; padding: .45rem .7rem; min-height: 40px; cursor: pointer; line-height: 1.35; }
 #soundborb button:hover:not(:disabled) { background: var(--interactive-hover, var(--panel-subtle)); border-color: var(--link); }
 #soundborb button:focus-visible, #soundborb input:focus-visible, #soundborb a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 #soundborb button:disabled { opacity: .55; cursor: not-allowed; }
 #soundborb .sb-primary, #soundborb button[aria-pressed="true"].sb-tab, #soundborb #sb-party[aria-pressed="true"] { background: var(--button-bg); color: var(--button-text); border-color: var(--button-bg); }
 #soundborb .sb-primary:hover:not(:disabled), #soundborb button[aria-pressed="true"].sb-tab:hover, #soundborb #sb-party[aria-pressed="true"]:hover { background: var(--button-hover); }
-/* CSS-DOC: Flock and playback: existing JXL portraits remain uncropped. Later grid rules evenly distribute portraits and controls. */
-#soundborb .sb-flock { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0 1.2rem; }
-#soundborb .sb-flock a { display: flex; flex-direction: column; align-items: center; gap: .25rem; width: min(28%, 116px); font-weight: 600; text-align: center; }
+/* CSS-DOC: Flock and playback: existing JXL portraits remain uncropped. The portrait grid distributes the birds evenly; toolbar sizing is defined below. */
+#soundborb .sb-flock { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .8rem; justify-items: center; margin: 1rem 0 1.2rem; }
+#soundborb .sb-flock a { display: flex; flex-direction: column; align-items: center; gap: .25rem; width: 100%; max-width: 136px; font-weight: 600; text-align: center; }
 #soundborb .sb-flock img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--panel-subtle); border: 1px solid var(--border-soft); border-radius: 2px; margin: 0; }
 #soundborb .sb-toolbar, #soundborb .sb-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
 /* CSS-DOC: Transport: JavaScript updates the current title and progress width; the range input changes volume. */
@@ -30,7 +29,7 @@
 #soundborb #sb-progress { display: block; height: 100%; width: 0; background: var(--link); }
 #soundborb .sb-volume { display: flex; align-items: center; gap: .4rem; font-size: .85rem; }
 #soundborb .sb-volume input { width: 90px; accent-color: var(--link); }
-#soundborb .sb-heading-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .2rem; margin-bottom: .15rem; }
+#soundborb .sb-heading-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline; justify-content: space-between; flex-wrap: wrap; column-gap: .5rem; row-gap: 0; margin-bottom: .15rem; }
 #soundborb .sb-heading-row > span, #soundborb .sb-note { color: var(--muted); font-size: .85rem; }
 
 /* CSS-DOC: Queue: scroll internally to accommodate 30 or more entries without displacing the library indefinitely. */
@@ -71,8 +70,6 @@
 #soundborb .sb-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 520px) {
   #soundborb .sb-card { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title actions" "info actions" "number actions" "wave wave"; }
-  #soundborb .sb-flock { gap: .55rem; }
-  #soundborb .sb-flock a { width: 30%; }
 }
 
 /* Keep headings, descriptions and controls visually connected despite shared article margins. */
@@ -85,9 +82,7 @@
   #soundborb #sb-queue { max-height: 220px; }
 }
 
-/* Align the portraits and control rows to the content panel, not the left edge. */
-#soundborb .sb-flock { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .8rem; justify-items: center; }
-#soundborb .sb-flock a { width: 100%; max-width: 136px; }
+/* Align portrait labels and control rows with the evenly distributed flock grid. */
 #soundborb .sb-flock a span { font: 600 .9rem/1.4 Montserrat, sans-serif; }
 #soundborb .sb-random-toolbar, #soundborb .sb-queue-toolbar { display: grid; gap: .4rem; }
 #soundborb .sb-random-toolbar { grid-template-columns: repeat(3, minmax(0,1fr)); }
@@ -100,14 +95,11 @@
   #soundborb #sb-party { grid-column: 1 / -1; }
 }
 
-/* CSS-DOC: Final panel layout: later rules deliberately supersede compact base spacing and reuse the Adventures card presentation. */
+/* CSS-DOC: Final panel layout: Panel surfaces and heading rules reuse the Adventures card presentation; the outer grid is defined at the start. */
 /* Match the separate Adventures article cards and their short green heading rules. */
-#soundborb { display: grid; gap: 1.25rem; }
 :root[data-theme="bird"] #soundborb > .sb-panel { min-width: 0; margin: 0; padding: clamp(1rem, 2.5vw, 1.8rem); }
 :root[data-theme="bird"] #soundborb > .sb-panel h1 { margin: 0; line-height: 1.3; }
 :root[data-theme="bird"] #soundborb > .sb-panel h1::after,
 :root[data-theme="bird"] #soundborb .sb-heading-row::after { content: ""; display: block; width: 120px; height: 3px; margin: .65rem 0 .75rem; background: #29A518; }
-#soundborb .sb-heading-row { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: .5rem; row-gap: 0; align-items: baseline; }
 #soundborb .sb-heading-row::after { grid-column: 1 / -1; }
-#soundborb .sb-machine > .sb-note { margin-bottom: 0; }
 @media (max-width: 750px) { #soundborb { gap: 1rem; } }

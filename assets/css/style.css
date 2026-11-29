@@ -1249,6 +1249,8 @@ a.page-number:hover,
 }
 
 #search .pagefind-ui__button {
+  /* Pagefind generates its own labels; match the site's Title Case controls. */
+  text-transform: capitalize;
   background: transparent;
   border: 1px solid var(--border);
   color: var(--text);

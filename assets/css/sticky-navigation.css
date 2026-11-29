@@ -1,6 +1,11 @@
+/* CSS-DOC: Sticky navigation | loaded after Channel Chirp styles
+ * Progressive enhancement from sticky-navigation.js; the has-sticky-navigation class activates the layout. Desktop retains the navigation, while mobile retains compact branding and controls. Keep the sticky stacking context compatible with the mobile menu and all three themes.
+ * See CSS-ARCHITECTURE.md for the site-wide map and maintenance workflow.
+ */
 /* Progressive-enhancement sticky navigation shared across all three modes.
  * The masthead scrolls offscreen on desktop; the primary nav remains.
  * On narrow screens, the compact logo/controls stay visible instead. */
+/* CSS-DOC: Sticky header state: the script adds the class; unenhanced markup retains ordinary positioning. */
 .site-header.has-sticky-navigation {
   position: sticky;
   top: var(--sticky-nav-top, 0px);
@@ -11,6 +16,7 @@
 :root[data-theme="dark"] .site-header.has-sticky-navigation .main-nav {
   background: var(--page-bg);
 }
+/* CSS-DOC: Mobile sticky geometry: preserve the logo and controls when the masthead is condensed. */
 @media screen and (max-width: 750px) {
   .site-header.has-sticky-navigation { top: 0; }
   .site-header.has-sticky-navigation[data-nav-condensed="true"] .textcycle {

@@ -1,3 +1,7 @@
+/* CSS-DOC: OP-1 Studio Simplified
+ * Third external layer. Progressive disclosure of Simple/Advanced/Focus and task-based start surfaces; preserves older editors. simplified.js supplies mode classes and visibility. Later beginner-specific styles refine the Music Maker.
+ * See CSS-ARCHITECTURE.md for loading order and maintenance guidance.
+ */
 /* v2.1 Studio Simplified: keep the original instrument and underlying editors intact. */
 .studio-mode-bar,.studio-main-navigation,.studio-shortcuts,.studio-advanced-note{max-width:1180px;margin-left:auto;margin-right:auto;box-sizing:border-box}
 .studio-mode-bar{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 15px;border:1px solid #b7cbd4;border-radius:11px;background:#e5eef2;color:#294455}
@@ -38,6 +42,7 @@
 .studio-compose-flow strong{font-size:12px;letter-spacing:.08em}
 .studio-compose-flow span{font-size:12px;flex:1 1 220px;line-height:1.5}
 .studio-advanced-note[hidden],.studio-main-navigation[hidden],.studio-guide[hidden],.studio-tool-navigation[hidden]{display:none!important}
+/* CSS-DOC: Advanced mode: existing six-tab layout is retained; Simple mode filters visibility rather than removing underlying editors. */
 /* The old six-tab layout is retained verbatim in Advanced. Simple only filters visibility. */
 html.studio-simple #comfortTabs{display:none!important}
 html.studio-simple .quick-strip{display:none!important}
@@ -51,6 +56,7 @@ html.studio-advanced .studio-compose-flow{display:none!important}
 html.studio-advanced .studio-shortcuts{margin-bottom:3px}
 html.studio-advanced #comfortTabs{margin-top:8px}
 .studio-shortcuts button:focus-visible,.studio-layout-choice button:focus-visible,.studio-main-navigation button:focus-visible,.studio-compose-flow button:focus-visible{outline:3px solid #52b5d4;outline-offset:2px}
+/* CSS-DOC: Dark mode: theme the chrome and legacy editor surfaces consistently. */
 /* The graphite theme applies to the studio chrome as well as legacy editors. */
 html[data-op1-theme=dark] .studio-mode-bar,html[data-op1-theme=dark] .studio-main-navigation,html[data-op1-theme=dark] .studio-shortcuts{background:#263640;border-color:#4a6878;color:#e9f4f9}
 html[data-op1-theme=dark] .studio-mode-bar p,html[data-op1-theme=dark] .studio-heading span,html[data-op1-theme=dark] .studio-detail-head span{color:#b0cad7}
@@ -82,6 +88,7 @@ html[data-op1-theme=dark] .studio-advanced-note{color:#c0d5de}
 @media(max-width:420px){.studio-stage-row small{font-size:10px}.studio-stage-row button{min-height:110px}.studio-detail-head{display:block}.studio-shortcuts{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){.studio-main-navigation button{transition:none}}
 
+/* CSS-DOC: MIDI selection: secondary controls are progressively disclosed. */
 /* Progressive disclosure of the global MIDI destination picker. */
 html.studio-simple #comfortMidiEntry:not(.studio-midi-open){display:none!important}
 html.studio-simple #comfortMidiTop{display:none!important}
@@ -105,6 +112,7 @@ html.studio-simple .studio-guide-steps{font-size:11px}
 @media(max-width:630px){.studio-welcome{padding:12px}.studio-welcome-actions{grid-template-columns:1fr 1fr;flex-basis:100%}.studio-welcome-actions button{min-height:48px}}
 @media(max-width:355px){.studio-welcome-actions{grid-template-columns:1fr}}
 
+/* CSS-DOC: Focus mode: preserve secondary utilities without crowding the primary work surface. */
 /* Focus mode keeps the secondary utilities available, but off the main surface. */
 .studio-shortcuts{display:block!important;padding:0!important;overflow:hidden}
 .studio-shortcuts>summary{cursor:pointer;padding:12px 14px;font-size:11px;letter-spacing:.05em;font-weight:850;color:#466979;min-height:44px;box-sizing:border-box}
@@ -114,6 +122,7 @@ html.studio-simple .studio-guide-steps{font-size:11px}
 html[data-op1-theme=dark] .studio-shortcuts>summary{color:#d3e9f3}
 @media(max-width:620px){.studio-shortcut-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.studio-shortcut-buttons button{min-width:0}}
 
+/* CSS-DOC: Task-based starting screen: card layout responds to narrow widths without changing available tasks. */
 /* v2.6 Song Builder, first milestone: welcoming task-based home screen. */
 html.studio-simple .studio-song-start{display:block;max-width:1180px;margin:14px auto 16px;padding:21px 22px;background:linear-gradient(145deg,#f5f9fa,#e8f1f5);border:1px solid #b6d0dc;border-radius:15px}
 .studio-song-intro{max-width:690px;margin-bottom:17px}

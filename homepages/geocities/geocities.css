@@ -1,3 +1,7 @@
+/* CSS-DOC: GeoCities public exhibit
+ * Scoped .gc-* and exhibit-specific rules extend the shared McRetro theme. Directory search, sorting and expansion use the neighbourhood browser; artwork and restored GIFs retain their original assets. Later rules refine breadcrumbs and page spacing.
+ * See CSS-ARCHITECTURE.md for loading order and maintenance guidance.
+ */
 /* Scoped styles for the restored GeoCities public exhibit. No global theme changes. */
 .gc-art { text-align: center; margin: 1.3rem 0; }
 .gc-art img { display: inline-block; max-width: 100%; height: auto; }
@@ -23,6 +27,7 @@
 .gc-historic-update { padding: 1rem; border: 1px solid var(--border-soft); overflow-wrap: anywhere; }
 @media (max-width: 550px) { .gc-neighbourhood summary { gap: .5rem; } .gc-suburbs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+/* CSS-DOC: Restored navigation: GIF artwork and grid links are presentation, not replacements for the original archived files. */
 /* Public navigation uses restored GIFs, without altering global layouts. */
 .gc-home-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: .9rem; margin: 1.4rem 0 1.8rem; }
 .gc-home-card { display: flex; flex-direction: column; align-items: center; gap: .4rem; min-width: 0; padding: 1rem .8rem; border: 1px solid var(--border-soft); border-radius: 4px; background: var(--panel); color: var(--link); text-align: center; text-decoration: none; }
@@ -34,6 +39,7 @@
 .gc-home-card strong { font-family: Montserrat, sans-serif; font-size: .95rem; }
 .gc-home-card small { color: var(--muted); font-size: .78rem; line-height: 1.5; }
 
+/* CSS-DOC: Directory enhancement: keep the accessible complete listing and the search/expansion controls consistent. */
 /* Search and expansion progressively enhance the full accessible directory. */
 .gc-browser-tools { margin: .95rem 0 1.1rem; padding: .85rem 1rem; border: 1px solid var(--border-soft); border-radius: 4px; background: var(--panel); color: var(--text); }
 .gc-browser-tools[hidden], .gc-neighbourhood[hidden] { display: none; }
@@ -58,6 +64,7 @@
 .gc-back-to-top { margin: 1.2rem 0 .8rem; text-align: right; }
 .gc-back-to-top a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
+/* CSS-DOC: Artwork exhibit: tile sizing preserves original artwork without requiring new assets. */
 /* The full public artwork exhibit only reuses already-published GIF files. */
 .gc-home-card-badges { flex-wrap: wrap; align-content: center; gap: .3rem; }
 .gc-home-card-badges img { max-width: min(88px, 46%); max-height: 31px; }
@@ -82,6 +89,7 @@ a.gc-artwork-tile:focus-visible { outline: 3px solid var(--focus); outline-offse
 .gc-copy-status { color: var(--muted); }
 .gc-browser-hint { margin: .45rem 0 0; color: var(--muted); font-size: .8rem; }
 
+/* CSS-DOC: Directory options: match the active shared theme and collapse gracefully on phones. */
 /* Sorting and matching-suburb controls use the existing McRetro theme. */
 .gc-browser-options { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: .75rem 1rem; margin-top: .85rem; padding-top: .75rem; border-top: 1px solid var(--border-soft); }
 .gc-browser-options label { margin: 0; }
@@ -114,6 +122,7 @@ a.gc-artwork-tile:focus-visible { outline: 3px solid var(--focus); outline-offse
 .gc-copy-search-status { color: var(--muted); font-size: .82rem; }
 
 
+/* CSS-DOC: Page-local refinements: breadcrumbs and section links should not affect other McRetro pages. */
 /* Match McRetro's breadcrumb and blog heading rhythm on public GeoCities
    pages only. The historical GIFs, directory and archive remain untouched. */
 .gc-breadcrumbs { margin-bottom: .55rem; }

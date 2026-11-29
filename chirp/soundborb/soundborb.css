@@ -1,7 +1,12 @@
+/* CSS-DOC: Soundborb page | loaded only for page.soundborb
+ * All component rules are scoped to #soundborb. Sections: controls and focus; flock portraits and transport; play queue; library/search and recording rows; mobile layout; later compact spacing, equal-width controls and Adventures-style panels. soundborb.js supplies playback, queue, favourite and accordion state. Shared palette and white card base come from the main theme and Channel Chirp layers.
+ * See CSS-ARCHITECTURE.md for the site-wide map and maintenance workflow.
+ */
 /* Soundborb: native Channel Chirp controls, scoped to this page. */
 #soundborb { min-width: 0; font: inherit; }
 #soundborb * { box-sizing: border-box; }
 #soundborb [hidden] { display: none !important; }
+/* CSS-DOC: Controls: use the shared colour tokens and Montserrat; preserve focus, disabled and pressed states. */
 #soundborb h2 { font-size: 1.2rem; margin: 0; color: var(--text); }
 #soundborb input { font: inherit; }
 #soundborb button { font: 600 .85rem/1.35 Montserrat, sans-serif; }
@@ -11,10 +16,12 @@
 #soundborb button:disabled { opacity: .55; cursor: not-allowed; }
 #soundborb .sb-primary, #soundborb button[aria-pressed="true"].sb-tab, #soundborb #sb-party[aria-pressed="true"] { background: var(--button-bg); color: var(--button-text); border-color: var(--button-bg); }
 #soundborb .sb-primary:hover:not(:disabled), #soundborb button[aria-pressed="true"].sb-tab:hover, #soundborb #sb-party[aria-pressed="true"]:hover { background: var(--button-hover); }
+/* CSS-DOC: Flock and playback: existing JXL portraits remain uncropped. Later grid rules evenly distribute portraits and controls. */
 #soundborb .sb-flock { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0 1.2rem; }
 #soundborb .sb-flock a { display: flex; flex-direction: column; align-items: center; gap: .25rem; width: min(28%, 116px); font-weight: 600; text-align: center; }
 #soundborb .sb-flock img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--panel-subtle); border: 1px solid var(--border-soft); border-radius: 2px; margin: 0; }
 #soundborb .sb-toolbar, #soundborb .sb-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
+/* CSS-DOC: Transport: JavaScript updates the current title and progress width; the range input changes volume. */
 #soundborb .sb-player { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; padding: .8rem; margin: .7rem 0 0; background: var(--panel-subtle); border-left: 3px solid var(--border); }
 #soundborb .sb-now { min-width: 120px; flex: 1 1 140px; }
 #soundborb .sb-now > span { display: block; font-size: .78rem; color: var(--muted); }
@@ -26,6 +33,7 @@
 #soundborb .sb-heading-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .2rem; margin-bottom: .15rem; }
 #soundborb .sb-heading-row > span, #soundborb .sb-note { color: var(--muted); font-size: .85rem; }
 
+/* CSS-DOC: Queue: scroll internally to accommodate 30 or more entries without displacing the library indefinitely. */
 #soundborb #sb-queue { list-style: none; padding: 0; margin: .2rem 0 .4rem; max-height: 300px; overflow-y: auto; }
 #soundborb #sb-queue li { margin: 0; }
 #soundborb .sb-queue-item { display: flex; align-items: center; gap: .6rem; padding: .25rem .4rem; border-bottom: 1px solid var(--border-soft); }
@@ -33,9 +41,11 @@
 #soundborb .sb-queue-index { color: var(--muted); font-variant-numeric: tabular-nums; }
 #soundborb .sb-queue-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 #soundborb .sb-queue-placeholder { color: var(--muted); padding: .1rem 0; }
+/* CSS-DOC: Library filters: search and favourites are rendered by soundborb.js; keep the search field flexible. */
 #soundborb .sb-filters { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: .45rem 0; }
 #soundborb .sb-search { display: flex; align-items: center; flex: 1 1 150px; gap: .4rem; font-size: .85rem; }
 #soundborb .sb-search input { width: 100%; min-width: 0; padding: .45rem; color: var(--text); background: var(--input-bg); border: 1px solid var(--border-soft); border-radius: 2px; }
+/* CSS-DOC: Recording disclosures: aria-expanded drives the visual state; the JS groups clips by recording. */
 #soundborb .sb-group { border-bottom: 1px solid var(--border-soft); margin: 0; }
 #soundborb .sb-group-heading { margin: 0; font-size: 1rem; }
 #soundborb .sb-group-toggle { display: flex; align-items: center; width: 100%; text-align: left; gap: .65rem; border: 0; border-radius: 0; padding: .45rem .4rem; }
@@ -44,6 +54,7 @@
 #soundborb .sb-group-total, #soundborb .sb-card-number, #soundborb .sb-card-sub { color: var(--muted); font-size: .78rem; }
 #soundborb .sb-group-chevron { font-size: 1.15rem; width: 1rem; text-align: center; }
 #soundborb .sb-group-panel { padding: .35rem .4rem .7rem; }
+/* CSS-DOC: Clip rows: desktop aligns title, waveform and actions; mobile moves the waveform below to retain usable controls. */
 #soundborb .sb-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(75px, 1fr) auto; grid-template-areas: "title wave actions" "info wave actions" "number wave actions"; gap: .1rem .55rem; align-items: center; padding: .5rem 0; border-bottom: 1px solid var(--border-soft); }
 #soundborb .sb-card.is-playing { background: var(--panel-subtle); }
 #soundborb .sb-card-top { grid-area: number; display: flex; align-items: center; gap: .4rem; }
@@ -56,6 +67,7 @@
 #soundborb .sb-card-fav[aria-pressed="true"] { color: var(--link); border-color: var(--link); }
 #soundborb .sb-card-fav, #soundborb .sb-queue-add, #soundborb .sb-queue-remove { min-width: 40px; }
 #soundborb .sb-group-more { margin-top: .55rem; }
+/* CSS-DOC: Live status: hide visually without removing the screen-reader announcement. */
 #soundborb .sb-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 520px) {
   #soundborb .sb-card { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title actions" "info actions" "number actions" "wave wave"; }
@@ -88,6 +100,7 @@
   #soundborb #sb-party { grid-column: 1 / -1; }
 }
 
+/* CSS-DOC: Final panel layout: later rules deliberately supersede compact base spacing and reuse the Adventures card presentation. */
 /* Match the separate Adventures article cards and their short green heading rules. */
 #soundborb { display: grid; gap: 1.25rem; }
 :root[data-theme="bird"] #soundborb > .sb-panel { min-width: 0; margin: 0; padding: clamp(1rem, 2.5vw, 1.8rem); }

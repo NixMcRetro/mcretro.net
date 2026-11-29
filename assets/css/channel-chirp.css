@@ -1,8 +1,13 @@
+/* CSS-DOC: Channel Chirp presentation | loaded after bird-theme.css
+ * Sections follow the historical cascade: early Nest/list layouts; original palette and white cards; wordmark/navigation; article previews; sidebar; Adventures/archives/search; flock profiles; full-height page and footer. data-theme=bird scopes appearance; data-chirp-landing=true identifies the dedicated Channel Chirp page layout. Keep these distinct.
+ * See CSS-ARCHITECTURE.md for the site-wide map and maintenance workflow.
+ */
 /*
  * Channel Chirp flat interface.
  * Bird content lives in the shared McRetro layout, with readable article
  * lists, whitespace and separators instead of oversized cards.
  */
+/* CSS-DOC: Reading surfaces: contrast rules distinguish white panels from the charcoal page canvas. */
 /* White reading surfaces use true black type. Keep the charcoal canvas,
  * white-on-dark headings, sidebar, and footer text high-contrast. */
 :root[data-theme="bird"] { --text: #000000; }
@@ -68,6 +73,7 @@
   line-height: 1.65;
 }
 
+/* CSS-DOC: Nest and early article-list layout: retain these historical layers until a separate usage audit verifies what is still active. */
 /* The Nest follows the same open flow as ordinary McRetro pages. */
 .nest-intro,
 .nest-adventures {
@@ -237,6 +243,7 @@
   .nest-year-title { margin-top: 1.1rem; }
 }
 
+/* CSS-DOC: Original Channel Chirp palette: subsequent presentation rules refine these early Bird-only layouts. */
 /* Original Channel Chirp presentation: charcoal canvas, green bars and
  * restrained white cards. This is limited to Bird content; McRetro's
  * Light/Dark layouts and colour variables remain untouched. */
@@ -320,6 +327,7 @@
   :root[data-theme="bird"] .nest-post-card { padding: .9rem 1rem; }
 }
 
+/* CSS-DOC: White reading panels: shared card primitives used by the Nest, profiles and Soundborb. */
 /* Channel Chirp v2: restore the original white reading surfaces without
  * affecting the two McRetro palettes or non-Bird layouts. */
 :root[data-theme="bird"] .chirp-home-panel,
@@ -398,6 +406,7 @@
 :root[data-theme="bird"] .chirp-profile p:last-child { margin-bottom: 0; }
 :root[data-theme="bird"] .chirp-page-intro p:last-child { margin-bottom: 0; }
 
+/* CSS-DOC: Wordmark and header: keep the logo and mobile controls aligned, with no effect on the ordinary McRetro masthead. */
 /* Korataki matches the main McRetro wordmark. The title is text-only;
  * the Bird icon remains in the theme toggle and About navigation link. */
 :root[data-theme="bird"] .site-logo--bird {
@@ -473,6 +482,7 @@
   text-decoration: underline;
 }
 
+/* CSS-DOC: Article previews and individual articles: preserve distinct selectors for blog roll and full article. */
 /* Post previews use the original Channel Chirp rhythm: black heading,
  * date below, then a centred green rule, all on a white card. */
 :root[data-theme="bird"] .nest-post-card {
@@ -649,6 +659,7 @@
   scroll-margin-top: 6rem;
 }
 
+/* CSS-DOC: Sidebar: calendar, search and random-post controls use shared markup and Bird-specific colours. */
 /* Bird sidebar follows the familiar McRetro divider-and-calendar layout.
  * Content cards stay white; the sidebar itself is unboxed on charcoal. */
 :root[data-theme="bird"] .sidebar {
@@ -764,6 +775,7 @@
   border-bottom: 4px solid #29A518;
 }
 
+/* CSS-DOC: Nest photograph: display the original aspect ratio; do not crop the historical asset. */
 /* Display the original Nest welcome photograph at its full 4:3 height.
  * The JPEG XL asset is preserved without a CSS crop. */
 :root[data-theme="bird"] .chirp-home-figure {
@@ -800,6 +812,7 @@
   }
 }
 
+/* CSS-DOC: Adventures: post-entry cards reuse the ordinary blog-roll markup with Bird-specific styling. */
 /* Adventures now uses the same post-entry blog roll as /blog/, rather than
  * month-grouped cards. Keep Bird's white reading surfaces and green accent. */
 :root[data-theme="bird"] .chirp-blog-list .post-entry {
@@ -874,6 +887,7 @@
   }
 }
 
+/* CSS-DOC: Archive pages: keep breadcrumbs/year disclosures on charcoal and article cards on white. */
 /* The Bird archive keeps McRetro's disclosure layout directly on the
  * charcoal canvas. Make the introductory copy and breadcrumbs readable
  * without an extra white card; the green year tiles remain unchanged. */
@@ -950,6 +964,7 @@
   color: #17660D;
 }
 
+/* CSS-DOC: Find-a-Squawk: channel-chirp-filter.js handles search and visibility; CSS provides result and control presentation. */
 /* Find-a-Squawk: compact Pagefind-like search, still backed by the
  * released-only Bird catalogue. No month banners or extra white intro cards. */
 :root[data-theme="bird"] .chirp-search-page {
@@ -1138,6 +1153,7 @@
   :root[data-theme="bird"] .chirp-search-result { transition: none; }
 }
 
+/* CSS-DOC: Flock profiles: chirp-flock-tabs.js controls selection and URL fragments; these rules define the visual tab and profile layout. */
 /* About The Flock only: four responsive, accessible profile selectors. */
 .chirp-flock-panel[hidden],
 .chirp-flock-help[hidden] { display: none !important; }
@@ -1240,6 +1256,7 @@
   :root[data-theme="bird"] .chirp-flock-jump button { transition: none; }
 }
 
+/* CSS-DOC: Full-height page shell: content grows on short pages so the copyright bar stays beneath the content. Footer geometry belongs to this shared shell. */
 /* Channel Chirp pages use a full-height column so their copyright bar reaches
  * the bottom of short desktop and mobile viewports without overlapping content.
  * On mobile the sidebar still precedes the footer in normal document order. */

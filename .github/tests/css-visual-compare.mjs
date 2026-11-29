@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import {execFileSync} from 'node:child_process';
 import {chromium} from 'playwright';
 
@@ -16,6 +17,8 @@ const sheets = [
   'assets/css/style.css','assets/css/overrides.css','assets/css/bird-theme.css',
   'assets/css/channel-chirp.css','assets/css/sticky-navigation.css','chirp/soundborb/soundborb.css'
 ];
+const imageTemp = await fs.mkdtemp(path.join(os.tmpdir(),'css-compare-jxl-'));
+const decoded = new Map();
 const originals = new Map(sheets.map(p=>['/'+p,execFileSync('git',['show',base+':'+p])]));
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
   '.js':'text/javascript; charset=utf-8','.json':'application/json','.mp3':'audio/mpeg',
@@ -69,6 +72,18 @@ try{
         const url=new URL(route.request().url());
         if(url.origin!==origin)return route.abort();
         if(variant==='before'&&originals.has(url.pathname))return route.fulfill({status:200,contentType:'text/css; charset=utf-8',body:originals.get(url.pathname)});
+        // Bundled Chromium does not reliably decode JPEG XL. Decode the real
+        // local asset identically for both variants, without changing the site.
+        if(route.request().resourceType()==='image' && /\.jxl$/i.test(url.pathname)){
+          const file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
+          assert.ok(file.startsWith(root+path.sep),'Invalid image path');
+          if(!decoded.has(file)){
+            const png=path.join(imageTemp,'image-'+decoded.size+'.png');
+            execFileSync('djxl',[file,png],{stdio:'ignore'});
+            decoded.set(file,await fs.readFile(png));
+          }
+          return route.fulfill({status:200,contentType:'image/png',body:decoded.get(file)});
+        }
         return route.continue();
       });
       await page.goto(origin+scenario.route,{waitUntil:'load'});
@@ -86,6 +101,11 @@ try{
       }
       await page.evaluate(async()=>{
         await document.fonts.ready;
+        // Wait for images in the actual viewport before freezing animations.
+        await Promise.all([...document.images].filter(img=>{
+          const r=img.getBoundingClientRect();
+          return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
+        }).map(async img=>{img.loading='eager';try{await img.decode();}catch{}}));
         // Animated GIFs are still live even with reduced-motion CSS. Freeze
         // them to a neutral placeholder in both variants, preserving geometry.
         for(const img of document.images){
@@ -121,4 +141,5 @@ try{
 }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
+  await fs.rm(imageTemp,{recursive:true,force:true});
 }

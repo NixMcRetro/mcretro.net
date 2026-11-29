@@ -39,6 +39,8 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.57.0
           npx playwright install --with-deps chromium
+      - name: Install JPEG XL decoder for comparison only
+        run: sudo apt-get update && sudo apt-get install -y libjxl-tools
       - name: Compare baseline CSS and candidate CSS
         env:
           BASE: ${{ github.event.pull_request.base.sha || inputs.baseline }}

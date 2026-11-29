@@ -9,6 +9,7 @@ const sidebar = read('_includes/sidebar.html');
 const layout = read('_layouts/default.html');
 const style = read('assets/css/style.css');
 const overrides = read('assets/css/overrides.css');
+const pageComponents = read('assets/css/page-components.css');
 const dialup = read('assets/css/dialup.css');
 const blog = read('blog/index.html');
 const postTemplate = read('_layouts/post.html');
@@ -390,7 +391,7 @@ test('core: released conure articles retain the existing Bird and Light toggling
 test('core: View in Channel Chirp changes only the current conure article theme', () => {
   assert.match(postTemplate, /page.categories contains 'parrots' and page.channel_chirp != false/);
   assert.match(postTemplate, /href="\/chirp\/adventures\/" data-chirp-view-post>🦜 View in Channel Chirp<\/a>/);
-  assert.match(overrides, /:root\[data-theme="bird"\] \.chirp-view-invitation \{\s*display: none;/);
+  assert.match(pageComponents, /:root\[data-theme="bird"\] \.chirp-view-invitation \{\s*display: none;/);
 
   const article = fixture(false, 'dark', false, false,
     {article:true, path:'/the-first-day/', standard:'dark'});
@@ -546,7 +547,7 @@ test('core: Find-a-Squawk results explicitly carry Bird Mode into canonical arti
   assert.equal(article.history.state['mcretro-conure-standard-view'],undefined);
   assert.equal(navigationStore.size,0,'Bird navigation context is one-shot');
   assert.equal(article.navigations.length,0,'article retains its canonical URL');
-  assert.match(overrides, /:root\[data-theme="bird"\] \.chirp-view-invitation \{\s*display: none;/,
+  assert.match(pageComponents, /:root\[data-theme="bird"\] \.chirp-view-invitation \{\s*display: none;/,
     'View in Channel Chirp is hidden in Bird Mode');
   const refreshed=fixture(false,'bird',false,false,{
     article:true,path:'/sprinkles-and-pudding/',

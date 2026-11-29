@@ -1647,5 +1647,4 @@ a.page-number:hover,
     transform: none;
   }
 }
-/* Do not allow inherited dark native-control styling into the Windows 95 modem. */
-.mcretro-modem-dialog, .mcretro-modem-card { color-scheme: light; }
+

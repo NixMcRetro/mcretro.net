@@ -9,6 +9,7 @@ const sidebar = read('_includes/sidebar.html');
 const layout = read('_layouts/default.html');
 const style = read('assets/css/style.css');
 const overrides = read('assets/css/overrides.css');
+const dialup = read('assets/css/dialup.css');
 const blog = read('blog/index.html');
 const postTemplate = read('_layouts/post.html');
 function fixture(systemDark = false, stored = null, storageFails = false, defaultBird = false, context = {}) {
@@ -83,8 +84,8 @@ test('core: early external script prevents incorrect-theme flash and preserves C
   assert.match(layout, /assets\/css\/bird-theme\.css/);
   assert.match(layout, /data-default-theme="bird"/);
   assert.match(style,/--retro-teal: #008080/);
-  assert.match(overrides,/\.mcretro-modem-titlebar[\s\S]*background: #000080/);
-  assert.match(style,/\.mcretro-modem-dialog, \.mcretro-modem-card \{ color-scheme: light; \}/);
+  assert.match(dialup,/\.mcretro-modem-titlebar[\s\S]*background: #000080/);
+  assert.match(dialup,/\.mcretro-modem-dialog, \.mcretro-modem-card \{ color-scheme: light; \}/);
 });
 
 test('core: first visit respects light/dark system preference on non-bird pages', () => {
@@ -748,7 +749,7 @@ test('advisory: sidebar action links and monthly archive counts follow the activ
   assert.match(style, /\.sidebar-action-link:hover,\s*\.sidebar-action-link:focus-visible\s*\{[^}]*color:\s*var\(--link-hover\);/);
   assert.match(style, /\.sidebar-action-link:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--focus\)/);
   assert.match(overrides, /\.archive-month-count\s*\{[^}]*font: 700 1\.25rem\/1\.3 Montserrat/);
-  assert.match(overrides, /\.mcretro-modem-titlebar[\s\S]*background: #000080/);
+  assert.match(dialup, /\.mcretro-modem-titlebar[\s\S]*background: #000080/);
 });
 
 
@@ -769,7 +770,7 @@ test('advisory: sidebar Search Go matches months with posts in both colour theme
   assert.match(overrides, /\.sidebar a\.archive-calendar-month\.has-posts:hover \{[^}]*background: var\(--archive-filled-hover\);/);
   assert.match(style, /--link:\s*#0009B5;/);
   assert.match(style, /--retro-teal:\s*#008080;/);
-  assert.match(overrides, /\.mcretro-modem-titlebar[\s\S]*background: #000080/);
+  assert.match(dialup, /\.mcretro-modem-titlebar[\s\S]*background: #000080/);
 });
 
 
@@ -927,7 +928,7 @@ test('advisory: Channels keeps emoji and links, without old summary siren GIFs',
   assert.ok(!channels.includes('Visit The Nest: Channel Chirp adventures on McRetro'));
   assert.ok(!channels.includes('Re-released videos: [McRetro on YouTube]'));
   assert.ok(!channels.includes('Recently (2024)'));
-  assert.match(overrides, /\.mcretro-modem-titlebar[\s\S]*background: #000080/);
+  assert.match(dialup, /\.mcretro-modem-titlebar[\s\S]*background: #000080/);
 });
 
 
@@ -1126,7 +1127,7 @@ test('advisory: interactive hover backgrounds use themed blue without recolourin
   assert.match(overrides, /:root\[data-theme="dark"\] \.nav-toggle:hover\s*\{[^}]*background:\s*var\(--interactive-hover\);/);
   assert.match(overrides, /--accordion-neutral-hover:\s*var\(--interactive-hover\);/);
   assert.match(overrides, /:root:not\(\[data-theme="dark"\]\) \.theme-toggle:hover\s*\{[^}]*background:\s*var\(--archive-filled-hover\);/);
-  assert.match(overrides, /\.mcretro-modem-close:hover/, 'Windows-style modem controls remain independently styled');
+  assert.match(dialup, /\.mcretro-modem-close:hover/, 'Windows-style modem controls remain independently styled');
   assert.doesNotMatch(style + overrides, /--panel-hover|var\(--panel-hover\)/, 'no interactive control uses the old neutral hover token');
 });
 

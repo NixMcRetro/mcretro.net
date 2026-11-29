@@ -11,7 +11,7 @@ on:
       baseline:
         description: 'Baseline commit SHA'
         required: true
-        default: 'f6ec72ca2ac08d040026e27d3ccc14202219b403'
+        default: 'c0606534f94b2b0ba406391928a6d614527e06c5'
 permissions:
   contents: read
 jobs:

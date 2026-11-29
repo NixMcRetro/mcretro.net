@@ -1,0 +1,700 @@
+/* CSS-DOC: Windows 95/98 Dial-up Networking | loaded after overrides.css
+ * Used by the standalone Explorer page, shared sidebar connection dialog
+ * and persistent connection taskbar. Keep period colours, native light
+ * controls, focus rings and draggable window states independent of the theme.
+ * Rule order below preserves the original chronological reconstruction:
+ * native control isolation, original dialler, compact Explorer and later
+ * fidelity refinements. Do not flatten historical layers without testing.
+ * See .github/CSS-ARCHITECTURE.md and assets/js/mcretro-dialup.js.
+ */
+/* Do not allow inherited dark native-control styling into the Windows 95 modem. */
+.mcretro-modem-dialog, .mcretro-modem-card { color-scheme: light; }
+
+.mcretro-modem-close:focus-visible,
+.mcretro-modem-controls button:focus-visible,
+.mcretro-modem-controls a:focus-visible {
+  outline: 2px solid #003d85;
+  outline-offset: 2px;
+}
+
+/* CSS-DOC: Dial-up reproduction, first layer: preserve the Windows 95/98 visual vocabulary independently of modern theme tokens. */
+/* Windows 95/98 Dial-Up Networking reconstruction. Square controls and system spacing. */
+.mcretro-modem-dialog {
+  width: min(96vw, 536px);
+  max-height: min(90vh, 720px);
+  padding: 0;
+  border: 2px solid;
+  border-color: #fff #414141 #414141 #fff;
+  background: #c0c0c0;
+  box-shadow: 2px 2px 0 #161616;
+  color: #000;
+  box-sizing: border-box;
+  overflow: auto;
+}
+.mcretro-modem-dialog::backdrop { background: rgba(0,0,0,.45); }
+.mcretro-modem-page { max-width: 570px; margin: 0; text-align: left; }
+.mcretro-modem-page > h1 { font-size: 1.6rem; }
+.mcretro-modem-page > p { margin-bottom: 1.2rem; }
+.mcretro-modem-choices {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+}
+.mcretro-modem-choices legend { padding: 0 0.25rem; font-weight: bold; }
+.mcretro-modem-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.35rem 0;
+  cursor: pointer;
+}
+.mcretro-modem-choice + .mcretro-modem-choice { margin-top: 0.4rem; }
+.mcretro-modem-choice input { flex: 0 0 auto; margin-top: 0.4rem; accent-color: var(--link); }
+.mcretro-modem-choice strong { display: block; }
+.mcretro-modem-choice-description { display: block; font-size: 0.9rem; line-height: 1.5; }
+.mcretro-modem-choice input:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.mcretro-modem-card {
+  border: 2px solid;
+  border-color: #fff #777 #777 #fff;
+  background: #c0c0c0;
+  color: #000;
+  font: 14px/1.25 Arial, Tahoma, sans-serif;
+  letter-spacing: normal;
+}
+.mcretro-modem-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  gap: 6px;
+  padding: 2px 3px 2px 6px;
+  background: #000080;
+  color: #fff;
+  font: bold 14px/1.25 Arial, Tahoma, sans-serif;
+}
+.mcretro-modem-window-buttons { display: flex; gap: 2px; align-items: center; }
+.mcretro-modem-close, .mcretro-modem-help {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 22px;
+  width: 22px; height: 21px;
+  align-items: center; justify-content: center;
+  border: 2px outset #fff;
+  border-radius: 0;
+  padding: 0;
+  background: #c0c0c0; color: #000;
+  font: bold 16px/1 Arial, sans-serif;
+  text-decoration: none; cursor: pointer;
+}
+.mcretro-modem-close:hover, .mcretro-modem-help:hover { background: #ddd; color: #000; text-decoration: none; }
+.mcretro-modem-body { padding: 17px 20px 12px; }
+.mcretro-modem-identity {
+  display: flex; align-items: center; gap: 17px;
+  min-height: 55px; margin-bottom: 12px;
+}
+.mcretro-modem-destination { line-height: 1.3; overflow-wrap: anywhere; }
+.mcretro-modem-icon { display: inline-flex; flex: 0 0 68px; align-items: center; gap: 6px; }
+.mcretro-modem-monitor {
+  display: inline-block; position: relative;
+  width: 27px; height: 27px; box-sizing: border-box;
+  border: 3px ridge #fff; background: #438a98;
+  box-shadow: inset 0 0 0 3px #2f3139;
+}
+.mcretro-modem-monitor::after {
+  content:""; position:absolute; top:25px; left:-4px;
+  width:28px; height:5px; background:#c0c0c0;
+  border: 1px solid #555; border-top-color: #fff;
+}
+.mcretro-modem-phone { font: 30px/1 Georgia, serif; color: #303030; }
+.mcretro-modem-rule {
+  border: 0; height: 2px; margin: 0 0 13px;
+  background: linear-gradient(to bottom, #858585 0 1px, #fff 1px 2px);
+}
+.mcretro-modem-fields {
+  display: grid;
+  grid-template-columns: 118px minmax(0,1fr);
+  column-gap: 8px; row-gap: 9px; align-items: center;
+  margin-bottom: 14px;
+}
+.mcretro-modem-fields > label { font-size: 14px; }
+.mcretro-modem-fields > input:not([type="checkbox"]), .mcretro-modem-fields select {
+  box-sizing: border-box; width:100%; min-width:0; height:29px;
+  border-radius:0; border:2px inset #fff; padding: 3px 6px;
+  background:#fff; color:#000;
+  font: 14px/1 Arial, Tahoma, sans-serif; letter-spacing: normal;
+}
+.mcretro-modem-fields > input:read-only { cursor: default; }
+.mcretro-modem-save { display:flex; gap:5px; align-items:center; }
+.mcretro-modem-save input { margin:0; accent-color:#fff; width:15px; height:15px; }
+.mcretro-modem-phone-fields { margin-bottom: 14px; }
+.mcretro-modem-location { display:flex; min-width:0; gap:6px; }
+.mcretro-modem-location select { flex:1 1 120px; }
+.mcretro-modem-controls { display:flex; justify-content:flex-end; gap:9px; margin: 10px 0 0; }
+.mcretro-modem-controls button,
+.mcretro-modem-controls a,
+.mcretro-modem-location button,
+.mcretro-modem-progress-layout > a,
+.mcretro-modem-progress-extra button {
+  border:2px outset #f2f2f2; border-radius:0; background:#c0c0c0;
+  box-sizing:border-box; min-height:29px; min-width:94px;
+  padding:4px 10px; color:#000;
+  font:14px/1.2 Arial, Tahoma, sans-serif;
+  text-align:center; text-decoration:none; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.mcretro-modem-controls .mcretro-modem-primary { outline: 1px solid #777; outline-offset:1px; }
+.mcretro-modem-location button { flex:0 0 auto; white-space:nowrap; font-size:12px; min-width:100px; }
+.mcretro-modem-location button:disabled, .mcretro-modem-location select:disabled { color:#777; cursor:default; }
+.mcretro-modem-controls a:hover, .mcretro-modem-progress-layout > a:hover,
+.mcretro-modem-controls button:hover, .mcretro-modem-progress-extra button:hover { background:#dedede; color:#000; text-decoration:none; }
+.mcretro-modem-progress-layout { display:grid; grid-template-columns: 68px minmax(0,1fr) 94px; gap:10px; align-items:start; padding: 2px 0 13px; min-height:80px; }
+.mcretro-modem-progress-message { margin:3px 0; line-height:1.45; }
+.mcretro-modem-status-label { margin-right:6px; }
+.mcretro-modem-progress-layout > a { align-self:start; }
+.mcretro-modem-progress-extra { display:flex; justify-content:flex-end; gap:9px; border-top:1px solid #888; padding-top:8px; }
+.mcretro-modem-progress-extra button { min-height:25px; font-size:12px; min-width:83px; }
+.mcretro-modem-note { margin: 9px 0 0; font: 11px/1.4 Arial, Tahoma, sans-serif; color:#404040; }
+.mcretro-modem-dialog [hidden], .mcretro-modem-page [hidden] { display:none !important; }
+.mcretro-modem-help:focus-visible, .mcretro-modem-close:focus-visible,
+.mcretro-modem-fields input:focus-visible, .mcretro-modem-controls button:focus-visible,
+.mcretro-modem-controls a:focus-visible, .mcretro-modem-progress-layout a:focus-visible,
+.mcretro-modem-progress-extra button:focus-visible { outline:2px solid #000; outline-offset:2px; }
+@media (max-width:480px) {
+  .mcretro-modem-body { padding: 12px 9px; }
+  .mcretro-modem-fields { grid-template-columns:92px minmax(0,1fr); gap:7px; }
+  .mcretro-modem-location { flex-wrap:wrap; }
+  .mcretro-modem-location button { flex:1 1 110px; }
+  .mcretro-modem-progress-layout { grid-template-columns: 48px minmax(0,1fr); }
+  .mcretro-modem-progress-layout > a { grid-column:2; justify-self:end; }
+  .mcretro-modem-icon { flex-basis:48px; gap:2px; }
+  .mcretro-modem-progress-message { min-width:0; overflow-wrap:anywhere; }
+  .mcretro-modem-controls button, .mcretro-modem-controls a { min-width:84px; }
+}
+
+/* CSS-DOC: Dial-up extensions: later explorer, editable dialler and taskbar rules intentionally layer on the earlier reconstruction. */
+/* McRetro Dial-Up Networking: compact Windows 95 explorer and editable dialler. */
+.mcretro-modem-page { max-width: 620px; }
+.mcretro-modem-page > h1 { margin-bottom: .45rem; }
+.mcretro-modem-page .mcretro-modem-intro { margin: 0 0 1rem; }
+.mcretro-modem-page .mcretro-modem-back { margin-top: 1.2rem; }
+.mcretro-modem-explorer {
+  box-sizing: border-box;
+  width: min(100%, 440px);
+  border: 2px solid #c0c0c0;
+  outline: 1px solid #303030;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #606060, 2px 2px 0 #777;
+  background: #c0c0c0; color: #000; color-scheme: light;
+  font: 12px/1.25 Tahoma, "MS Sans Serif", Arial, sans-serif;
+}
+.mcretro-modem-explorer-titlebar {
+  min-height: 24px; box-sizing: border-box; display: flex;
+  align-items: center; justify-content: space-between; gap: 7px;
+  padding: 2px 3px 2px 5px; background: #000080; color: #fff; font-weight: bold;
+}
+.mcretro-modem-explorer-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mcretro-modem-explorer-chrome { display: flex; align-items: center; gap: 2px; }
+.mcretro-modem-explorer-chrome span {
+  box-sizing: border-box; display: grid; place-items: center; height: 18px; width: 18px;
+  background: #c0c0c0; border: 2px outset #fff; color: #000;
+  font: bold 12px/1 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-explorer-menu {
+  display: flex; gap: 18px; padding: 7px 10px 5px; border-bottom: 1px solid #888;
+}
+.mcretro-modem-explorer-address {
+  display: flex; align-items: center; gap: 8px; padding: 5px 6px;
+  border-bottom: 1px solid #7a7a7a;
+}
+.mcretro-modem-explorer-path {
+  display: block; flex: 1; background: #fff; padding: 3px 6px;
+  border: 2px inset #eee; min-width: 0; color: #000;
+}
+.mcretro-modem-explorer-files {
+  min-height: 188px; padding: 14px; background: #fff;
+  border: 2px inset #f0f0f0;
+}
+.mcretro-modem-shortcut {
+  display: flex !important; width: 118px; min-height: 92px;
+  flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 5px; padding: 6px 5px; border: 1px dotted transparent;
+  box-sizing: border-box; text-align: center; color: #000 !important;
+  text-decoration: none !important; font: 12px/1.15 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-shortcut:hover, .mcretro-modem-shortcut:focus-visible {
+  border-color: #333; background: #d9e5fb;
+}
+.mcretro-modem-shortcut:focus-visible { outline: 2px solid #000080; outline-offset: 2px; }
+.mcretro-modem-shortcut-name { padding: 2px 3px; }
+.mcretro-modem-shortcut:hover .mcretro-modem-shortcut-name,
+.mcretro-modem-shortcut:focus-visible .mcretro-modem-shortcut-name { background: #000080; color: #fff; }
+.mcretro-modem-shortcut-icon { display: flex; align-items: center; gap: 4px; height: 36px; }
+.mcretro-modem-shortcut-icon .mcretro-modem-phone { font-size: 25px; }
+.mcretro-modem-explorer-status { padding: 4px 7px; border-top: 1px solid #fff; }
+.mcretro-modem-dialog { width: min(96vw, 500px); }
+.mcretro-modem-dialog .mcretro-modem-card { font: 13px/1.25 Tahoma, "MS Sans Serif", Arial, sans-serif; }
+.mcretro-modem-dialog .mcretro-modem-body { padding: 13px 16px 12px; }
+.mcretro-modem-dialog .mcretro-modem-identity { min-height: 42px; margin-bottom: 9px; }
+.mcretro-modem-dialog .mcretro-modem-targets {
+  display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 12px;
+  padding: 7px 10px 9px; border: 1px groove #fff; color: #000;
+}
+.mcretro-modem-dialog .mcretro-modem-targets legend { padding: 0 4px; font-size: 13px; }
+.mcretro-modem-dialog .mcretro-modem-targets label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.mcretro-modem-dialog .mcretro-modem-targets input { accent-color: #000080; }
+.mcretro-modem-dialog .mcretro-modem-fields { margin-bottom: 10px; }
+.mcretro-modem-dialog .mcretro-modem-rule { margin-bottom: 10px; }
+.mcretro-modem-dialog .mcretro-modem-fields > input:not([type=checkbox]) { font: 13px/1 Tahoma, Arial, sans-serif; }
+.mcretro-modem-dialog .mcretro-modem-minimize {
+  box-sizing: border-box; display: inline-flex; width: 22px; height: 21px;
+  align-items: center; justify-content: center;
+  border: 2px outset #fff; border-radius: 0;
+  padding: 0; background: #c0c0c0; color: #000;
+  font: bold 16px/1 Arial, sans-serif; cursor: pointer;
+}
+.mcretro-modem-dialog .mcretro-modem-controls button,
+.mcretro-modem-dialog .mcretro-modem-progress-layout > button,
+.mcretro-modem-dialog .mcretro-modem-connected-buttons button {
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; min-width: 85px; min-height: 28px;
+  border: 2px outset #f2f2f2; border-radius: 0;
+  padding: 3px 9px; background: #c0c0c0; color: #000;
+  text-decoration: none; font: 13px/1.2 Tahoma, Arial, sans-serif;
+  cursor: pointer;
+}
+.mcretro-modem-dialog .mcretro-modem-progress-layout > button { align-self: start; }
+.mcretro-modem-dialog .mcretro-modem-controls button:active,
+.mcretro-modem-dialog .mcretro-modem-progress-layout > button:active,
+.mcretro-modem-dialog .mcretro-modem-connected-buttons button:active,
+.mcretro-modem-dialog .mcretro-modem-minimize:active { border-style: inset; }
+.mcretro-modem-dialog button:focus-visible,
+.mcretro-modem-dialog input:focus-visible,
+.mcretro-modem-dialog select:focus-visible { outline: 2px dotted #000; outline-offset: 2px; }
+.mcretro-modem-dialog .mcretro-modem-connected-layout {
+  display: grid; grid-template-columns: 58px minmax(0,1fr) 92px;
+  align-items: start; gap: 12px;
+}
+.mcretro-modem-connected-stats { margin: 0; font: 12px/1.4 Tahoma, Arial, sans-serif; }
+.mcretro-modem-connected-stats > div { display: flex; gap: 5px; margin: 0 0 4px; }
+.mcretro-modem-connected-stats dt { white-space: nowrap; font-weight: normal; }
+.mcretro-modem-connected-stats dd { margin: 0; font-variant-numeric: tabular-nums; }
+.mcretro-modem-connected-buttons { display: flex; flex-direction: column; gap: 6px; }
+.mcretro-modem-dialog .mcretro-modem-connected-buttons button { min-width: 0; width: 100%; }
+.mcretro-modem-connected-details {
+  padding: 9px 0 0; margin: 8px 0 0; border-top: 1px solid #777;
+  font: 12px/1.5 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-connected-details > div { overflow-wrap: anywhere; }
+.mcretro-modem-dialog[data-modem-stage="connected"] {
+  position: fixed; top: 18px; right: 18px; left: auto; bottom: auto; margin: 0;
+  width: min(94vw, 430px); z-index: 9000;
+}
+.mcretro-modem-taskbar {
+  position: fixed; bottom: 14px; left: 14px; z-index: 9000;
+  border: 2px outset #fff; border-radius: 0;
+  padding: 6px 10px; background: #c0c0c0; color: #000; color-scheme: light;
+  box-shadow: 1px 2px #555; cursor: pointer;
+  font: bold 12px/1.2 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-taskbar:hover { background: #dadada; }
+.mcretro-modem-taskbar:focus-visible { outline: 2px dotted #000080; outline-offset: 2px; }
+.mcretro-modem-dialog [hidden], .mcretro-modem-taskbar[hidden] { display: none !important; }
+@media (max-width: 530px) {
+  .mcretro-modem-dialog .mcretro-modem-connected-layout { grid-template-columns: 47px minmax(0,1fr); }
+  .mcretro-modem-dialog .mcretro-modem-connected-buttons {
+    grid-column: 1 / -1; flex-direction: row; justify-content: flex-end;
+  }
+  .mcretro-modem-dialog .mcretro-modem-connected-buttons button { width: auto; min-width: 84px; }
+  .mcretro-modem-dialog[data-modem-stage="connected"] { top: 8px; right: 8px; }
+}
+
+/* Visit Site is a real link, styled as a Windows 95 push button. */
+.mcretro-modem-dialog .mcretro-modem-connected-buttons .mcretro-modem-visit {
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; min-width: 0; width: 100%; min-height: 28px;
+  border: 2px outset #f2f2f2; border-radius: 0;
+  padding: 3px 9px; background: #c0c0c0; color: #000 !important;
+  text-decoration: none !important; font: 13px/1.2 Tahoma, Arial, sans-serif;
+  cursor: pointer;
+}
+.mcretro-modem-dialog .mcretro-modem-visit:active { border-style: inset; }
+.mcretro-modem-dialog .mcretro-modem-visit:focus-visible {
+  outline: 2px dotted #000080; outline-offset: 2px;
+}
+@media (max-width: 530px) {
+  .mcretro-modem-dialog .mcretro-modem-connected-buttons .mcretro-modem-visit {
+    width: auto; min-width: 84px;
+  }
+}
+
+/* Windows 95 Dial-Up Networking folder: icon view, bevelled chrome, sharp corners. */
+.mcretro-modem-page { max-width: 620px; }
+.mcretro-modem-page .mcretro-modem-explorer {
+  width: min(100%, 500px);
+  border: 2px solid;
+  border-color: #fff #333 #333 #fff;
+  outline: 1px solid #111;
+  background: #c0c0c0;
+  box-shadow: inset -1px -1px #777, inset 1px 1px #dfdfdf, 2px 2px 0 #777;
+  color: #000;
+  font: 11px/1.2 "MS Sans Serif", Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-titlebar {
+  height: 23px; min-height: 23px; padding: 2px 3px 2px 4px;
+  background: #000080; color: #fff; font: bold 12px/1 "MS Sans Serif", Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-explorer-title { display: flex; align-items: center; gap: 5px; }
+.mcretro-win95-small-icon {
+  display: inline-grid; width: 15px; height: 15px; flex: none;
+  place-items: center; box-sizing: border-box;
+  border: 1px solid #fff; box-shadow: inset -1px -1px #000;
+  background: #c0c0c0; color: #002060; font: bold 11px/1 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-chrome span {
+  width: 17px; height: 17px; border: 2px outset #fff;
+  font: bold 11px/1 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-menu {
+  min-height: 24px; box-sizing: border-box; gap: 17px;
+  padding: 5px 9px 4px; border-bottom: 1px solid #fff;
+  font: 11px/1.2 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-explorer-menu u { text-decoration: underline; text-underline-offset: 1px; }
+.mcretro-modem-explorer-toolbar {
+  box-sizing: border-box; display: flex; align-items: center; gap: 4px;
+  height: 32px; padding: 3px 7px; border-top: 1px solid #888;
+  border-bottom: 1px solid #fff; color: #222;
+}
+.mcretro-modem-toolbar-grip { width: 3px; height: 22px; margin-right: 2px; border-left: 1px solid #fff; border-right: 1px solid #777; }
+.mcretro-modem-tool-icon {
+  display: inline-grid; width: 25px; height: 23px; flex: none; place-items: center;
+  color: #303030; font: bold 16px/1 Tahoma, Arial, sans-serif; text-shadow: 1px 1px #fff;
+}
+.mcretro-modem-tool-separator { height: 20px; margin-inline: 3px; border-left: 1px solid #777; border-right: 1px solid #fff; }
+.mcretro-modem-explorer .mcretro-modem-explorer-address {
+  box-sizing: border-box; height: 28px; padding: 3px 5px;
+  border-top: 1px solid #888; border-bottom: 1px solid #fff;
+  gap: 8px; white-space: nowrap;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-path {
+  height: 22px; display: flex; align-items: center; gap: 5px;
+  padding: 1px 4px; border: 2px inset #e9e9e9; overflow: hidden;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-path .mcretro-win95-small-icon { width: 14px; height: 14px; }
+.mcretro-modem-address-arrow {
+  display: inline-grid; place-items: center; width: 17px; height: 19px;
+  margin-left: -24px; background: #c0c0c0;
+  border: 2px outset #fff; box-sizing: border-box; z-index: 1;
+  font-size: 9px;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-files {
+  box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 94px);
+  grid-auto-rows: minmax(90px, auto); justify-content: start;
+  gap: 7px 3px; min-height: 220px;
+  padding: 10px 9px 12px; background: #fff;
+  border: 2px inset #efefef;
+}
+.mcretro-modem-explorer .mcretro-modem-shortcut {
+  display: flex !important; width: 90px; min-width: 0; min-height: 84px;
+  align-items: center; justify-content: flex-start; flex-direction: column; gap: 4px;
+  padding: 4px 3px; margin: 0; border: 1px dotted transparent; border-radius: 0;
+  background: transparent; color: #000 !important; text-align: center;
+  font: 11px/1.17 "MS Sans Serif", Tahoma, Arial, sans-serif;
+  letter-spacing: 0; text-decoration: none !important; cursor: default;
+  appearance: none; box-shadow: none;
+}
+.mcretro-modem-explorer .mcretro-modem-shortcut:hover,
+.mcretro-modem-explorer .mcretro-modem-shortcut:focus-visible {
+  border: 1px dotted #000; outline: none; background: transparent;
+}
+.mcretro-modem-explorer .mcretro-modem-shortcut-name {
+  max-width: 82px; padding: 2px 3px; color: #000;
+  white-space: normal; overflow-wrap: break-word;
+}
+.mcretro-modem-explorer .mcretro-modem-shortcut:hover .mcretro-modem-shortcut-name,
+.mcretro-modem-explorer .mcretro-modem-shortcut:focus-visible .mcretro-modem-shortcut-name {
+  background: #000080; color: #fff;
+}
+.mcretro-modem-shortcut-art {
+  position: relative; display: block; box-sizing: border-box;
+  width: 43px; height: 39px; flex: none; margin: 0 auto;
+  image-rendering: pixelated;
+}
+.mcretro-modem-pixel-monitor {
+  position: absolute; left: 3px; top: 3px; width: 29px; height: 24px;
+  border: 2px solid; border-color: #fff #000 #000 #fff;
+  box-shadow: inset 2px 2px #415660, inset -2px -2px #777;
+  background: #33818b;
+}
+.mcretro-modem-pixel-monitor::before {
+  content: ""; position: absolute; inset: 4px 5px 6px;
+  background: repeating-linear-gradient(0deg, #3aa9a6 0 2px, #224f85 2px 4px);
+  border: 1px solid #182c50;
+}
+.mcretro-modem-pixel-monitor::after {
+  content: ""; position: absolute; bottom: -8px; left: 5px; width: 17px; height: 5px;
+  background: #c0c0c0; border: 1px solid; border-color: #fff #333 #333 #fff;
+}
+.mcretro-modem-pixel-phone {
+  position: absolute; right: 0; bottom: 3px; width: 22px; height: 21px;
+  display: grid; place-items: center; color: #03135e;
+  background: #f7df37; border: 1px solid #000; box-shadow: 1px 1px #555;
+  font: bold 17px/1 Georgia, serif; transform: rotate(-10deg);
+}
+.mcretro-modem-shortcut-art--new .mcretro-modem-pixel-monitor {
+  left: 8px; width: 26px; height: 26px;
+  background: #9ea0bc;
+}
+.mcretro-modem-shortcut-art--new .mcretro-modem-pixel-monitor::before {
+  background: repeating-linear-gradient(0deg, #192978 0 2px, #4d71a4 2px 4px);
+}
+.mcretro-modem-shortcut-art--new .mcretro-modem-pixel-phone {
+  right: -1px; bottom: 0; background: #bcbcbc;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-status {
+  display: flex; justify-content: space-between; padding: 4px 6px 5px;
+  border-top: 1px solid #fff; border-bottom: 1px solid #888;
+  background: #c0c0c0; font: 11px/1.1 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-dialog .mcretro-modem-titlebar:focus-visible {
+  outline: 1px dotted #fff; outline-offset: -3px;
+}
+.mcretro-modem-dialog[data-modem-stage="connected"] .mcretro-modem-titlebar {
+  cursor: move; touch-action: none; user-select: none;
+}
+.mcretro-modem-dialog[data-modem-stage="connected"] .mcretro-modem-window-buttons button {
+  cursor: pointer;
+}
+.mcretro-modem-connected-stats dd { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.mcretro-modem-create-dialog { width: min(94vw, 440px); }
+.mcretro-modem-create-form {
+  display: grid; grid-template-columns: 120px minmax(0,1fr);
+  align-items: center; gap: 10px 8px; padding: 18px 15px 14px;
+  font: 13px/1.25 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-create-heading {
+  grid-column: 1/-1; display: flex; gap: 12px; align-items: center;
+  margin-bottom: 8px; font-weight: bold;
+}
+.mcretro-modem-create-form > input,
+.mcretro-modem-create-form > select {
+  box-sizing: border-box; width: 100%; min-width: 0;
+  padding: 4px 6px; height: 28px; background: #fff; color: #000;
+  border: 2px inset #e9e9e9; border-radius: 0; color-scheme: light;
+  font: 13px/1.2 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-create-form [data-modem-new-error] {
+  grid-column: 1/-1; margin: 0; color: #800000; font-weight: bold;
+}
+.mcretro-modem-create-actions {
+  grid-column: 1/-1; display: flex; justify-content: flex-end;
+  gap: 8px; margin-top: 8px; padding-top: 10px;
+  border-top: 2px groove #fff;
+}
+.mcretro-modem-create-actions button {
+  border: 2px outset #fff; border-radius: 0; background: #c0c0c0;
+  padding: 5px 12px; min-width: 76px; color: #000;
+  font: 13px Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-create-actions button:active { border-style: inset; }
+@media (max-width: 520px) {
+  .mcretro-modem-explorer .mcretro-modem-explorer-files {
+    grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px 0;
+  }
+  .mcretro-modem-explorer .mcretro-modem-shortcut {
+    width: 100%; max-width: 94px;
+  }
+}
+@media (max-width: 350px) {
+  .mcretro-modem-explorer .mcretro-modem-explorer-files { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .mcretro-modem-create-form { grid-template-columns: 1fr; }
+  .mcretro-modem-create-heading, .mcretro-modem-create-actions { grid-column: 1; }
+}
+
+/* CSS-DOC: Windows 95 fidelity pass: these later rules refine window chrome and responsive behaviour; retain their order. */
+/* Windows 95 fidelity pass, based on the owner's Dial-Up Networking screenshots.
+   The folder, connection, progress and wizard windows all have draggable titlebars. */
+.mcretro-modem-page .mcretro-modem-explorer {
+  position: relative;
+  width: min(100%, 362px);
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  outline: 1px solid #000;
+  box-shadow: inset -1px -1px #808080, inset 1px 1px #dfdfdf, 1px 1px 0 #333;
+  background: #c0c0c0;
+  border-radius: 0;
+  font: 11px/1.2 Tahoma, "MS Sans Serif", Arial, sans-serif;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-titlebar,
+.mcretro-modem-dialog .mcretro-modem-titlebar {
+  min-height: 20px;
+  height: auto;
+  box-sizing: border-box;
+  padding: 2px 3px 2px 4px;
+  background: #000080;
+  color: #fff;
+  font: 700 12px/1.25 Tahoma, "MS Sans Serif", Arial, sans-serif;
+  text-shadow: none;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+.mcretro-modem-title-content { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.mcretro-modem-title-content [data-modem-title] {
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.mcretro-win95-title-icon, .mcretro-modem-dialog-icon, .mcretro-modem-shortcut-image,
+.mcretro-win95-small-icon, .mcretro-modem-tool-icon img {
+  display: inline-block; object-fit: contain; flex-shrink: 0;
+  image-rendering: pixelated;
+}
+.mcretro-modem-dialog-icon { width: 32px; height: 32px; }
+.mcretro-modem-shortcut-image { width: 32px; height: 32px; margin: 1px auto 0; }
+.mcretro-win95-title-icon { width: 16px; height: 16px; vertical-align: middle; }
+.mcretro-modem-explorer .mcretro-win95-small-icon {
+  display: inline-block; width: 16px; height: 16px; padding: 0; background: transparent;
+  border: 0; box-shadow: none;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-titlebar { height: 22px; }
+.mcretro-modem-explorer .mcretro-modem-explorer-chrome span {
+  width: 17px; height: 17px; background: #c0c0c0;
+  border: 2px solid; border-color: #fff #333 #333 #fff;
+  box-shadow: inset -1px -1px #808080;
+  font: bold 12px/1 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-menu {
+  height: 21px; min-height: 21px;
+  display: flex; align-items: center; gap: 13px;
+  padding: 2px 9px; border: 0; border-bottom: 1px solid #fff;
+  font: 11px/1 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-toolbar {
+  height: 29px; padding: 2px 5px; gap: 2px;
+  border-top: 1px solid #808080; border-bottom: 1px solid #fff;
+}
+.mcretro-modem-explorer .mcretro-modem-tool-icon {
+  width: 24px; height: 23px;
+  font: 700 13px/1 Tahoma, Arial, sans-serif;
+  text-shadow: 1px 1px #fff;
+}
+.mcretro-modem-explorer .mcretro-modem-tool-icon--forward { color: #808080; }
+.mcretro-modem-explorer .mcretro-modem-tool-separator {
+  margin: 0 3px; height: 18px;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-address {
+  height: 26px; gap: 7px; padding: 2px 5px;
+  border-top: 1px solid #808080;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-path {
+  height: 21px; font: 11px/1.1 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-files {
+  grid-template-columns: repeat(3, minmax(0, 105px));
+  grid-auto-rows: minmax(82px, auto);
+  gap: 5px 0; justify-content: start;
+  min-height: 170px; padding: 7px 7px 9px;
+}
+.mcretro-modem-explorer .mcretro-modem-shortcut {
+  width: 99px; max-width: 100%; min-height: 79px;
+  padding: 3px 2px; gap: 4px;
+  font: 11px/1.16 Tahoma, "MS Sans Serif", Arial, sans-serif;
+}
+.mcretro-modem-explorer .mcretro-modem-shortcut-name {
+  max-width: 94px; padding: 1px 2px;
+  text-align: center; overflow-wrap: normal; word-break: normal;
+}
+.mcretro-modem-explorer .mcretro-modem-shortcut:focus .mcretro-modem-shortcut-name,
+.mcretro-modem-explorer .mcretro-modem-shortcut:hover .mcretro-modem-shortcut-name {
+  background: #000080; color: #fff;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-status {
+  height: 21px; min-height: 21px;
+  box-sizing: border-box; padding: 3px 5px;
+  border-top: 1px solid #fff; border-bottom: 1px solid #808080;
+  background: #c0c0c0;
+}
+.mcretro-modem-explorer .mcretro-modem-explorer-status span:first-child {
+  padding-left: 2px; border-left: 1px solid #808080;
+}
+.mcretro-modem-explorer [data-modem-drag-handle]:focus-visible,
+.mcretro-modem-dialog [data-modem-drag-handle]:focus-visible {
+  outline: 1px dotted #fff; outline-offset: -3px;
+}
+.mcretro-modem-dialog {
+  width: min(96vw, 392px);
+  color: #000; color-scheme: light;
+  border: 2px solid; border-color: #fff #404040 #404040 #fff;
+  box-shadow: inset -1px -1px #808080, inset 1px 1px #dfdfdf, 2px 2px 0 #333;
+  border-radius: 0; background: #c0c0c0;
+}
+.mcretro-modem-dialog .mcretro-modem-card {
+  font: 12px/1.25 Tahoma, "MS Sans Serif", Arial, sans-serif;
+}
+.mcretro-modem-dialog .mcretro-modem-body { padding: 11px 12px 12px; }
+.mcretro-modem-dialog .mcretro-modem-titlebar {
+  gap: 4px; min-height: 21px; padding: 2px 3px 2px 4px;
+}
+.mcretro-modem-dialog .mcretro-modem-window-buttons button,
+.mcretro-modem-dialog .mcretro-modem-titlebar > .mcretro-modem-close {
+  height: 17px; width: 18px; min-height: 17px; min-width: 18px; flex-basis: 18px;
+  box-sizing: border-box;
+  background: #c0c0c0; border: 2px solid; border-color: #fff #333 #333 #fff;
+  color: #000; box-shadow: inset -1px -1px #808080;
+  font: bold 13px/1 Tahoma, Arial, sans-serif; padding: 0;
+}
+.mcretro-modem-dialog .mcretro-modem-identity { min-height: 42px; gap: 8px; }
+.mcretro-modem-dialog .mcretro-modem-fields {
+  grid-template-columns: 108px minmax(0, 1fr);
+  font: 12px/1.25 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-dialog .mcretro-modem-fields > label {
+  font-size: 12px;
+}
+.mcretro-modem-dialog .mcretro-modem-fields > input:not([type="checkbox"]),
+.mcretro-modem-dialog .mcretro-modem-fields select {
+  font: 12px/1 Tahoma, Arial, sans-serif;
+  height: 25px;
+}
+.mcretro-modem-dialog .mcretro-modem-connected-layout {
+  grid-template-columns: 36px minmax(0, 1fr) 88px;
+  gap: 9px;
+}
+.mcretro-modem-dialog .mcretro-modem-connected-stats { font: 11px/1.4 Tahoma, Arial, sans-serif; }
+.mcretro-modem-dialog .mcretro-modem-connected-buttons { gap: 6px; }
+.mcretro-modem-dialog .mcretro-modem-connected-buttons button,
+.mcretro-modem-dialog .mcretro-modem-connected-buttons .mcretro-modem-visit {
+  min-height: 25px; height: 25px; padding: 2px 4px; font: 11px/1 Tahoma, Arial, sans-serif;
+}
+.mcretro-modem-dialog[data-modem-stage="connected"] {
+  width: min(94vw, 365px);
+  max-height: min(90vh, 480px);
+  overflow-y: auto;
+}
+.mcretro-modem-dialog .mcretro-modem-progress-layout {
+  grid-template-columns: 38px minmax(0,1fr) 83px; gap: 8px;
+}
+.mcretro-modem-dialog .mcretro-modem-progress-layout > button { min-width: 81px; }
+.mcretro-modem-dialog .mcretro-modem-progress-message { font-size: 12px; }
+.mcretro-modem-create-dialog { width: min(94vw, 386px); }
+.mcretro-modem-create-dialog .mcretro-modem-create-form {
+  padding: 14px 12px 12px; font: 12px/1.25 Tahoma, Arial, sans-serif;
+}
+@media (max-width: 390px) {
+  .mcretro-modem-explorer .mcretro-modem-explorer-files {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mcretro-modem-dialog .mcretro-modem-connected-layout {
+    grid-template-columns: 35px minmax(0, 1fr); gap: 8px;
+  }
+  .mcretro-modem-dialog .mcretro-modem-connected-buttons {
+    grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; justify-content: flex-end;
+  }
+  .mcretro-modem-dialog .mcretro-modem-connected-buttons button,
+  .mcretro-modem-dialog .mcretro-modem-connected-buttons .mcretro-modem-visit {
+    width: auto; min-width: 74px;
+  }
+  .mcretro-modem-dialog .mcretro-modem-progress-layout { grid-template-columns: 36px 1fr; }
+  .mcretro-modem-dialog .mcretro-modem-progress-layout > button { grid-column: 2; justify-self: end; }
+}
+

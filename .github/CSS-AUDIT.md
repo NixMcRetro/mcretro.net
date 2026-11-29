@@ -40,3 +40,7 @@ The paired browser workflow serves the same generated Jekyll pages for both vari
 2. Extend the audit to declaration-level cross-file conflicts, template/JS usage and coverage on representative single articles, archives, menus, dialogs and interactive states. Record evidence rather than label a selector dead from a single snapshot.
 3. Create dedicated Dial-up and Bird theme/Channel Chirp comparison suites before moving their layered rules.
 4. Consolidate by subsystem, preserving source-order interactions and all breakpoints. Do not aim for an arbitrary file-size target.
+
+## Consolidation batch 02: Dial-up extraction
+
+The Windows 95/98 presentation is extracted into `assets/css/dialup.css`, loaded immediately after `overrides.css` on every shared-layout page. The two original rule groups and native-control isolation rule retain their original relative order and declarations. No behaviour or geometry refactoring is included. The browser comparison now tests Explorer, new-connection wizard, setup, progress, connected/details and minimised states in both standard themes at desktop and mobile sizes, in addition to the previous 18 comparisons. Baseline runs before the new sheet existed receive an empty baseline response for that stylesheet. Existing functional tests now reference the extracted sheet. Merge only after verification.

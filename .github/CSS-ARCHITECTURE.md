@@ -98,7 +98,7 @@ GOATPAD and VRAMpage MD do not inherit the shared site's theme system simply bec
 
 ### VRAMpage MD: protected release stylesheet
 
-The deployed `homepages/vrampage-md/style.css` is part of an approved checksum-locked release verified by `.github/tests/vrampage-package.py`. Even comments would invalidate that package. Do not edit its contents independently of the corresponding source release. These notes document the existing stylesheet externally instead:
+The hosted v0.5.1 stylesheet includes a narrowly approved CSS-DOC comment overlay. The public SHA256SUMS.txt describes the actual hosted bytes. The original reviewed checksum-list hash, source archive hash, source commit and executable/ROM protections remain pinned. The verifier also strips only standalone CSS-DOC tokens and requires the original stylesheet SHA-256. Any functional CSS change must be handled as a separate release update. These notes summarise the annotated stylesheet:
 
 - VRAMpage MD standalone workbench Styles the emulator workshop, native video display, diagnostics, conceptual chips, contact controls and responsive workbench. app.js and associated modules own emulator and experiment state. Keep CSS scaling separate from the native drawing buffer; later versioned rules intentionally override earlier presentation. See CSS-ARCHITECTURE.md for loading order and maintenance guidance.
 - Indicators and controls: visual status must reflect the experiment state, not imply a changed electrical model.
@@ -150,4 +150,4 @@ node .github/tests/css-documentation-only.mjs BASE_COMMIT HEAD_COMMIT
 
 This checker compares the complete tracked external CSS inventory, removes only newly added, standalone `CSS-DOC:` blocks from the candidate, verifies that those blocks occur outside existing comments and quoted strings, and requires the remainder to match the baseline exactly. It is intentionally stricter than a parsed-declaration comparison: existing comments, line endings, declarations and order must survive unchanged. It rejects changes to already existing documentation blocks in the baseline by design; use an ordinary review for edits to existing comments.
 
-The initial documentation pass covers all 20 tracked external CSS files: 19 have in-file additions, and VRAMpage MD is documented here only because its approved release is checksum-locked. It does not rewrite inline styles embedded in historical HTML, generated Pagefind assets, dependencies or third-party material. It does not perform unused-rule removal, cascade consolidation, or visual redesign.
+The initial documentation pass covers all 20 tracked external CSS files: all 20 have in-file additions, including the narrowly verified VRAMpage MD documentation overlay. It does not rewrite inline styles embedded in historical HTML, generated Pagefind assets, dependencies or third-party material. It does not perform unused-rule removal, cascade consolidation, or visual redesign.

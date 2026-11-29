@@ -1,0 +1,42 @@
+# Shared CSS audit — 29 November 2026
+
+Baseline: `f6ec72ca2ac08d040026e27d3ccc14202219b403` (merged documentation and footer fixes).
+Scope: six shared McRetro/Channel Chirp external stylesheets, not the independent application packages.
+
+## Inventory
+
+A brace-aware inventory of style rules (excluding keyframe steps, including conditional blocks) found:
+
+| File | Style rules | Repeated selector/context groups |
+| --- | ---: | ---: |
+| style.css | 208 | 2 |
+| overrides.css | 517 | 27 |
+| bird-theme.css | 45 | 5 |
+| channel-chirp.css | 250 | 10 |
+| sticky-navigation.css | 6 | 0 |
+| soundborb.css | 85 | 7 |
+| Total | 1111 | 51 |
+
+Repeated selector groups are not evidence of unused code. They can provide distinct declarations, intentional later overrides, responsive behavior or fallback semantics. No deletion is justified merely by an unmatched selector on a sample page.
+
+## Findings and disposition
+
+- **style.css:** post metadata selectors have distinct typography/white-space declarations; Pagefind's root rule sets tokens separately from its dimensions. Leave both groups in place for now. Move only the Pagefind button capitalization from the trailing overrides rule to the existing matching base button rule; no intervening shared declaration sets this property.
+- **overrides.css:** 27 groups; most concern the historical Dial-up explorer and dialog. Widths, spacing, font, border and dialog state rules have intentionally layered revisions. Isolate this subsystem only after a dedicated browser comparison of all dialog states, keyboard operation and mobile sizes. The repeated root selectors define disjoint tokens and are intentionally separate. Mobile category sizing is followed by hiding categories; audit markup and tests before removing dormant declarations. A repeated modem-page max-width declaration merits later review, but leave historical geometry untouched in this batch.
+- **bird-theme.css:** five groups, including tagline color, wordmark, navigation buttons and mobile menu state colors. These reflect subsequent palette changes; leave them until the shared theme/Channel Chirp cascade is audited together.
+- **channel-chirp.css:** ten groups include sidebar, cards, article metadata, navigation and earlier Nest markup. Some are overwritten by later presentation rules. Preserve the shared 40px footer gap and released-only article boundaries. Before removing any old Nest selectors, search templates, generated pages and JS class construction; this has not yet been completed.
+- **sticky-navigation.css:** no repeated selector/context groups identified.
+- **soundborb.css:** seven groups. Consolidate the root grid, adjacent button declarations, portrait grid/width and mobile gap, heading grid and repeated note bottom margin. Preserve the final winning declarations, all state selectors, and the card/toolbar/mobile geometry. The original heading-row justify-content and flex-wrap declarations are retained to avoid gratuitous computed style differences.
+
+## First consolidation batch
+
+Three stylesheets change; no templates, audio, application logic, theme palette, VRAMpage release, or historical content change. This is a deliberately small first batch, not a blanket duplicate-removal exercise.
+
+The paired browser workflow serves the same generated Jekyll pages for both variants, substituting the baseline CSS only. It checks desktop and phone widths, Light/Dark home/blog/search and Bird home/adventures/Soundborb, including populated Soundborb queue and search. It saves before/after viewport screenshots and selected computed styles/geometry. External requests and motion are controlled for repeatability, so the comparison is not a test of all media, animation or browser engines. Existing functional CI remains required.
+
+## Next stages
+
+1. Review the actual comparison results before merging the first batch.
+2. Extend the audit to declaration-level cross-file conflicts, template/JS usage and coverage on representative single articles, archives, menus, dialogs and interactive states. Record evidence rather than label a selector dead from a single snapshot.
+3. Create dedicated Dial-up and Bird theme/Channel Chirp comparison suites before moving their layered rules.
+4. Consolidate by subsystem, preserving source-order interactions and all breakpoints. Do not aim for an arbitrary file-size target.

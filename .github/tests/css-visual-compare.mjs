@@ -1,0 +1,156 @@
+// Compare old/new CSS on identical, real generated Jekyll markup.
+// External requests, motion and random draws are controlled only in the test.
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs/promises';
+import {readFileSync} from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {execFileSync} from 'node:child_process';
+import {chromium} from 'playwright';
+
+const root = path.resolve(process.argv[2] || '_site');
+const base = process.argv[3];
+if (!base) throw Error('Usage: node .github/tests/css-visual-compare.mjs _site BASE_COMMIT');
+const output = path.resolve('css-comparison');
+await fs.mkdir(output,{recursive:true});
+const sheets = [
+  'assets/css/style.css','assets/css/overrides.css','assets/css/bird-theme.css',
+  'assets/css/channel-chirp.css','assets/css/sticky-navigation.css','chirp/soundborb/soundborb.css'
+];
+const imageTemp = await fs.mkdtemp(path.join(os.tmpdir(),'css-compare-jxl-'));
+const decoded = new Map();
+const originals = new Map(sheets.map(p=>['/'+p,execFileSync('git',['show',base+':'+p])]));
+const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
+  '.js':'text/javascript; charset=utf-8','.json':'application/json','.mp3':'audio/mpeg',
+  '.jxl':'image/jxl','.woff2':'font/woff2','.png':'image/png','.svg':'image/svg+xml',
+  '.gif':'image/gif','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.wasm':'application/wasm'};
+const server = http.createServer(async (req,res)=>{
+  try {
+    const url=new URL(req.url,'http://localhost');
+    let file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
+    if(file!==root&&!file.startsWith(root+path.sep))throw Error('Invalid path');
+    if((await fs.stat(file)).isDirectory())file=path.join(file,'index.html');
+    const data=await fs.readFile(file);
+    res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Content-Length':data.length});
+    res.end(data);
+  } catch {res.writeHead(404);res.end('Not found');}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const origin='http://127.0.0.1:'+server.address().port;
+const cases=[
+  {name:'light-home',theme:'light',route:'/'},
+  {name:'dark-home',theme:'dark',route:'/'},
+  {name:'light-blog',theme:'light',route:'/blog/'},
+  {name:'dark-blog',theme:'dark',route:'/blog/'},
+  {name:'light-search',theme:'light',route:'/search/',search:true},
+  {name:'dark-search',theme:'dark',route:'/search/',search:true},
+  {name:'bird-home',theme:'bird',route:'/chirp/'},
+  {name:'bird-adventures',theme:'bird',route:'/chirp/adventures/'},
+  {name:'bird-soundborb',theme:'bird',route:'/chirp/soundborb/',sound:true}
+];
+const widths=[{name:'desktop',width:1100,height:850},{name:'mobile',width:390,height:844}];
+const properties=['display','position','visibility','color','background-color','font-family','font-size','font-weight','line-height','text-transform','width','height','min-width','max-width','margin-top','margin-bottom','padding-top','padding-bottom','padding-left','padding-right','border-top-width','border-left-width','border-top-color','border-left-color','grid-template-columns','column-gap','row-gap','align-items','justify-content','overflow-x','overflow-y','opacity'];
+const targets=['.site-header','.main-nav','.site-content','.content-area','.sidebar','.site-footer','.site-logo','.post-entry','.post-title','.post-meta','.pagefind-ui__button','#soundborb','.sb-panel','.sb-flock','.sb-flock a','.sb-heading-row','.sb-machine .sb-note','.sb-toolbar button','.sb-card','.sb-queue-item'];
+let browser;
+let count=0;
+const differences=[];
+try{
+  browser=await chromium.launch({headless:true});
+  for(const scenario of cases)for(const viewport of widths){
+    const label=scenario.name+'-'+viewport.name;
+    // Fresh paired renders can differ by a few antialiased pixels on Chromium.
+    // Keep every attempt, require exact measured styles on every attempt,
+    // and require at least one exact screenshot pair. Never use pixel tolerance.
+    let matched=false;
+    for(let attempt=1;attempt<=3;attempt++){
+    const captures={};
+    const suffix=attempt===1?'':'-retry'+(attempt-1);
+    for(const variant of ['before','after']){
+      const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},reducedMotion:'reduce',deviceScaleFactor:1,colorScheme:scenario.theme==='dark'?'dark':'light'});
+      const page=await context.newPage();
+      await page.addInitScript(theme=>{
+        localStorage.setItem('mcretro-theme',theme);
+        localStorage.setItem('mcretro-last-standard-theme',theme==='dark'?'dark':'light');
+        let seed=117;
+        Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+      },scenario.theme);
+      await page.route('**/*',async route=>{
+        const url=new URL(route.request().url());
+        if(url.origin!==origin)return route.abort();
+        if(variant==='before'&&originals.has(url.pathname))return route.fulfill({status:200,contentType:'text/css; charset=utf-8',body:originals.get(url.pathname)});
+        // Bundled Chromium does not reliably decode JPEG XL. Decode the real
+        // local asset identically for both variants, without changing the site.
+        if(route.request().resourceType()==='image' && /\.jxl$/i.test(url.pathname)){
+          const file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
+          assert.ok(file.startsWith(root+path.sep),'Invalid image path');
+          if(!decoded.has(file)){
+            const png=path.join(imageTemp,'image-'+decoded.size+'.png');
+            execFileSync('djxl',[file,png],{stdio:'ignore'});
+            decoded.set(file,readFileSync(png));
+          }
+          return route.fulfill({status:200,contentType:'image/png',body:decoded.get(file)});
+        }
+        return route.continue();
+      });
+      await page.goto(origin+scenario.route,{waitUntil:'load'});
+      assert.equal(await page.locator('html').getAttribute('data-theme'),scenario.theme,label+' theme');
+      if(scenario.search){
+        await page.locator('#search input').first().waitFor();
+        await page.locator('#search input').first().fill('Sega');
+        await page.locator('#search .pagefind-ui__button').first().waitFor({timeout:25000});
+      }
+      if(scenario.sound){
+        await page.waitForFunction(()=>!document.querySelector('#sb-queue-thirty').disabled);
+        await page.locator('#sb-queue-thirty').click();
+        await page.locator('#sb-search').fill('beep-boop-001');
+        await page.waitForFunction(()=>document.querySelectorAll('#soundborb .sb-card').length===1);
+      }
+      await page.evaluate(async()=>{
+        await document.fonts.ready;
+        // Wait for images in the actual viewport before freezing animations.
+        await Promise.all([...document.images].filter(img=>{
+          const r=img.getBoundingClientRect();
+          return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
+        }).map(async img=>{img.loading='eager';try{await img.decode();}catch{}}));
+        // Animated GIFs are still live even with reduced-motion CSS. Freeze
+        // them to a neutral placeholder in both variants, preserving geometry.
+        for(const img of document.images){
+          if(!/\.gif(?:$|\?)/i.test(img.getAttribute('src')||''))continue;
+          if(!img.complete)continue;
+          const w=img.naturalWidth,h=img.naturalHeight;
+          if(w&&h){const c=document.createElement('canvas');c.width=w;c.height=h;img.src=c.toDataURL();}
+        }
+      });
+      await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;caret-color:transparent!important}'});
+      await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      // All geometry and selected computed styles are captured in stable DOM order.
+      const styles=await page.evaluate(({targets,properties})=>targets.flatMap(selector=>[...document.querySelectorAll(selector)].filter(e=>e.getClientRects().length).slice(0,40).map((e,i)=>{
+        const style=getComputedStyle(e),r=e.getBoundingClientRect();
+        return {selector,i,rect:[r.x,r.y,r.width,r.height].map(n=>Math.round(n*100)/100),properties:Object.fromEntries(properties.map(p=>[p,style.getPropertyValue(p)]))};
+      })),{targets,properties});
+      const screenshot=await page.screenshot({path:path.join(output,label+suffix+'-'+variant+'.png'),animations:'disabled',fullPage:false});
+      captures[variant]={styles,screenshot};
+      await fs.writeFile(path.join(output,label+suffix+'-'+variant+'.json'),JSON.stringify(styles,null,2));
+      await context.close();
+    }
+    try{assert.deepEqual(captures.after.styles,captures.before.styles,label+' computed styles/geometry');}
+    catch(error){differences.push(label+' computed styles/geometry');console.error(error.message.slice(0,3500));break;}
+    if(captures.before.screenshot.equals(captures.after.screenshot)){
+      matched=true;
+      console.log('PASS '+label+': exact viewport screenshot and measured styles (attempt '+attempt+')');
+      break;
+    }
+    console.warn(label+' screenshot differs on attempt '+attempt+'; paired artifacts retained');
+    }
+    if(!matched&&!differences.includes(label+' computed styles/geometry'))differences.push(label+' screenshot pixels');
+    count++;
+  }
+  assert.deepEqual(differences,[],'CSS visual comparison differences');
+  console.log('PASS: '+count+' real-page desktop/mobile comparisons.');
+}finally{
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+  await fs.rm(imageTemp,{recursive:true,force:true});
+}

@@ -15,12 +15,17 @@ if (!base) throw Error('Usage: node .github/tests/css-visual-compare.mjs _site B
 const output = path.resolve('css-comparison');
 await fs.mkdir(output,{recursive:true});
 const sheets = [
-  'assets/css/style.css','assets/css/overrides.css','assets/css/bird-theme.css',
+  'assets/css/style.css','assets/css/overrides.css','assets/css/dialup.css','assets/css/bird-theme.css',
   'assets/css/channel-chirp.css','assets/css/sticky-navigation.css','chirp/soundborb/soundborb.css'
 ];
 const imageTemp = await fs.mkdtemp(path.join(os.tmpdir(),'css-compare-jxl-'));
 const decoded = new Map();
-const originals = new Map(sheets.map(p=>['/'+p,execFileSync('git',['show',base+':'+p])]));
+const originals = new Map(sheets.map(p=>{
+  // The baseline may predate this extracted sheet; its rules then live in
+  // style.css and overrides.css. Serve an empty sheet at the new link.
+  if(p==='assets/css/dialup.css'&&!execFileSync('git',['ls-tree','--name-only',base,'--',p]).toString().trim())return ['/'+p,Buffer.alloc(0)];
+  return ['/'+p,execFileSync('git',['show',base+':'+p])];
+}));
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
   '.js':'text/javascript; charset=utf-8','.json':'application/json','.mp3':'audio/mpeg',
   '.jxl':'image/jxl','.woff2':'font/woff2','.png':'image/png','.svg':'image/svg+xml',
@@ -47,11 +52,12 @@ const cases=[
   {name:'dark-search',theme:'dark',route:'/search/',search:true},
   {name:'bird-home',theme:'bird',route:'/chirp/'},
   {name:'bird-adventures',theme:'bird',route:'/chirp/adventures/'},
-  {name:'bird-soundborb',theme:'bird',route:'/chirp/soundborb/',sound:true}
+  {name:'bird-soundborb',theme:'bird',route:'/chirp/soundborb/',sound:true},
+  ...['light','dark'].flatMap(theme=>['explorer','wizard','setup','progress','connected','minimised'].map(modem=>({name:theme+'-dialup-'+modem,theme,route:'/homepages/modem/',modem})))
 ];
 const widths=[{name:'desktop',width:1100,height:850},{name:'mobile',width:390,height:844}];
 const properties=['display','position','visibility','color','background-color','font-family','font-size','font-weight','line-height','text-transform','width','height','min-width','max-width','margin-top','margin-bottom','padding-top','padding-bottom','padding-left','padding-right','border-top-width','border-left-width','border-top-color','border-left-color','grid-template-columns','column-gap','row-gap','align-items','justify-content','overflow-x','overflow-y','opacity'];
-const targets=['.site-header','.main-nav','.site-content','.content-area','.sidebar','.site-footer','.site-logo','.post-entry','.post-title','.post-meta','.pagefind-ui__button','#soundborb','.sb-panel','.sb-flock','.sb-flock a','.sb-heading-row','.sb-machine .sb-note','.sb-toolbar button','.sb-card','.sb-queue-item'];
+const targets=['.site-header','.main-nav','.site-content','.content-area','.sidebar','.site-footer','.site-logo','.post-entry','.post-title','.post-meta','.pagefind-ui__button','#soundborb','.sb-panel','.sb-flock','.sb-flock a','.sb-heading-row','.sb-machine .sb-note','.sb-toolbar button','.sb-card','.sb-queue-item','.mcretro-modem-page','.mcretro-modem-explorer','.mcretro-modem-explorer-titlebar','.mcretro-modem-shortcut','.mcretro-modem-dialog','.mcretro-modem-card','.mcretro-modem-titlebar','.mcretro-modem-fields input','.mcretro-modem-controls button','.mcretro-modem-progress-message','.mcretro-modem-connected-layout','.mcretro-modem-connected-buttons button','.mcretro-modem-create-form','.mcretro-modem-taskbar'];
 let browser;
 let count=0;
 const differences=[];
@@ -93,12 +99,37 @@ try{
         }
         return route.continue();
       });
+      if(scenario.modem)await page.clock.setFixedTime(new Date('2026-11-29T10:00:00Z'));
       await page.goto(origin+scenario.route,{waitUntil:'load'});
       assert.equal(await page.locator('html').getAttribute('data-theme'),scenario.theme,label+' theme');
       if(scenario.search){
         await page.locator('#search input').first().waitFor();
         await page.locator('#search input').first().fill('Sega');
         await page.locator('#search .pagefind-ui__button').first().waitFor({timeout:25000});
+      }
+      if(scenario.modem){
+        const dial=page.locator('#mcretro-modem-page');
+        await page.locator('.mcretro-modem-explorer').waitFor();
+        if(scenario.modem==='wizard'){
+          await page.locator('[data-modem-new]').click();
+          await page.locator('#mcretro-modem-new-connection[open]').waitFor();
+        }else if(scenario.modem!=='explorer'){
+          await page.locator('[data-modem-launch][data-modem-target="blog-random"]').click();
+          await dial.locator('[data-modem-setup]').waitFor();
+          if(scenario.modem!=='setup'){
+            await dial.locator('[data-modem-connect]').click();
+            await dial.locator('[data-modem-progress]').waitFor();
+            if(scenario.modem==='connected'||scenario.modem==='minimised'){
+              await dial.locator('[data-modem-skip]').click();
+              await dial.locator('[data-modem-connected]').waitFor();
+              await dial.locator('[data-modem-details]').click();
+              if(scenario.modem==='minimised'){
+                await dial.locator('[data-modem-minimize]').click();
+                await page.locator('#mcretro-modem-taskbar').waitFor();
+              }
+            }
+          }
+        }
       }
       if(scenario.sound){
         await page.waitForFunction(()=>!document.querySelector('#sb-queue-thirty').disabled);

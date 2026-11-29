@@ -79,6 +79,18 @@ try {
     console.log('Preview uses PNG decoding of existing JXL portraits; website files unchanged.');
   }
   assert.ok(await page.locator('#soundborb img').evaluateAll(imgs => imgs.every(img => img.naturalWidth > 0)));
+  assert.equal(await page.locator('footer').count(),1);
+  assert.equal(await page.locator('#soundborb .sb-credit').count(),0);
+  assert.equal(await page.locator('#sb-machine-heading').textContent(),'Play Queue');
+  assert.equal(await page.locator('#sb-library-heading').textContent(),'Sound Library');
+  assert.doesNotMatch(await page.locator('#soundborb').innerText(), /[—–·]/u);
+  for (const selector of ['.sb-flock a','.sb-random-toolbar button','.sb-queue-toolbar button']) {
+    const boxes = await page.locator('#soundborb '+selector).evaluateAll(els => els.map(el => { const r=el.getBoundingClientRect(); return {center:r.x+r.width/2,width:r.width,y:r.y}; }));
+    assert.ok(boxes.length >= 3);
+    assert.ok(boxes.every(b => Math.abs(b.width-boxes[0].width)<1 && Math.abs(b.y-boxes[0].y)<1), selector+' should have equal-width items in a row');
+    const step=boxes[1].center-boxes[0].center;
+    assert.ok(boxes.slice(1).every((b,i) => Math.abs(b.center-boxes[i].center-step)<1), selector+' should have even spacing');
+  }
   await page.screenshot({path:path.join(screenshotDir,'desktop.png'),animations:'disabled',fullPage:true});
   await page.setViewportSize({width:390,height:844});
   await page.screenshot({path:path.join(screenshotDir,'mobile.png'),animations:'disabled',fullPage:true});
@@ -86,6 +98,7 @@ try {
   assert.ok(await page.locator('#soundborb .sb-group').count() > 1);
   await page.locator('#sb-search').fill('beep-boop-001');
   await page.waitForFunction(() => document.querySelectorAll('#soundborb .sb-card').length === 1);
+  assert.doesNotMatch(await page.locator('#soundborb').innerText(), /[—–·]/u);
   await page.evaluate(() => { document.activeElement.blur(); window.scrollTo(0,0); });
   await page.waitForFunction(() => window.scrollY === 0);
   await page.screenshot({path:path.join(screenshotDir,'desktop-search.png'),animations:'disabled',fullPage:true});

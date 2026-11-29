@@ -23,7 +23,7 @@
     const fav = document.createElement('button'); fav.className = 'sb-card-fav'; fav.type = 'button'; fav.dataset.action = 'favourite'; fav.dataset.id = clip.id; fav.title = 'Toggle favourite'; fav.setAttribute('aria-label', 'Favourite ' + clip.title); fav.setAttribute('aria-pressed', String(state.favourites.has(clip.id))); fav.innerHTML = state.favourites.has(clip.id) ? '♥' : '♡';
     top.append(number, fav);
     const title = document.createElement('h4'); title.className = 'sb-card-title'; title.textContent = clip.title;
-    const info = document.createElement('div'); info.className = 'sb-card-sub'; info.textContent = clip.collection + ' · ' + clip.duration.toFixed(1) + 's';
+    const info = document.createElement('div'); info.className = 'sb-card-sub'; info.textContent = clip.collection + ' (' + clip.duration.toFixed(1) + 's)';
     const waveform = document.createElement('div'); waveform.className = 'sb-waveform'; waveform.setAttribute('aria-hidden', 'true');
     const peak = Math.max(0.01, ...(clip.waveform || []));
     (clip.waveform || [0.2,0.6,0.4,0.8,0.3]).forEach((w) => { const bar = document.createElement('span'); bar.style.height = Math.max(7, Math.round(100 * w / peak)) + '%'; waveform.append(bar); });
@@ -81,7 +81,7 @@
         panel.append(grid);
         if (shown < clips.length) {
           const more = document.createElement('button'); more.type = 'button'; more.className = 'sb-group-more'; more.dataset.sourceMore = source;
-          more.textContent = 'Show ' + Math.min(groupPageSize, clips.length - shown) + ' more · ' + shown + ' of ' + clips.length + ' shown';
+          more.textContent = 'Show ' + Math.min(groupPageSize, clips.length - shown) + ' more (' + shown + ' of ' + clips.length + ' shown)';
           panel.append(more);
         }
       }
@@ -102,7 +102,7 @@
       play.innerHTML = icon(active) + '<span>' + (active ? 'Pause' : 'Play') + '</span>';
       play.setAttribute('aria-label', (active ? 'Pause ' : 'Play ') + state.byId.get(card.dataset.clipId).title);
     });
-    $('sb-play-queue').innerHTML = (state.machine && !audio.paused ? '⏸ Pause queue' : '▶ Play queue');
+    $('sb-play-queue').innerHTML = (state.machine && !audio.paused ? '⏸ Pause Queue' : '▶ Play Queue');
     const partyButton = $('sb-party');
     partyButton.setAttribute('aria-pressed', String(state.party));
     partyButton.classList.toggle('is-active', state.party);

@@ -471,8 +471,12 @@ for (const bird of ['pudge','tillie','chip']) {
   assert.ok(pages.soundborb.includes('/assets/images/2018/01/chirp-flock/' + bird + '.jxl'));
   assert.ok(pages.soundborb.includes('/chirp/about/#' + bird));
 }
-assert.match(pages.soundborb, /id="sb-queue-thirty"[^>]*>Fill queue to 30<\/button>/);
-assert.match(pages.soundborb, /id="sb-surprise"[^>]*>Surprise me \(10\)<\/button>/);
+assert.match(pages.soundborb, /id="sb-queue-thirty"[^>]*>Fill Queue to 30<\/button>/);
+assert.match(pages.soundborb, /id="sb-surprise"[^>]*>Surprise Me \(10\)<\/button>/);
+assert.equal([...pages.soundborb.matchAll(/<footer\b/g)].length, 1, 'One actual site footer');
+assert.doesNotMatch(pages.soundborb, /sb-credit|Original Channel Chirp recordings|Soundborb v0\.8/);
+assert.match(pages.soundborb, /<h2 id="sb-machine-heading">Play Queue<\/h2>/);
+assert.match(pages.soundborb, /<h2 id="sb-library-heading">Sound Library<\/h2>/);
 const sb = 'chirp/soundborb/';
 const sbManifest = JSON.parse(read(sb + 'clips.json'));
 const sbIntegrity = JSON.parse(fs.readFileSync(new URL('./soundborb-integrity.json', import.meta.url), 'utf8'));

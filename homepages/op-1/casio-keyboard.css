@@ -1,3 +1,7 @@
+/* CSS-DOC: BleepGarden Casio keyboard
+ * Sixth external layer. Beginner keyboard surface, tabs, key geometry and pressed state. casio-keyboard.js manages interaction; existing studio engine remains present while hidden from the beginner screen. Later beginner-polish overrides dark-mode colours.
+ * See CSS-ARCHITECTURE.md for loading order and maintenance guidance.
+ */
 /* v2.7.1 Music Maker: keep the old engine running, not on the beginner's screen. */
 html.beginner-studio .device-outer,
 html.beginner-studio #keyboardLegend,
@@ -28,6 +32,7 @@ html.beginner-studio .music-maker .maker-heading #makerAdvanced{display:none}
 #casioReturn[hidden]{display:none!important}
 .casio-tabs{display:flex;gap:5px;padding:6px;background:#d9e7ee;border:1px solid #c1d4de;border-radius:13px;margin-bottom:20px}
 .casio-tabs button{flex:1;min-height:53px;border-radius:9px;border:1px solid transparent;background:transparent;color:#436779;font:800 16px/1.3 inherit;cursor:pointer}
+/* CSS-DOC: Keyboard tabs: selected state is separate from the notes themselves. */
 .casio-tabs button[aria-selected=true]{background:white;color:#144e6d;border-color:#9dbccc;box-shadow:0 2px 7px #22495d16}
 .casio-tabs button:focus-visible{outline:3px solid #367eaa;outline-offset:2px}
 .casio-panel{padding:8px 0}
@@ -39,6 +44,7 @@ html.beginner-studio .music-maker .maker-heading #makerAdvanced{display:none}
 .casio-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.3fr);gap:13px;align-items:end;margin:24px 0 20px}
 .casio-controls label{display:grid;gap:8px;color:#395366;font-size:13px;font-weight:750}
 .casio-controls select{width:100%;font-size:15px;background:white}
+/* CSS-DOC: Octave and key geometry: keep black/white keys recognisable and pressed states visible. */
 .casio-octave>span{display:block;font-size:13px;font-weight:800;color:#365365;margin-bottom:8px}
 .casio-octave>div{display:flex;gap:7px;align-items:center;justify-content:space-between}
 .casio-octave button{flex:0 0 auto;padding:8px;font-size:12px}
@@ -61,6 +67,7 @@ html.beginner-studio .music-maker .maker-heading #makerAdvanced{display:none}
 .casio-more p{max-width:640px;line-height:1.55}
 .casio-more button{margin:8px 0}
 html[data-op1-theme=dark] .casio-tabs{background:#293e48;border-color:#496b7b}
+/* CSS-DOC: Keyboard theme: preserve contrast; later beginner-polish intentionally refines dark-mode surfaces. */
 html[data-op1-theme=dark] .casio-tabs button{color:#e0f0f9}
 html[data-op1-theme=dark] .casio-tabs button[aria-selected=true]{color:#173f56;background:#b6d7e6}
 html[data-op1-theme=dark] #casioCurrentSound{background:#365462;color:#eff8fb}
@@ -87,6 +94,7 @@ html[data-op1-theme=dark] .casio-top h2,html[data-op1-theme=dark] .casio-top p,h
 }
 @media(prefers-reduced-motion:reduce){.casio-tabs button{transition:none}}
 
+/* CSS-DOC: Small phones: one octave stays touchable; pitch range is changed by octave controls, not by shrinking keys. */
 /* On phones show one octave at full touch size; the octave controls shift pitch. */
 @media(max-width:460px){
  .casio-key[data-casio-note="12"],.casio-key[data-casio-note="13"],.casio-key[data-casio-note="14"],.casio-key[data-casio-note="15"],.casio-key[data-casio-note="16"],.casio-key[data-casio-note="17"],.casio-key[data-casio-note="18"],.casio-key[data-casio-note="19"],.casio-key[data-casio-note="20"],.casio-key[data-casio-note="21"],.casio-key[data-casio-note="22"],.casio-key[data-casio-note="23"]{display:none!important}

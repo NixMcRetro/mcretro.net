@@ -1,7 +1,12 @@
+/* CSS-DOC: BleepGarden beginner polish
+ * Ninth external layer. Branding, finish flow and dark-mode overrides for Music Maker, keyboard and section cards. Loaded late so it can intentionally supersede earlier component rules; do not move these rules without visual comparison.
+ * See CSS-ARCHITECTURE.md for loading order and maintenance guidance.
+ */
 /* BleepGarden Music Maker 2000 by SuperNick: v2.8 branding and finish theme. */
 .brandmark{color:#276c63;letter-spacing:-1px;background:linear-gradient(145deg,#eef8e9,#d3ecd7);border-color:#538d75;box-shadow:inset 0 1px 2px #fff8}
 html[data-op1-theme=dark] .brandmark{color:#c1ebce;background:linear-gradient(145deg,#345b4c,#223f35);border-color:#6ba784}
 @media(max-width:640px){.brand h1{font-size:clamp(17px,4.4vw,21px)}.brand p{font-size:10px;letter-spacing:.02em}.topline .brand{align-items:flex-start}.brandmark{flex:0 0 44px}}
+/* CSS-DOC: Finish step: concise song completion actions, independent of the Classic Studio editing engine. */
 /* v2.8 Stage 4: one plain-language finish step and true beginner dark mode.
    Uses the same persisted OP-1 theme as Classic Studio. */
 .maker-theme-row{display:flex;justify-content:flex-end;align-items:center;margin:-4px 0 8px}
@@ -22,6 +27,7 @@ html[data-op1-theme=dark] .brandmark{color:#c1ebce;background:linear-gradient(14
 .maker-classic-detail button{margin-top:8px}
 .music-maker #makerStop[hidden]{display:none!important}
 
+/* CSS-DOC: Dark beginner surfaces: later specificity/order keeps all beginner panels readable together. */
 /* All beginner screens share one readable dark palette, not bright white cards on graphite. */
 html[data-op1-theme=dark] .music-maker{
  color-scheme:dark;background:linear-gradient(145deg,#202c36,#17242d);color:#ecf5f9;
@@ -90,6 +96,7 @@ html[data-op1-theme=dark] .music-maker :is(.casio-tabs button[aria-selected=true
 html[data-op1-theme=dark] .music-maker .casio-top p{color:#cddfe9}
 html[data-op1-theme=dark] .music-maker #casioCurrentSound{background:#355a6b;color:#eaf8fe}
 html[data-op1-theme=dark] .music-maker .casio-keybed{background:#141c21}
+/* CSS-DOC: Keyboard exception: piano key colours deliberately stay recognisable in both modes. */
 /* Piano keys deliberately remain recognisable white and black in both modes. */
 html[data-op1-theme=dark] .music-maker .casio-key.white{background:linear-gradient(#fff,#edf4f7 70%,#cad7dd);color:#1d333e}
 html[data-op1-theme=dark] .music-maker .casio-key.black{background:linear-gradient(90deg,#20282d,#404d57 65%,#182126);color:#fff}

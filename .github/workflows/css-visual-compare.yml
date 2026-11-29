@@ -5,13 +5,14 @@ on:
       - 'assets/css/**'
       - 'chirp/soundborb/*.css'
       - '.github/tests/css-visual-compare.mjs'
+      - '.github/tests/css-inventory.mjs'
       - '.github/workflows/css-visual-compare.yml'
   workflow_dispatch:
     inputs:
       baseline:
         description: 'Baseline commit SHA'
         required: true
-        default: 'e43dd9a618a0d7c489dfc3ce5455363c91452649'
+        default: '6d523092cd11d8e81cc651d5e3e29318a66d5b78'
 permissions:
   contents: read
 jobs:
@@ -37,10 +38,12 @@ jobs:
           ./node_modules/.bin/pagefind --site _site --output-subdir pagefind --force-language en
       - name: Install browser
         run: |
-          npm install --no-save --package-lock=false playwright@1.57.0
+          npm install --no-save --package-lock=false playwright@1.57.0 postcss@8.5.6 postcss-selector-parser@7.1.0
           npx playwright install --with-deps chromium
       - name: Install JPEG XL decoder for comparison only
         run: sudo apt-get update && sudo apt-get install -y libjxl-tools
+      - name: Generate advisory CSS inventory and literal usage evidence
+        run: node .github/tests/css-inventory.mjs _site css-comparison
       - name: Compare baseline CSS and candidate CSS
         env:
           BASE: ${{ github.event.pull_request.base.sha || inputs.baseline }}

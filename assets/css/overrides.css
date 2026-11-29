@@ -184,6 +184,7 @@
   .blog-list .post-meta {
     min-width: 0;
     white-space: normal;
+    width: 100%;
   }
 
   .post-full .post-meta .post-categories,
@@ -266,11 +267,6 @@
 
 /* On phones and small tablets, begin the categories on a fresh metadata line. */
 @media screen and (max-width: 750px) {
-  .post-full .post-meta,
-  .blog-list .post-meta {
-    width: 100%;
-  }
-
   .post-full .post-meta .post-categories,
   .blog-list .post-meta .post-categories {
     flex: 0 0 100%;

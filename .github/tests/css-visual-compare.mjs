@@ -53,17 +53,25 @@ const cases=[
   {name:'bird-home',theme:'bird',route:'/chirp/'},
   {name:'bird-adventures',theme:'bird',route:'/chirp/adventures/'},
   {name:'bird-soundborb',theme:'bird',route:'/chirp/soundborb/',sound:true},
+  {name:'bird-article',theme:'bird',route:'/apple-chips/'},
+  {name:'bird-archive',theme:'bird',route:'/chirp/archive/'},
+  {name:'bird-month',theme:'bird',route:'/chirp/archive/2018/02/'},
+  {name:'bird-about',theme:'bird',route:'/chirp/about/'},
+  {name:'bird-diet',theme:'bird',route:'/chirp/diet/'},
+  {name:'bird-search',theme:'bird',route:'/chirp/search/'},
+  {name:'bird-open-menu',theme:'bird',route:'/chirp/',menu:true,mobileOnly:true},
   ...['light','dark'].flatMap(theme=>['explorer','wizard','setup','progress','connected','minimised'].map(modem=>({name:theme+'-dialup-'+modem,theme,route:'/homepages/modem/',modem})))
 ];
 const widths=[{name:'desktop',width:1100,height:850},{name:'mobile',width:390,height:844}];
 const properties=['display','position','visibility','color','background-color','font-family','font-size','font-weight','line-height','text-transform','width','height','min-width','max-width','margin-top','margin-bottom','padding-top','padding-bottom','padding-left','padding-right','border-top-width','border-left-width','border-top-color','border-left-color','grid-template-columns','column-gap','row-gap','align-items','justify-content','overflow-x','overflow-y','opacity'];
-const targets=['.site-header','.main-nav','.site-content','.content-area','.sidebar','.site-footer','.site-logo','.post-entry','.post-title','.post-meta','.pagefind-ui__button','#soundborb','.sb-panel','.sb-flock','.sb-flock a','.sb-heading-row','.sb-machine .sb-note','.sb-toolbar button','.sb-card','.sb-queue-item','.mcretro-modem-page','.mcretro-modem-explorer','.mcretro-modem-explorer-titlebar','.mcretro-modem-shortcut','.mcretro-modem-dialog','.mcretro-modem-card','.mcretro-modem-titlebar','.mcretro-modem-fields input','.mcretro-modem-controls button','.mcretro-modem-progress-message','.mcretro-modem-connected-layout','.mcretro-modem-connected-buttons button','.mcretro-modem-create-form','.mcretro-modem-taskbar'];
+const targets=['.site-header','.main-nav','.site-content','.content-area','.sidebar','.site-footer','.site-logo','.post-entry','.post-title','.post-meta','.pagefind-ui__button','#soundborb','.sb-panel','.sb-flock','.sb-flock a','.sb-heading-row','.sb-machine .sb-note','.sb-toolbar button','.sb-card','.sb-queue-item','.mcretro-modem-page','.mcretro-modem-explorer','.mcretro-modem-explorer-titlebar','.mcretro-modem-shortcut','.mcretro-modem-dialog','.mcretro-modem-card','.mcretro-modem-titlebar','.mcretro-modem-fields input','.mcretro-modem-controls button','.mcretro-modem-progress-message','.mcretro-modem-connected-layout','.mcretro-modem-connected-buttons button','.mcretro-modem-create-form','.mcretro-modem-taskbar','.theme-toggle','.nav-toggle','.main-nav a','.site-logo--bird','.bird-tagline','.nest-year-title','.nest-post-card','.nest-widget','.sidebar-mode-bird .widget','.post-full','.post-date','.chirp-profile','.chirp-flock-jump','.chirp-search-form','.archive-index-month'];
 let browser;
 let count=0;
 const differences=[];
 try{
   browser=await chromium.launch({headless:true});
   for(const scenario of cases)for(const viewport of widths){
+    if(scenario.mobileOnly&&viewport.name!=='mobile')continue;
     const label=scenario.name+'-'+viewport.name;
     // Fresh paired renders can differ by a few antialiased pixels on Chromium.
     // Keep every attempt, require exact measured styles on every attempt,
@@ -102,6 +110,11 @@ try{
       if(scenario.modem)await page.clock.install({time:new Date('2026-11-29T10:00:00Z')});
       await page.goto(origin+scenario.route,{waitUntil:'load'});
       assert.equal(await page.locator('html').getAttribute('data-theme'),scenario.theme,label+' theme');
+      if(scenario.menu){
+        const toggle=page.locator('.nav-toggle');
+        await toggle.click();
+        assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+      }
       if(scenario.search){
         await page.locator('#search input').first().waitFor();
         await page.locator('#search input').first().fill('Sega');

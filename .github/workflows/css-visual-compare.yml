@@ -1,0 +1,53 @@
+name: CSS visual comparison
+on:
+  pull_request:
+    paths:
+      - 'assets/css/**'
+      - 'chirp/soundborb/*.css'
+      - '.github/tests/css-visual-compare.mjs'
+      - '.github/workflows/css-visual-compare.yml'
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: 'Baseline commit SHA'
+        required: true
+        default: 'f6ec72ca2ac08d040026e27d3ccc14202219b403'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build real pages and search index
+        run: |
+          python3 .github/tests/restore-fishtank-gallery.py
+          bundle exec jekyll build --destination _site
+          npm ci --no-audit --no-fund
+          ./node_modules/.bin/pagefind --site _site --output-subdir pagefind --force-language en
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Compare baseline CSS and candidate CSS
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || inputs.baseline }}
+        run: node .github/tests/css-visual-compare.mjs _site "$BASE"
+      - name: Upload paired screenshots and computed style measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: css-comparison
+          path: css-comparison/
+          if-no-files-found: warn
+          retention-days: 14

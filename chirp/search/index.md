@@ -46,7 +46,7 @@ pagefind: false
     </article>
     {% endfor %}
   </div>
-  <button type="button" class="chirp-search-more" id="nest-search-more" hidden>Show more results</button>
+  <button type="button" class="chirp-search-more" id="nest-search-more" hidden>Show More Results</button>
   <p class="nest-no-results chirp-search-empty" id="nest-no-results" hidden>No chirps matched that search. Try a different word!</p>
 </section>
 <script src="/assets/js/channel-chirp-filter.js" defer></script>

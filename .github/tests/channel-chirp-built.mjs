@@ -2,6 +2,8 @@
 // All Bird pages must be independent from the unpublished historic archive.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
 const site = process.argv[2] || '_site';
@@ -456,8 +458,43 @@ assert.ok(birdLayout.includes('.chirp-search-result[hidden],'),
 assert.ok(pages.search.includes('channel-chirp.css?v=20261123-chirp-footer-gap40'),
   'search loads the newest Bird search stylesheet');
 
-assert.match(pages.soundborb, /Migration in progress/);
-assert.doesNotMatch(pages.soundborb, /data-manifest|data-audio-root/);
+
+assert.doesNotMatch(pages.soundborb, /Migration in progress/);
+assert.match(pages.soundborb, /data-manifest="\/chirp\/soundborb\/clips\.json"/);
+assert.match(pages.soundborb, /data-audio-root="\/chirp\/soundborb\/"/);
+assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js"/);
+assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css"/);
+for (const id of ['random','surprise','party','stop','volume','now-title','progress','queue','queue-count','queue-thirty','play-queue','shuffle','clear','search','clips','empty','count','fav-count','status']) {
+  assert.ok(pages.soundborb.includes('id="sb-' + id + '"'), 'Missing Soundborb control: ' + id);
+}
+for (const bird of ['pudge','tillie','chip']) {
+  assert.ok(pages.soundborb.includes('/assets/images/2018/01/chirp-flock/' + bird + '.jxl'));
+  assert.ok(pages.soundborb.includes('/chirp/about/#' + bird));
+}
+assert.match(pages.soundborb, /id="sb-queue-thirty"[^>]*>Fill Queue to 30<\/button>/);
+assert.match(pages.soundborb, /id="sb-surprise"[^>]*>Surprise Me \(10\)<\/button>/);
+assert.equal([...pages.soundborb.matchAll(/<footer\b/g)].length, 1, 'One actual site footer');
+assert.doesNotMatch(pages.soundborb, /sb-credit|Original Channel Chirp recordings|Soundborb v0\.8/);
+assert.match(pages.soundborb, /<h2 id="sb-machine-heading">Play Queue<\/h2>/);
+assert.match(pages.soundborb, /<h2 id="sb-library-heading">Sound Library<\/h2>/);
+const sb = 'chirp/soundborb/';
+const sbManifest = JSON.parse(read(sb + 'clips.json'));
+const sbIntegrity = JSON.parse(fs.readFileSync(new URL('./soundborb-integrity.json', import.meta.url), 'utf8'));
+assert.equal(sbManifest.clips.length, 509);
+assert.equal(new Set(sbManifest.clips.map(c => c.id)).size, 509);
+assert.equal(new Set(sbManifest.clips.map(c => c.src)).size, 509);
+assert.equal(sbIntegrity.files.length, 510);
+assert.deepEqual(sbIntegrity.files.map(f => f.path).sort(), ['clips.json', ...sbManifest.clips.map(c => c.src)].sort());
+for (const file of sbIntegrity.files) {
+  const bytes = fs.readFileSync(path.join(site, sb, file.path));
+  assert.equal(bytes.length, file.size, file.path + ' byte count');
+  const hash = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  assert.equal(hash, file.sha, file.path + ' original Git blob hash');
+}
+assert.deepEqual(fs.readdirSync(path.join(site, sb, 'audio')).sort(), sbManifest.clips.map(c => path.basename(c.src)).sort());
+assert.doesNotMatch(read(sb + 'soundborb.js'), /https?:\/\/|font-awesome|class="fa[rs] /);
+execFileSync(process.execPath, ['--check', path.join(site, sb, 'soundborb.js')], {stdio:'inherit'});
+
 assert.match(pages.diet, /Our Diet/);
 
 // Adventures now uses McRetro's five-entry blog roll, not archive cards.
@@ -526,7 +563,7 @@ assert.match(sidebar, /href="\/chirp\/archive\/2019\/\d{2}\/"/);
 assert.doesNotMatch(sidebar, /href="\/archive\/\d{4}\//);
 assert.ok(sidebar.includes('class="archive-all-link sidebar-action-link" href="/chirp/archive/"'));
 assert.doesNotMatch(sidebar, /href="\/chirp\/timeline\//, 'Bird sidebar must not link to the retired Timeline');
-assert.match(sidebar, /Browse all archives/);
+assert.match(sidebar, /Browse All Archives/);
 assert.match(sidebar, /data-chirp-random-posts/);
 assert.match(sidebar, /data-chirp-random-shuffle/);
 const randomList = sidebar.match(/<ul class="recent-posts-list" data-chirp-random-posts[^>]*>[\s\S]*?<\/ul>/)?.[0];
@@ -540,10 +577,10 @@ assert.deepEqual(fallbackDates, fallbackDates.slice().sort().reverse(),
 assert.equal((sidebar.match(/<li>/g)||[]).length, 4, 'exactly four released Bird fallback posts');
 assert.match(sidebar, /class="recent-posts-more sidebar-action-link" href="\/chirp\/adventures\/"/);
 assert.match(sidebar, /<span class="sidebar-action-link__icon" aria-hidden="true">📚<\/span>/);
-assert.match(sidebar, /<span class="sidebar-action-link__label">More posts<\/span>/);
+assert.match(sidebar, /<span class="sidebar-action-link__label">More Posts<\/span>/);
 assert.match(sidebar, /class="recent-posts-dial sidebar-action-link" type="button" data-chirp-random-shuffle disabled/);
 assert.match(sidebar, /<span class="sidebar-action-link__icon" aria-hidden="true">🎲<\/span>/);
-assert.match(sidebar, /<span class="sidebar-action-link__label">Random!<\/span>/);
+assert.match(sidebar, /<span class="sidebar-action-link__label">Randomise<\/span>/);
 assert.doesNotMatch(sidebar, /🎲 Random Posts|☎️|Dial-up|Shuffle again|Browse Adventures/);
 assert.doesNotMatch(sidebar, /Cool Links|nest-cool-links|Our Soundboard|Our Diet|data-chirp-random-link/,
   'the sidebar contains no former Cool Links destinations');

@@ -15,7 +15,7 @@ if (!base) throw Error('Usage: node .github/tests/css-visual-compare.mjs _site B
 const output = path.resolve('css-comparison');
 await fs.mkdir(output,{recursive:true});
 const sheets = [
-  'assets/css/style.css','assets/css/overrides.css','assets/css/dialup.css','assets/css/bird-theme.css',
+  'assets/css/style.css','assets/css/overrides.css','assets/css/page-components.css','assets/css/dialup.css','assets/css/bird-theme.css',
   'assets/css/channel-chirp.css','assets/css/sticky-navigation.css','chirp/soundborb/soundborb.css'
 ];
 const imageTemp = await fs.mkdtemp(path.join(os.tmpdir(),'css-compare-jxl-'));
@@ -23,7 +23,7 @@ const decoded = new Map();
 const originals = new Map(sheets.map(p=>{
   // The baseline may predate this extracted sheet; its rules then live in
   // style.css and overrides.css. Serve an empty sheet at the new link.
-  if(p==='assets/css/dialup.css'&&!execFileSync('git',['ls-tree','--name-only',base,'--',p]).toString().trim())return ['/'+p,Buffer.alloc(0)];
+  if(['assets/css/dialup.css','assets/css/page-components.css'].includes(p)&&!execFileSync('git',['ls-tree','--name-only',base,'--',p]).toString().trim())return ['/'+p,Buffer.alloc(0)];
   return ['/'+p,execFileSync('git',['show',base+':'+p])];
 }));
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
@@ -60,11 +60,18 @@ const cases=[
   {name:'bird-diet',theme:'bird',route:'/chirp/diet/'},
   {name:'bird-search',theme:'bird',route:'/chirp/search/'},
   {name:'bird-open-menu',theme:'bird',route:'/chirp/',menu:true,mobileOnly:true},
+  ...['light','dark'].flatMap(theme=>[
+    {name:theme+'-about-open',theme,route:'/about/',panel:'My Internet History'},
+    {name:theme+'-channels-open',theme,route:'/channels/',panel:'Nix McRetro'},
+    {name:theme+'-goodies-open',theme,route:'/goodies/',panel:'File Server'},
+    {name:theme+'-recipe',theme,route:'/recipes/mars-bar-slice/'},
+    {name:theme+'-released-article',theme,route:'/apple-chips/'}
+  ]),
   ...['light','dark'].flatMap(theme=>['explorer','wizard','setup','progress','connected','minimised'].map(modem=>({name:theme+'-dialup-'+modem,theme,route:'/homepages/modem/',modem})))
 ];
 const widths=[{name:'desktop',width:1100,height:850},{name:'mobile',width:390,height:844}];
 const properties=['display','position','visibility','color','background-color','font-family','font-size','font-weight','line-height','text-transform','width','height','min-width','max-width','margin-top','margin-bottom','padding-top','padding-bottom','padding-left','padding-right','border-top-width','border-left-width','border-top-color','border-left-color','grid-template-columns','column-gap','row-gap','align-items','justify-content','overflow-x','overflow-y','opacity'];
-const targets=['.site-header','.main-nav','.site-content','.content-area','.sidebar','.site-footer','.site-logo','.post-entry','.post-title','.post-meta','.pagefind-ui__button','#soundborb','.sb-panel','.sb-flock','.sb-flock a','.sb-heading-row','.sb-machine .sb-note','.sb-toolbar button','.sb-card','.sb-queue-item','.mcretro-modem-page','.mcretro-modem-explorer','.mcretro-modem-explorer-titlebar','.mcretro-modem-shortcut','.mcretro-modem-dialog','.mcretro-modem-card','.mcretro-modem-titlebar','.mcretro-modem-fields input','.mcretro-modem-controls button','.mcretro-modem-progress-message','.mcretro-modem-connected-layout','.mcretro-modem-connected-buttons button','.mcretro-modem-create-form','.mcretro-modem-taskbar','.theme-toggle','.nav-toggle','.main-nav a','.site-logo--bird','.bird-tagline','.nest-year-title','.nest-post-card','.nest-widget','.sidebar-mode-bird .widget','.post-full','.post-date','.chirp-profile','.chirp-flock-jump','.chirp-search-form','.archive-index-month'];
+const targets=['.site-header','.main-nav','.site-content','.content-area','.sidebar','.site-footer','.site-logo','.post-entry','.post-title','.post-meta','.pagefind-ui__button','#soundborb','.sb-panel','.sb-flock','.sb-flock a','.sb-heading-row','.sb-machine .sb-note','.sb-toolbar button','.sb-card','.sb-queue-item','.mcretro-modem-page','.mcretro-modem-explorer','.mcretro-modem-explorer-titlebar','.mcretro-modem-shortcut','.mcretro-modem-dialog','.mcretro-modem-card','.mcretro-modem-titlebar','.mcretro-modem-fields input','.mcretro-modem-controls button','.mcretro-modem-progress-message','.mcretro-modem-connected-layout','.mcretro-modem-connected-buttons button','.mcretro-modem-create-form','.mcretro-modem-taskbar','.theme-toggle','.nav-toggle','.main-nav a','.site-logo--bird','.bird-tagline','.nest-year-title','.nest-post-card','.nest-widget','.sidebar-mode-bird .widget','.post-full','.post-date','.chirp-profile','.chirp-flock-jump','.chirp-search-form','.archive-index-month','.about-running-cat','.channels-tv-art','.goodies-floppy-art','.goodies-floppy-frame','.channels-art','.about-panel[open]','.goodies-archive-button','.goodies-archive-actions','body[data-recipe-page="true"] .content-area > h2','body[data-recipe-page="true"] .media-caption','.chirp-view-invitation','.chirp-view-invitation a'];
 let browser;
 let count=0;
 const differences=[];
@@ -110,6 +117,11 @@ try{
       if(scenario.modem)await page.clock.install({time:new Date('2026-11-29T10:00:00Z')});
       await page.goto(origin+scenario.route,{waitUntil:'load'});
       assert.equal(await page.locator('html').getAttribute('data-theme'),scenario.theme,label+' theme');
+      if(scenario.panel){
+        const summary=page.locator('details.about-panel > summary').filter({hasText:scenario.panel});
+        await summary.click();
+        assert.equal(await summary.locator('..').getAttribute('open'),'');
+      }
       if(scenario.menu){
         const toggle=page.locator('.nav-toggle');
         await toggle.click();

@@ -728,17 +728,6 @@ pre code {
   white-space: nowrap;
 }
 
-/* Archive dropdown */
-#archive-dropdown {
-  width: 100%;
-  padding: 8px;
-  font-family: Montserrat, "Helvetica Neue", sans-serif;
-  font-size: 0.9rem;
-  border: 1px solid var(--border);
-  background: var(--input-bg);
-  color: var(--text);
-  cursor: pointer;
-}
 
 /* CSS-DOC: Standard footer: preserve historical badge sizes and link accessibility; Channel Chirp has its own copyright presentation. */
 /* ===========================

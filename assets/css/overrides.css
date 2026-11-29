@@ -152,24 +152,10 @@
 
 /* Restore a visible keyboard focus indicator using the active theme. */
 .inline-search-form:focus-within,
-#archive-dropdown:focus-visible,
 .nav-toggle:focus-visible,
 .main-nav a:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
-}
-
-/* Prominent link from Goodies to the complete Homepages Directory. */
-.goodies-directory-link {
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--focus);
-  background: var(--panel);
-  padding: 0.85rem 1rem;
-  margin: 1.15rem 0;
-}
-.goodies-directory-link a {
-  text-decoration: underline;
-  text-underline-offset: 0.12em;
 }
 
 /* CSS-DOC: Responsive blog and pagination: changes here refine the base card and navigation layout, not independent archive routes. */
@@ -1026,7 +1012,7 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
 .post-full .post-content table,
 .post-full .post-content table th,
 .post-full .post-content table td { color: var(--text); }
-.about-panel, .goodies-directory-link { color: var(--text); }
+.about-panel { color: var(--text); }
 #search .pagefind-ui__result:hover { background: var(--panel); border-color: var(--border-soft); }
 #search .pagefind-ui__result-title,
 #search .pagefind-ui__result-excerpt,

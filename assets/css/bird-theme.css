@@ -1,4 +1,4 @@
-/* CSS-DOC: Parrot mode palette and visibility | loaded after overrides.css
+/* CSS-DOC: Parrot mode palette and visibility | loaded after dialup.css
  * Defines the third theme selected by theme.js as data-theme=bird. Also switches visible navigation/sidebar context, tagline and control styling. channel-chirp.css loads later and refines the Bird page presentation. Light/Dark defaults stay in style.css.
  * See CSS-ARCHITECTURE.md for the site-wide map and maintenance workflow.
  */
@@ -136,6 +136,7 @@
 }
 
 :root[data-theme="bird"] .site-logo--bird {
+  color: #FFFFFF;
   font-family: Montserrat, "Helvetica Neue", sans-serif;
   font-weight: 700;
   letter-spacing: .015em;
@@ -146,31 +147,7 @@
   border-bottom-color: var(--border-soft);
 }
 
-/* CSS-DOC: Control overrides: not-dark selectors in the shared layer include Bird, so this layer restores its palette. */
-/* The shared not-dark control rules also include Bird, so override them
- * with Bird colours rather than modifying the protected Light/Dark styles. */
-:root[data-theme="bird"] .theme-toggle,
-:root[data-theme="bird"] .nav-toggle {
-  color: var(--link);
-  background: var(--panel-subtle);
-  border-color: var(--border-soft);
-}
-:root[data-theme="bird"] .theme-toggle:hover,
-:root[data-theme="bird"] .nav-toggle:hover {
-  color: var(--link-hover);
-  background: var(--interactive-hover);
-  border-color: var(--border);
-}
 :root[data-theme="bird"] .nav-list li.nav-item--mcretro-only { display: none !important; }
-@media (max-width: 750px) {
-  :root[data-theme="bird"] .main-nav .nav-list li a:hover,
-  :root[data-theme="bird"] .main-nav .nav-list li a:focus-visible,
-  :root[data-theme="bird"] .main-nav .nav-list li a.active,
-  :root[data-theme="bird"] .main-nav .nav-list li a[aria-current="page"] {
-    background: var(--panel-subtle);
-    color: var(--link);
-  }
-}
 
 /* Bird article share buttons must not inherit Light-mode blue borders. */
 :root[data-theme="bird"] .post-full .post-share__action {
@@ -198,8 +175,8 @@
 :root[data-theme="bird"] .main-nav a { color: #FFFFFF; }
 :root[data-theme="bird"] .main-nav a:hover,
 :root[data-theme="bird"] .main-nav a:focus-visible { color: #FFFFFF; }
-:root[data-theme="bird"] .site-logo--bird { color: #FFFFFF; }
-:root[data-theme="bird"] .textcycle .bird-tagline { color: #F5F5F5; }
+/* CSS-DOC: Control overrides: the shared not-dark selectors also match Bird;
+ * keep the final Bird control and hover palette here, including on phones. */
 :root[data-theme="bird"] .theme-toggle,
 :root[data-theme="bird"] .nav-toggle {
   background: #FFFFFF;

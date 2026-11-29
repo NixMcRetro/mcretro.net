@@ -13,21 +13,7 @@
 :root[data-theme="bird"] { --text: #000000; }
 :root[data-theme="bird"] .site-header { background: #424242; }
 :root[data-theme="bird"] .site-logo { color: #FFFFFF; }
-:root[data-theme="bird"] .main-nav { border-color: var(--border); }
-:root[data-theme="bird"] .main-nav a.active,
-:root[data-theme="bird"] .main-nav a[aria-current="page"] {
-  color: var(--link);
-  font-weight: 700;
-}
-:root[data-theme="bird"] .sidebar { border-top-color: var(--border); }
 :root[data-theme="bird"] .widgettitle { color: var(--link); }
-:root[data-theme="bird"] .post-full {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  box-shadow: none;
-}
 :root[data-theme="bird"] .post-full .post-title { color: var(--link); }
 :root[data-theme="bird"] .post-navigation { border-color: var(--border-soft); }
 
@@ -250,6 +236,7 @@
 :root[data-theme="bird"] .main-nav a.active,
 :root[data-theme="bird"] .main-nav a[aria-current="page"] {
   color: #17660D;
+  font-weight: 700;
   text-decoration: none;
 }
 :root[data-theme="bird"] .post-full {
@@ -283,14 +270,13 @@
   margin-bottom: 1.5rem;
 }
 :root[data-theme="bird"] .nest-year-title {
-  color: #000000;
+  color: #122C0B;
   background: #29A518;
   border: 0;
   border-radius: 2px;
   padding: .65rem .85rem;
-  margin: 1.1rem 0 .7rem;
+  margin: 1.2rem 0 .7rem;
 }
-:root[data-theme="bird"] .nest-year-title small { color: #000000; }
 :root[data-theme="bird"] .nest-post-card {
   background: #FFFFFF;
   border: 0;
@@ -311,7 +297,6 @@
   margin-bottom: 1.1rem;
   box-shadow: 0 1px 3px rgba(0,0,0,.18);
 }
-:root[data-theme="bird"] .sidebar { border-top: 0; padding-top: 0; }
 :root[data-theme="bird"] .sidebar-mode-bird .nest-widget .widgettitle {
   color: #000000;
   padding-bottom: .6rem;
@@ -529,11 +514,6 @@
   margin-bottom: .1rem;
   text-align: left;
 }
-:root[data-theme="bird"] .nest-year-title {
-  background: #29A518;
-  color: #122C0B;
-  margin-top: 1.2rem;
-}
 :root[data-theme="bird"] .nest-year-title small { color: #122C0B; }
 
 /* Tighter article top padding and an unforced title weight for the original
@@ -548,10 +528,6 @@
   text-align: center;
   color: #000000;
 }
-:root[data-theme="bird"][data-chirp-article="true"] .post-full .post-meta {
-  text-align: center;
-  margin: 0 0 1.5rem;
-}
 :root[data-theme="bird"][data-chirp-article="true"] .post-full .post-meta .post-author,
 :root[data-theme="bird"][data-chirp-article="true"] .post-full .post-meta .meta-sep,
 :root[data-theme="bird"][data-chirp-article="true"] .post-full .post-meta .post-categories {
@@ -562,14 +538,6 @@
   display: block;
   font-size: 1rem;
   letter-spacing: .04em;
-}
-:root[data-theme="bird"][data-chirp-article="true"] .post-full .post-meta::after {
-  content: "";
-  display: block;
-  width: 125px;
-  height: 4px;
-  background: #29A518;
-  margin: .4rem auto 0;
 }
 
 /* The Bird sidebar uses the same search, calendar and Random Posts sections as McRetro. */
@@ -645,6 +613,8 @@
 /* Existing post metadata is a flex row. Force Bird's single date above
  * the accent bar, rather than rendering the bar alongside the date. */
 :root[data-theme="bird"][data-chirp-article="true"] .post-full .post-meta {
+  text-align: center;
+  margin: 0 0 1.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -652,6 +622,12 @@
   gap: 0;
 }
 :root[data-theme="bird"][data-chirp-article="true"] .post-full .post-meta::after {
+  content: "";
+  display: block;
+  width: 125px;
+  height: 4px;
+  background: #29A518;
+  margin: .4rem auto 0;
   flex: 0 0 4px;
 }
 :root[data-theme="bird"] .nest-year-group,

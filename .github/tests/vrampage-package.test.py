@@ -61,6 +61,35 @@ class PackageBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'checksums differ from reviewed pin'):
             PACKAGE.verify(self.site, self.pin)
 
+    def test_stylesheet_documentation_recovers_release(self):
+        pin = json.loads(self.pin.read_text())
+        approved = pin.get('stylesheet_documentation')
+        if approved is None:
+            self.skipTest('No hosted documentation variant')
+        css = (self.site / 'style.css').read_bytes()
+        self.assertEqual(PACKAGE.digest(PACKAGE.strip_stylesheet_documentation(css)),
+                         approved['release_sha256'])
+
+    def test_stylesheet_changes_are_not_documentation(self):
+        pin = json.loads(self.pin.read_text())
+        approved = pin.get('stylesheet_documentation')
+        if approved is None:
+            self.skipTest('No hosted documentation variant')
+        css = self.site / 'style.css'
+        css.write_bytes(css.read_bytes() + b'\nbody { display: none; }\n')
+        # Even an attacker who changes the hosted hash and public checksum
+        # cannot satisfy the original reviewed stylesheet hash.
+        sums = self.site / 'SHA256SUMS.txt'
+        new_hash = PACKAGE.digest(css.read_bytes())
+        sums.write_bytes(sums.read_bytes().replace(
+            approved['hosted_sha256'].encode(), new_hash.encode(), 1))
+        approved['hosted_sha256'] = new_hash
+        approved['hosted_checksums_sha256'] = PACKAGE.digest(sums.read_bytes())
+        changed_pin = self.root / 'changed-pin.json'
+        changed_pin.write_text(json.dumps(pin))
+        with self.assertRaisesRegex(ValueError, 'beyond documentation comments'):
+            PACKAGE.verify(self.site, changed_pin)
+
     def test_symlink_is_rejected(self):
         target = self.site / 'style.css'
         saved = self.root / 'style.css'

@@ -1,3 +1,7 @@
+/* CSS-DOC: GOATPAD 1337 standalone instrument
+ * The fixed historical eight-column/eight-step sound mapping belongs to the instrument, while CSS controls its housing, pad states, counter lights and responsive viewport. main.js supplies playback/sequence state. Keep decorative wires and sprites separate from hit targets.
+ * See CSS-ARCHITECTURE.md for loading order and maintenance guidance.
+ */
 /*
  * GOATPAD 1337 - game-HUD presentation based on the original in-game panel.
  * The eight-by-eight grid, Opus playback, and historical button mapping stay intact.
@@ -52,6 +56,7 @@ body {
     isolation: isolate;
 }
 
+/* CSS-DOC: Housing detail: cable and lead decorations are anchored to the instrument. */
 /* One black cable leaves the upper-right instrument panel. */
 .goatpad-cable {
     position: absolute;
@@ -109,6 +114,7 @@ body {
     pointer-events: none;
 }
 
+/* CSS-DOC: Startup: curtain covers the instrument until audio activation; it must not obscure unrelated browser content. */
 /* A startup curtain over the instrument itself, not the whole browser. */
 .sequence-frame {
     position: relative;
@@ -189,6 +195,7 @@ body {
     min-width: 100%;
 }
 
+/* CSS-DOC: Counter alignment: lights and pads use the same column geometry so active steps remain recognisable. */
 /* The eight counter lights share the exact column widths/gaps with the pads. */
 .metronome,
 .buttonArea {
@@ -281,6 +288,7 @@ body {
     text-shadow: 0 1px rgba(255, 255, 255, .14);
 }
 
+/* CSS-DOC: Historical lane graphics: wires and chevrons visually connect the pads without changing sound mapping. */
 /* Fine vertical wires connect the eight pads in each original sound lane. */
 .buttonArea .column button::before {
     content: "";
@@ -372,6 +380,7 @@ body {
     cursor: progress;
 }
 
+/* CSS-DOC: Branding: lower housing and wordmark preserve the original visual identity. */
 /* The original metallic logo is part of the instrument's lower housing. */
 .brand-bar {
     display: flex;
@@ -471,6 +480,7 @@ body {
     cursor: progress;
 }
 
+/* CSS-DOC: Touch layout: responsive rules keep pads reachable and avoid relying on browser zoom. */
 /* Keep every sound accessible at touch-friendly size without mobile zoom. */
 @media (max-width: 720px), (max-height: 520px) and (pointer: coarse) {
     :root {
@@ -560,6 +570,7 @@ body {
     }
 }
 
+/* CSS-DOC: Optional Auto Goat: separate control area and animations, with reduced-motion alternatives. */
 /* Opt-in Auto Goat controls sit beneath the historical HUD wordmark. */
 .goat-controls {
     position: relative;
@@ -640,6 +651,7 @@ body {
     55% { transform: translateY(5px) scale(1.22, .64); }
     100% { transform: translateY(0) scale(1); }
 }
+/* CSS-DOC: Pad impact: visual feedback corresponds to actual sample selection; keep the animation separate from sound logic. */
 /* A visible, physical pad impact accompanies the actual sample selection. */
 .buttonArea .column button.goat-hit {
     filter: brightness(1.42);

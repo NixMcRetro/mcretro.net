@@ -1,3 +1,7 @@
+/* CSS-DOC: OP-1 Studio Comfort
+ * Second external OP-1 layer. Tabs, graphite theme, dialog controls and desktop keyboard dock. comfort.js controls active tabs and theme state; the physical instrument remains light by design.
+ * See CSS-ARCHITECTURE.md for loading order and maintenance guidance.
+ */
 /* OP-1 Browser Lab v2.0.1 Studio Comfort. The physical instrument stays light. */
 .comfort-octave{position:absolute;left:584px;top:213px;z-index:7;width:250px;height:35px;display:flex;align-items:center;justify-content:center;gap:7px;background:#dbe5e9;border:1px solid #aabdc7;border-radius:8px;padding:3px 7px;box-shadow:0 2px 5px #7e91974d}
 .comfort-octave button{width:32px;height:27px;font-size:20px;line-height:1;border:1px solid #8da5af;background:#f9fcfe;border-radius:5px;color:#314b5b;font-weight:800}
@@ -9,6 +13,7 @@
 .comfort-tabs button[aria-selected=true]{color:white;background:#2e667d;border-color:#21566b}
 .comfort-tabs-status{max-width:1180px;margin:7px auto;font-size:12px;color:#607681;line-height:1.5}
 .comfort-tabs-enabled .below{display:flex!important;flex-direction:column!important;gap:12px!important;max-width:1180px;align-items:stretch}
+/* CSS-DOC: Tab state: use existing editor containers rather than copying or moving their data. */
 .comfort-tabs-enabled .below-main,.comfort-tabs-enabled .below-side{display:contents!important}
 .comfort-tabs-enabled .below .panel[data-comfort-tab],.comfort-tabs-enabled .below .song-studio[data-comfort-tab]{display:none!important}
 .comfort-tabs-enabled .below .panel[data-comfort-tab].comfort-visible,.comfort-tabs-enabled .below .song-studio[data-comfort-tab].comfort-visible{display:block!important;width:100%;max-width:100%;box-sizing:border-box}
@@ -20,6 +25,7 @@ html[data-op1-theme=dark]{color-scheme:dark;--page:#171e23;--ui:#222c33}
 html[data-op1-theme=dark] body{color:#e8f0f4;background:#171e23}
 html[data-op1-theme=dark] .brand h1,html[data-op1-theme=dark] .brand p{color:#e3ecf1}
 html[data-op1-theme=dark] .panel,html[data-op1-theme=dark] .display-zoom-card,html[data-op1-theme=dark] .modal{background:#26313a;border-color:#465760;box-shadow:none;color:#e8f0f4}
+/* CSS-DOC: Dark chrome: theme-specific styles leave the physical instrument appearance intact. */
 html[data-op1-theme=dark] .panel h2,html[data-op1-theme=dark] .panel h3,html[data-op1-theme=dark] .panel strong,html[data-op1-theme=dark] .modal h2{color:#eff5f8}
 html[data-op1-theme=dark] .panel p,html[data-op1-theme=dark] .panel label,html[data-op1-theme=dark] .panel output,html[data-op1-theme=dark] .panel .v04-note,html[data-op1-theme=dark] .modal p,html[data-op1-theme=dark] .modal li,html[data-op1-theme=dark] .keyboard-legend,html[data-op1-theme=dark] .tip{color:#c1d1db!important}
 html[data-op1-theme=dark] .action,html[data-op1-theme=dark] .mini-btn,html[data-op1-theme=dark] .comfort-tabs button,html[data-op1-theme=dark] .quick-strip button,html[data-op1-theme=dark] .v12-preset-grid button{background:#34454f;border-color:#566f7c;color:#eff6fa}
@@ -42,6 +48,7 @@ html[data-op1-theme=dark] .display-zoom-head p,html[data-op1-theme=dark] .displa
 .comfort-dialog-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .comfort-dialog-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
 .comfort-dialog button,.comfort-dialog select{min-height:42px;padding:8px 12px;border:1px solid #9db6c4;background:#e6eff4;color:#22465a;border-radius:7px;font-weight:750}
+/* CSS-DOC: Dialog and MIDI controls: distinguish selected states from ordinary buttons. */
 .comfort-dialog button[aria-pressed=true]{background:#2c6c86;color:white}
 .comfort-demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
 .comfort-demo-card{border:1px solid #a6bfcd;background:#e6eff4;border-radius:9px;padding:13px;display:flex;flex-direction:column;gap:7px}
@@ -59,6 +66,7 @@ html[data-op1-theme=dark] .comfort-dialog button[aria-pressed=true]{background:#
 @media(max-width:800px){.comfort-tabs{margin:10px auto 0;gap:4px}.comfort-tabs button{min-height:44px;flex:1 1 31%;font-size:11px}.comfort-octave{top:213px}.comfort-dialog{padding:12px;max-height:95dvh}.comfort-demo-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.mobile-keys{position:sticky;top:0;z-index:12;border:2px solid #b5c8d3;box-shadow:0 4px 10px #101b243a}.comfort-tabs-status{padding:0 6px}}
 @media(prefers-reduced-motion:reduce){.comfort-tabs button,.comfort-dialog button{transition:none}}
 
+/* CSS-DOC: Desktop dock: retain keyboard access while scrolling; hide the dock at the existing mobile breakpoint. */
 /* The instrument stays playable while desktop workspaces are scrolled. */
 .comfort-keyboard-dock{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:24;width:min(97vw,1180px);padding:8px 12px;border:1px solid #8ba2b1;border-radius:0 0 12px 12px;box-shadow:0 8px 25px #0005;background:#dbe6ec;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px}
 .comfort-keyboard-dock[hidden]{display:none!important}

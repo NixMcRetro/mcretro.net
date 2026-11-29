@@ -33,6 +33,41 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
+def strip_stylesheet_documentation(data):
+    """Remove only standalone CSS-DOC comment tokens, never strings or old comments."""
+    pieces = []
+    i = start = 0
+    quote = None
+    while i < len(data):
+        char = data[i:i+1]
+        if char == bytes([92]):
+            i += 2
+            continue
+        if quote:
+            if char == quote:
+                quote = None
+            i += 1
+            continue
+        if char in (b'"', b"'"):
+            quote = char
+            i += 1
+            continue
+        if data.startswith(b'/*', i):
+            end = data.find(b'*/', i+2)
+            require(end >= 0, 'Unterminated stylesheet comment')
+            end += 2
+            if (data.startswith(b'/* CSS-DOC:', i)
+                    and (i == 0 or data[i-1:i] == bytes([10]))
+                    and data[end:end+1] == bytes([10])):
+                pieces.append(data[start:i])
+                start = end + 1
+            i = end
+            continue
+        i += 1
+    pieces.append(data[start:])
+    return b''.join(pieces)
+
+
 def verify(site, pin_path):
     site = Path(site)
     pin = json.loads(Path(pin_path).read_text())
@@ -63,7 +98,25 @@ def verify(site, pin_path):
         if file.is_file():
             paths.add(file.relative_to(site).as_posix())
     require(paths == RUNTIME | approved_paths | {source_name}, 'Missing or unexpected website files, including unapproved ROMs')
-    require(digest((site / 'SHA256SUMS.txt').read_bytes()) == pin['checksums_sha256'], 'Package checksums differ from reviewed pin')
+    checksums = (site / 'SHA256SUMS.txt').read_bytes()
+    approved = pin.get('stylesheet_documentation')
+    if approved:
+        # The hosted variant may differ from the reviewed release only by
+        # explicitly pinned documentation comments in style.css. The public
+        # checksum list still describes the actual served bytes.
+        require(digest(checksums) == approved['hosted_checksums_sha256'],
+                'Package checksums differ from reviewed pin')
+        release_entry = (approved['release_sha256'] + '  style.css').encode('ascii')
+        hosted_entry = (approved['hosted_sha256'] + '  style.css').encode('ascii')
+        require(checksums.count(hosted_entry) == 1, 'Missing approved stylesheet checksum')
+        require(digest(checksums.replace(hosted_entry, release_entry, 1)) == pin['checksums_sha256'],
+                'Non-stylesheet checksums differ from reviewed release')
+        css = (site / 'style.css').read_bytes()
+        require(digest(css) == approved['hosted_sha256'], 'Package checksum mismatch: style.css')
+        require(digest(strip_stylesheet_documentation(css)) == approved['release_sha256'],
+                'Stylesheet differs from release beyond documentation comments')
+    else:
+        require(digest(checksums) == pin['checksums_sha256'], 'Package checksums differ from reviewed pin')
     sums = {}
     for line in (site / 'SHA256SUMS.txt').read_text().splitlines():
         match = re.fullmatch(r'([0-9a-f]{64})  ([A-Za-z0-9_./-]+)', line)

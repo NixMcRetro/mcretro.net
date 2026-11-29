@@ -1,3 +1,7 @@
+/* CSS-DOC: BleepGarden Music Maker
+ * Fifth external layer. Beginner task interface, song settings, parts and audition/progress. music-maker.js supplies song state; later song-sections and beginner-polish styles refine these same elements.
+ * See CSS-ARCHITECTURE.md for loading order and maintenance guidance.
+ */
 /* v2.7 beginner-first Music Maker; existing Focus and All Tools remain available. */
 .music-maker{margin:24px auto 18px;padding:24px;border-radius:20px;background:linear-gradient(145deg,#f8fcff,#edf3f8);border:1px solid #c8d7e3;box-shadow:0 12px 32px #274b6510;color:#243644;max-width:1130px}
 html.studio-advanced .music-maker{display:none}
@@ -9,6 +13,7 @@ html.studio-advanced .music-maker{display:none}
 .music-maker button:hover:not(:disabled){background:#e4f0f8;border-color:#65a1bf}
 .music-maker button:disabled{opacity:.48;cursor:not-allowed}
 .music-maker button:focus-visible,.music-maker select:focus-visible{outline:3px solid #2b79c4;outline-offset:2px}
+/* CSS-DOC: Song settings: group the essential controls; responsive layout reduces columns without removing fields. */
 .maker-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0 16px}
 .maker-settings label,.maker-remix-tools label{display:grid;gap:7px;color:#385263;font-size:13px;font-weight:700}
 .maker-settings select,.maker-remix-tools select{min-width:0;width:100%;font-weight:600}
@@ -32,6 +37,7 @@ html.studio-advanced .music-maker{display:none}
 .maker-footnote{font-size:12px;line-height:1.6;color:#526e80;max-width:760px}
 @media(max-width:680px){.music-maker{padding:15px;margin:16px 0}.maker-heading{flex-direction:column}.maker-settings{grid-template-columns:1fr}.maker-transport button,.maker-footer button{flex:1 1 130px}.maker-part{grid-template-columns:minmax(0,1fr) auto auto}.maker-part button{padding:9px 10px;font-size:12px}.maker-remix-tools{display:grid;grid-template-columns:1fr}.maker-remix-tools label{min-width:0}.maker-heading h2{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.music-maker *{scroll-behavior:auto!important;transition:none!important}}
+/* CSS-DOC: Sound audition: separate settings and status from the song arrangement controls. */
 /* Stage 4: compact, touch-friendly sound audition. */
 .maker-sound{border:1px solid #bdd3df;border-radius:14px;background:#fff;padding:18px;margin:18px 0}
 .maker-sound-settings{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:13px;margin:16px 0}
@@ -46,6 +52,7 @@ html.studio-advanced .music-maker{display:none}
 #makerSoundStatus{font-size:13px;line-height:1.55;background:#f1f7fa;border:1px solid #d6e6ee;border-radius:9px;margin:15px 0 0;padding:10px 12px;min-height:44px}
 @media(max-width:680px){.maker-sound{padding:13px}.maker-sound-settings{grid-template-columns:1fr}.maker-sound-actions button{flex:1 1 130px}}
 
+/* CSS-DOC: Song overview: communicate progress in one consistent status area. */
 /* Stage 5: a clear, single-path song progress and status line. */
 .maker-song-overview{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 15px;border-radius:10px;border:1px solid #cedfe9;background:#fff;margin:6px 0 12px}
 .maker-song-overview strong{font-size:14px;font-weight:800;color:#294b60}

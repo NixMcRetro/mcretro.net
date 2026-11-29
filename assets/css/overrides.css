@@ -1,3 +1,7 @@
+/* CSS-DOC: Shared refinements | loaded after style.css
+ * This is a chronological override layer, not a second independent theme. Search the section markers below for accordions; pagination and article spacing; media; search and header; Dial-up; archive layout; sidebar/footer; sharing; Windows 95 UI; code blocks; framed GIFs and page-specific refinements. Later rules can deliberately supersede earlier rules. Do not rearrange selectors or remove apparent duplicates without checking the cascade.
+ * See CSS-ARCHITECTURE.md for the site-wide map and maintenance workflow.
+ */
 /* Keep post-end link sections at the size of bold body text. */
 .post-content #resources,
 .post-content #sources,
@@ -15,6 +19,7 @@
   margin-bottom: 0.2em;
 }
 
+/* CSS-DOC: Shared accordions: maintain existing class names because historical articles and navigation JavaScript use them. */
 /* Shared accordions follow Archives blues in both themes. The historic
    panel--teal class name is retained for existing articles and shared styles. */
 :root {
@@ -167,6 +172,7 @@
   text-underline-offset: 0.12em;
 }
 
+/* CSS-DOC: Responsive blog and pagination: changes here refine the base card and navigation layout, not independent archive routes. */
 /* Responsive readability proposal: scoped to articles and the blog roll. */
 @media screen and (max-width: 750px) {
   .post-full .post-title,
@@ -284,6 +290,7 @@
   }
 }
 
+/* CSS-DOC: Single-article rhythm: separate prose spacing from media/caption spacing and compact end-of-post resource lists. */
 /* Article typography, scoped to single posts only. */
 .post-full .post-content > p {
   margin: 0 0 1.15em;
@@ -396,6 +403,7 @@
 }
 
 
+/* CSS-DOC: Media sizing: post-media-layout.js supplies per-image dimensions. CSS handles alignment and spacing; avoid applying a universal width to historic images. */
 /* Centre standalone article images, without stretching their proportions.
    The companion script applies a per-image 170% ceiling to raster images. */
 .post-full .post-content > p:has(> img:only-child) > img,
@@ -459,6 +467,7 @@
   }
 }
 
+/* CSS-DOC: Search and masthead fixes: preserve native links, focus and overlay stacking; the subsequent breakpoints target small phones. */
 /* Make a Pagefind title link cover its result card, retaining real link behaviour. */
 #search .pagefind-ui__result {
   position: relative;
@@ -543,6 +552,7 @@
   outline-offset: 2px;
 }
 
+/* CSS-DOC: Dial-up reproduction, first layer: preserve the Windows 95/98 visual vocabulary independently of modern theme tokens. */
 /* Windows 95/98 Dial-Up Networking reconstruction. Square controls and system spacing. */
 .mcretro-modem-dialog {
   width: min(96vw, 536px);
@@ -698,6 +708,7 @@
   .mcretro-modem-controls button, .mcretro-modem-controls a { min-width:84px; }
 }
 
+/* CSS-DOC: Archives and blog roll: monthly cards and year disclosures have their own layout; do not conflate them with the main Blog list. */
 /* Monthly archive navigation and excerpt cards. */
 .archive-breadcrumbs {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
@@ -836,6 +847,7 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
   }
 }
 
+/* CSS-DOC: Shared sidebar rhythm and button treatment: changes affect both themes before the Bird-specific cascade. */
 /* Match the Search widget's 1.3rem breathing room before each divider
    in both Archives and Recent Posts. */
 .sidebar .archive-widget,
@@ -887,6 +899,7 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
   }
 }
 
+/* CSS-DOC: Standard footer and stacked sidebar: spacing here is for McRetro; Channel Chirp uses its separate footer rules. */
 /* Image-only footer links must not inherit text-link underlines.
    Keep the linked badges clickable and give keyboard focus a visible outline. */
 .site-footer .footer-badges > a {
@@ -977,6 +990,7 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
+/* CSS-DOC: Article quotations and tables: scoped to post content so UI tables are unaffected. */
 /* Article-only quotations and Markdown tables.
    Preserve the original text, links, headings and semantic HTML. */
 .post-full .post-content blockquote {
@@ -1066,6 +1080,7 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
 }
 
 
+/* CSS-DOC: Archive calendar: styling corresponds to archive-calendar.js and the shared sidebar template. */
 /* Compact four-column archive calendar: the blue year bar matches Search,
    while quieter month tiles sit alongside Recent Posts and Dial-a-Homepage. */
 .sidebar .archive-calendar {
@@ -1193,6 +1208,7 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
 :root[data-theme="dark"] .about-panel.panel--teal > summary,
 :root[data-theme="dark"] .about-panel > summary { color: var(--text); }
 
+/* CSS-DOC: Share controls: post-share.js supplies copy state; preserve keyboard focus and inline icon dimensions. */
 /* Compact, accessible icons for article sharing; no third-party scripts or images.
    Branded marks are inline SVG (Simple Icons CC0), not image fallbacks. */
 .post-full .post-share {
@@ -1290,6 +1306,7 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
   background: var(--archive-filled-hover);
   border-color: var(--archive-accent);
 }
+/* CSS-DOC: Header and mobile toggle controls: match shared action colours without changing theme-switch or menu state logic. */
 /* Make the header Light/Dark toggle match the sharing icon buttons.
    Keep its existing size, position, icon, focus outline and switch behaviour. */
 :root:not([data-theme="dark"]) .theme-toggle {
@@ -1373,6 +1390,7 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
   }
 }
 
+/* CSS-DOC: Dial-up extensions: later explorer, editable dialler and taskbar rules intentionally layer on the earlier reconstruction. */
 /* McRetro Dial-Up Networking: compact Windows 95 explorer and editable dialler. */
 .mcretro-modem-page { max-width: 620px; }
 .mcretro-modem-page > h1 { margin-bottom: .45rem; }
@@ -1711,6 +1729,7 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
   .mcretro-modem-create-heading, .mcretro-modem-create-actions { grid-column: 1; }
 }
 
+/* CSS-DOC: Windows 95 fidelity pass: these later rules refine window chrome and responsive behaviour; retain their order. */
 /* Windows 95 fidelity pass, based on the owner's Dial-Up Networking screenshots.
    The folder, connection, progress and wizard windows all have draggable titlebars. */
 .mcretro-modem-page .mcretro-modem-explorer {
@@ -1896,6 +1915,7 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
   .mcretro-modem-dialog .mcretro-modem-progress-layout > button { grid-column: 2; justify-self: end; }
 }
 
+/* CSS-DOC: Code blocks: post-code-copy.js creates the toolbar and copy states; keep code text selectable and independent of the toolbar. */
 /* Readable, copyable code blocks in articles only (including accordions).
    Inline snippets, prose, media captions and other page types stay untouched. */
 .post-full .post-content .mcretro-code-frame {
@@ -1988,6 +2008,7 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
   }
 }
 
+/* CSS-DOC: Page-specific historical artwork: preserve original GIFs and media dimensions; these rules are not global image defaults. */
 /* Shared retro-GIF framing for Goodies, About and Channels.
    Warm stone in Light mode, cool silver in Dark mode. */
 :root {
@@ -2108,6 +2129,7 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
   }
 }
 
+/* CSS-DOC: Channels artwork: existing JXL banners get scoped presentation changes; subsequent sections handle recipes, Nest links and Goodies collections. */
 /* Channels-only illustrated banners: reuse the existing dark JXL artwork in
    Light, Dark, and Bird modes. The modest card framing is intentionally local to
    these four channel illustrations and does not change the site's theme palettes. */

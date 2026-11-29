@@ -123,7 +123,7 @@ assert.doesNotMatch(panelSections[1], /<button\b[^>]*disabled/,
   'File Server is intentionally a live link to its current 404 until launch');
 assert.match(panelSections[1], /404 page/,
   'File Server explicitly describes its current 404 destination');
-const goodiesStyles = readFileSync(new URL('../../assets/css/overrides.css', import.meta.url), 'utf8');
+const goodiesStyles = readFileSync(new URL('../../assets/css/page-components.css', import.meta.url), 'utf8');
 assert.match(goodiesStyles, /\.goodies-archive-actions\s*\{[^}]*justify-content:\s*center;/,
   'Both gallery buttons must be centred in their accordion');
 // Only sort the leading bold item titles, not secondary links within

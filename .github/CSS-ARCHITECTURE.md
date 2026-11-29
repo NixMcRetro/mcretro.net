@@ -9,12 +9,13 @@ This is the maintenance map for the external CSS tracked in this repository. It 
 | Order | File | Responsibility |
 | --- | --- | --- |
 | 1 | [style.css](../assets/css/style.css) | Local fonts, shared theme variables, base typography, masthead, navigation, content/sidebar, blog cards, post metadata, footer, media, search and responsive foundations. |
-| 2 | [overrides.css](../assets/css/overrides.css) | Accumulated refinements, scoped article/media spacing, archive and sidebar controls, sharing, code-copy UI and page-specific artwork. |
-| 3 | [dialup.css](../assets/css/dialup.css) | Historical Windows 95/98 Explorer, dialler and persistent taskbar, loaded globally because the sidebar can launch a connection. |
-| 4 | [bird-theme.css](../assets/css/bird-theme.css) | Parrot mode palette, navigation/sidebar visibility, tagline and theme-specific control colours. |
-| 5 | [channel-chirp.css](../assets/css/channel-chirp.css) | Original Channel Chirp appearance, page-specific cards, archive, search, flock profiles, sidebar and copyright layout. |
-| 6 | [sticky-navigation.css](../assets/css/sticky-navigation.css) | Progressive sticky-header enhancement across themes. |
-| 7 (conditional) | [soundborb.css](../chirp/soundborb/soundborb.css) | Soundborb-specific component styling, loaded only when the page sets `soundborb: true`. |
+| 2 | [overrides.css](../assets/css/overrides.css) | Accumulated refinements, scoped article/media spacing, archive and sidebar controls, sharing and code-copy UI. |
+| 3 | [page-components.css](../assets/css/page-components.css) | Scoped About, Channels, Goodies, recipe and released-article invitation presentation. |
+| 4 | [dialup.css](../assets/css/dialup.css) | Historical Windows 95/98 Explorer, dialler and persistent taskbar, loaded globally because the sidebar can launch a connection. |
+| 5 | [bird-theme.css](../assets/css/bird-theme.css) | Parrot mode palette, navigation/sidebar visibility, tagline and theme-specific control colours. |
+| 6 | [channel-chirp.css](../assets/css/channel-chirp.css) | Original Channel Chirp appearance, page-specific cards, archive, search, flock profiles, sidebar and copyright layout. |
+| 7 | [sticky-navigation.css](../assets/css/sticky-navigation.css) | Progressive sticky-header enhancement across themes. |
+| 8 (conditional) | [soundborb.css](../chirp/soundborb/soundborb.css) | Soundborb-specific component styling, loaded only when the page sets `soundborb: true`. |
 
 Page-specific stylesheets can also be linked from page content. Pagefind supplies its own generated search stylesheet. Read the actual page markup as well as the default layout before diagnosing a cascade conflict.
 
@@ -56,6 +57,7 @@ Other component-local thresholds exist. Avoid globally changing a breakpoint to 
 | --- | --- |
 | Shared base typography, tokens, layout | style.css |
 | A scoped correction to existing shared content | overrides.css, then review whether it belongs in the base |
+| About, Channels, Goodies, recipe and released-article invitation presentation | page-components.css |
 | Parrot palette or theme-specific visibility | bird-theme.css |
 | Channel Chirp page cards, search, profiles, sidebar or footer geometry | channel-chirp.css |
 | Dial-up Explorer, connection windows and taskbar | dialup.css and mcretro-dialup.js |

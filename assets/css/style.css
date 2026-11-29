@@ -1,3 +1,7 @@
+/* CSS-DOC: Core McRetro stylesheet | loaded first by _layouts/default.html
+ * Read in order: locally hosted fonts; shared Light/Dark tokens; typography; masthead and navigation; content/sidebar; footer; article cards and pagination; media and search; helpers and responsive layout. overrides.css refines these rules, then Bird-specific sheets and sticky navigation load. Prefer shared primitives here, not page-specific workarounds.
+ * See CSS-ARCHITECTURE.md for the site-wide map and maintenance workflow.
+ */
 /* ======================================
    McRetro Theme 2.0b
 /* ======================================
@@ -265,6 +269,7 @@
   font-display: swap;
 }
 
+/* CSS-DOC: Theme tokens: change shared palette values here before reaching for component-specific colours. The Bird palette is defined later in bird-theme.css. */
 /* Shared modern-site colours; deliberately excludes Windows 95 UI, media and artwork. */
 :root {
   color-scheme: light;
@@ -352,6 +357,7 @@ body {
   letter-spacing: 0.025em;
 }
 
+/* CSS-DOC: Reading typography: ordinary prose and code defaults belong here; article-specific spacing and code-copy UI live in overrides.css. */
 /* ===========================
    LINKS & TYPOGRAPHY
    =========================== */
@@ -401,6 +407,7 @@ pre code {
   overflow-x: auto;
 }
 
+/* CSS-DOC: Masthead: header-taglines.js and theme.js supply state and content; keep the wordmark, controls and animated tagline in their intended layout. */
 /* ===========================
    HEADER
    =========================== */
@@ -529,6 +536,7 @@ pre code {
   display: none; /* Hidden on desktop */
 }
 
+/* CSS-DOC: Two-column layout: the 860px breakpoint below stacks the sidebar. Page-specific footer spacing belongs to the page layout, not a column. */
 /* ===========================
    MAIN CONTENT & SIDEBAR
    =========================== */
@@ -732,6 +740,7 @@ pre code {
   cursor: pointer;
 }
 
+/* CSS-DOC: Standard footer: preserve historical badge sizes and link accessibility; Channel Chirp has its own copyright presentation. */
 /* ===========================
    FOOTER
    =========================== */
@@ -769,6 +778,7 @@ pre code {
 }
 
 
+/* CSS-DOC: Blog cards and single-post primitives: mobile metadata and later override rules depend on these class names. */
 /* ===========================
    BLOG / POST STYLES
    =========================== */
@@ -1079,6 +1089,7 @@ a.page-number:hover,
   text-decoration: bold;
 }
 
+/* CSS-DOC: Video embeds: retain the aspect ratio and click-to-play overlay; article media spacing is refined in overrides.css. */
 /* ===========================
    VIDEO PLAYER
    =========================== */
@@ -1141,6 +1152,7 @@ a.page-number:hover,
   --pagefind-ui-tag: var(--panel-subtle);
 }
 
+/* CSS-DOC: Pagefind: third-party UI is themed here; search-page.js initialises it. */
 /* ===========================
    SEARCH PAGE STYLING
    =========================== */
@@ -1315,6 +1327,7 @@ a.page-number:hover,
   .header-runner-lane { display: none; }
 }
 
+/* CSS-DOC: Responsive cascade: tablet sidebar at 860px, navigation at 750px, small-screen refinements at 500px. Check later overrides before changing any breakpoint. */
 /* ===========================
    RESPONSIVE & MOBILE LAYOUTS
    =========================== */

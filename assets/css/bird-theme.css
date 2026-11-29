@@ -1,8 +1,13 @@
+/* CSS-DOC: Parrot mode palette and visibility | loaded after overrides.css
+ * Defines the third theme selected by theme.js as data-theme=bird. Also switches visible navigation/sidebar context, tagline and control styling. channel-chirp.css loads later and refines the Bird page presentation. Light/Dark defaults stay in style.css.
+ * See CSS-ARCHITECTURE.md for the site-wide map and maintenance workflow.
+ */
 /*
  * Bird mode: a third, explicitly selectable McRetro colour palette.
  * Active Bird mode changes the six-item header navigation, sidebar, and
  * visible blog context to the released Channel Chirp articles only.
  */
+/* CSS-DOC: Bird tokens: keep these scoped to the active root theme. The palette is shared by Bird components, including Soundborb. */
 :root[data-theme="bird"] {
   color-scheme: light;
   --page-bg: #424242;
@@ -72,6 +77,7 @@
   line-height: 1;
 }
 
+/* CSS-DOC: Mode visibility: hidden inactive navigation and sidebars must remain out of the tab order. */
 /* The third mode is an actual Channel Chirp content filter, not just green paint.
  * Hide inactive menu entries and sidebars from both sight and tab order. */
 :root:not([data-theme="bird"]) .site-logo--bird,
@@ -100,6 +106,7 @@
   opacity: 0;
   animation: birdTaglineCycle 54s infinite;
 }
+/* CSS-DOC: Tagline timing: the nth-child delays correspond to the header markup. Keep reduced-motion rules intact. */
 /* Nine six-second slots, mirroring McRetro's existing fade and loop. */
 @keyframes birdTaglineCycle {
   0% { opacity: 0; }
@@ -139,6 +146,7 @@
   border-bottom-color: var(--border-soft);
 }
 
+/* CSS-DOC: Control overrides: not-dark selectors in the shared layer include Bird, so this layer restores its palette. */
 /* The shared not-dark control rules also include Bird, so override them
  * with Bird colours rather than modifying the protected Light/Dark styles. */
 :root[data-theme="bird"] .theme-toggle,
@@ -178,6 +186,7 @@
   border-color: var(--border);
 }
 
+/* CSS-DOC: Historical navigation palette: channel-chirp.css contains later refinements; source order matters. */
 /* Original Channel Chirp green bar, with darker green for readable white
  * navigation text. The old accent #29A518 is retained for narrow green bars. */
 :root[data-theme="bird"] .main-nav {
@@ -224,6 +233,7 @@
   }
 }
 
+/* CSS-DOC: Footer colours: this is the theme layer, not the Channel Chirp page-height or footer-gap layout. */
 /* The site-wide footer is outside the white cards. Keep it readable against
  * the original Channel Chirp charcoal background without touching Light/Dark. */
 :root[data-theme="bird"] .site-footer { color: #FFFFFF; }

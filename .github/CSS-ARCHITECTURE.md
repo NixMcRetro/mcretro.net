@@ -63,7 +63,7 @@ Other component-local thresholds exist. Avoid globally changing a breakpoint to 
 
 The large overrides file is chronological. Its later rules may intentionally supersede older rules. A duplicate-looking selector is not proof of dead CSS. Audit the cascade and actual usage before moving or consolidating anything.
 
-For footer spacing, distinguish the shared page wrapper from the individual columns: a gap on just the sidebar cannot guarantee space beneath a taller content column. See follow-up [PR #401](https://github.com/NixMcRetro/mcretro.net/pull/401) for the separate layout fix. This documentation pass does not incorporate that behavioural change.
+For footer spacing, distinguish the shared page wrapper from the individual columns: a gap on just the sidebar cannot guarantee space beneath a taller content column. [PR #401](https://github.com/NixMcRetro/mcretro.net/pull/401) moved the existing 40px gap to the shared content wrapper; this documentation branch preserves that merged behaviour.
 
 ## 3. Markup and script contracts
 
@@ -95,6 +95,22 @@ Preserve IDs, state classes, data attributes, ARIA relationships, focus indicato
 | [VRAMpage MD](../homepages/vrampage-md/style.css) | Standalone emulator workshop, native video scaling, diagnostic and chip controls, appearance and responsive layout. |
 
 GOATPAD and VRAMpage MD do not inherit the shared site's theme system simply because they are hosted under the same domain. Preserve GOATPAD's pad/column mapping and VRAMpage's native drawing buffer. The GeoCities exhibit is integrated with the shared site, so its scoped additions must not affect unrelated pages.
+
+### VRAMpage MD: protected release stylesheet
+
+The deployed `homepages/vrampage-md/style.css` is part of an approved checksum-locked release verified by `.github/tests/vrampage-package.py`. Even comments would invalidate that package. Do not edit its contents independently of the corresponding source release. These notes document the existing stylesheet externally instead:
+
+- VRAMpage MD standalone workbench Styles the emulator workshop, native video display, diagnostics, conceptual chips, contact controls and responsive workbench. app.js and associated modules own emulator and experiment state. Keep CSS scaling separate from the native drawing buffer; later versioned rules intentionally override earlier presentation. See CSS-ARCHITECTURE.md for loading order and maintenance guidance.
+- Indicators and controls: visual status must reflect the experiment state, not imply a changed electrical model.
+- Fullscreen video: letterbox the native 320 x 224 drawing buffer; do not stretch or filter the pixel data.
+- Compact workbench: reduce player footprint and keep diagnostics collapsible without changing emulation.
+- Screen budget: measure surrounding controls and preserve aspect ratio when constraining the displayed canvas.
+- Appearance: live prefers-color-scheme rules belong to this standalone application, not the McRetro theme switch.
+- Chip diagrams: positions are conceptual, not physical IC pin numbering.
+- Contact switches: present independent VRAM controls consistently with work RAM.
+- Shared chip workbench: keep the four modeled groups visible and clearly distinguished.
+- Disabled contact actions: avoid false pressed feedback when a contact is held.
+- Short landscape and narrow-screen refinements: preserve the region/cartridge controls within the existing height budget.
 
 ### BleepGarden / OP-1 Browser Lab
 
@@ -134,4 +150,4 @@ node .github/tests/css-documentation-only.mjs BASE_COMMIT HEAD_COMMIT
 
 This checker compares the complete tracked external CSS inventory, removes only newly added, standalone `CSS-DOC:` blocks from the candidate, verifies that those blocks occur outside existing comments and quoted strings, and requires the remainder to match the baseline exactly. It is intentionally stricter than a parsed-declaration comparison: existing comments, line endings, declarations and order must survive unchanged. It rejects changes to already existing documentation blocks in the baseline by design; use an ordinary review for edits to existing comments.
 
-The initial documentation pass covers all 20 tracked external CSS files. It does not rewrite inline styles embedded in historical HTML, generated Pagefind assets, dependencies or third-party material. It does not perform unused-rule removal, cascade consolidation, or visual redesign.
+The initial documentation pass covers all 20 tracked external CSS files: 19 have in-file additions, and VRAMpage MD is documented here only because its approved release is checksum-locked. It does not rewrite inline styles embedded in historical HTML, generated Pagefind assets, dependencies or third-party material. It does not perform unused-rule removal, cascade consolidation, or visual redesign.

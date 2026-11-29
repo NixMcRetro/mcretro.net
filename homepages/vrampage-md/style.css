@@ -1,7 +1,3 @@
-/* CSS-DOC: VRAMpage MD standalone workbench
- * Styles the emulator workshop, native video display, diagnostics, conceptual chips, contact controls and responsive workbench. app.js and associated modules own emulator and experiment state. Keep CSS scaling separate from the native drawing buffer; later versioned rules intentionally override earlier presentation.
- * See CSS-ARCHITECTURE.md for loading order and maintenance guidance.
- */
 /* VRAMpage MD — workshop interface, no CRT filters or decorative scanlines. */
 :root {
   color-scheme: light;
@@ -33,7 +29,6 @@ h1 span { color:var(--accent); }
 .version { font:700 13px ui-monospace,SFMono-Regular,Consolas,monospace; color:var(--muted); white-space:nowrap; }
 .subtitle { margin:8px 0 0; color:var(--muted); font-size:13px; }
 .machine-status { display:flex; align-items:center; gap:10px; font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.03em; white-space:nowrap; padding-bottom:2px; }
-/* CSS-DOC: Indicators and controls: visual status must reflect the experiment state, not imply a changed electrical model. */
 .led { width:9px; height:9px; flex:none; border-radius:50%; background:#797c74; border:1px solid #454b45; }
 .led.on { background:#639b51; border-color:#3f6d31; }
 .main-grid { display:grid; grid-template-columns:minmax(0,1.57fr) minmax(335px,.86fr); align-items:start; gap:18px; }
@@ -119,7 +114,6 @@ h3 { font-size:13px; margin:0; }
 .notes-block > p:last-child { padding-bottom:16px; }
 .notes-block .small-note { color:#6b7069; font-size:11px; }
 footer { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; padding-top:15px; font:11px ui-monospace,SFMono-Regular,Consolas,monospace; color:#686b63; }
-/* CSS-DOC: Fullscreen video: letterbox the native 320 x 224 drawing buffer; do not stretch or filter the pixel data. */
 /* Fullscreen belongs to the video container, never the raw canvas. Keep a strict
    320 x 224 drawing buffer, with CSS scaling and letterboxing only. */
 #displayViewport:fullscreen { box-sizing:border-box; width:100vw; height:100vh; max-width:none; max-height:none; padding:0; margin:0; border:0; border-radius:0; aspect-ratio:auto; display:flex; justify-content:center; align-items:center; overflow:hidden; background:#000; }
@@ -157,7 +151,6 @@ footer { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; 
   .notice { margin-inline:12px; }
 }
 
-/* CSS-DOC: Compact workbench: reduce player footprint and keep diagnostics collapsible without changing emulation. */
 /* v0.1.2 compact workbench. Native VDP pixels are NEVER striped or filtered.
    Reduced player size and collapsible diagnostics keep the important controls
    visible without requiring a very tall browser window. */
@@ -168,7 +161,6 @@ h1 { font-size:28px; letter-spacing:-.8px; }
 .main-grid { grid-template-columns:minmax(0,1.64fr) minmax(310px,.93fr); gap:11px; }
 .section-heading { padding:9px 12px 8px; }
 .screen-well { display:flex; justify-content:center; padding:9px 10px; }
-/* CSS-DOC: Screen budget: measure surrounding controls and preserve aspect ratio when constraining the displayed canvas. */
 /* Budget the picture after measuring the real heading, controls and help text.
    Include the border outside the 10:7 canvas so the picture never stretches. */
 .screen-frame {
@@ -234,7 +226,6 @@ footer { padding-top:9px; font-size:10px; }
   .chip-box { margin-inline:10px; }
 }
 
-/* CSS-DOC: Appearance: live prefers-color-scheme rules belong to this standalone application, not the McRetro theme switch. */
 /* v0.1.3: controls remain legible in both macOS appearance modes.
    The media query is live: no saved manual override or page reload required. */
 .video-options {
@@ -286,7 +277,6 @@ footer { padding-top:9px; font-size:10px; }
 .pulse-settings label { font-size:11px; color:var(--muted); }
 .pulse-settings select { max-width:100%; padding:6px; background:var(--surface); color:var(--ink); }
 
-/* CSS-DOC: Chip diagrams: positions are conceptual, not physical IC pin numbering. */
 /* Conceptual IC silhouette: positions are not physical package pin numbers. */
 .ram-chip { display:grid; grid-template-columns:minmax(64px,1fr) minmax(110px,1.5fr) minmax(64px,1fr); gap:4px 0; max-width:520px; margin:16px auto; padding:0 12px; }
 .ram-chip-body { grid-column:2; grid-row:1 / span 8; position:relative; border:2px solid var(--ink); border-radius:5px; background:var(--surface-2); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:var(--ink); text-align:center; }
@@ -333,7 +323,6 @@ footer { padding-top:9px; font-size:10px; }
 .pin:hover:not(:disabled), .pin.selected { background:var(--surface); color:var(--ink); border-color:var(--ink); }
 .pin.connected { background:var(--surface); color:var(--accent); border-color:var(--accent); }
 
-/* CSS-DOC: Contact switches: present independent VRAM controls consistently with work RAM. */
 /* Independent VRAM leg switches share the work-RAM cross convention. */
 .vram-mode { display:flex; align-items:center; gap:8px; margin:0 11px 8px; font-size:11px; }
 .vram-mode select { min-width:0; flex:1; }
@@ -352,7 +341,6 @@ footer { padding-top:9px; font-size:10px; }
 .pin.cut { color:var(--accent); background:var(--surface); border-color:var(--rule); }
 .pin.cut .chip-cut { visibility:visible; }
 
-/* CSS-DOC: Shared chip workbench: keep the four modeled groups visible and clearly distinguished. */
 /* One compact workbench keeps the four modeled IC groups visible together. */
 .chip-workbench { min-width:0; }
 .chip-workbench-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
@@ -419,7 +407,6 @@ footer { padding-top:9px; font-size:10px; }
 .compact-recovery-actions { display:inline-flex; flex-wrap:wrap; gap:5px; }
 .recovery-switch[aria-pressed="true"] { font-weight:700; }
 .randomiser-row button { appearance:none; min-width:40px; padding:5px 8px; font-size:10px; }
-/* CSS-DOC: Disabled contact actions: avoid false pressed feedback when a contact is held. */
 /* Keep unavailable actions from looking pressed while a RAM contact is held. */
 .randomiser-row button:disabled { opacity:1; color:var(--muted); }
 .randomiser-row button.ram-contact-blocked:disabled { color:var(--ink); }
@@ -450,7 +437,6 @@ footer { padding-top:9px; font-size:10px; }
 .machine-options select { max-width:100%; min-height:24px; padding-top:1px; padding-bottom:1px; }
 #regionStatus { color:var(--muted); flex:1 1 180px; }
 #machineSummary { text-align:right; }
-/* CSS-DOC: Short landscape and narrow-screen refinements: preserve the region/cartridge controls within the existing height budget. */
 /* Keep the staged Region control within the existing window-height budget. */
 .screen-section > .section-heading { padding-top:4px; padding-bottom:3px; }
 .screen-section > .toolbar { padding-top:5px; padding-bottom:5px; }

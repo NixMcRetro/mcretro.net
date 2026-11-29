@@ -22,7 +22,7 @@ await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
 const origin = 'http://127.0.0.1:' + server.address().port;
 let browser;
 try {
-  browser = await chromium.launch({headless:true});
+  browser = await chromium.launch({headless:true, args:['--enable-features=JXL']});
   const page = await browser.newPage({viewport:{width:1100,height:850}});
   const errors = [];
   const externalSoundRequests = [];
@@ -48,9 +48,20 @@ try {
   const stop = async () => { await page.locator('#sb-stop').click(); await page.waitForFunction(() => document.querySelector('#sb-now-title').textContent === 'Choose a sound'); };
   const played = async (count) => page.waitForFunction(n => window.__sbPlayed.length >= n && window.__sbPlayed.at(-1).duration > 0, count, {timeout:20000});
   await load();
+  // Capture the actual PR build before interactive assertions, so failures still
+  // leave a visual record. No preview is published to production.
+  const screenshotDir = path.resolve('soundborb-preview');
+  await fs.mkdir(screenshotDir, {recursive:true});
+  await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.querySelectorAll('#soundborb img')].map(async img => { img.loading = 'eager'; try { await img.decode(); } catch {} })); });
+  console.log('Portrait decode: ' + JSON.stringify(await page.locator('#soundborb img').evaluateAll(imgs => imgs.map(img => ({src:img.getAttribute('src'),width:img.naturalWidth,height:img.naturalHeight})))));
+  await page.screenshot({path:path.join(screenshotDir,'desktop.png'),animations:'disabled',fullPage:true});
+  await page.setViewportSize({width:390,height:844});
+  await page.screenshot({path:path.join(screenshotDir,'mobile.png'),animations:'disabled',fullPage:true});
+  await page.setViewportSize({width:1100,height:850});
   assert.ok(await page.locator('#soundborb .sb-group').count() > 1);
   await page.locator('#sb-search').fill('beep-boop-001');
   await page.waitForFunction(() => document.querySelectorAll('#soundborb .sb-card').length === 1);
+  await page.screenshot({path:path.join(screenshotDir,'desktop-search.png'),animations:'disabled',fullPage:true});
   await page.locator('#soundborb .sb-card-fav').click();
   assert.equal(await page.locator('#sb-fav-count').textContent(),'1');
   await load();

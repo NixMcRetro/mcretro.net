@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 
 const root = path.resolve(process.argv[2] || '_site');
@@ -54,6 +55,30 @@ try {
   await fs.mkdir(screenshotDir, {recursive:true});
   await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.querySelectorAll('#soundborb img')].map(async img => { img.loading = 'eager'; try { await img.decode(); } catch {} })); });
   console.log('Portrait decode: ' + JSON.stringify(await page.locator('#soundborb img').evaluateAll(imgs => imgs.map(img => ({src:img.getAttribute('src'),width:img.naturalWidth,height:img.naturalHeight})))));
+  // Chromium's bundled build may not include JPEG XL. For the visual
+  // preview only, route the three existing portraits through a lossless
+  // decode; the generated site and its production JXL assets stay untouched.
+  const missingPortraits = await page.locator('#soundborb img').evaluateAll(imgs => imgs.filter(img => !img.naturalWidth).map(img => img.getAttribute('src')));
+  if (missingPortraits.length) {
+    const converted = new Map();
+    for (const src of missingPortraits) {
+      assert.match(src, /^\/assets\/images\/2018\/01\/chirp-flock\/(pudge|tillie|chip)\.jxl$/);
+      const png = path.join(screenshotDir,path.basename(src,'.jxl')+'.png');
+      execFileSync('djxl',[path.join(root,src.slice(1)),png],{stdio:'inherit'});
+      converted.set(src,await fs.readFile(png));
+      await fs.unlink(png);
+    }
+    await page.route('**/assets/images/2018/01/chirp-flock/*.jxl',async route => {
+      const src = new URL(route.request().url()).pathname;
+      if (converted.has(src)) await route.fulfill({status:200,contentType:'image/png',body:converted.get(src)});
+      else await route.continue();
+    });
+    await page.reload();
+    await page.waitForFunction(() => !document.querySelector('#sb-queue-ten').disabled);
+    await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.querySelectorAll('#soundborb img')].map(async img => { img.loading = 'eager'; await img.decode(); })); });
+    console.log('Preview uses PNG decoding of existing JXL portraits; website files unchanged.');
+  }
+  assert.ok(await page.locator('#soundborb img').evaluateAll(imgs => imgs.every(img => img.naturalWidth > 0)));
   await page.screenshot({path:path.join(screenshotDir,'desktop.png'),animations:'disabled',fullPage:true});
   await page.setViewportSize({width:390,height:844});
   await page.screenshot({path:path.join(screenshotDir,'mobile.png'),animations:'disabled',fullPage:true});
@@ -61,6 +86,8 @@ try {
   assert.ok(await page.locator('#soundborb .sb-group').count() > 1);
   await page.locator('#sb-search').fill('beep-boop-001');
   await page.waitForFunction(() => document.querySelectorAll('#soundborb .sb-card').length === 1);
+  await page.evaluate(() => { document.activeElement.blur(); window.scrollTo(0,0); });
+  await page.waitForFunction(() => window.scrollY === 0);
   await page.screenshot({path:path.join(screenshotDir,'desktop-search.png'),animations:'disabled',fullPage:true});
   await page.locator('#soundborb .sb-card-fav').click();
   assert.equal(await page.locator('#sb-fav-count').textContent(),'1');

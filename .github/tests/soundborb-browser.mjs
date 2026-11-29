@@ -98,8 +98,23 @@ try {
     const step=boxes[1].center-boxes[0].center;
     assert.ok(boxes.slice(1).every((b,i) => Math.abs(b.center-boxes[i].center-step)<1), selector+' should have even spacing');
   }
+  const checkFooterGap = async (label) => {
+    const gap = await page.evaluate(() => {
+      const wrapper = document.querySelector('.site-content');
+      const footer = document.querySelector('.site-footer--chirp');
+      const sidebar = document.querySelector('.sidebar-mode-bird .chirp-return');
+      const card = document.querySelector('#soundborb .sb-library');
+      const bottom = Math.max(sidebar.getBoundingClientRect().bottom, card.getBoundingClientRect().bottom);
+      return {padding:getComputedStyle(wrapper).paddingBottom, gap:footer.getBoundingClientRect().top-bottom};
+    });
+    assert.equal(gap.padding,'40px',label+' shared footer padding');
+    assert.ok(gap.gap >= 39 && gap.gap <= 42,label+' visual footer gap: '+JSON.stringify(gap));
+    console.log(label+' footer gap: '+gap.gap+'px');
+  };
+  await checkFooterGap('Desktop');
   await page.screenshot({path:path.join(screenshotDir,'desktop.png'),animations:'disabled',fullPage:true});
   await page.setViewportSize({width:390,height:844});
+  await checkFooterGap('Mobile');
   await page.screenshot({path:path.join(screenshotDir,'mobile.png'),animations:'disabled',fullPage:true});
   await page.setViewportSize({width:1100,height:850});
   assert.ok(await page.locator('#soundborb .sb-group').count() > 1);

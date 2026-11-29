@@ -756,11 +756,8 @@
   opacity: .65;
   cursor: not-allowed;
 }
-/* Keep the final green divider close to the Return link, with a clear
- * 40px gap before the black footer on both desktop and mobile. */
-:root[data-chirp-landing="true"] .sidebar-mode-bird {
-  padding-bottom: 2.5rem;
-}
+/* Keep the final green divider close to the Return link.
+ * The shared content wrapper owns the footer gap. */
 :root[data-chirp-landing="true"] .sidebar-mode-bird .chirp-return {
   margin: .3rem 0 0;
   padding: 0 0 .75rem;
@@ -1254,6 +1251,7 @@
 }
 :root[data-chirp-landing="true"] body.channel-chirp-page > .site-content {
   flex: 1 0 auto;
+  padding-bottom: 40px;
 }
 
 /* Original Channel Chirp's solid-black footer bar. The copyright mark is

@@ -464,13 +464,15 @@ assert.match(pages.soundborb, /data-manifest="\/chirp\/soundborb\/clips\.json"/)
 assert.match(pages.soundborb, /data-audio-root="\/chirp\/soundborb\/"/);
 assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js"/);
 assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css"/);
-for (const id of ['random','surprise','party','stop','volume','now-title','progress','queue','queue-count','queue-ten','play-queue','shuffle','clear','search','clips','empty','count','fav-count','status']) {
+for (const id of ['random','surprise','party','stop','volume','now-title','progress','queue','queue-count','queue-thirty','play-queue','shuffle','clear','search','clips','empty','count','fav-count','status']) {
   assert.ok(pages.soundborb.includes('id="sb-' + id + '"'), 'Missing Soundborb control: ' + id);
 }
 for (const bird of ['pudge','tillie','chip']) {
   assert.ok(pages.soundborb.includes('/assets/images/2018/01/chirp-flock/' + bird + '.jxl'));
   assert.ok(pages.soundborb.includes('/chirp/about/#' + bird));
 }
+assert.match(pages.soundborb, /id="sb-queue-thirty"[^>]*>Fill queue to 30<\/button>/);
+assert.match(pages.soundborb, /id="sb-surprise"[^>]*>Surprise me \(10\)<\/button>/);
 const sb = 'chirp/soundborb/';
 const sbManifest = JSON.parse(read(sb + 'clips.json'));
 const sbIntegrity = JSON.parse(fs.readFileSync(new URL('./soundborb-integrity.json', import.meta.url), 'utf8'));

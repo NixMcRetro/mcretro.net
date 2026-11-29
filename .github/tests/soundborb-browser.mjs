@@ -42,7 +42,7 @@ try {
   });
   const load = async () => {
     await page.goto(origin + '/chirp/soundborb/');
-    await page.waitForFunction(() => document.querySelector('#sb-queue-ten') && !document.querySelector('#sb-queue-ten').disabled);
+    await page.waitForFunction(() => document.querySelector('#sb-queue-thirty') && !document.querySelector('#sb-queue-thirty').disabled);
     assert.equal(await page.locator('#sb-count').textContent(), '509 sounds');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'bird');
   };
@@ -74,7 +74,7 @@ try {
       else await route.continue();
     });
     await page.reload();
-    await page.waitForFunction(() => !document.querySelector('#sb-queue-ten').disabled);
+    await page.waitForFunction(() => !document.querySelector('#sb-queue-thirty').disabled);
     await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.querySelectorAll('#soundborb img')].map(async img => { img.loading = 'eager'; await img.decode(); })); });
     console.log('Preview uses PNG decoding of existing JXL portraits; website files unchanged.');
   }
@@ -99,8 +99,19 @@ try {
   assert.match(await page.evaluate(() => window.__sbPlayed[0].src), /beep-boop-001\.mp3$/);
   await stop();
   await page.locator('[data-filter="all"]').click();
-  await page.locator('#sb-queue-ten').click();
-  assert.equal(await page.locator('#sb-queue .sb-queue-item').count(),10);
+  await page.locator('#sb-queue-thirty').click();
+  assert.equal(await page.locator('#sb-queue .sb-queue-item').count(),30);
+  assert.equal(await page.locator('#sb-queue-count').textContent(),'30 sounds');
+  const firstQueue = await page.locator('#sb-queue .sb-queue-item .sb-queue-text').allTextContents();
+  await page.locator('#sb-queue-thirty').click();
+  assert.deepEqual(await page.locator('#sb-queue .sb-queue-item .sb-queue-text').allTextContents(),firstQueue);
+  await page.locator('#sb-queue .sb-queue-remove').first().click();
+  assert.equal(await page.locator('#sb-queue .sb-queue-item').count(),29);
+  await page.locator('#sb-queue-thirty').click();
+  assert.equal(await page.locator('#sb-queue .sb-queue-item').count(),30);
+  assert.deepEqual((await page.locator('#sb-queue .sb-queue-item .sb-queue-text').allTextContents()).slice(0,29),firstQueue.slice(1));
+  await page.evaluate(() => { document.activeElement.blur(); window.scrollTo(0,0); });
+  await page.screenshot({path:path.join(screenshotDir,'desktop-queue.png'),animations:'disabled',fullPage:true});
   let n = await page.evaluate(() => window.__sbPlayed.length);
   await page.locator('#sb-play-queue').click();
   await played(n+1);

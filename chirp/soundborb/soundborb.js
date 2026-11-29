@@ -109,7 +109,7 @@
     partyButton.innerHTML = state.party
       ? '■ Stop Party Parrot'
       : '🦜 Party Parrot';
-    $('sb-queue-ten').disabled = !state.clips.length;
+    $('sb-queue-thirty').disabled = !state.clips.length;
     $('sb-queue').querySelectorAll('.sb-queue-item').forEach((li) => li.classList.toggle('is-current', state.machine && Number(li.dataset.index) === state.machineIndex));
   }
   let handledErrorToken = -1;
@@ -175,10 +175,10 @@
     state.party = true;
     playNextParty();
   }
-  function fillQueueToTen() {
+  function fillQueueToThirty() {
     if (!state.clips.length) return;
-    const wanted = Math.max(0, 10 - state.queue.length);
-    if (!wanted) { status('Your queue already has 10 or more sounds.'); return; }
+    const wanted = Math.max(0, 30 - state.queue.length);
+    if (!wanted) { status('Your queue already has 30 or more sounds.'); return; }
     const existing = new Set(state.queue);
     const picks = shuffle(state.clips.filter((c) => !existing.has(c.id))).slice(0, wanted).map((c) => c.id);
     state.queue.push(...picks);
@@ -202,7 +202,7 @@
     });
     $('sb-queue-count').textContent = humanCount(state.queue.length);
     for (const id of ['sb-play-queue', 'sb-shuffle', 'sb-clear']) $(id).disabled = state.queue.length === 0;
-    $('sb-queue-ten').disabled = state.clips.length === 0;
+    $('sb-queue-thirty').disabled = state.clips.length === 0;
     updatePlayingUI();
   }
   $('sb-clips').addEventListener('click', (event) => {
@@ -238,7 +238,7 @@
   });
   $('sb-random').addEventListener('click', () => { if (state.clips.length) { const id = state.clips[Math.floor(Math.random() * state.clips.length)].id; void playClip(id); } });
   $('sb-surprise').addEventListener('click', () => { if (!state.clips.length) return; state.queue = shuffle(state.clips).slice(0, 10).map((c) => c.id); renderQueue(); playQueueFrom(0); });
-  $('sb-queue-ten').addEventListener('click', fillQueueToTen);
+  $('sb-queue-thirty').addEventListener('click', fillQueueToThirty);
   $('sb-party').addEventListener('click', toggleParty);
   $('sb-stop').addEventListener('click', () => stopPlayback());
   $('sb-play-queue').addEventListener('click', () => {

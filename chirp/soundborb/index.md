@@ -29,7 +29,7 @@ soundborb: true
     <ol id="sb-queue" aria-label="Queued sounds"><li class="sb-queue-placeholder">Add sounds using the + buttons.</li></ol>
     <div class="sb-toolbar">
       <button class="sb-primary" type="button" id="sb-play-queue" disabled>▶ Play queue</button>
-      <button type="button" id="sb-queue-ten" disabled>Fill queue to 10</button>
+      <button type="button" id="sb-queue-thirty" disabled>Fill queue to 30</button>
       <button type="button" id="sb-shuffle" disabled>Shuffle</button>
       <button type="button" id="sb-clear" disabled>Clear</button>
     </div>

@@ -83,7 +83,6 @@
 :root:not([data-theme="bird"]) .site-logo--bird,
 :root:not([data-theme="bird"]) .nav-mode-bird,
 :root:not([data-theme="bird"]) .sidebar-mode-bird,
-:root:not([data-theme="bird"]) .nest-subnav,
 :root:not([data-theme="bird"]) .textcycle .bird-tagline {
   display: none !important;
 }

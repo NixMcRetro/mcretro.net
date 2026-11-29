@@ -12,7 +12,7 @@ on:
       baseline:
         description: 'Baseline commit SHA'
         required: true
-        default: '6d523092cd11d8e81cc651d5e3e29318a66d5b78'
+        default: 'cff734c6e689d21d5262611500d1c31f0766e763'
 permissions:
   contents: read
 jobs:
@@ -48,6 +48,9 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || inputs.baseline }}
         run: node .github/tests/css-visual-compare.mjs _site "$BASE"
+      - name: Compare cumulative CSS changes against pre-consolidation baseline
+        if: github.event_name == 'pull_request'
+        run: node .github/tests/css-visual-compare.mjs _site f6ec72ca2ac08d040026e27d3ccc14202219b403 css-comparison/cumulative
       - name: Upload paired screenshots and computed style measurements
         if: always()
         uses: actions/upload-artifact@v4

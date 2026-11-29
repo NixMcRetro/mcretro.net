@@ -17,103 +17,7 @@
 :root[data-theme="bird"] .post-full .post-title { color: var(--link); }
 :root[data-theme="bird"] .post-navigation { border-color: var(--border-soft); }
 
-/* A little fairy-light warmth without a large hero card. */
-.nest-hero {
-  position: relative;
-  padding: 1.55rem 0 1.35rem;
-  margin: 0 0 1.5rem;
-  border-bottom: 1px solid var(--border-soft);
-}
-.nest-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 48px;
-  background:
-    radial-gradient(circle at 8% 20%, rgba(252, 221, 134, .8) 0 2px, rgba(252, 221, 134, .18) 10px, transparent 22px),
-    radial-gradient(circle at 29% 35%, rgba(255, 235, 170, .85) 0 2px, rgba(255, 235, 170, .16) 9px, transparent 21px),
-    radial-gradient(circle at 53% 12%, rgba(252, 221, 134, .8) 0 2px, rgba(252, 221, 134, .18) 10px, transparent 22px),
-    radial-gradient(circle at 78% 32%, rgba(255, 235, 170, .85) 0 2px, rgba(255, 235, 170, .16) 9px, transparent 21px),
-    radial-gradient(circle at 95% 14%, rgba(252, 221, 134, .8) 0 2px, rgba(252, 221, 134, .18) 10px, transparent 22px);
-  pointer-events: none;
-}
-.nest-hero-eyebrow {
-  display: block;
-  position: relative;
-  font: 700 .72rem Montserrat, sans-serif;
-  letter-spacing: .11em;
-  color: var(--link);
-  margin-bottom: .55rem;
-}
-.nest-hero h1 {
-  position: relative;
-  color: var(--text);
-  font: 700 clamp(1.65rem, 3.5vw, 2.25rem)/1.25 Montserrat, sans-serif;
-  margin: .2rem 0 .55rem;
-}
-.nest-hero p {
-  position: relative;
-  max-width: 48rem;
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.65;
-}
-
-/* CSS-DOC: Nest and early article-list layout: retain these historical layers until a separate usage audit verifies what is still active. */
-/* The Nest follows the same open flow as ordinary McRetro pages. */
-.nest-intro,
-.nest-adventures {
-  margin: 0 0 1.85rem;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-.nest-intro {
-  border-top: 1px solid var(--border-soft);
-  padding-top: 1.15rem;
-}
-.nest-intro h2,
-.nest-adventures h2 {
-  color: var(--link);
-  margin: .1rem 0 .45rem;
-  font: 700 clamp(1.3rem, 2.6vw, 1.65rem)/1.3 Montserrat, sans-serif;
-}
-.nest-intro p,
-.nest-adventures p { margin: .4rem 0 .8rem; }
-.nest-heading-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: .65rem 1rem;
-}
-.nest-heading-row p { margin: .25rem 0 .7rem; }
-.nest-post-total {
-  flex: 0 0 auto;
-  white-space: nowrap;
-  font: 600 .78rem Montserrat, sans-serif;
-  color: var(--muted);
-  padding-top: .4rem;
-}
-.nest-search { margin: .65rem 0 1.15rem; }
-.nest-search label {
-  display: block;
-  font: 700 .82rem Montserrat, sans-serif;
-  margin-bottom: .35rem;
-}
-.nest-search input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: .7rem .8rem;
-  font: inherit;
-  background: var(--input-bg);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 0;
-}
-.nest-search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.nest-search #nest-search-status { margin: .4rem 0 0; color: #000000; font-size: .8rem; }
+/* CSS-DOC: Remaining Nest article-list styles: keep selectors still referenced by generated pages or scripts. Retired hero, intro and old sidebar rules were removed after the usage audit. */
 .nest-year-title {
   display: flex;
   flex-wrap: wrap;
@@ -150,37 +54,7 @@
 .nest-read-link { font: 600 .84rem Montserrat, sans-serif; }
 .nest-no-results { padding: .6rem 0; color: var(--muted); }
 
-/* Short flock introduction with no inert cards or fake profile links. */
-.nest-flock-list {
-  list-style: none;
-  padding: 0;
-  margin: .9rem 0 .2rem;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .8rem 1rem;
-}
-.nest-flock-list li {
-  border-left: 2px solid var(--border-soft);
-  padding: .15rem .7rem;
-  min-width: 0;
-}
-.nest-flock-list strong,
-.nest-flock-list span { display: block; }
-.nest-flock-list strong { color: var(--link); font: 700 .95rem Montserrat, sans-serif; }
-.nest-flock-list span { color: #000000; font-size: .85rem; }
-.nest-soundborb h2 { font-size: 1.18rem; }
-
 /* Sidebar widgets follow the original site's simple divider style. */
-:root[data-theme="bird"] .sidebar-mode-bird .nest-widget {
-  border: 0;
-  border-bottom: 1px solid var(--border-soft);
-  border-radius: 0;
-  padding: .2rem 0 1rem;
-  margin: 0 0 1.05rem;
-  background: transparent;
-  box-shadow: none;
-}
-.sidebar-mode-bird .nest-widget .widgettitle { margin: .1rem 0 .65rem; font-size: .94rem; }
 .sidebar-mode-bird .inline-search-form input[type="search"] {
   flex: 1;
   min-width: 0;
@@ -199,21 +73,6 @@
   outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
-.nest-sidebar-more { display: block; margin: .8rem 0 .15rem; font: 600 .84rem Montserrat, sans-serif; }
-.nest-sidebar-shuffle {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--border-soft);
-  border-radius: 0;
-  background: var(--panel-subtle);
-  color: var(--link);
-  padding: .4rem .65rem;
-  margin: .45rem 0 0;
-  cursor: pointer;
-  font: 600 .78rem Montserrat, sans-serif;
-}
-.nest-sidebar-shuffle:hover { background: var(--interactive-hover); }
-.nest-sidebar-shuffle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* Conure article chronology is isolated from regular Light/Dark posts. */
 :root:not([data-theme="bird"]) .post-navigation--bird { display: none !important; }
@@ -222,10 +81,6 @@
 .nest-no-results[hidden] { display: none !important; }
 
 @media (max-width: 560px) {
-  .nest-hero { padding-top: 1.2rem; }
-  .nest-heading-row { flex-direction: column; }
-  .nest-post-total { padding-top: 0; }
-  .nest-flock-list { grid-template-columns: 1fr; gap: .7rem; }
   .nest-year-title { margin-top: 1.1rem; }
 }
 
@@ -247,28 +102,6 @@
   padding: clamp(1.2rem, 3vw, 2rem);
   box-shadow: 0 1px 3px rgba(0,0,0,.18);
 }
-:root[data-theme="bird"] .nest-hero,
-:root[data-theme="bird"] .nest-intro,
-:root[data-theme="bird"] .nest-adventures-tools {
-  background: #FFFFFF;
-  border: 0;
-  border-left: 4px solid #29A518;
-  border-radius: 2px;
-  box-shadow: 0 1px 3px rgba(0,0,0,.18);
-  padding: clamp(1rem, 2.5vw, 1.6rem);
-  margin-bottom: 1.25rem;
-  color: #000000;
-}
-:root[data-theme="bird"] .nest-hero { padding-top: 1.55rem; }
-:root[data-theme="bird"] .nest-intro {
-  border-top: 0;
-  margin-bottom: 1.25rem;
-}
-:root[data-theme="bird"] .nest-adventures {
-  background: transparent;
-  border: 0;
-  margin-bottom: 1.5rem;
-}
 :root[data-theme="bird"] .nest-year-title {
   color: #122C0B;
   background: #29A518;
@@ -288,27 +121,8 @@
 }
 :root[data-theme="bird"] .nest-post-card h4 a { color: #18770C; }
 :root[data-theme="bird"] .nest-post-card h4 a:hover { color: #105B08; }
-:root[data-theme="bird"] .sidebar-mode-bird .nest-widget {
-  background: #FFFFFF;
-  border: 0;
-  border-left: 4px solid #29A518;
-  border-radius: 2px;
-  padding: 1rem 1.05rem;
-  margin-bottom: 1.1rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,.18);
-}
-:root[data-theme="bird"] .sidebar-mode-bird .nest-widget .widgettitle {
-  color: #000000;
-  padding-bottom: .6rem;
-  border-bottom: 2px solid #29A518;
-}
-:root[data-theme="bird"] .nest-flock-list li { border-color: #29A518; }
-:root[data-theme="bird"] .nest-hero-eyebrow { color: #18770C; }
 :root[data-theme="bird"] .nest-no-results { color: #FFFFFF; }
 @media (max-width: 560px) {
-  :root[data-theme="bird"] .nest-hero,
-  :root[data-theme="bird"] .nest-intro,
-  :root[data-theme="bird"] .nest-adventures-tools { padding: 1rem; }
   :root[data-theme="bird"] .nest-post-card { padding: .9rem 1rem; }
 }
 
@@ -355,22 +169,12 @@
   margin: .9rem 0 1.25rem;
   background: #29A518;
 }
-:root[data-theme="bird"] .chirp-eyebrow {
-  display: block;
-  margin: 0 0 .85rem;
-  font: 700 .75rem/1.5 Montserrat, sans-serif;
-  letter-spacing: .07em;
-  color: #17660D;
-  text-align: center;
-}
-:root[data-theme="bird"] .chirp-home-links,
 :root[data-theme="bird"] .chirp-flock-jump {
   display: flex;
   gap: .7rem 1.1rem;
   flex-wrap: wrap;
   margin: 1.3rem 0 .3rem;
 }
-:root[data-theme="bird"] .chirp-home-links a,
 :root[data-theme="bird"] .chirp-flock-jump a {
   display: inline-flex;
   padding: .4rem .65rem;
@@ -379,7 +183,6 @@
   background: #F5F5F5;
   text-decoration: none;
 }
-:root[data-theme="bird"] .chirp-home-links a:hover,
 :root[data-theme="bird"] .chirp-flock-jump a:hover {
   text-decoration: underline;
   background: #E7F5E4;
@@ -554,20 +357,9 @@
   outline: 2px solid #18770C;
   outline-offset: 2px;
 }
-:root[data-theme="bird"] .chirp-sidebar-action {
-  display: inline-flex;
-  padding: .5rem .9rem;
-  color: #FFFFFF;
-  background: #228515;
-  border-radius: 20px;
-  font: 700 .86rem Montserrat, sans-serif;
-  text-decoration: none;
-}
-:root[data-theme="bird"] .chirp-sidebar-action:hover { background: #17660D; color: #FFFFFF; }
 :root[data-theme="bird"] .chirp-return { padding: .2rem 0; }
 :root[data-theme="bird"] .chirp-return a { color: #FFFFFF; }
 :root[data-theme="bird"] .chirp-return a:hover { color: #E7F5E4; }
-:root[data-theme="bird"] .nest-post-total { color: #000000; }
 
 @media screen and (max-width: 750px) {
   :root[data-theme="bird"] .main-nav {
@@ -778,9 +570,6 @@
   max-width: 740px;
   margin-inline: auto;
   text-align: center;
-}
-:root[data-theme="bird"] .chirp-home-links {
-  justify-content: center;
 }
 @media (max-width: 560px) {
   :root[data-theme="bird"] .chirp-home-figure {
@@ -1213,7 +1002,6 @@
   padding-top: 1rem;
   margin-top: 1.35rem;
 }
-:root[data-theme="bird"] .chirp-flock-historical { color: #000000; }
 @media (max-width: 700px) {
   :root[data-theme="bird"] .chirp-flock-panel .chirp-flock-media {
     float: none;

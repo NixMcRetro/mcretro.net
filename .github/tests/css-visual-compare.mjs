@@ -12,7 +12,7 @@ import {chromium} from 'playwright';
 const root = path.resolve(process.argv[2] || '_site');
 const base = process.argv[3];
 if (!base) throw Error('Usage: node .github/tests/css-visual-compare.mjs _site BASE_COMMIT');
-const output = path.resolve('css-comparison');
+const output = path.resolve(process.argv[4] || 'css-comparison');
 await fs.mkdir(output,{recursive:true});
 const sheets = [
   'assets/css/style.css','assets/css/overrides.css','assets/css/page-components.css','assets/css/dialup.css','assets/css/bird-theme.css',

@@ -35,26 +35,6 @@
 .mcretro-modem-page { max-width: 570px; margin: 0; text-align: left; }
 .mcretro-modem-page > h1 { font-size: 1.6rem; }
 .mcretro-modem-page > p { margin-bottom: 1.2rem; }
-.mcretro-modem-choices {
-  margin: 0 0 1.25rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--text);
-}
-.mcretro-modem-choices legend { padding: 0 0.25rem; font-weight: bold; }
-.mcretro-modem-choice {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7rem;
-  padding: 0.35rem 0;
-  cursor: pointer;
-}
-.mcretro-modem-choice + .mcretro-modem-choice { margin-top: 0.4rem; }
-.mcretro-modem-choice input { flex: 0 0 auto; margin-top: 0.4rem; accent-color: var(--link); }
-.mcretro-modem-choice strong { display: block; }
-.mcretro-modem-choice-description { display: block; font-size: 0.9rem; line-height: 1.5; }
-.mcretro-modem-choice input:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .mcretro-modem-card {
   border: 2px solid;
   border-color: #fff #777 #777 #fff;
@@ -75,7 +55,7 @@
   font: bold 14px/1.25 Arial, Tahoma, sans-serif;
 }
 .mcretro-modem-window-buttons { display: flex; gap: 2px; align-items: center; }
-.mcretro-modem-close, .mcretro-modem-help {
+.mcretro-modem-close {
   box-sizing: border-box;
   display: inline-flex;
   flex: 0 0 22px;
@@ -88,26 +68,13 @@
   font: bold 16px/1 Arial, sans-serif;
   text-decoration: none; cursor: pointer;
 }
-.mcretro-modem-close:hover, .mcretro-modem-help:hover { background: #ddd; color: #000; text-decoration: none; }
+.mcretro-modem-close:hover { background: #ddd; color: #000; text-decoration: none; }
 .mcretro-modem-body { padding: 17px 20px 12px; }
 .mcretro-modem-identity {
   display: flex; align-items: center; gap: 17px;
   min-height: 55px; margin-bottom: 12px;
 }
 .mcretro-modem-destination { line-height: 1.3; overflow-wrap: anywhere; }
-.mcretro-modem-icon { display: inline-flex; flex: 0 0 68px; align-items: center; gap: 6px; }
-.mcretro-modem-monitor {
-  display: inline-block; position: relative;
-  width: 27px; height: 27px; box-sizing: border-box;
-  border: 3px ridge #fff; background: #438a98;
-  box-shadow: inset 0 0 0 3px #2f3139;
-}
-.mcretro-modem-monitor::after {
-  content:""; position:absolute; top:25px; left:-4px;
-  width:28px; height:5px; background:#c0c0c0;
-  border: 1px solid #555; border-top-color: #fff;
-}
-.mcretro-modem-phone { font: 30px/1 Georgia, serif; color: #303030; }
 .mcretro-modem-rule {
   border: 0; height: 2px; margin: 0 0 13px;
   background: linear-gradient(to bottom, #858585 0 1px, #fff 1px 2px);
@@ -155,11 +122,12 @@
 .mcretro-modem-progress-layout > a { align-self:start; }
 .mcretro-modem-progress-extra { display:flex; justify-content:flex-end; gap:9px; border-top:1px solid #888; padding-top:8px; }
 .mcretro-modem-progress-extra button { min-height:25px; font-size:12px; min-width:83px; }
-.mcretro-modem-note { margin: 9px 0 0; font: 11px/1.4 Arial, Tahoma, sans-serif; color:#404040; }
 .mcretro-modem-dialog [hidden], .mcretro-modem-page [hidden] { display:none !important; }
-.mcretro-modem-help:focus-visible, .mcretro-modem-close:focus-visible,
-.mcretro-modem-fields input:focus-visible, .mcretro-modem-controls button:focus-visible,
-.mcretro-modem-controls a:focus-visible, .mcretro-modem-progress-layout a:focus-visible,
+.mcretro-modem-close:focus-visible,
+.mcretro-modem-fields input:focus-visible,
+.mcretro-modem-controls button:focus-visible,
+.mcretro-modem-controls a:focus-visible,
+.mcretro-modem-progress-layout a:focus-visible,
 .mcretro-modem-progress-extra button:focus-visible { outline:2px solid #000; outline-offset:2px; }
 @media (max-width:480px) {
   .mcretro-modem-body { padding: 12px 9px; }
@@ -168,7 +136,6 @@
   .mcretro-modem-location button { flex:1 1 110px; }
   .mcretro-modem-progress-layout { grid-template-columns: 48px minmax(0,1fr); }
   .mcretro-modem-progress-layout > a { grid-column:2; justify-self:end; }
-  .mcretro-modem-icon { flex-basis:48px; gap:2px; }
   .mcretro-modem-progress-message { min-width:0; overflow-wrap:anywhere; }
   .mcretro-modem-controls button, .mcretro-modem-controls a { min-width:84px; }
 }
@@ -229,20 +196,11 @@
 .mcretro-modem-shortcut-name { padding: 2px 3px; }
 .mcretro-modem-shortcut:hover .mcretro-modem-shortcut-name,
 .mcretro-modem-shortcut:focus-visible .mcretro-modem-shortcut-name { background: #000080; color: #fff; }
-.mcretro-modem-shortcut-icon { display: flex; align-items: center; gap: 4px; height: 36px; }
-.mcretro-modem-shortcut-icon .mcretro-modem-phone { font-size: 25px; }
 .mcretro-modem-explorer-status { padding: 4px 7px; border-top: 1px solid #fff; }
 .mcretro-modem-dialog { width: min(96vw, 500px); }
 .mcretro-modem-dialog .mcretro-modem-card { font: 13px/1.25 Tahoma, "MS Sans Serif", Arial, sans-serif; }
 .mcretro-modem-dialog .mcretro-modem-body { padding: 13px 16px 12px; }
 .mcretro-modem-dialog .mcretro-modem-identity { min-height: 42px; margin-bottom: 9px; }
-.mcretro-modem-dialog .mcretro-modem-targets {
-  display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 12px;
-  padding: 7px 10px 9px; border: 1px groove #fff; color: #000;
-}
-.mcretro-modem-dialog .mcretro-modem-targets legend { padding: 0 4px; font-size: 13px; }
-.mcretro-modem-dialog .mcretro-modem-targets label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
-.mcretro-modem-dialog .mcretro-modem-targets input { accent-color: #000080; }
 .mcretro-modem-dialog .mcretro-modem-fields { margin-bottom: 10px; }
 .mcretro-modem-dialog .mcretro-modem-rule { margin-bottom: 10px; }
 .mcretro-modem-dialog .mcretro-modem-fields > input:not([type=checkbox]) { font: 13px/1 Tahoma, Arial, sans-serif; }
@@ -441,16 +399,6 @@
   display: grid; place-items: center; color: #03135e;
   background: #f7df37; border: 1px solid #000; box-shadow: 1px 1px #555;
   font: bold 17px/1 Georgia, serif; transform: rotate(-10deg);
-}
-.mcretro-modem-shortcut-art--new .mcretro-modem-pixel-monitor {
-  left: 8px; width: 26px; height: 26px;
-  background: #9ea0bc;
-}
-.mcretro-modem-shortcut-art--new .mcretro-modem-pixel-monitor::before {
-  background: repeating-linear-gradient(0deg, #192978 0 2px, #4d71a4 2px 4px);
-}
-.mcretro-modem-shortcut-art--new .mcretro-modem-pixel-phone {
-  right: -1px; bottom: 0; background: #bcbcbc;
 }
 .mcretro-modem-explorer .mcretro-modem-explorer-status {
   display: flex; justify-content: space-between; padding: 4px 6px 5px;

@@ -1,0 +1,46 @@
+name: Soundborb browser checks
+on:
+  pull_request:
+    paths:
+      - 'chirp/soundborb/**'
+      - 'assets/css/bird-theme.css'
+      - 'assets/css/channel-chirp.css'
+      - 'assets/js/theme.js'
+      - '_layouts/default.html'
+      - '.github/tests/soundborb-browser.mjs'
+      - '.github/workflows/soundborb-browser.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'chirp/soundborb/**'
+      - 'assets/css/bird-theme.css'
+      - 'assets/css/channel-chirp.css'
+      - 'assets/js/theme.js'
+      - '_layouts/default.html'
+      - '.github/tests/soundborb-browser.mjs'
+      - '.github/workflows/soundborb-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  soundborb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+      - name: Build real Jekyll pages
+        run: |
+          python3 .github/tests/restore-fishtank-gallery.py
+          bundle exec jekyll build --destination _site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser test tools
+        run: |
+          npm install --no-save --package-lock=false playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Exercise actual audio playback and controls
+        run: node .github/tests/soundborb-browser.mjs _site

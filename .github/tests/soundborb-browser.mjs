@@ -1,0 +1,95 @@
+// Run against the real generated Jekyll site: node .github/tests/soundborb-browser.mjs _site
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+const root = path.resolve(process.argv[2] || '_site');
+const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.mp3':'audio/mpeg','.jxl':'image/jxl','.woff2':'font/woff2','.png':'image/png','.svg':'image/svg+xml'};
+const server = http.createServer(async (req,res) => {
+  try {
+    const url = new URL(req.url, 'http://localhost');
+    let file = path.resolve(root, '.' + decodeURIComponent(url.pathname));
+    if (file !== root && !file.startsWith(root + path.sep)) throw Error('Invalid path');
+    if ((await fs.stat(file)).isDirectory()) file = path.join(file, 'index.html');
+    const data = await fs.readFile(file);
+    res.writeHead(200, {'Content-Type':types[path.extname(file)] || 'application/octet-stream', 'Content-Length':data.length});
+    res.end(data);
+  } catch { res.writeHead(404); res.end('Not found'); }
+});
+await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+const origin = 'http://127.0.0.1:' + server.address().port;
+let browser;
+try {
+  browser = await chromium.launch({headless:true});
+  const page = await browser.newPage({viewport:{width:1100,height:850}});
+  const errors = [];
+  const externalSoundRequests = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', req => { if (/channelchirp\.com|font-awesome/i.test(req.url())) externalSoundRequests.push(req.url()); });
+  await page.addInitScript(() => {
+    window.__sbPlayed = [];
+    const original = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (...args) {
+      if (this.src.includes('/chirp/soundborb/audio/')) {
+        const media = this;
+        this.addEventListener('playing', () => window.__sbPlayed.push({src:media.currentSrc || media.src, duration:media.duration}), {once:true});
+      }
+      return original.apply(this,args);
+    };
+  });
+  const load = async () => {
+    await page.goto(origin + '/chirp/soundborb/');
+    await page.waitForFunction(() => document.querySelector('#sb-queue-ten') && !document.querySelector('#sb-queue-ten').disabled);
+    assert.equal(await page.locator('#sb-count').textContent(), '509 sounds');
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'bird');
+  };
+  const stop = async () => { await page.locator('#sb-stop').click(); await page.waitForFunction(() => document.querySelector('#sb-now-title').textContent === 'Choose a sound'); };
+  const played = async (count) => page.waitForFunction(n => window.__sbPlayed.length >= n && window.__sbPlayed.at(-1).duration > 0, count, {timeout:20000});
+  await load();
+  assert.ok(await page.locator('#soundborb .sb-group').count() > 1);
+  await page.locator('#sb-search').fill('beep-boop-001');
+  await page.waitForFunction(() => document.querySelectorAll('#soundborb .sb-card').length === 1);
+  await page.locator('#soundborb .sb-card-fav').click();
+  assert.equal(await page.locator('#sb-fav-count').textContent(),'1');
+  await load();
+  await page.locator('[data-filter="favourites"]').click();
+  assert.equal(await page.locator('#soundborb .sb-card').count(),1);
+  await page.locator('#soundborb .sb-play').click();
+  await played(1);
+  assert.match(await page.evaluate(() => window.__sbPlayed[0].src), /beep-boop-001\.mp3$/);
+  await stop();
+  await page.locator('[data-filter="all"]').click();
+  await page.locator('#sb-queue-ten').click();
+  assert.equal(await page.locator('#sb-queue .sb-queue-item').count(),10);
+  let n = await page.evaluate(() => window.__sbPlayed.length);
+  await page.locator('#sb-play-queue').click();
+  await played(n+1);
+  await stop();
+  await page.locator('#sb-clear').click();
+  assert.equal(await page.locator('#sb-queue-count').textContent(),'0 sounds');
+  n = await page.evaluate(() => window.__sbPlayed.length);
+  await page.locator('#sb-surprise').click();
+  await played(n+1);
+  assert.equal(await page.locator('#sb-queue .sb-queue-item').count(),10);
+  await stop();
+  n = await page.evaluate(() => window.__sbPlayed.length);
+  await page.locator('#sb-party').click();
+  await played(n+2);
+  assert.equal(await page.locator('#sb-party').getAttribute('aria-pressed'),'true');
+  await stop();
+  assert.equal(await page.locator('#sb-party').getAttribute('aria-pressed'),'false');
+  n = await page.evaluate(() => window.__sbPlayed.length);
+  await page.locator('#sb-random').click();
+  await played(n+1);
+  await stop();
+  await page.setViewportSize({width:375,height:812});
+  assert.ok(await page.evaluate(() => document.querySelector('#soundborb').scrollWidth <= document.querySelector('#soundborb').clientWidth + 1), 'Soundborb must fit narrow screens');
+  assert.deepEqual(externalSoundRequests,[]);
+  assert.deepEqual(errors,[]);
+  console.log('Soundborb Chromium playback, favourites persistence, queues, Party Parrot, search and narrow layout passed.');
+} finally {
+  if (browser) await browser.close();
+  await new Promise(resolve => server.close(resolve));
+}

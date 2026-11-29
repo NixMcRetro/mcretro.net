@@ -80,6 +80,13 @@ try {
   }
   assert.ok(await page.locator('#soundborb img').evaluateAll(imgs => imgs.every(img => img.naturalWidth > 0)));
   assert.equal(await page.locator('footer').count(),1);
+  assert.equal(await page.locator('#soundborb > .sb-panel').count(),3);
+  const panels = await page.locator('#soundborb > .sb-panel').evaluateAll(els => els.map(el => { const r=el.getBoundingClientRect(), s=getComputedStyle(el); return {top:r.top,bottom:r.bottom,background:s.backgroundColor,border:s.borderLeftWidth}; }));
+  assert.ok(panels.every(p => p.background === 'rgb(255, 255, 255)' && p.border === '4px'));
+  assert.ok(panels.slice(1).every((p,i) => p.top-panels[i].bottom >= 12));
+  assert.equal((await page.locator('.sidebar-mode-bird [data-chirp-random-shuffle] .sidebar-action-link__label').textContent()).trim(),'Randomise');
+  assert.equal((await page.locator('.sidebar-mode-bird [data-chirp-random-shuffle] .sidebar-action-link__icon').textContent()).trim(),'🎲');
+  assert.equal((await page.locator('.sidebar-mode-mcretro .archive-all-link .sidebar-action-link__label').textContent()).trim(),'Browse All Archives');
   assert.equal(await page.locator('#soundborb .sb-credit').count(),0);
   assert.equal(await page.locator('#sb-machine-heading').textContent(),'Play Queue');
   assert.equal(await page.locator('#sb-library-heading').textContent(),'Sound Library');

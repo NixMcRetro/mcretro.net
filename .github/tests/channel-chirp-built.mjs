@@ -563,7 +563,7 @@ assert.match(sidebar, /href="\/chirp\/archive\/2019\/\d{2}\/"/);
 assert.doesNotMatch(sidebar, /href="\/archive\/\d{4}\//);
 assert.ok(sidebar.includes('class="archive-all-link sidebar-action-link" href="/chirp/archive/"'));
 assert.doesNotMatch(sidebar, /href="\/chirp\/timeline\//, 'Bird sidebar must not link to the retired Timeline');
-assert.match(sidebar, /Browse all archives/);
+assert.match(sidebar, /Browse All Archives/);
 assert.match(sidebar, /data-chirp-random-posts/);
 assert.match(sidebar, /data-chirp-random-shuffle/);
 const randomList = sidebar.match(/<ul class="recent-posts-list" data-chirp-random-posts[^>]*>[\s\S]*?<\/ul>/)?.[0];
@@ -577,10 +577,10 @@ assert.deepEqual(fallbackDates, fallbackDates.slice().sort().reverse(),
 assert.equal((sidebar.match(/<li>/g)||[]).length, 4, 'exactly four released Bird fallback posts');
 assert.match(sidebar, /class="recent-posts-more sidebar-action-link" href="\/chirp\/adventures\/"/);
 assert.match(sidebar, /<span class="sidebar-action-link__icon" aria-hidden="true">📚<\/span>/);
-assert.match(sidebar, /<span class="sidebar-action-link__label">More posts<\/span>/);
+assert.match(sidebar, /<span class="sidebar-action-link__label">More Posts<\/span>/);
 assert.match(sidebar, /class="recent-posts-dial sidebar-action-link" type="button" data-chirp-random-shuffle disabled/);
 assert.match(sidebar, /<span class="sidebar-action-link__icon" aria-hidden="true">🎲<\/span>/);
-assert.match(sidebar, /<span class="sidebar-action-link__label">Random!<\/span>/);
+assert.match(sidebar, /<span class="sidebar-action-link__label">Randomise<\/span>/);
 assert.doesNotMatch(sidebar, /🎲 Random Posts|☎️|Dial-up|Shuffle again|Browse Adventures/);
 assert.doesNotMatch(sidebar, /Cool Links|nest-cool-links|Our Soundboard|Our Diet|data-chirp-random-link/,
   'the sidebar contains no former Cool Links destinations');

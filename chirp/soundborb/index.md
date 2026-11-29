@@ -6,7 +6,8 @@ channel_chirp: true
 pagefind: false
 soundborb: true
 ---
-<section class="chirp-page-intro sb" id="soundborb" aria-labelledby="sb-title" data-manifest="/chirp/soundborb/clips.json" data-audio-root="/chirp/soundborb/">
+<section class="sb" id="soundborb" aria-labelledby="sb-title" data-manifest="/chirp/soundborb/clips.json" data-audio-root="/chirp/soundborb/">
+  <section class="chirp-page-intro sb-panel sb-intro" aria-labelledby="sb-title">
   <h1 id="sb-title">Soundborb</h1>
   <p>Chirps, squawks, chatter and the occasional imitation from Pudge, Tillie, Chip and one of the borb parents. Pick a sound or put together your own little concert.</p>
   <div class="sb-flock" aria-label="Meet the flock">
@@ -24,7 +25,8 @@ soundborb: true
     <button type="button" id="sb-stop">■ Stop</button>
     <label class="sb-volume">Volume <input id="sb-volume" type="range" min="0" max="100" value="80"></label>
   </section>
-  <section class="sb-machine" aria-labelledby="sb-machine-heading">
+  </section>
+  <section class="chirp-page-intro sb-panel sb-machine" aria-labelledby="sb-machine-heading">
     <div class="sb-heading-row"><h2 id="sb-machine-heading">Play Queue</h2><span id="sb-queue-count">0 sounds</span></div>
     <ol id="sb-queue" aria-label="Queued sounds"><li class="sb-queue-placeholder">Add sounds using the + buttons.</li></ol>
     <div class="sb-toolbar sb-queue-toolbar">
@@ -35,7 +37,7 @@ soundborb: true
     </div>
     <p class="sb-note">Party Parrot shuffles through the entire collection on repeat. Stop it whenever you've had enough!</p>
   </section>
-  <section class="sb-library" aria-labelledby="sb-library-heading">
+  <section class="chirp-page-intro sb-panel sb-library" aria-labelledby="sb-library-heading">
     <div class="sb-heading-row"><h2 id="sb-library-heading">Sound Library</h2><span id="sb-count" aria-live="polite">509 sounds</span></div>
     <p>Open a recording to browse its clips, or search across the whole library. Most individual bird identities are unconfirmed.</p>
     <div class="sb-filters">

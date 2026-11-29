@@ -138,7 +138,7 @@ test('Failed fetch preserves progressive-enhancement fallback and disables Shuff
   assert.equal(app.children.length, 0, 'Fallback DOM was never replaced');
 });
 
-test('Random! changes the four displayed posts even when the random draw repeats them', async () => {
+test('Randomise changes the four displayed posts even when the random draw repeats them', async () => {
   const app = setup({randomValue: 0});
   await flush();
   const before = app.children.map(item => item.children[0].href).sort();

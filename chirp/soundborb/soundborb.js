@@ -81,7 +81,7 @@
         panel.append(grid);
         if (shown < clips.length) {
           const more = document.createElement('button'); more.type = 'button'; more.className = 'sb-group-more'; more.dataset.sourceMore = source;
-          more.textContent = 'Show ' + Math.min(groupPageSize, clips.length - shown) + ' more (' + shown + ' of ' + clips.length + ' shown)';
+          more.textContent = 'Show ' + Math.min(groupPageSize, clips.length - shown) + ' More (' + shown + ' of ' + clips.length + ' shown)';
           panel.append(more);
         }
       }

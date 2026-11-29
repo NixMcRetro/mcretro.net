@@ -99,7 +99,7 @@ try{
         }
         return route.continue();
       });
-      if(scenario.modem)await page.clock.setFixedTime(new Date('2026-11-29T10:00:00Z'));
+      if(scenario.modem)await page.clock.install({time:new Date('2026-11-29T10:00:00Z')});
       await page.goto(origin+scenario.route,{waitUntil:'load'});
       assert.equal(await page.locator('html').getAttribute('data-theme'),scenario.theme,label+' theme');
       if(scenario.search){
@@ -120,7 +120,8 @@ try{
             await dial.locator('[data-modem-connect]').click();
             await dial.locator('[data-modem-progress]').waitFor();
             if(scenario.modem==='connected'||scenario.modem==='minimised'){
-              await dial.locator('[data-modem-skip]').click();
+              // Skip Connection navigates away; advance the simulated dial timer instead.
+              await page.clock.fastForward(60000);
               await dial.locator('[data-modem-connected]').waitFor();
               await dial.locator('[data-modem-details]').click();
               if(scenario.modem==='minimised'){

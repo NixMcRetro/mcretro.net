@@ -100,7 +100,7 @@
       // textContent preserves spacing, HTML entities and syntax-highlighted text.
       const source = code || pre;
       const success = await copyText(source.textContent);
-      label.textContent = success ? 'Copied!' : 'Copy failed';
+      label.textContent = success ? 'Copied!' : 'Copy Failed';
       button.setAttribute('aria-label', success ? 'Code copied to clipboard' : 'Copy failed. Try again');
       button.title = success ? 'Copied!' : 'Copy failed. Try again';
       button.classList.toggle('is-copied', success);

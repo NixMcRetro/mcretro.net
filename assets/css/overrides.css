@@ -2305,3 +2305,6 @@ a.goodies-archive-button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
+
+/* Pagefind supplies its own generated controls. Match the site button labels. */
+#search .pagefind-ui__button { text-transform: capitalize; }

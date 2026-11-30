@@ -2,7 +2,7 @@
 title: "Post Crash, Recovery Begins!"
 author: "Nix McRetro"
 date: "2019-02-19T23:27:50+10:00"
-categories: [parrots, youtube]
+categories: [parrots, reconstructed, youtube]
 permalink: /post-crash-recovery-begins/
 historical_source_url: "https://channelchirp.com/post-crash-recovery-begins/"
 share_description: >-

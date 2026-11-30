@@ -40,7 +40,7 @@ function fixture(systemDark = false, stored = null, storageFails = false, defaul
     documentElement: { setAttribute(k,v) { attrs[k] = String(v); }, getAttribute(k) { return attrs[k] || null; } },
     querySelector(s) {
       if (s === '.chirp-return a[data-theme-exit]') return context.exitHref ? exitLink : null;
-      if (s === '#nest-search-input') return context.query !== undefined ? {value:context.query} : null;
+      if (s === '#nest-search-input' || s === '#search input.pagefind-ui__search-input') return context.query !== undefined ? {value:context.query} : null;
       return s === '[data-theme-toggle]' ? button : s === 'meta[name="theme-color"]' ? meta : null;
     },
     querySelectorAll(s) {
@@ -207,6 +207,33 @@ test('core: Bird sidebar exit restores the prior theme and corresponding context
     assert.equal(event.defaultPrevented,true);
     assert.equal(f.store.get('mcretro-theme'),'dark');
     assert.deepEqual(f.navigations.at(-1),{method:'assign',url:expected});
+  }
+});
+
+test('core: AltaVista and Find-a-Squawk pair in both directions, preserving live query', () => {
+  const cases=[
+    {query:'birds & seeds',search:'?q=old',suffix:'?q=birds%20%26%20seeds'},
+    {query:'',search:'?q=old',suffix:''},
+    {query:undefined,search:'?q=blue%20bird',suffix:'?q=blue%20bird'},
+    {query:undefined,search:'',suffix:''},
+    {query:'  café 🦜  ',search:'?q=old',suffix:'?q=caf%C3%A9%20%F0%9F%A6%9C'}
+  ];
+  for(const {query,search,suffix} of cases){
+    const store=new Map();
+    const standard=fixture(false,'light',false,false,{unrelated:true,path:'/search/',query,search,navigationStore:store});
+    standard.handlers.click();
+    assert.equal(standard.attrs['data-theme'],'dark');
+    assert.equal(standard.navigations.length,0,'Light to Dark stays on AltaVista');
+    standard.handlers.click();
+    assert.deepEqual(standard.navigations.at(-1),{method:'assign',url:'/chirp/search/'+suffix});
+    assert.equal(store.has('mcretro-bird-return-url'),false,'paired search must not visit the Nest fallback');
+    const bird=fixture(false,'bird',false,true,{path:'/chirp/search/',query,search,standard:'dark',exitLink:true});
+    bird.handlers.click();
+    assert.deepEqual(bird.navigations.at(-1),{method:'assign',url:'/search/'+suffix});
+    const exit=fixture(false,'bird',false,true,{path:'/chirp/search/',query,search,standard:'dark',exitLink:true});
+    exit.handlers.exitClick({button:0,preventDefault(){}});
+    assert.equal(exit.attrs['data-theme'],'dark');
+    assert.deepEqual(exit.navigations.at(-1),{method:'assign',url:'/search/'+suffix});
   }
 });
 

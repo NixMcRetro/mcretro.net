@@ -207,10 +207,12 @@
     return theme;
   }
 
-  function chirpSearchTarget() {
-    var field = document.querySelector('#nest-search-input');
+  function pairedSearchTarget(path, fieldSelector) {
+    // Use the current input, not a stale query from the address bar.
+    // A deliberately cleared input stays empty on the counterpart page.
+    var field = document.querySelector(fieldSelector);
     var query = field ? field.value.trim() : new URL(window.location.href).searchParams.get('q');
-    return '/search/' + (query ? '?q=' + encodeURIComponent(query) : '');
+    return path + (query ? '?q=' + encodeURIComponent(query) : '');
   }
 
   function navigationTarget(theme, isUserChange) {
@@ -225,6 +227,9 @@
       if (/^\/about\/?$/.test(path)) return '/chirp/about/';
       if (/^\/blog(?:\/page\d+)?\/?$/.test(path)) return '/chirp/adventures/';
       if (/^\/goodies\/?$/.test(path)) return '/chirp/soundborb/';
+      if (/^\/search(?:\/index\.html|\/)?$/.test(path)) {
+        return pairedSearchTarget('/chirp/search/', '#search input.pagefind-ui__search-input');
+      }
       // Other McRetro pages still enter the Nest; conure articles can stay put.
       if (unrelatedPosts || (!landing && !conureArticle)) {
         rememberBirdReturn();
@@ -242,7 +247,9 @@
         return (exit && exit.getAttribute('href')) || '/blog/';
       }
       if (/^\/chirp\/archive(?:\/\d{4}\/\d{2})?\/?$/.test(path)) return path.replace(/^\/chirp/, '');
-      if (/^\/chirp\/search\/?$/.test(path)) return chirpSearchTarget();
+      if (/^\/chirp\/search(?:\/index\.html|\/)?$/.test(path)) {
+        return pairedSearchTarget('/search/', '#nest-search-input');
+      }
       // Other Nest destinations keep their existing Blog fallback.
       return '/blog/';
     }

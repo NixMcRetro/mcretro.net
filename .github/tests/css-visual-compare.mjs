@@ -276,6 +276,31 @@ try{
         assert.deepEqual(await colors(),expected,'keyboard focus highlights the complete result');
         await page.screenshot({path:path.join(output,label+suffix+'-result-focus-after.png'),animations:'disabled',fullPage:false});
         await link.blur();
+        // Check real paired search navigation, including edits not reflected in
+        // the address bar. Do this after visual captures so they stay comparable.
+        const query='birds & seeds';
+        await input.fill(query);
+        if(scenario.theme==='light'){
+          const originalUrl=page.url();
+          await page.locator('[data-theme-toggle]').click();
+          assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+          assert.equal(page.url(),originalUrl);
+          assert.equal(await input.inputValue(),query);
+        }
+        await Promise.all([
+          page.waitForURL(url=>url.pathname==='/chirp/search/'&&url.searchParams.get('q')===query),
+          page.locator('[data-theme-toggle]').click()
+        ]);
+        assert.equal(await page.locator('html').getAttribute('data-theme'),'bird');
+        assert.equal(await page.locator('#nest-search-input').inputValue(),query);
+        const edited='another bird';
+        await page.locator('#nest-search-input').fill(edited);
+        await Promise.all([
+          page.waitForURL(url=>url.pathname==='/search/'&&url.searchParams.get('q')===edited),
+          page.locator('[data-theme-toggle]').click()
+        ]);
+        assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+        await page.waitForFunction(value=>document.querySelector('#search input.pagefind-ui__search-input')?.value===value,edited);
       }
       if(variant==='after'&&scenario.name==='bird-search'){
         const search=page.locator('#nest-search-input');

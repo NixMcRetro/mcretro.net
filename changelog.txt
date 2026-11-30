@@ -1,6 +1,5 @@
 Changelog for:
 https://mcretro.net
-https://retrojunkie.net
 
 
 To Do
@@ -400,7 +399,8 @@ To Do
 - Adjusted width of navigation bar and page width due to wide headers on onion domains.
 - Refreshed sitemap.xml
 
-Formerly changelog for:
+Former changelog for:
+- https://retrojunkie.net
 - http://mcretro35qepy5cy.onion (V2 onion, retired)
 - http://mcretro4lov3ycyvikjdeer3dgl5wel5aer6xakj5mxa26a3qvrp22qd.onion (V3, retired)
 - http://retro56qdosu3zuisr5tiuh7ihpn6owzpwjwvs7djlweiqb3mcspahyd.onion (V3, retired)

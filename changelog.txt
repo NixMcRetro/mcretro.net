@@ -402,8 +402,8 @@ To Do
 
 Formerly changelog for:
 - http://mcretro35qepy5cy.onion (V2 onion, retired)
-http://mcretro4lov3ycyvikjdeer3dgl5wel5aer6xakj5mxa26a3qvrp22qd.onion (V3, retired)
-http://retro56qdosu3zuisr5tiuh7ihpn6owzpwjwvs7djlweiqb3mcspahyd.onion (V3, retired)
+- http://mcretro4lov3ycyvikjdeer3dgl5wel5aer6xakj5mxa26a3qvrp22qd.onion (V3, retired)
+- http://retro56qdosu3zuisr5tiuh7ihpn6owzpwjwvs7djlweiqb3mcspahyd.onion (V3, retired)
 
 
 "There's nothing I want to do. There's nothing I want to be. That's probably not the best way to be... but you know what, that probably doesn't matter." - FLCL

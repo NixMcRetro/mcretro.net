@@ -1,13 +1,37 @@
-Changelog for:
-https://mcretro.net
-https://retrojunkie.net
+Changelog for https://mcretro.net
 
 
 To Do
 - Image cycle on front page (randomised).
+- Restore the File Server at files.mcretro.net.
+- Continue migrating historical Channel Chirp articles.
+- Cross-reference Photo Gallery photographs with related blog posts.
+
+2026-11-30
+- Channel Chirp website migrated; channelchirp.com now redirects to McRetro.net.
+- Restored Soundborb v0.8 with all 509 original bird recordings.
+- Restored historical article content from archived Twitter posts.
+- Overhauled and consolidated website CSS.
 
 2026-11-25
-- Added Electronic Keyboard (Model EK-1) v1.0.1 to Goodies, with a playable browser instrument and offline source download.
+- Added Electronic Keyboard (Model EK-1) v1.0.1 to Goodies.
+- Released Lunchbeat Web v1.0.0.
+
+2026-11-20
+- Restored the GeoCities project page and neighbourhood directory.
+- Restored the Photo Gallery at photos.mcretro.net.
+- Migrated 8,412 photographs to Cloudflare R2, now just 4.28 GB.
+- Integrated Channel Chirp into McRetro.net, complete with Bird mode.
+
+2026-11-15
+- Restored Fish Tank World and GOATPAD 1337.
+- Recreated Windows 95 Dial-Up Networking in the browser.
+- Improved image captions and accessibility across hundreds of articles.
+
+2026-11-11
+- Added light and dark modes.
+- Added sharing buttons and custom descriptions to 964 articles.
+- Completed 910 editorial corrections across the website.
 
 2026-11-07
 - Hundreds of articles reviewed and enriched using archived YouTube transcripts.
@@ -43,11 +67,11 @@ To Do
 2026-05-25
 - So many broken links, so many redirects...
 - Lychee is now running, built and deployed the site.
-- Fixed the search, need to port to Channel Chirp
+- Fixed the search, need to port to Channel Chirp.
 
 2026-05-24
 - Cosmetic fixes mostly done - looks better than identical.
-- Images resized from 800MB to 400MB, GitHub limit of 1GB!
+- Images resized from 800 MB to 400 MB, GitHub limit of 1 GB!
 - Added a randomiser post nav item.
 - Reduced categories to maximum of three.
 - Exceeded expectations on rebuilding!
@@ -57,7 +81,7 @@ To Do
 
 2026-05-18
 - Downtime has been a while now; I haven't been able to host at home.
-- Attempting to create a markdown-based GitHub Pages website.
+- Attempting to create a Markdown-based GitHub Pages website.
 - Not sure how darknet sites can be integrated?
 
 2024-12-14
@@ -71,15 +95,15 @@ To Do
 
 2024-08-25
 - Fish Tank World YouTube channel deleted.
-- Video will be merged with Nix McRetro's main channel.
+- Videos will be merged with Nix McRetro's main channel.
 - Also rebranded a little while ago as Nix McRetro.
 - Channel Chirp videos have been added to Nix McRetro's channel as drafts.
 - Need to merge into McRetro.net (in time order).
-- Then need to have a static GitHub site (as listed under the To Do section.
+- Then need to have a static GitHub site (as listed under the To Do section).
 
 2024-03-17
 - Contact form is broken. How long has it been broken? I don't know.
-- Contact form removed. Reach me through social media, like BlueSky or Tumblr.
+- Contact form removed. Reach me through social media, like Bluesky or Tumblr.
 - Removed WPForms and hCaptcha as no more forms. Easy!
 - Page caching enabled - we're still on a 4G internet connection.
 
@@ -91,15 +115,15 @@ To Do
 - Abandoning Docker migration; Raspberry Pi is here to stay.
 
 2023-08-02
-- Migration complete for channelchirp.mcretro.net and retrojunkie.mcretro.net
-- Splash pages exist on channelchirp.com and retrojunkie.net
-- Started swapping donation links to archive.org
+- Migration complete for channelchirp.mcretro.net and retrojunkie.mcretro.net.
+- Splash pages exist on channelchirp.com and retrojunkie.net.
+- Started swapping donation links to archive.org.
 - Got the header working on retrojunkie.net after a decade!
 - Added a marquee to retrojunkie.mcretro.net...
 
 2023-07-24
-- Began migration channelchirp.com to channelchirp.mcretro.net
-- Began migration retrojunkie.net to retrojunkie.mcretro.net
+- Began migration channelchirp.com to channelchirp.mcretro.net.
+- Began migration retrojunkie.net to retrojunkie.mcretro.net.
 - Fixed new sitemap width to suit mobile devices slightly better.
 - Adjusted title cycling text to be slightly smaller to prevent overflow to next line.
 
@@ -115,7 +139,7 @@ To Do
 - Removed server stats from About page.
 
 2022-11-15
-- GeoCities is back online after a few months downtime.
+- GeoCities is back online after a few months of downtime.
 - Removed outdated plugins.
 
 2022-06-13
@@ -137,14 +161,14 @@ To Do
 2021-10-02
 - Broke the footer (0 bytes).
 - Fixed the footer.
-- Added dogecoin donation links on each page.
+- Added Dogecoin donation links on each page.
 - Generation of v3 vanity onions for darknet domains is underway.
 
 2021-09-26
 - Moved most subsites to subdomains, allowing for better future darknet integration.
 - Migrated to a Raspberry Pi 4 (Ubuntu 20.04.03).
 - Proxyserver enabled for geocities.mcretro.net subdomain for load balancing.
-- Established files.mcretro.net, speed capped at 10kb/sec.
+- Established files.mcretro.net, speed capped at 10 kb/sec.
 
 2021-05-14
 - Dockerisation failed (Tor requirements).
@@ -176,12 +200,12 @@ To Do
 2019-01-20
 - Converted the header text to CSS.
 - Fixed YouTube video formatting.
-- Nuked sidebar calender.
+- Nuked sidebar calendar.
 
 2018-12-28
 - Upgraded Photo Gallery to Single File PHP Gallery.
 - Removed Emulation Realm 124 (ER124) and The Glitch (09/09/1999).
-- Limited social media contact information, too many avenues. 
+- Limited social media contact information, too many avenues.
 
 2018-12-21
 - Upgraded to faster SD card.
@@ -198,13 +222,13 @@ To Do
 - Removed a bunch of rogue iframes for YouTube.
 
 2018-02-25
-- Installed a 5V fan on a 3V3 GPIO pin.
-- Boosted CPU speed to 1800MHz.
-- 40 degrees Celcius (104 degrees Fahrenheit) idle.
+- Installed a 5 V fan on a 3V3 GPIO pin.
+- Boosted CPU speed to 1800 MHz.
+- 40 degrees Celsius (104 degrees Fahrenheit) idle.
 
 2018-02-10
 - Reintegrated all "Imported" posts from 2013-2015.
-- Slowed CPU speed to 1200MHz on Tinker Board to prevent overheating.
+- Slowed CPU speed to 1200 MHz on Tinker Board to prevent overheating.
 - Fixed all darknet links on RetroJunkie.net.
 
 2018-02-05
@@ -219,7 +243,7 @@ To Do
 - Online shop purged completely.
 - Lost my https.
 - Darknet probably broken again too.
-- Almost got the ftp server working though.
+- Almost got the FTP server working though.
 
 2016-07-03
 - OpenCart is having issues with TLS.
@@ -228,7 +252,7 @@ To Do
 
 2016-06-29
 - irc.mcretro.net is live on encrypted port 6697.
-- TLS/SSL (https) enabled on all sites
+- TLS/SSL (https) enabled on all sites.
 - Moved more images into the WordPress directory structure.
 
 2016-06-19
@@ -248,7 +272,7 @@ To Do
 - Sorted out the social icons at the top, they spin now.
 
 2016-03-03
-- Fixed the darknet (tor) mirror. WordPress and absolute links...
+- Fixed the darknet (Tor) mirror. WordPress and absolute links...
 
 2016-02-09
 - Sanding the rough edges on the WordPress theme.
@@ -270,7 +294,7 @@ To Do
 
 2016-01-05
 - 41 days uptime, decided to rebuild server using Raspbian Jessie Lite.
-- Enabled speed limits to 56kbps - 7000 bytes per second.
+- Enabled speed limits to 56 kbps - 7000 bytes per second.
 - Any code now displays in a shadowed box.
 
 2015-12-29
@@ -279,10 +303,10 @@ To Do
 - Reduced front page blog items from four to three.
 
 2015-12-06
-- Livestreaming via 4G WiFi dongle has better upload - 80kB/sec vs 480kB/sec.
+- Livestreaming via 4G WiFi dongle has better upload - 80 kB/sec vs 480 kB/sec.
 - Improved header images on both Shane McRetro and McRetro Gaming YouTubes.
 - Fixed YouTube "About" pages so that links are current.
-- Added more draft pages from old guides and hardware on former website. 
+- Added more draft pages from old guides and hardware on former website.
 - Noted 13 days uptime on the Raspberry Pi 2. Gotta love Linux!
 - Updated 404 not found page with a Zero Wing face palm.
 - Added latest updates section to front page, last four posts pulled from blog.
@@ -304,12 +328,12 @@ To Do
 
 2015-11-15
 - Imported YouTube videos from July 2013 to present.
-- Updated sitemap for both / and /blog/
+- Updated sitemap for both / and /blog/.
 - Modified search box to include advanced search options.
 
 2015-11-14
 - Completed importing posts from 2012-2013.
-- Resized images that exceeded the 560px width of column1.
+- Resized images that exceeded the 560px width of column 1.
 
 2015-11-13
 - Cleaned up some more imported posts, 137 posts to go.
@@ -319,10 +343,10 @@ To Do
 - Deleted "Science with Shane" YouTube Channel.
 - Updated channel links to McRetroGaming and ShaneMcRetro.
 - Optimised some internal links to avoid redirects.
-- Updated root sitemap.xml
+- Updated root sitemap.xml.
 
 2015-11-10
-- Hacked up a python script to convert WordPress XML to FlatPress.
+- Hacked up a Python script to convert WordPress XML to FlatPress.
 - Deleted all previously imported posts (~2000).
 - Broke the blog, post import failed to rebuild properly.
 - Fixed the blog, format was ddmmyy, should have been yymmdd.
@@ -333,13 +357,13 @@ To Do
 
 2015-11-09
 - Revised changelog formatting.
-- Added statistics via Webalyzer.
+- Added statistics via Webalizer.
 
 2015-11-08
 - Removed Dropplets blogging platform.
 - Installed FlatPress blog in place of Dropplets.
 - Configured FlatPress theme heavily to match website.
-- Imported all old Wordpress posts including ALL revisions..!
+- Imported all old WordPress posts including ALL revisions..!
 
 2015-11-03
 - Added Games section to header.
@@ -348,19 +372,19 @@ To Do
 
 2015-10-29
 - Added Google Drive to File Server page.
-- Basic password protection on /files/public/
+- Basic password protection on /files/public/.
 - Merged onion and clearnet website for ease of configuration.
 - Disabled indexes via “Options -Indexes” sitewide.
-- Enabled indexes via “Options +Indexes” for /files/public/
+- Enabled indexes via “Options +Indexes” for /files/public/.
 
 2015-10-28
 - Started a changelog to track website progress.
 - YouTube page now has subscription videos.
 - Screen captures of older Netscape versions to the about page.
-- Added align="center" to <div class="nav”> instead of <center> tag.
+- Added align="center" to <div class="nav"> instead of <center> tag.
 - Added border="0" to images to avoid blue outline on Netscape.
-- Random text in header and front page images are now PHP based. 
-- Document.getElementById() is not compatible with older browsers.
+- Random text in header and front page images are now PHP based.
+- document.getElementById() is not compatible with older browsers.
 - document.write could not be used twice as it would overwrite random site code.
 - Compatibility with Netscape Navigator 1.22+ significantly improved.
 - Header image no longer embedded in CSS for better compatibility.
@@ -373,12 +397,14 @@ To Do
 - Permalinks now working on blog (Apache 2.4.x).
 - Revalidated as HTML 4.01 Transitional.
 - Adjusted width of navigation bar and page width due to wide headers on onion domains.
-- Refreshed sitemap.xml
+- Refreshed sitemap.xml.
 
-Formerly changelog for:
+Former changelog for:
+- https://retrojunkie.net
+- https://channelchirp.com
 - http://mcretro35qepy5cy.onion (V2 onion, retired)
-http://mcretro4lov3ycyvikjdeer3dgl5wel5aer6xakj5mxa26a3qvrp22qd.onion (V3, retired)
-http://retro56qdosu3zuisr5tiuh7ihpn6owzpwjwvs7djlweiqb3mcspahyd.onion (V3, retired)
+- http://mcretro4lov3ycyvikjdeer3dgl5wel5aer6xakj5mxa26a3qvrp22qd.onion (V3, retired)
+- http://retro56qdosu3zuisr5tiuh7ihpn6owzpwjwvs7djlweiqb3mcspahyd.onion (V3, retired)
 
 
 "There's nothing I want to do. There's nothing I want to be. That's probably not the best way to be... but you know what, that probably doesn't matter." - FLCL

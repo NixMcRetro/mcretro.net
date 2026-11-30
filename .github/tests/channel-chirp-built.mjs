@@ -71,6 +71,30 @@ assert.match(standardSearch, /\/assets\/js\/search-page\.js/,
 assert.match(corella, /data-chirp-unrelated="true"/);
 assert.doesNotMatch(corella, /data-chirp-article="true"/);
 assert.match(conure, /data-chirp-article="true"/);
+
+// Shared canonical articles must render both variants so the existing root
+// theme switch can change footer identity without a navigation or reload.
+const standardFooter = /<footer class="site-footer" data-pagefind-ignore="all">[\s\S]*?<\/footer>/;
+const chirpFooter = /<footer class="site-footer site-footer--chirp"[^>]*>[\s\S]*?<\/footer>/;
+for (const [name, html] of [['The First Day', conure], ["Pudge's New Home", read('pudges-new-home/index.html')]]) {
+  assert.match(html, /data-chirp-article="true"/, name);
+  assert.equal([...html.matchAll(/<footer\b/g)].length, 2, name + ' has both footer variants');
+  assert.match(html.match(standardFooter)?.[0] || '', /footer-badges/, name);
+  assert.match(html.match(chirpFooter)?.[0] || '', /\d{4} Channel Chirp<\/a>/, name);
+  assert.doesNotMatch(html.match(chirpFooter)?.[0] || '', /footer-badges|footer-details|footer-pride/, name);
+}
+for (const html of [corella, root, blog, read('kodi-until-when/index.html')]) {
+  assert.match(html, standardFooter, 'non-Chirp pages retain McRetro footer');
+  assert.doesNotMatch(html, chirpFooter, 'non-Chirp pages do not receive Bird footer');
+}
+for (const html of Object.values(pages)) {
+  assert.doesNotMatch(html, standardFooter, 'dedicated Chirp pages have only the Chirp footer');
+}
+assert.match(birdLayout, /:root\[data-chirp-article="true"\]:not\(\[data-chirp-landing="true"\]\):not\(\[data-theme="bird"\]\) \.site-footer--chirp,\s*:root\[data-theme="bird"\]\[data-chirp-article="true"\] \.site-footer:not\(\.site-footer--chirp\)\s*\{\s*display:\s*none;/,
+  'the inactive footer and its links must be hidden in both viewing modes');
+assert.match(birdLayout, /:root\[data-theme="bird"\]\[data-chirp-article="true"\] \.site-footer--chirp,\s*:root\[data-chirp-landing="true"\] \.site-footer--chirp\s*\{[^}]*display: block;/,
+  'Bird article and landing footer share the active presentation');
+
 assert.match(pages.search, /href="\/sprinkles-and-pudding\/" data-nest-highlight/,
   'Find-a-Squawk links directly to the canonical Sprinkles article');
 assert.match(pages.search, /\/assets\/js\/channel-chirp-filter\.js/,
@@ -455,7 +479,7 @@ assert.ok(birdLayout.includes('background: #F7FBF5;'), 'result hover card is dis
 assert.ok(birdLayout.includes('.chirp-search-result mark {'), 'Bird search matches are highlighted');
 assert.ok(birdLayout.includes('.chirp-search-result[hidden],'),
   'hidden search results stay hidden regardless of CSS rules');
-assert.ok(pages.search.includes('channel-chirp.css?v=20261129-chirp-shared-footer-gap40'),
+assert.ok(pages.search.includes('channel-chirp.css?v=20261201-chirp-shared-footer'),
   'search loads the newest Bird search stylesheet');
 
 
@@ -710,9 +734,9 @@ assert.ok(birdLayout.includes('.chirp-archive-index > .archive-index-intro,'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs [aria-current="page"] {'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs a {'));
 assert.ok(birdLayout.includes('color: #BDF7B0;'));
-assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261129-chirp-shared-footer-gap40"'),
+assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261201-chirp-shared-footer"'),
   'Bird archive loads fresh stylesheet to avoid a stale dark-on-charcoal heading');
-assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261129-chirp-shared-footer-gap40"'),
+assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261201-chirp-shared-footer"'),
   'Shared template loads the same current Bird stylesheet');
 
 const birdByMonth = new Map();
@@ -806,7 +830,7 @@ assert.ok(birdLayout.includes('.chirp-archive-month .archive-blog-list .post-ent
 for (const month of birdByMonth.keys()) {
   const [year, number] = month.split('-');
   assert.ok(read('chirp/archive/' + year + '/' + number + '/index.html')
-    .includes('href="/assets/css/channel-chirp.css?v=20261129-chirp-shared-footer-gap40"'),
+    .includes('href="/assets/css/channel-chirp.css?v=20261201-chirp-shared-footer"'),
     'all Bird month pages receive the updated stylesheet: ' + month);
 }
 assert.deepEqual(fs.readdirSync(path.join(site, 'chirp/archive')).sort(),

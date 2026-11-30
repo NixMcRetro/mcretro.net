@@ -26,6 +26,11 @@ const originals = new Map(sheets.map(p=>{
   if(['assets/css/dialup.css','assets/css/page-components.css'].includes(p)&&!execFileSync('git',['ls-tree','--name-only',base,'--',p]).toString().trim())return ['/'+p,Buffer.alloc(0)];
   return ['/'+p,execFileSync('git',['show',base+':'+p])];
 }));
+// This comparison normally serves candidate markup to both CSS versions.
+// A pre-fix footer template rendered no Chirp footer on shared articles.
+// Reconstruct just that old markup contract when comparing with such a base.
+const legacySharedFooter = /\{% if page\.channel_chirp == true %\}/.test(
+  execFileSync('git',['show',base+':_includes/footer.html']).toString());
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
   '.js':'text/javascript; charset=utf-8','.json':'application/json','.mp3':'audio/mpeg',
   '.jxl':'image/jxl','.woff2':'font/woff2','.png':'image/png','.svg':'image/svg+xml',
@@ -99,6 +104,18 @@ try{
       await page.route('**/*',async route=>{
         const url=new URL(route.request().url());
         if(url.origin!==origin)return route.abort();
+        if(variant==='before'&&legacySharedFooter&&route.request().resourceType()==='document'){
+          const response=await route.fetch();
+          if(response.ok()){
+            let html=await response.text();
+            if(/<html[^>]*data-chirp-article="true"/.test(html)&&
+               !/<html[^>]*data-chirp-landing="true"/.test(html)){
+              html=html.replace(/<footer class="site-footer site-footer--chirp"[^>]*>[\s\S]*?<\/footer>/,'');
+              return route.fulfill({response,body:html});
+            }
+          }
+          return route.fulfill({response});
+        }
         if(variant==='before'&&originals.has(url.pathname))return route.fulfill({status:200,contentType:'text/css; charset=utf-8',body:originals.get(url.pathname)});
         // Bundled Chromium does not reliably decode JPEG XL. Decode the real
         // local asset identically for both variants, without changing the site.
@@ -189,10 +206,73 @@ try{
       })),{targets,properties});
       const screenshot=await page.screenshot({path:path.join(output,label+suffix+'-'+variant+'.png'),animations:'disabled',fullPage:false});
       captures[variant]={styles,screenshot};
+      // Verify the real candidate's visible footer, including switching the
+      // same canonical article into Bird Mode and back without navigation.
+      if(variant==='after'&&['bird-article','light-released-article','dark-released-article'].includes(scenario.name)){
+        const standard=page.locator('.site-footer:not(.site-footer--chirp)');
+        const chirp=page.locator('.site-footer--chirp');
+        const verifyFooter=async theme=>{
+          assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+          assert.equal(await standard.count(),1);
+          assert.equal(await chirp.count(),1);
+          assert.equal(await standard.isVisible(),theme!=='bird');
+          assert.equal(await chirp.isVisible(),theme==='bird');
+          if(theme==='bird'){
+            const footer=await chirp.evaluate(el=>{
+              const style=getComputedStyle(el), r=el.getBoundingClientRect();
+              const content=document.querySelector('.site-content');
+              return {background:style.backgroundColor,color:style.color,width:r.width,
+                viewport:document.documentElement.clientWidth,
+                gap:getComputedStyle(content).paddingBottom,
+                link:el.querySelector('a').textContent};
+            });
+            assert.equal(footer.background,'rgb(0, 0, 0)');
+            assert.equal(footer.color,'rgb(255, 255, 255)');
+            assert.equal(footer.width,footer.viewport);
+            assert.equal(footer.gap,'40px');
+            assert.match(footer.link,/^\d{4} Channel Chirp$/);
+          }
+        };
+        await verifyFooter(scenario.theme);
+        if(scenario.theme!=='bird'){
+          const url=page.url();
+          await page.locator('[data-chirp-view-post]').click();
+          await verifyFooter('bird');
+          assert.equal(page.url(),url);
+          await page.locator('[data-theme-toggle]').click();
+          await verifyFooter('light');
+          assert.equal(page.url(),url);
+        }
+      }
       await fs.writeFile(path.join(output,label+suffix+'-'+variant+'.json'),JSON.stringify(styles,null,2));
       await context.close();
     }
-    try{assert.deepEqual(captures.after.styles,captures.before.styles,label+' computed styles/geometry');}
+    try{
+      const before=captures.before.styles, after=captures.after.styles;
+      if(legacySharedFooter&&scenario.name==='bird-article'){
+        // The new copyright footer is intentionally different. Require all
+        // other geometry and styles to match, allowing only the exact 40px
+        // shared-content padding/height change. Verify the candidate footer
+        // above, and still require exact viewport pixels (footer offscreen).
+        const oldFooter=before.filter(e=>e.selector==='.site-footer');
+        const newFooter=after.filter(e=>e.selector==='.site-footer');
+        assert.equal(oldFooter.length,1);
+        assert.equal(newFooter.length,1);
+        assert.ok(oldFooter[0].rect[1]>=viewport.height&&newFooter[0].rect[1]>=viewport.height,
+          'intentional footer change must be outside the compared viewport');
+        const oldContent=before.find(e=>e.selector==='.site-content');
+        const newContent=after.find(e=>e.selector==='.site-content');
+        assert.equal(oldContent.properties['padding-bottom'],'0px');
+        assert.equal(newContent.properties['padding-bottom'],'40px');
+        assert.ok(Math.abs(newContent.rect[3]-oldContent.rect[3]-40)<0.02);
+        const normalise=styles=>styles.filter(e=>e.selector!=='.site-footer').map(e=>
+          e.selector!=='.site-content'?e:{...e,rect:e.rect.slice(0,3),
+            properties:Object.fromEntries(Object.entries(e.properties).filter(([p])=>!['height','padding-bottom'].includes(p)))});
+        assert.deepEqual(normalise(after),normalise(before),label+' unchanged article geometry');
+      }else{
+        assert.deepEqual(after,before,label+' computed styles/geometry');
+      }
+    }
     catch(error){differences.push(label+' computed styles/geometry');console.error(error.message.slice(0,3500));break;}
     if(captures.before.screenshot.equals(captures.after.screenshot)){
       matched=true;

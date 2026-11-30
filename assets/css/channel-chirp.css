@@ -1034,10 +1034,21 @@
   flex: 1 0 auto;
   padding-bottom: 40px;
 }
+/* Shared articles retain their existing layout; only reserve the footer gap. */
+:root[data-theme="bird"][data-chirp-article="true"] body > .site-content {
+  padding-bottom: 40px;
+}
 
 /* Original Channel Chirp's solid-black footer bar. The copyright mark is
  * plain text; the year and Channel Chirp name underline on hover or keyboard focus.
  * Keep it legible even if someone switches theme while on /chirp/. */
+/* Only shared articles have both footers. Hide the inactive landmark and links. */
+:root[data-chirp-article="true"]:not([data-chirp-landing="true"]):not([data-theme="bird"]) .site-footer--chirp,
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer:not(.site-footer--chirp) {
+  display: none;
+}
+
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp,
 :root[data-chirp-landing="true"] .site-footer--chirp {
   display: block;
   flex-shrink: 0;
@@ -1051,12 +1062,17 @@
   color: #FFFFFF;
   text-align: center;
 }
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp p,
 :root[data-chirp-landing="true"] .site-footer--chirp p { margin: 0; color: #FFFFFF; }
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp a,
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp a:visited,
 :root[data-chirp-landing="true"] .site-footer--chirp a,
 :root[data-chirp-landing="true"] .site-footer--chirp a:visited {
   color: #FFFFFF;
   text-decoration: none;
 }
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp a:hover,
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp a:focus-visible,
 :root[data-chirp-landing="true"] .site-footer--chirp a:hover,
 :root[data-chirp-landing="true"] .site-footer--chirp a:focus-visible {
   color: #FFFFFF;

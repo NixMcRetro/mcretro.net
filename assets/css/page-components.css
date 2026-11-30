@@ -354,40 +354,6 @@ a.goodies-archive-button:focus-visible {
   max-width: none;
   width: 100%;
   margin: 0;
-  --pagefind-ui-border-width: 2px;
-  --pagefind-ui-border-radius: 8px;
-}
-/* Pagefind's input is itself the field, with an overlaid icon and Clear
- * button. Colour the entire input, not just its native focus outline. */
-.mcretro-search-page #search input.pagefind-ui__search-input {
-  background: var(--input-bg);
-  color: var(--text);
-  border: 2px solid var(--border-soft);
-  border-radius: 8px;
-  box-shadow: none;
-  font-family: Montserrat, sans-serif;
-  font-weight: 600;
-}
-.mcretro-search-page #search input.pagefind-ui__search-input:focus,
-.mcretro-search-page #search .pagefind-ui__form:has(.pagefind-ui__search-clear:focus-visible) input.pagefind-ui__search-input {
-  background: var(--archive-filled);
-  border-color: var(--archive-accent);
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  box-shadow: none;
-}
-.mcretro-search-page #search .pagefind-ui__search-clear {
-  background: transparent;
-  color: var(--text);
-}
-.mcretro-search-page #search .pagefind-ui__search-clear:hover,
-.mcretro-search-page #search .pagefind-ui__search-clear:focus-visible {
-  color: var(--link);
-  text-decoration: underline;
-}
-.mcretro-search-page #search .pagefind-ui__search-clear:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
 }
 /* Result hover and keyboard focus use the same blue fill and edge. */
 .mcretro-search-page #search .pagefind-ui__result:hover,

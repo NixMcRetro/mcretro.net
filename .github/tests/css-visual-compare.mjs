@@ -258,18 +258,24 @@ try{
         });
         assert.ok(Math.abs(geometry[0]-geometry[1])<1&&Math.abs(geometry[2]-geometry[1])<1);
         assert.ok(Math.abs(geometry[3]-geometry[4])<1,'AltaVista input fills the content column');
-        await input.focus();
-        const colors=await input.evaluate(el=>{
+        const result=page.locator('#search .pagefind-ui__result').first();
+        const link=result.locator('.pagefind-ui__result-link').first();
+        await result.waitFor();
+        const colors=()=>result.evaluate(el=>{
           const s=getComputedStyle(el);
-          return [s.backgroundColor,s.borderTopColor,s.outlineStyle,s.outlineWidth];
+          return [s.backgroundColor,s.borderTopColor,s.borderLeftColor,s.borderLeftWidth];
         });
-        assert.deepEqual(colors,scenario.theme==='dark'
-          ? ['rgb(41, 58, 85)','rgb(147, 197, 253)','solid','2px']
-          : ['rgb(234, 242, 255)','rgb(6, 69, 132)','solid','2px']);
-        await page.screenshot({path:path.join(output,label+suffix+'-focused-after.png'),animations:'disabled',fullPage:false});
-        await input.blur();
-        const idle=await input.evaluate(el=>getComputedStyle(el).backgroundColor);
-        assert.equal(idle,scenario.theme==='dark'?'rgb(36, 43, 56)':'rgb(255, 255, 255)');
+        const expected=scenario.theme==='dark'
+          ? ['rgb(41, 58, 85)','rgb(147, 197, 253)','rgb(147, 197, 253)','3px']
+          : ['rgb(234, 242, 255)','rgb(6, 69, 132)','rgb(6, 69, 132)','3px'];
+        await result.hover();
+        assert.deepEqual(await colors(),expected,'result hover uses the Archive-blue palette');
+        await page.screenshot({path:path.join(output,label+suffix+'-result-hover-after.png'),animations:'disabled',fullPage:false});
+        await page.mouse.move(0,0);
+        await link.focus();
+        assert.deepEqual(await colors(),expected,'keyboard focus highlights the complete result');
+        await page.screenshot({path:path.join(output,label+suffix+'-result-focus-after.png'),animations:'disabled',fullPage:false});
+        await link.blur();
       }
       if(variant==='after'&&scenario.name==='bird-search'){
         const search=page.locator('#nest-search-input');
@@ -293,7 +299,7 @@ try{
       const before=captures.before.styles, after=captures.after.styles;
       if(legacyAltaVistaSearch&&scenario.search){
         // Requested redesign: capture both renders, verify the new heading,
-        // full-width field and focus colors above, and retain exact shared
+        // full-width field and result hover/focus colors above, and retain exact shared
         // masthead/navigation styling. Only this page's search area changes.
         const chrome=styles=>styles.filter(e=>['.site-header','.main-nav','.site-logo','.theme-toggle','.nav-toggle','.main-nav a'].includes(e.selector));
         assert.deepEqual(chrome(after),chrome(before),label+' unchanged masthead/navigation');
@@ -324,7 +330,7 @@ try{
     catch(error){differences.push(label+' computed styles/geometry');console.error(error.message.slice(0,3500));break;}
     if(legacyAltaVistaSearch&&scenario.search){
       matched=true;
-      console.log('PASS '+label+': intentional AltaVista redesign; candidate focus and geometry verified, paired screenshots retained');
+      console.log('PASS '+label+': intentional AltaVista redesign; candidate result hover/focus and geometry verified, paired screenshots retained');
       break;
     }
     if(captures.before.screenshot.equals(captures.after.screenshot)){

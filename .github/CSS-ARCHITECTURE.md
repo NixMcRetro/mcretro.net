@@ -23,14 +23,14 @@ Page-specific stylesheets can also be linked from page content. Pagefind supplie
 
 The shared tokens are declared in `style.css`; its dark root selector overrides them. `bird-theme.css` supplies the Bird palette. `assets/js/theme.js` sets the root's `data-theme` attribute and handles the persisted theme preference.
 
-The implementation uses the name **bird** for Parrot mode. Do not rename the attribute value just to change the display name. Parrot mode also changes the available navigation and sidebar content; it is not merely a recolour. Keep inactive navigation and sidebars hidden from keyboard navigation.
+The implementation uses the name **bird** for Parrot mode. Do not rename the attribute value just to change the display name. Parrot mode also changes the available navigation and sidebar content; it is not merely a recolour. Keep inactive navigation, sidebars and footer variants hidden from keyboard navigation.
 
 Channel Chirp uses two independent pieces of context:
 
 - `data-theme="bird"`: the active appearance.
 - `data-chirp-landing="true"` and the `channel-chirp-page` body class: the dedicated Channel Chirp layout.
 
-Some Bird article rules also depend on the article context. Read the selectors rather than assuming every Bird-coloured page has the landing-page structure.
+Some Bird article rules also depend on `data-chirp-article="true"`. Shared parrot articles render both footer variants and CSS shows only the one matching the active theme, with the Channel Chirp copyright bar and shared 40px gap in Bird Mode. Dedicated Channel Chirp pages keep their single copyright footer; unrelated pages retain only McRetro's footer. Read the selectors rather than assuming every Bird-coloured page has the landing-page structure.
 
 Use semantic palette variables such as `--text`, `--link`, `--panel`, `--muted`, `--border-soft` and `--focus` where the component already uses them. The Windows 95/98 reconstruction intentionally has independent period colours. Do not unintentionally retheme historical artwork or the independent applications.
 

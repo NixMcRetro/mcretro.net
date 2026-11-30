@@ -2,7 +2,7 @@
 title: "Upside Down: Back to Normal!"
 author: "Nix McRetro"
 date: "2019-02-19T23:32:24+10:00"
-categories: [parrots, youtube]
+categories: [parrots, reconstructed, youtube]
 permalink: /upside-down-back-to-normal/
 historical_source_url: "https://channelchirp.com/upside-down-back-to-normal/"
 share_description: >-

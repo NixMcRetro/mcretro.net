@@ -2,7 +2,7 @@
 title: "Chip’s Impact! (Sad Video!)"
 author: "Nix McRetro"
 date: "2019-02-19T10:34:50+10:00"
-categories: [parrots, youtube]
+categories: [parrots, reconstructed, youtube]
 permalink: /chips-impact-sad-video/
 historical_source_url: "https://channelchirp.com/chips-impact-sad-video/"
 share_description: >-

@@ -3,7 +3,7 @@ title: "Burrrp! Tillie!"
 author: "Nix McRetro"
 date: "2019-02-19T10:26:33+10:00"
 last_modified_at: 2026-11-30
-categories: [parrots, youtube]
+categories: [parrots, reconstructed, youtube]
 permalink: /burrrp-tillie/
 historical_source_url: "https://channelchirp.com/burrrp-tillie/"
 share_description: >-

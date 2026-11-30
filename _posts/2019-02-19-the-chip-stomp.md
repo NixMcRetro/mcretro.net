@@ -2,7 +2,7 @@
 title: "The Chip Stomp!"
 author: "Nix McRetro"
 date: "2019-02-19T23:31:25+10:00"
-categories: [parrots, youtube]
+categories: [parrots, reconstructed, youtube]
 permalink: /the-chip-stomp/
 historical_source_url: "https://channelchirp.com/the-chip-stomp/"
 share_description: >-

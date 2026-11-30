@@ -1021,19 +1021,21 @@
 }
 
 /* CSS-DOC: Full-height page shell: content grows on short pages so the copyright bar stays beneath the content. Footer geometry belongs to this shared shell. */
-/* Dedicated Channel Chirp pages and shared articles in Bird Mode use a full-height column so their copyright bar reaches
+/* Channel Chirp pages use a full-height column so their copyright bar reaches
  * the bottom of short desktop and mobile viewports without overlapping content.
  * On mobile the sidebar still precedes the footer in normal document order. */
-:root[data-theme="bird"][data-chirp-article="true"] body,
 :root[data-chirp-landing="true"] body.channel-chirp-page {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
 }
-:root[data-theme="bird"][data-chirp-article="true"] body > .site-content,
 :root[data-chirp-landing="true"] body.channel-chirp-page > .site-content {
   flex: 1 0 auto;
+  padding-bottom: 40px;
+}
+/* Shared articles retain their existing layout; only reserve the footer gap. */
+:root[data-theme="bird"][data-chirp-article="true"] body > .site-content {
   padding-bottom: 40px;
 }
 

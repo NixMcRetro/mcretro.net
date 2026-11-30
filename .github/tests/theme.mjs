@@ -974,18 +974,18 @@ test('advisory: navigation hover underlines words without bolding or shifting ad
   assert.match(style, /\.nav-list li a:hover,\s*\.nav-list li a:focus-visible\s*\{[^}]*text-decoration:\s*none;/);
 });
 
-test('advisory: Recent Posts has four entries and paired More posts / random-blog Dial-up buttons', () => {
+test('advisory: Recent Posts has four entries and paired More Posts / random-blog Dial-up buttons', () => {
   assert.match(sidebar, /\{% for post in site\.posts limit:4 %\}/);
   assert.match(sidebar, /<div class="recent-posts-actions">/);
   assert.match(sidebar, /class="recent-posts-more sidebar-action-link" href="\/blog\/"/);
   assert.match(sidebar, /class="recent-posts-dial sidebar-action-link" href="\/homepages\/modem\/\?site=blog-random" data-dial-site="blog-random"/);
   assert.match(sidebar, /class="sidebar-action-link__icon" aria-hidden="true">📚<\/span>/u);
-  assert.match(sidebar, /<span class="sidebar-action-link__label">More posts<\/span>/);
+  assert.match(sidebar, /<span class="sidebar-action-link__label">More Posts<\/span>/);
   assert.match(sidebar, /<span class="sidebar-action-link__label">Dial-up<\/span>/);
-  assert.doesNotMatch(sidebar, /More posts\s*<span[^>]*>→<\/span>/);
+  assert.doesNotMatch(sidebar, /More Posts\s*<span[^>]*>→<\/span>/);
   assert.match(sidebar, /class="sidebar-action-link__icon" aria-hidden="true">☎️<\/span>/u);
   assert.match(sidebar, /class="archive-all-link sidebar-action-link" href="\/archive\/"/);
-  assert.match(sidebar, /<span class="sidebar-action-link__label">Browse all archives<\/span>/);
+  assert.match(sidebar, /<span class="sidebar-action-link__label">Browse All Archives<\/span>/);
   assert.equal((sidebar.match(/class="sidebar-action-link__label"/g) || []).length, 3);
   assert.doesNotMatch(sidebar, /class="widget dial-homepage"/);
   assert.match(sidebar, /<dialog id="mcretro-modem-dialog"/);

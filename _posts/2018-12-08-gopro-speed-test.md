@@ -2,7 +2,7 @@
 title: "GoPro Speed Test"
 author: "Nix McRetro"
 date: "2018-12-08T11:08:44+10:00"
-categories: [reconstructed, youtube]
+categories: [youtube]
 permalink: /gopro-speed-test/
 historical_source_url: "https://channelchirp.com/gopro-speed-test/"
 share_description: >-

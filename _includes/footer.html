@@ -1,8 +1,10 @@
-{% if page.channel_chirp == true %}
+{% comment %}Shared parrot articles can switch themes without a reload; render both footer variants.{% endcomment %}
+{% if channel_chirp_page or channel_chirp_article %}
 <footer class="site-footer site-footer--chirp" data-pagefind-ignore="all">
   <p>&copy; <a href="https://github.com/NixMcRetro/mcretro.net">{{ site.time | date: '%Y' }} Channel Chirp</a></p>
 </footer>
-{% else %}
+{% endif %}
+{% unless channel_chirp_page %}
 <footer class="site-footer" data-pagefind-ignore="all">
 
   <hr class="footer-rule">
@@ -72,4 +74,4 @@
   </div>
 
 </footer>
-{% endif %}
+{% endunless %}

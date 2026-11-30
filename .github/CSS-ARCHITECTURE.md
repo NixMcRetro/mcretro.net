@@ -30,7 +30,7 @@ Channel Chirp uses two independent pieces of context:
 - `data-theme="bird"`: the active appearance.
 - `data-chirp-landing="true"` and the `channel-chirp-page` body class: the dedicated Channel Chirp layout.
 
-Some Bird article rules also depend on `data-chirp-article="true"`. Shared parrot articles render both footer variants and CSS shows only the one matching the active theme, with the Channel Chirp copyright bar and shared 40px gap in Bird Mode. Dedicated Channel Chirp pages keep their single copyright footer; unrelated pages retain only McRetro's footer. Read the selectors rather than assuming every Bird-coloured page has the landing-page structure.
+Some Bird article rules also depend on `data-chirp-article="true"`. Shared parrot articles render both footer variants and CSS shows only the one matching the active theme, with the Channel Chirp copyright bar and shared 40px gap in Bird Mode, without changing the article's existing page shell. Dedicated Channel Chirp pages keep their single copyright footer; unrelated pages retain only McRetro's footer. Read the selectors rather than assuming every Bird-coloured page has the landing-page structure.
 
 Use semantic palette variables such as `--text`, `--link`, `--panel`, `--muted`, `--border-soft` and `--focus` where the component already uses them. The Windows 95/98 reconstruction intentionally has independent period colours. Do not unintentionally retheme historical artwork or the independent applications.
 

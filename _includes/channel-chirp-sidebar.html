@@ -104,4 +104,21 @@
   </div>
 </div>
 
-<p class="chirp-return"><a href="/" data-theme-exit="standard">↩ Return to McRetro.net</a></p>
+{% assign chirp_return_url = '/' %}
+{% if page.categories contains 'parrots' and page.channel_chirp != false %}
+  {% assign chirp_return_url = page.url %}
+{% elsif page.chirp_page_posts.first %}
+  {% assign return_month = page.chirp_page_posts.first.date | date: '%Y/%m' %}
+  {% assign chirp_return_url = '/archive/' | append: return_month | append: '/' %}
+{% elsif page.url contains '/chirp/archive/' %}
+  {% assign chirp_return_url = page.url | remove_first: '/chirp' %}
+{% elsif page.url == '/chirp/about/' %}
+  {% assign chirp_return_url = '/about/' %}
+{% elsif page.url == '/chirp/soundborb/' %}
+  {% assign chirp_return_url = '/goodies/' %}
+{% elsif page.url == '/chirp/search/' %}
+  {% assign chirp_return_url = '/search/' %}
+{% elsif page.url == '/chirp/diet/' or page.url == '/chirp/random/' %}
+  {% assign chirp_return_url = '/blog/' %}
+{% endif %}
+<p class="chirp-return"><a href="{{ chirp_return_url | relative_url }}" data-theme-exit="standard">↩ Return to McRetro.net</a></p>

@@ -81,7 +81,7 @@
         !(theme === 'bird' && (landing || conureArticle))) return;
     var anchor = event.target && event.target.closest && event.target.closest('a[href]');
     if (!anchor || anchor.hasAttribute('download') ||
-        anchor.hasAttribute('data-chirp-view-post') ||
+        anchor.hasAttribute('data-chirp-view-post') || anchor.hasAttribute('data-theme-exit') ||
         (anchor.target && anchor.target !== '_self')) return;
     try {
       var destination = new URL(anchor.href, window.location.href);
@@ -207,6 +207,12 @@
     return theme;
   }
 
+  function chirpSearchTarget() {
+    var field = document.querySelector('#nest-search-input');
+    var query = field ? field.value.trim() : new URL(window.location.href).searchParams.get('q');
+    return '/search/' + (query ? '?q=' + encodeURIComponent(query) : '');
+  }
+
   function navigationTarget(theme, isUserChange) {
     // Only the user's theme-toggle click changes destinations.
     // Loading a link, restoring history or syncing another tab never does.
@@ -230,8 +236,13 @@
       clearBirdReturn();
       if (/^\/chirp\/about\/?$/.test(path)) return '/about/';
       if (/^\/chirp\/soundborb\/?$/.test(path)) return '/goodies/';
-      // Adventures (including pagination) returns to the main Blog.
-      if (/^\/chirp\/adventures(?:\/page\d+)?\/?$/.test(path)) return '/blog/';
+      // Adventures returns to the month of the first post on this page.
+      if (/^\/chirp\/adventures(?:\/page\d+)?\/?$/.test(path)) {
+        var exit = document.querySelector('.chirp-return a[data-theme-exit]');
+        return (exit && exit.getAttribute('href')) || '/blog/';
+      }
+      if (/^\/chirp\/archive(?:\/\d{4}\/\d{2})?\/?$/.test(path)) return path.replace(/^\/chirp/, '');
+      if (/^\/chirp\/search\/?$/.test(path)) return chirpSearchTarget();
       // Other Nest destinations keep their existing Blog fallback.
       return '/blog/';
     }
@@ -278,12 +289,26 @@
     // Explicit exit links restore the remembered McRetro colour scheme.
     var exits = document.querySelectorAll ? document.querySelectorAll('[data-theme-exit]') : [];
     Array.prototype.forEach.call(exits, function (link) {
-      link.addEventListener('click', function () {
+      link.addEventListener('click', function (event) {
+        if (event && (event.defaultPrevented || event.metaKey || event.ctrlKey ||
+            event.shiftKey || event.altKey || (typeof event.button === 'number' && event.button !== 0))) return;
         var choice = link.getAttribute('data-theme-exit');
         if (choice === 'standard') choice = lastStandardTheme();
         if (choice === 'light' || choice === 'dark') {
           persist(choice);
           updatePresentation(choice);
+          // Shared articles keep their URL and browser history entry.
+          if (conureArticle && !landing) {
+            if (event) event.preventDefault();
+            return;
+          }
+          if (landing && event) {
+            var target = navigationTarget(choice, true);
+            if (target) {
+              event.preventDefault();
+              window.location.assign(target);
+            }
+          }
         }
       });
     });

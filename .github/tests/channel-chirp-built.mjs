@@ -479,7 +479,7 @@ assert.ok(birdLayout.includes('background: #F7FBF5;'), 'result hover card is dis
 assert.ok(birdLayout.includes('.chirp-search-result mark {'), 'Bird search matches are highlighted');
 assert.ok(birdLayout.includes('.chirp-search-result[hidden],'),
   'hidden search results stay hidden regardless of CSS rules');
-assert.ok(pages.search.includes('channel-chirp.css?v=20261201-chirp-shared-footer'),
+assert.ok(pages.search.includes('channel-chirp.css?v=20261201-chirp-context-search'),
   'search loads the newest Bird search stylesheet');
 
 
@@ -532,6 +532,17 @@ const rollPages = Array.from({length: Math.ceil(randomPosts.length / 5)}, (_, i)
   return page;
 });
 const pageEntries = rollPages.map(html => html.split('<main class="content-area">')[1]?.split('</main>')[0]);
+for(const [index, html] of rollPages.entries()){
+  const first=pageEntries[index].match(/<h2 class="post-title"><a href="([^"]+)"/)?.[1];
+  const post=randomPosts.find(p=>p.url===first);
+  assert.ok(post, 'first Adventure post has a catalogue date');
+  const target='/archive/'+post.date.slice(0,7).replace('-','/')+'/';
+  assert.ok(html.includes('href="'+target+'" data-theme-exit="standard"'), 'Return follows the first Adventure month');
+  assert.ok(exists(target.slice(1)+'index.html'), 'Return archive exists');
+}
+assert.ok(conure.includes('href="/the-first-day/" data-theme-exit="standard"'));
+assert.ok(pages.search.includes('href="/search/" data-theme-exit="standard"'));
+assert.match(birdLayout,/\.site-content:has\(\.chirp-search-page\)\s*\{\s*width: 100%;/);
 assert.ok(pageEntries.every(Boolean), 'every Bird Adventures page must have a main area');
 const list = pageEntries.join('\n');
 const entries = [...list.matchAll(/<article class="post-entry"/g)].length;
@@ -734,9 +745,9 @@ assert.ok(birdLayout.includes('.chirp-archive-index > .archive-index-intro,'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs [aria-current="page"] {'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs a {'));
 assert.ok(birdLayout.includes('color: #BDF7B0;'));
-assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261201-chirp-shared-footer"'),
+assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261201-chirp-context-search"'),
   'Bird archive loads fresh stylesheet to avoid a stale dark-on-charcoal heading');
-assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261201-chirp-shared-footer"'),
+assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261201-chirp-context-search"'),
   'Shared template loads the same current Bird stylesheet');
 
 const birdByMonth = new Map();
@@ -830,7 +841,7 @@ assert.ok(birdLayout.includes('.chirp-archive-month .archive-blog-list .post-ent
 for (const month of birdByMonth.keys()) {
   const [year, number] = month.split('-');
   assert.ok(read('chirp/archive/' + year + '/' + number + '/index.html')
-    .includes('href="/assets/css/channel-chirp.css?v=20261201-chirp-shared-footer"'),
+    .includes('href="/assets/css/channel-chirp.css?v=20261201-chirp-context-search"'),
     'all Bird month pages receive the updated stylesheet: ' + month);
 }
 assert.deepEqual(fs.readdirSync(path.join(site, 'chirp/archive')).sort(),

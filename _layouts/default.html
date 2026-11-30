@@ -11,8 +11,18 @@
 {% unless channel_chirp_page or channel_chirp_article %}
   {% assign chirp_filtered_content = true %}
 {% endunless %}
+{% assign standard_archive_prefix = page.url | slice: 0, 9 %}
+{% assign chirp_archive_target = nil %}
+{% if standard_archive_prefix == '/archive/' and page.type == 'month' and channel_chirp_page == false %}
+  {% assign month_key = page.date | date: '%Y-%m' %}
+  {% assign chirp_archive_target = '/chirp/archive/' %}
+  {% if site.data.chirp_adventures_month_pages[month_key] %}
+    {% assign archive_month_path = page.date | date: '%Y/%m' %}
+    {% assign chirp_archive_target = '/chirp/archive/' | append: archive_month_path | append: '/' %}
+  {% endif %}
+{% endif %}
 <!DOCTYPE html>
-<html lang="en"{% if channel_chirp_page %} data-default-theme="bird"{% endif %}{% if chirp_filtered_content %} data-chirp-unrelated="true"{% endif %}{% if channel_chirp_page %} data-chirp-landing="true"{% endif %}{% if channel_chirp_article %} data-chirp-article="true"{% endif %}>
+<html lang="en"{% if channel_chirp_page %} data-default-theme="bird"{% endif %}{% if chirp_filtered_content %} data-chirp-unrelated="true"{% endif %}{% if channel_chirp_page %} data-chirp-landing="true"{% endif %}{% if channel_chirp_article %} data-chirp-article="true"{% endif %}{% if chirp_archive_target %} data-chirp-archive-target="{{ chirp_archive_target | relative_url }}"{% endif %}>
 <head>
   <meta charset="UTF-8">
   <link rel="icon" type="image/png" sizes="16x16" href="{{ '/assets/favicon/favicon-16x16.png' | relative_url }}?v=20261018b">
@@ -27,9 +37,9 @@
   <meta data-pagefind-meta="title[content]" content="{% if page.type == 'month' %}{{ page.date | date: "%B %Y" }}{% elsif page.title %}{{ page.title }}{% else %}{{ site.title }}{% endif %}">
   <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | normalize_whitespace | truncate: 160 }}">
   <!-- Blocking external script: resolves system/manual preference before first paint (CSP safe). -->
-  <script src="{{ '/assets/js/theme.js' | relative_url }}"></script>
+  <script src="{{ '/assets/js/theme.js' | relative_url }}?v=20261201-search-archive-pair"></script>
   <link rel="stylesheet" href="/assets/css/style.css">
-  <link rel="stylesheet" href="/assets/css/overrides.css">
+  <link rel="stylesheet" href="/assets/css/overrides.css?v=20261201-search-arrows">
   <link rel="stylesheet" href="/assets/css/page-components.css?v=20261201-altavista-results">
   <link rel="stylesheet" href="/assets/css/dialup.css">
   <link rel="stylesheet" href="/assets/css/bird-theme.css">

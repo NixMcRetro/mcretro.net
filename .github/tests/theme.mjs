@@ -17,6 +17,7 @@ function fixture(systemDark = false, stored = null, storageFails = false, defaul
   const handlers = {}, docHandlers = {}, mediaHandlers = {}, attrs = defaultBird ? {'data-default-theme':'bird','data-chirp-landing':'true'} : {};
   if (context.unrelated) attrs['data-chirp-unrelated'] = 'true';
   if (context.article) attrs['data-chirp-article'] = 'true';
+  if (context.archiveTarget) attrs['data-chirp-archive-target'] = context.archiveTarget;
   const navigations = [];
   const navigationStore = context.navigationStore || new Map();
   const pathname = context.path || (defaultBird ? '/chirp/' : '/');
@@ -40,7 +41,7 @@ function fixture(systemDark = false, stored = null, storageFails = false, defaul
     documentElement: { setAttribute(k,v) { attrs[k] = String(v); }, getAttribute(k) { return attrs[k] || null; } },
     querySelector(s) {
       if (s === '.chirp-return a[data-theme-exit]') return context.exitHref ? exitLink : null;
-      if (s === '#nest-search-input') return context.query !== undefined ? {value:context.query} : null;
+      if (s === '#nest-search-input' || s === '#search input.pagefind-ui__search-input') return context.query !== undefined ? {value:context.query} : null;
       return s === '[data-theme-toggle]' ? button : s === 'meta[name="theme-color"]' ? meta : null;
     },
     querySelectorAll(s) {
@@ -210,6 +211,33 @@ test('core: Bird sidebar exit restores the prior theme and corresponding context
   }
 });
 
+test('core: AltaVista and Find-a-Squawk pair in both directions, preserving live query', () => {
+  const cases=[
+    {query:'birds & seeds',search:'?q=old',suffix:'?q=birds%20%26%20seeds'},
+    {query:'',search:'?q=old',suffix:''},
+    {query:undefined,search:'?q=blue%20bird',suffix:'?q=blue%20bird'},
+    {query:undefined,search:'',suffix:''},
+    {query:'  café 🦜  ',search:'?q=old',suffix:'?q=caf%C3%A9%20%F0%9F%A6%9C'}
+  ];
+  for(const {query,search,suffix} of cases){
+    const store=new Map();
+    const standard=fixture(false,'light',false,false,{unrelated:true,path:'/search/',query,search,navigationStore:store});
+    standard.handlers.click();
+    assert.equal(standard.attrs['data-theme'],'dark');
+    assert.equal(standard.navigations.length,0,'Light to Dark stays on AltaVista');
+    standard.handlers.click();
+    assert.deepEqual(standard.navigations.at(-1),{method:'assign',url:'/chirp/search/'+suffix});
+    assert.equal(store.has('mcretro-bird-return-url'),false,'paired search must not visit the Nest fallback');
+    const bird=fixture(false,'bird',false,true,{path:'/chirp/search/',query,search,standard:'dark',exitLink:true});
+    bird.handlers.click();
+    assert.deepEqual(bird.navigations.at(-1),{method:'assign',url:'/search/'+suffix});
+    const exit=fixture(false,'bird',false,true,{path:'/chirp/search/',query,search,standard:'dark',exitLink:true});
+    exit.handlers.exitClick({button:0,preventDefault(){}});
+    assert.equal(exit.attrs['data-theme'],'dark');
+    assert.deepEqual(exit.navigations.at(-1),{method:'assign',url:'/search/'+suffix});
+  }
+});
+
 test('core: About and Channel Chirp About remain paired across modes', () => {
   const about=fixture(false,null,false,false,{unrelated:true,path:'/about/'});
   about.handlers.click();
@@ -255,8 +283,35 @@ test('core: an unmatched McRetro page returns to its exact URL after the Bird vi
     'Opening the Nest directly still exits to the standard McRetro homepage');
 });
 
-test('core: unmatched archives and individual articles remember their source, paired pages do not', () => {
-  for(const path of ['/archive/2018/01/','/channels/','/kodi-until-when/','/homepages/geocities/news/']) {
+test('core: archive switches keep matching months and use the archive index for missing months', () => {
+  for(const [path,archiveTarget,expected,returnPath] of [
+    ['/archive/','', '/chirp/archive/','/archive/'],
+    ['/archive/2019/03/','/chirp/archive/2019/03/','/chirp/archive/2019/03/','/archive/2019/03/'],
+    ['/archive/2018/01/','/chirp/archive/2018/01/','/chirp/archive/2018/01/','/archive/2018/01/'],
+    ['/archive/2026/01/','/chirp/archive/','/chirp/archive/','/archive/'],
+    ['/archive/2026/01/','', '/chirp/archive/','/archive/']
+  ]){
+    const navigationStore=new Map();
+    const normal=fixture(false,'light',false,false,{path,archiveTarget,unrelated:true,navigationStore});
+    normal.handlers.click();
+    assert.equal(normal.attrs['data-theme'],'dark');
+    assert.equal(normal.navigations.length,0);
+    normal.handlers.click();
+    assert.deepEqual(normal.navigations.at(-1),{method:'assign',url:expected});
+    assert.equal(navigationStore.has('mcretro-bird-return-url'),false);
+    const bird=fixture(false,'bird',false,true,{path:expected,standard:'dark',exitLink:true,navigationStore});
+    bird.handlers.click();
+    assert.equal(bird.attrs['data-theme'],'light');
+    assert.deepEqual(bird.navigations.at(-1),{method:'assign',url:returnPath});
+    const exit=fixture(false,'bird',false,true,{path:expected,standard:'dark',exitLink:true});
+    exit.handlers.exitClick({button:0,preventDefault(){}});
+    assert.equal(exit.attrs['data-theme'],'dark');
+    assert.deepEqual(exit.navigations.at(-1),{method:'assign',url:returnPath});
+  }
+});
+
+test('core: unmatched individual pages remember their source, paired pages do not', () => {
+  for(const path of ['/channels/','/kodi-until-when/','/homepages/geocities/news/']) {
     const navigationStore=new Map();
     const origin=fixture(false,'light',false,false,{path,unrelated:true,navigationStore});
     origin.handlers.click(); // Light -> Dark.

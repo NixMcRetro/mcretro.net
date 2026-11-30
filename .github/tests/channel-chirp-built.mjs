@@ -757,6 +757,22 @@ for (const post of chronologicalBirds) {
   const month = post.date.slice(0, 7);
   birdByMonth.set(month, (birdByMonth.get(month) || 0) + 1);
 }
+// Every published McRetro month advertises the corresponding existing Bird
+// archive, or the Bird archive index if no released adventures exist.
+let pairedMonths=0, unpairedMonths=0;
+for(const year of fs.readdirSync(path.join(site,'archive')).filter(n=>/^\d{4}$/.test(n))){
+  for(const number of fs.readdirSync(path.join(site,'archive',year)).filter(n=>/^\d{2}$/.test(n))){
+    const file='archive/'+year+'/'+number+'/index.html';
+    if(!exists(file))continue;
+    const paired=birdByMonth.has(year+'-'+number);
+    const target=paired?'/chirp/archive/'+year+'/'+number+'/':'/chirp/archive/';
+    assert.ok(read(file).includes('data-chirp-archive-target="'+target+'"'),file+' has correct theme destination');
+    assert.ok(exists(target.slice(1)+'index.html'),target+' is published');
+    if(paired)pairedMonths++;else unpairedMonths++;
+  }
+}
+assert.equal(pairedMonths,birdByMonth.size,'all released Bird months have standard counterparts');
+assert.ok(unpairedMonths>0,'unmatched McRetro months use the archive index');
 const availableYears = [...new Set([...birdByMonth.keys()].map(month => month.slice(0, 4)))].sort().reverse();
 const archiveYearPanels = [...birdArchive.matchAll(/<details id="year-(\d{4})" class="archive-index-year about-panel panel--teal">/g)]
   .map(match => match[1]);

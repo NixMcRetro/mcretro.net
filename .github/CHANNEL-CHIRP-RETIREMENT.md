@@ -270,12 +270,12 @@ of the public documentation. No new article or release action is proposed.
   saved Studio snapshots and preserve protected draft decisions.
 - [x] Reconcile migrated article images and all 509 Soundborb audio blobs
   against historical and approved publication sources.
-- [x] Verify the latest article deployment. Prior owner visual acceptances
-  remain valid; final visual acceptance is tracked privately.
-- [ ] Complete or record final visual acceptance of Birds Aren't Real!
-  and any genuinely outstanding live navigation, critical link, moving-home
-  or Soundborb checks. Do not repeat accepted reviews or mistake scheduled
-  video unavailability for a site failure.
+- [x] Verify the latest article deployment. The owner marked final visual
+  acceptance of Birds Aren't Real! complete in the retirement checklist.
+  Prior owner visual acceptances remain valid.
+- [ ] Address any genuinely outstanding live navigation, critical link,
+  moving-home or Soundborb checks, if needed. Do not repeat accepted reviews
+  or mistake scheduled video unavailability for a site failure.
 - [ ] Verify durable full historical repository and media backups, including
   original images, audio, metadata and history; keep the pinned repository.
 - [ ] Verify exact replacement-edition backups and actual media integrity

@@ -98,8 +98,12 @@ try{
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},reducedMotion:'reduce',deviceScaleFactor:1,colorScheme:scenario.theme==='dark'?'dark':'light'});
       const page=await context.newPage();
       await page.addInitScript(theme=>{
-        localStorage.setItem('mcretro-theme',theme);
-        localStorage.setItem('mcretro-last-standard-theme',theme==='dark'?'dark':'light');
+        // Seed only the initial page of this fresh browser context, not each
+        // navigation: otherwise the test overwrites the theme chosen by clicks.
+        if(!localStorage.getItem('mcretro-theme')){
+          localStorage.setItem('mcretro-theme',theme);
+          localStorage.setItem('mcretro-last-standard-theme',theme==='dark'?'dark':'light');
+        }
         let seed=117;
         Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
       },scenario.theme);

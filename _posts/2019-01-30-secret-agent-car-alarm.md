@@ -1,0 +1,14 @@
+---
+title: "Secret Agent Car Alarm!"
+author: "Nix McRetro"
+date: "2019-01-30T12:51:45+10:00"
+categories: [parrots, reconstructed, youtube]
+permalink: /secret-agent-car-alarm/
+historical_source_url: "https://channelchirp.com/secret-agent-car-alarm/"
+share_description: >-
+  The chirpies hear themselves in a video and sound the alarm for the mystery birds in the house. A little detective work reveals the culprits! 🔊
+---
+
+{% include youtube.html id="uu0jz4YEcAU" %}
+
+As we adjust to our hideaway cage we go a little car alarm crazy. Editing bird videos made us think there were more birds in the house we had to call out to in order for them to find us. Little did we know it was just a video recording of us earlier today! These loud noises are pretty much as bad as we get! In the end we check for ourselves and realise there are no other birds here - except us!

@@ -24,7 +24,7 @@ function fixture(systemDark = false, stored = null, storageFails = false, defaul
   const store = new Map(stored ? [['mcretro-theme', stored]] : []);
   if (context.standard) store.set('mcretro-last-standard-theme', context.standard);
   const exitLink = {
-    getAttribute(k) { return k === 'data-theme-exit' ? 'standard' : null; },
+    getAttribute(k) { return k === 'data-theme-exit' ? 'standard' : k === 'href' ? context.exitHref || '/' : null; },
     addEventListener(k,fn) { if (k === 'click') handlers.exitClick = fn; }
   };
   const chirpLink = {
@@ -38,7 +38,11 @@ function fixture(systemDark = false, stored = null, storageFails = false, defaul
   const document = {
     readyState: 'loading',
     documentElement: { setAttribute(k,v) { attrs[k] = String(v); }, getAttribute(k) { return attrs[k] || null; } },
-    querySelector(s) { return s === '[data-theme-toggle]' ? button : s === 'meta[name="theme-color"]' ? meta : null; },
+    querySelector(s) {
+      if (s === '.chirp-return a[data-theme-exit]') return context.exitHref ? exitLink : null;
+      if (s === '#nest-search-input') return context.query !== undefined ? {value:context.query} : null;
+      return s === '[data-theme-toggle]' ? button : s === 'meta[name="theme-color"]' ? meta : null;
+    },
     querySelectorAll(s) {
       if (s === '[data-theme-exit]') return context.exitLink ? [exitLink] : [];
       if (s === '[data-chirp-view-post]') return context.article ? [chirpLink] : [];
@@ -168,18 +172,42 @@ test('core: Blog and Adventures remain paired when cycling Light, Dark and Bird'
   blog.handlers.click();
   assert.deepEqual(blog.navigations.at(-1), {method:'assign',url:'/chirp/adventures/'});
 
-  const adventures=fixture(false,'bird',false,true,{path:'/chirp/adventures/'});
+  const adventures=fixture(false,'bird',false,true,{path:'/chirp/adventures/',exitHref:'/archive/2019/03/'});
   adventures.handlers.click();
   assert.equal(adventures.attrs['data-theme'],'light');
-  assert.deepEqual(adventures.navigations.at(-1), {method:'assign',url:'/blog/'});
+  assert.deepEqual(adventures.navigations.at(-1), {method:'assign',url:'/archive/2019/03/'});
 
-  // Pagination maps to the counterpart's first page, not an unrelated Nest page.
+  // Bird pagination maps to its own month; ordinary Blog entry remains unchanged.
   const blogPage=fixture(false,'dark',false,false,{unrelated:true,path:'/blog/page3/'});
   blogPage.handlers.click();
   assert.deepEqual(blogPage.navigations.at(-1), {method:'assign',url:'/chirp/adventures/'});
-  const birdPage=fixture(false,'bird',false,true,{path:'/chirp/adventures/page2/'});
+  const birdPage=fixture(false,'bird',false,true,{path:'/chirp/adventures/page2/',exitHref:'/archive/2019/02/'});
   birdPage.handlers.click();
-  assert.deepEqual(birdPage.navigations.at(-1), {method:'assign',url:'/blog/'});
+  assert.deepEqual(birdPage.navigations.at(-1), {method:'assign',url:'/archive/2019/02/'});
+});
+
+test('core: Bird sidebar exit restores the prior theme and corresponding context', () => {
+  const click=()=>({button:0,defaultPrevented:false,preventDefault(){this.defaultPrevented=true;}});
+  for(const standard of ['light','dark']){
+    const article=fixture(false,'bird',false,false,{article:true,path:'/the-first-day/',standard,exitLink:true});
+    const event=click(); article.handlers.exitClick(event);
+    assert.equal(event.defaultPrevented,true);
+    assert.equal(article.attrs['data-theme'],standard);
+    assert.equal(article.navigations.length,0);
+  }
+  for(const [path,exitHref,query,expected] of [
+    ['/chirp/adventures/page2/','/archive/2019/02/',undefined,'/archive/2019/02/'],
+    ['/chirp/archive/2019/03/',undefined,undefined,'/archive/2019/03/'],
+    ['/chirp/archive/',undefined,undefined,'/archive/'],
+    ['/chirp/search/',undefined,'birds & seeds','/search/?q=birds%20%26%20seeds'],
+    ['/chirp/about/',undefined,undefined,'/about/']
+  ]){
+    const f=fixture(false,'bird',false,true,{path,exitHref,query,standard:'dark',exitLink:true});
+    const event=click(); f.handlers.exitClick(event);
+    assert.equal(event.defaultPrevented,true);
+    assert.equal(f.store.get('mcretro-theme'),'dark');
+    assert.deepEqual(f.navigations.at(-1),{method:'assign',url:expected});
+  }
 });
 
 test('core: About and Channel Chirp About remain paired across modes', () => {

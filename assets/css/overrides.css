@@ -808,6 +808,11 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
+/* CSS-DOC: Keep semantic strikethrough legible across all themes. */
+del, s {
+  text-decoration-thickness: 2px;
+}
+
 /* CSS-DOC: Article quotations and tables: scoped to post content so UI tables are unaffected. */
 /* Article-only quotations and Markdown tables.
    Preserve the original text, links, headings and semantic HTML. */

@@ -6,7 +6,7 @@ categories: [parrots, reconstructed, youtube]
 permalink: /fruit-salad-yummy-yummy/
 historical_source_url: "https://channelchirp.com/fruit-salad-yummy-yummy/"
 share_description: >-
-  A colourful fruit salad treat for the birds on a warm spring day.
+  A colourful fruit salad on a warm spring day is just what the bird doctor ordered! Happy little beaks and rumbling bird tummies. 🍓
 ---
 
 {% include youtube.html id="zWB4mNuFLm0" %}

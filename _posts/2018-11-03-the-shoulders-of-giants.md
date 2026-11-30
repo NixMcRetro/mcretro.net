@@ -6,7 +6,7 @@ categories: [parrots, reconstructed, youtube]
 permalink: /the-shoulders-of-giants/
 historical_source_url: "https://channelchirp.com/the-shoulders-of-giants/"
 share_description: >-
-  Chip finds a rather unfortunate spot to stand.
+  Some stand on the shoulders of giants. Chip prefers to stand in the freshly laid poop of Tillie. Come on Chip, you knew that was there! 💩
 ---
 
 {% include youtube.html id="YAPa4V5C3Xg" %}

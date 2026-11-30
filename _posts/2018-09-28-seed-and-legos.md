@@ -6,7 +6,7 @@ categories: [parrots, reconstructed, youtube]
 permalink: /seed-and-legos/
 historical_source_url: "https://channelchirp.com/seed-and-legos/"
 share_description: >-
-  Even the birds are playing with the legos today, loaded with pure bird seed. A sight for hungry beaks!
+  Even the birds are playing with the Legos today! Loaded with 100% pure bird seed, they're quite the attraction for hungry little beaks. 🧱
 ---
 
 {% include youtube.html id="yCexTfneLRI" %}

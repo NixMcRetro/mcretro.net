@@ -6,7 +6,7 @@ categories: [parrots, reconstructed, youtube]
 permalink: /undercover-desk-ornaments/
 historical_source_url: "https://channelchirp.com/undercover-desk-ornaments/"
 share_description: >-
-  The conures make rather stealthy desk ornaments, especially where cameras are concerned.
+  These conures make excellent desk ornaments, complete with stealth abilities and a rather questionable attitude towards surveillance cameras. 📷
 ---
 
 {% include youtube.html id="gARaV7GCLEg" %}

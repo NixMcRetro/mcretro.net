@@ -11,7 +11,7 @@ share_description: >-
 
 *Historical advertisement from February 2019. Tillie and Chip were rehomed on 20 March 2019; this is not a current sale.*
 
-This is the advertisement to help Tillie and Chip find their new forever home. ? ❤️ ?
+This is the advertisement to help Tillie and Chip find their new forever home. 🦜 ❤️ 🦜
 
 ## Reason for Selling
 
@@ -51,4 +51,4 @@ Chip does not seem to mind being separated from Tillie, but Tillie does not like
 
 **Available 17/02/2019.**
 
-**Edit:** They went off to their new forever home on 2019-03-20 with Kathy and her daughter. Farewell Chirpies! ? ❤️ ?
+**Edit:** They went off to their new forever home on 2019-03-20 with Kathy and her daughter. Farewell Chirpies! 🦜 ❤️ 🦜

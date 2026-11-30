@@ -6,7 +6,7 @@ categories: [parrots, reconstructed, youtube]
 permalink: /deep-thinker/
 historical_source_url: "https://channelchirp.com/deep-thinker/"
 share_description: >-
-  Chip questions the meaning of life, or perhaps bird.exe has locked up.
+  Chip contemplates the meaning of life, the universe and everything. Or perhaps bird.exe has stopped responding. Time for a reboot! 🤔
 ---
 
 {% include youtube.html id="iACEVqbkyYU" %}

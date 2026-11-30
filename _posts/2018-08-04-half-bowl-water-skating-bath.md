@@ -6,7 +6,7 @@ categories: [parrots, reconstructed, youtube]
 permalink: /half-bowl-water-skating-bath/
 historical_source_url: "https://channelchirp.com/half-bowl-water-skating-bath/"
 share_description: >-
-  Tillie kick flips into the water bowl and considers taking a bath.
+  Tillie kick flips into the water bowl before contemplating the meaning of life. Perhaps a nice bath would solve everything! 🛁
 ---
 
 {% include youtube.html id="yzKiE6PcMrE" %}

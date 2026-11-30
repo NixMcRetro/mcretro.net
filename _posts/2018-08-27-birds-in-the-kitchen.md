@@ -6,7 +6,7 @@ categories: [parrots, reconstructed, youtube]
 permalink: /birds-in-the-kitchen/
 historical_source_url: "https://channelchirp.com/birds-in-the-kitchen/"
 share_description: >-
-  Fully flighted Tillie and Chip explore their new flying space and decide where the humans cannot reach them. The ultimate king birds!
+  Now fully flighted, Tillie and Chip explore their new flying space and work out exactly where their humans can't reach them. 🦜
 ---
 
 {% include youtube.html id="6o-lHAryE3A" %}

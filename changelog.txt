@@ -6,8 +6,30 @@ https://retrojunkie.net
 To Do
 - Image cycle on front page (randomised).
 
+2026-11-29
+- Restored Soundborb v0.8 with all 509 original bird recordings.
+- Restored historical article content from archived Twitter posts.
+- Overhauled and consolidated website CSS.
+
 2026-11-25
-- Added Electronic Keyboard (Model EK-1) v1.0.1 to Goodies, with a playable browser instrument and offline source download.
+- Added Electronic Keyboard (Model EK-1) v1.0.1 to Goodies.
+- Released Lunchbeat Web v1.0.0.
+
+2026-11-20
+- Restored the GeoCities project page and neighbourhood directory.
+- Restored the Photo Gallery at photos.mcretro.net.
+- Migrated 8,412 photographs to Cloudflare R2, now just 4.28 GB.
+- Integrated Channel Chirp into McRetro.net, complete with Bird mode.
+
+2026-11-15
+- Restored Fish Tank World and GOATPAD 1337.
+- Recreated Windows 95 Dial-Up Networking in the browser.
+- Improved image captions and accessibility across hundreds of articles.
+
+2026-11-11
+- Added light and dark modes.
+- Added sharing buttons and custom descriptions to 964 articles.
+- Completed 910 editorial corrections across the website.
 
 2026-11-07
 - Hundreds of articles reviewed and enriched using archived YouTube transcripts.

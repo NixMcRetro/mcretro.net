@@ -29,6 +29,7 @@ const originals = new Map(sheets.map(p=>{
 // This comparison normally serves candidate markup to both CSS versions.
 // A pre-fix footer template rendered no Chirp footer on shared articles.
 // Reconstruct just that old markup contract when comparing with such a base.
+const legacyAltaVistaSearch = !execFileSync('git',['show',base+':search/index.html']).toString().includes('altavista-search-heading');
 const legacySharedFooter = /\{% if page\.channel_chirp == true %\}/.test(
   execFileSync('git',['show',base+':_includes/footer.html']).toString());
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
@@ -244,12 +245,65 @@ try{
           assert.equal(page.url(),url);
         }
       }
+      if(variant==='after'&&scenario.search){
+        const heading=page.locator('.mcretro-search-heading');
+        const input=page.locator('#search input.pagefind-ui__search-input');
+        assert.equal(await heading.locator('h1').textContent(),'AltaVista Search');
+        assert.equal(await heading.locator('p').textContent(),'The most powerful and useful guide to the Net');
+        const geometry=await input.evaluate(el=>{
+          const h=document.querySelector('.mcretro-search-heading').getBoundingClientRect();
+          const m=document.querySelector('.content-area').getBoundingClientRect();
+          const r=el.getBoundingClientRect();
+          return [h.x,m.x,r.x,r.width,m.width];
+        });
+        assert.ok(Math.abs(geometry[0]-geometry[1])<1&&Math.abs(geometry[2]-geometry[1])<1);
+        assert.ok(Math.abs(geometry[3]-geometry[4])<1,'AltaVista input fills the content column');
+        const result=page.locator('#search .pagefind-ui__result').first();
+        const link=result.locator('.pagefind-ui__result-link').first();
+        await result.waitFor();
+        const colors=()=>result.evaluate(el=>{
+          const s=getComputedStyle(el);
+          return [s.backgroundColor,s.borderTopColor,s.borderLeftColor,s.borderLeftWidth];
+        });
+        const expected=scenario.theme==='dark'
+          ? ['rgb(41, 58, 85)','rgb(147, 197, 253)','rgb(147, 197, 253)','3px']
+          : ['rgb(234, 242, 255)','rgb(6, 69, 132)','rgb(6, 69, 132)','3px'];
+        await result.hover();
+        assert.deepEqual(await colors(),expected,'result hover uses the Archive-blue palette');
+        await page.screenshot({path:path.join(output,label+suffix+'-result-hover-after.png'),animations:'disabled',fullPage:false});
+        await page.mouse.move(0,0);
+        await link.focus();
+        assert.deepEqual(await colors(),expected,'keyboard focus highlights the complete result');
+        await page.screenshot({path:path.join(output,label+suffix+'-result-focus-after.png'),animations:'disabled',fullPage:false});
+        await link.blur();
+      }
+      if(variant==='after'&&scenario.name==='bird-search'){
+        const search=page.locator('#nest-search-input');
+        const geometry=()=>page.locator('.site-content').evaluate(el=>{
+          const main=el.querySelector('.content-area').getBoundingClientRect();
+          const side=el.querySelector('.sidebar').getBoundingClientRect();
+          return [el.getBoundingClientRect().width,main.x,main.width,side.x,side.width];
+        });
+        await search.fill('birds');
+        assert.ok(await page.locator('[data-nest-post]:visible').count()>0);
+        const populated=await geometry();
+        await search.fill('zzzz-no-adventures-zzzz');
+        assert.equal(await page.locator('[data-nest-post]:visible').count(),0);
+        assert.equal(await page.locator('#nest-no-results').isVisible(),true);
+        assert.deepEqual(await geometry(),populated,'empty search preserves full content and sidebar widths');
+      }
       await fs.writeFile(path.join(output,label+suffix+'-'+variant+'.json'),JSON.stringify(styles,null,2));
       await context.close();
     }
     try{
       const before=captures.before.styles, after=captures.after.styles;
-      if(legacySharedFooter&&scenario.name==='bird-article'){
+      if(legacyAltaVistaSearch&&scenario.search){
+        // Requested redesign: capture both renders, verify the new heading,
+        // full-width field and result hover/focus colors above, and retain exact shared
+        // masthead/navigation styling. Only this page's search area changes.
+        const chrome=styles=>styles.filter(e=>['.site-header','.main-nav','.site-logo','.theme-toggle','.nav-toggle','.main-nav a'].includes(e.selector));
+        assert.deepEqual(chrome(after),chrome(before),label+' unchanged masthead/navigation');
+      }else if(legacySharedFooter&&scenario.name==='bird-article'){
         // The new copyright footer is intentionally different. Require all
         // other geometry and styles to match, allowing only the exact 40px
         // shared-content padding/height change. Verify the candidate footer
@@ -274,6 +328,11 @@ try{
       }
     }
     catch(error){differences.push(label+' computed styles/geometry');console.error(error.message.slice(0,3500));break;}
+    if(legacyAltaVistaSearch&&scenario.search){
+      matched=true;
+      console.log('PASS '+label+': intentional AltaVista redesign; candidate result hover/focus and geometry verified, paired screenshots retained');
+      break;
+    }
     if(captures.before.screenshot.equals(captures.after.screenshot)){
       matched=true;
       console.log('PASS '+label+': exact viewport screenshot and measured styles (attempt '+attempt+')');

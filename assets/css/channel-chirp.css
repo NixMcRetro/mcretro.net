@@ -1034,6 +1034,11 @@
   flex: 1 0 auto;
   padding-bottom: 40px;
 }
+/* The full-height shell is a column flex container: auto side margins would
+ * otherwise shrink an empty search to its intrinsic content width. */
+:root[data-chirp-landing="true"] body.channel-chirp-page > .site-content:has(.chirp-search-page) {
+  width: 100%;
+}
 /* Shared articles retain their existing layout; only reserve the footer gap. */
 :root[data-theme="bird"][data-chirp-article="true"] body > .site-content {
   padding-bottom: 40px;

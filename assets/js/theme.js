@@ -230,6 +230,12 @@
       if (/^\/search(?:\/index\.html|\/)?$/.test(path)) {
         return pairedSearchTarget('/chirp/search/', '#search input.pagefind-ui__search-input');
       }
+      // Archive dates are generated from the released Bird catalogue.
+      // A month without Bird posts goes to the archive index, never the Nest.
+      if (/^\/archive(?:\/index\.html|\/)?$/.test(path)) return '/chirp/archive/';
+      if (/^\/archive\/\d{4}\/\d{2}(?:\/index\.html|\/)?$/.test(path)) {
+        return root.getAttribute('data-chirp-archive-target') || '/chirp/archive/';
+      }
       // Other McRetro pages still enter the Nest; conure articles can stay put.
       if (unrelatedPosts || (!landing && !conureArticle)) {
         rememberBirdReturn();
@@ -246,7 +252,9 @@
         var exit = document.querySelector('.chirp-return a[data-theme-exit]');
         return (exit && exit.getAttribute('href')) || '/blog/';
       }
-      if (/^\/chirp\/archive(?:\/\d{4}\/\d{2})?\/?$/.test(path)) return path.replace(/^\/chirp/, '');
+      if (/^\/chirp\/archive(?:\/\d{4}\/\d{2})?(?:\/index\.html|\/)?$/.test(path)) {
+        return path.replace(/^\/chirp/, '').replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
+      }
       if (/^\/chirp\/search(?:\/index\.html|\/)?$/.test(path)) {
         return pairedSearchTarget('/search/', '#nest-search-input');
       }

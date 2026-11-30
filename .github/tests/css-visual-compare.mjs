@@ -323,6 +323,21 @@ try{
         assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
         await page.waitForFunction(value=>document.querySelector('#search input.pagefind-ui__search-input')?.value===value,edited);
       }
+      if(variant==='after'&&scenario.name==='bird-month'){
+        const month='/archive/2018/02/';
+        await Promise.all([
+          page.waitForURL(url=>url.pathname===month),
+          page.locator('[data-theme-toggle]').click()
+        ]);
+        assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+        await page.locator('[data-theme-toggle]').click();
+        assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+        await Promise.all([
+          page.waitForURL(url=>url.pathname==='/chirp'+month),
+          page.locator('[data-theme-toggle]').click()
+        ]);
+        assert.equal(await page.locator('html').getAttribute('data-theme'),'bird');
+      }
       if(variant==='after'&&scenario.name==='bird-search'){
         const search=page.locator('#nest-search-input');
         const geometry=()=>page.locator('.site-content').evaluate(el=>{

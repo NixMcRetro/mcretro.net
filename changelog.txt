@@ -5,6 +5,9 @@ https://retrojunkie.net
 
 To Do
 - Image cycle on front page (randomised).
+- Restore the File Server at files.mcretro.net.
+- Continue migrating historical Channel Chirp articles.
+- Cross-reference Photo Gallery photographs with related blog posts.
 
 2026-11-29
 - Restored Soundborb v0.8 with all 509 original bird recordings.

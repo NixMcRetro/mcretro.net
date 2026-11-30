@@ -29,6 +29,7 @@ const originals = new Map(sheets.map(p=>{
 // This comparison normally serves candidate markup to both CSS versions.
 // A pre-fix footer template rendered no Chirp footer on shared articles.
 // Reconstruct just that old markup contract when comparing with such a base.
+const legacySearchArrows = !execFileSync('git',['show',base+':assets/css/overrides.css']).toString().includes('.pagefind-ui__result-nested .pagefind-ui__result-link::before');
 const legacyAltaVistaSearch = !execFileSync('git',['show',base+':search/index.html']).toString().includes('altavista-search-heading');
 const legacySharedFooter = /\{% if page\.channel_chirp == true %\}/.test(
   execFileSync('git',['show',base+':_includes/footer.html']).toString());
@@ -198,6 +199,11 @@ try{
         }
       });
       await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;caret-color:transparent!important}'});
+      // Only the requested removal of decorative arrows is normalised in old
+      // search screenshots. New markup/CSS is independently asserted below.
+      if(variant==='before'&&legacySearchArrows&&scenario.search){
+        await page.addStyleTag({content:'#search .pagefind-ui__result-nested .pagefind-ui__result-link::before{content:none!important}'});
+      }
       await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       // All geometry and selected computed styles are captured in stable DOM order.
@@ -260,6 +266,21 @@ try{
         assert.ok(Math.abs(geometry[3]-geometry[4])<1,'AltaVista input fills the content column');
         const result=page.locator('#search .pagefind-ui__result').first();
         const link=result.locator('.pagefind-ui__result-link').first();
+        const sectionLink=page.locator('#search .pagefind-ui__result-nested .pagefind-ui__result-link').first();
+        await sectionLink.waitFor();
+        const section=await sectionLink.evaluate(el=>{
+          const r=el.getBoundingClientRect();
+          return {before:getComputedStyle(el,'::before').content,
+            after:getComputedStyle(el,'::after').content,
+            position:getComputedStyle(el).position,
+            z:getComputedStyle(el).zIndex,href:el.getAttribute('href')};
+        });
+        assert.equal(section.before,'none','no decorative section arrow');
+        assert.equal(section.after,'none','section links must not stretch across the card');
+        assert.equal(section.position,'relative');
+        assert.equal(section.z,'2');
+        assert.ok(section.href.includes('#'),'section links retain anchor destination');
+        await sectionLink.click({trial:true});
         await result.waitFor();
         const colors=()=>result.evaluate(el=>{
           const s=getComputedStyle(el);

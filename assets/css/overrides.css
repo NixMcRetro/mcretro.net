@@ -454,19 +454,24 @@
 #search .pagefind-ui__result {
   position: relative;
 }
-#search .pagefind-ui__result-link {
+#search .pagefind-ui__result-inner > .pagefind-ui__result-title > .pagefind-ui__result-link {
   position: static;
 }
-#search .pagefind-ui__result-link::after {
+#search .pagefind-ui__result-inner > .pagefind-ui__result-title > .pagefind-ui__result-link::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
 }
-/* Pagefind can show separate sub-result links to matching sections. Keep them usable. */
+/* Section links share the main link's class, but must retain their own
+ * clickable targets above the card overlay. Remove Pagefind's decorative arrow. */
+#search .pagefind-ui__result-nested .pagefind-ui__result-link,
 #search .pagefind-ui__result a:not(.pagefind-ui__result-link) {
   position: relative;
   z-index: 2;
+}
+#search .pagefind-ui__result-nested .pagefind-ui__result-link::before {
+  content: none;
 }
 #search .pagefind-ui__result:focus-within {
   outline: 2px solid var(--focus);

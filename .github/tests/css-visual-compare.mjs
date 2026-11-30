@@ -244,6 +244,21 @@ try{
           assert.equal(page.url(),url);
         }
       }
+      if(variant==='after'&&scenario.name==='bird-search'){
+        const search=page.locator('#nest-search-input');
+        const geometry=()=>page.locator('.site-content').evaluate(el=>{
+          const main=el.querySelector('.content-area').getBoundingClientRect();
+          const side=el.querySelector('.sidebar').getBoundingClientRect();
+          return [el.getBoundingClientRect().width,main.x,main.width,side.x,side.width];
+        });
+        await search.fill('birds');
+        assert.ok(await page.locator('[data-nest-post]:visible').count()>0);
+        const populated=await geometry();
+        await search.fill('zzzz-no-adventures-zzzz');
+        assert.equal(await page.locator('[data-nest-post]:visible').count(),0);
+        assert.equal(await page.locator('#nest-no-results').isVisible(),true);
+        assert.deepEqual(await geometry(),populated,'empty search preserves full content and sidebar widths');
+      }
       await fs.writeFile(path.join(output,label+suffix+'-'+variant+'.json'),JSON.stringify(styles,null,2));
       await context.close();
     }

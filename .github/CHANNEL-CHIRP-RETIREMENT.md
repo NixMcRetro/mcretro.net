@@ -9,10 +9,29 @@ the original YouTube channel must be verified before retirement.
 **Historical source:** [Original website snapshot](https://github.com/ChannelChirp/website/tree/4bb407a15f29cb75000d4ef636d441af009b2a48).
 Use the commit rather than deleted archive branches.
 
-**Initial inventory:** 229 historical post files; 50 exact date-and-slug
-filename matches against McRetro main at `16e0b8bc441df9935af32ca6c695a72888ff3d57`;
-179 unmatched by filename. These are preliminary candidates, not verified
-video mappings or proof that 179 videos remain unpublished.
+**Historical inventory:** 229 original post files. The initial comparison
+against McRetro main at `16e0b8bc441df9935af32ca6c695a72888ff3d57` found 50 exact
+date-and-slug filename matches and 179 unmatched filenames. That preliminary
+comparison has been superseded by a detailed article and video reconciliation.
+
+## Migration Progress (30 November 2026)
+
+| Phase | Articles | Status |
+| --- | ---: | --- |
+| Phase 1: public videos | 9 | Published and accepted |
+| Phase 2: scheduled videos | 45 | Published and accepted ([PR #413](https://github.com/NixMcRetro/mcretro.net/pull/413)) |
+| Phase 3: other public and scheduled videos | 23 | Published; final visual acceptance pending ([PR #414](https://github.com/NixMcRetro/mcretro.net/pull/414)) |
+| **Newly migrated total** | **77** | **Deployed** |
+
+The owner also chose to retain 36 existing articles unchanged. The next
+article review stage contains 58 unscheduled draft candidates. The separate
+evidence and unresolved-case queue originally contained 77 records; some
+have since been resolved by explicit owner decisions. Review records may
+overlap and must not be counted as additional unique articles.
+
+The original source remains preserved. The old YouTube channel has not
+been authorised for retirement. No change to the YouTube release schedule
+is implied by article publication.
 
 ## The Intended Experience
 
@@ -25,11 +44,11 @@ live directly beneath `/chirp/`, with coherent navigation and sidebars.
   blog archives, search, and post-to-post navigation.
 - Bird changes the header/logo, six-item nav, sidebar, recent posts, search
   and previous/next articles to a **Channel Chirp-only experience**.
-- Only released McRetro posts in `site.categories.parrots` are included,
+- Only published McRetro posts in `site.categories.parrots` are included,
   except those explicitly marked `channel_chirp: false`. The Little
   Corella article (three unrelated videos) is the current exception.
 - The bird sidebar lists **four random published conure posts**, refreshed on page load and with a Shuffle again button
-  and its search filters the released bird index; it does not search
+  and its search filters the published bird index; it does not search
   unrelated McRetro articles.
 - Clicking the theme button can switch Light -> Dark -> Bird -> Light.
   Entering `/chirp/` activates Bird. Selecting Light from the Nest
@@ -57,8 +76,12 @@ posts or embed links to old videos that are scheduled to disappear.
   published blog archive. Keep unpublished migration metadata in private
   staging, not this public repository.
 - Record original-to-McRetro article/video IDs in a private migration
-  checklist when necessary. Do not expose unpublished video URLs.
-- Released adventures appear in the Bird-only Adventures roll and archive calendar as new articles are published.
+  inventory. Do not expose private or unscheduled video URLs or drafts.
+- With explicit owner approval, articles may contain verified replacement
+  embeds for already scheduled YouTube releases. Playback may be unavailable
+  until the existing release date; do not reschedule videos or change visibility.
+- Published adventures appear in the Bird-only Adventures roll and archive
+  calendar as new articles are published.
 
 ## Migrated Features and Remaining Verification
 
@@ -68,7 +91,7 @@ posts or embed links to old videos that are scheduled to disappear.
   clips** (15,330,556 source bytes). Preserve its queue, favourites,
   Party Parrot, and responsive layouts in a dedicated direct child URL,
   `/chirp/soundborb/`.
-- The Diet page at `/chirp/diet/` and the released-only archive at `/chirp/archive/`.
+- The Diet page at `/chirp/diet/` and the published-article archive at `/chirp/archive/`.
 - Original channel branding adapted to McRetro's three modes and
   JPEG XL image policies.
 
@@ -76,6 +99,12 @@ The current repository contains the Soundborb audio and flock pages under
 `/chirp/`. Verify the final published catalogue, playback and feature
 parity against the original approved inventory if needed. Do not link
 to audio or a player hosted by the original domain.
+
+The main search uses Pagefind; the Bird search uses its own curated index.
+[PR #415](https://github.com/NixMcRetro/mcretro.net/pull/415) excludes the
+hidden dial-up taskbar and adjacent Bird navigation from Pagefind indexing,
+and improves strikethrough legibility. These maintenance changes do not
+modify historical article prose.
 
 ## Video and Article Reconciliation
 
@@ -91,10 +120,11 @@ new ID, and never match solely on upload date or a generic title.
    video files. Preserve titles, full descriptions, durations, original
    recording dates when evidenced, upload dates, IDs and availability.
    Record missing descriptions or inaccessible videos explicitly.
-3. Seed candidate matches from the 50 exact filename matches. Compare
-   the actual article text and old/new video metadata, then reconcile
-   the other 179 articles and any video-only records. Do not assume
-   equal filenames prove equal footage.
+3. Use exact filename matches as initial candidates, then compare
+   the actual article text and old/new video metadata, including unmatched
+   articles and video-only records. Do not assume equal filenames prove
+   equal footage. Use the completed private reconciliation as the baseline
+   for further review rather than restarting the preliminary audit.
 4. Match by distinctive title or slug, description phrases, duration,
    bird identities and other documented context. Use normalised titles
    and text similarity for candidate discovery, not automatic approval.
@@ -125,8 +155,18 @@ Suggested fields:
 - Match confidence, evidence, review decision and source provenance.
 - Editorial status, publication status, last checked date and notes.
 
-Keep private/unlisted IDs, private footage, credentials and unpublished
-drafts out of the public Git repository. Do not overwrite raw descriptions.
+Keep private or unlisted IDs, unscheduled drafts, private footage,
+credentials and private review data out of the public Git repository.
+Do not overwrite raw descriptions. Only explicitly approved public or
+scheduled replacement embeds belong in published article files.
+
+The working review inventory and dated checkpoints are maintained in
+private storage. Use the existing offline reviewer: review ranked stages,
+export the decision JSON, and validate record identities and evidence,
+proposal and current-content hashes against the original dataset. Preserve
+prior owner decisions, including retain-current decisions. Record explicit
+linked-evidence resolutions without silently clearing other holds.
+Text approval and permission to publish are separate decisions.
 
 ## Editorial and Publication Workflow
 
@@ -145,18 +185,33 @@ drafts out of the public Git repository. Do not overwrite raw descriptions.
   including `parrots`, and record provenance where appropriate.
 - Prepare reviewable drafts and diffs; avoid duplicate posts. Existing
   articles may need only an embed update or a restoration of lost
-  original wording. New article drafts remain unpublished until approved.
+  original wording. Respect the 36 retain-current decisions. Preserve
+  original blog prose and supplement with meaningful original YouTube
+  description material when approved; do not invent footage details.
+- Use Australian English and the established editorial voice. Keep
+  `share_description` at 120-180 Unicode graphemes, normally with zero
+  or one relevant emoji at the end (up to two only when justified).
+  Keep the complete Bluesky draft, including two newlines and canonical
+  URL, at or below 300 graphemes. Avoid em and en dashes, invented facts
+  and promotional filler. Validate grapheme counts before publication.
 - Prepare optional updated YouTube descriptions from approved article
   text, but do not modify the YouTube channel or upload videos without
   explicit authorisation.
-- Publish only when the associated new video is released and the article
-  has been approved. Bird-mode navigation and archive features include
-  eligible published posts automatically.
+- Publish only explicitly authorised articles with verified public or
+  already scheduled replacement videos. Unscheduled drafts require a
+  separate release decision. Do not infer approval from video matching,
+  article text approval or a pending evidence record.
+- Create a narrowly scoped pull request, verify the exact candidate and
+  automated checks, obtain owner merge approval, and verify the production
+  deployment. Record visual acceptance separately from build success.
+  Bird-mode navigation and archive features include eligible published
+  posts automatically.
 
 ## Required Checks Before Further Publication or YouTube Retirement
 
-1. Source review of the 229 historical articles to identify what has
-   actually been re-released and what remains deliberately unpublished.
+1. Continue the existing reviewed inventory: complete the 58 unscheduled
+   draft reviews and outstanding evidence cases, preserving the published
+   and retained articles. Verify release eligibility before further publication.
 2. Publish *only* approved reworked posts, not the original bulk archive.
 3. Review legacy source images for privacy, consent, embedded personal
    documents, metadata, and conversion to JPEG XL.
@@ -165,9 +220,8 @@ drafts out of the public Git repository. Do not overwrite raw descriptions.
 5. Test Bird content isolation, recent-posts counts, back-to-McRetro
    controls, keyboard navigation, mobile sizes, and each theme's
    header/sidebar changes.
-6. Replace references to the retiring original YouTube channel in
-   newly published articles with verified McRetro video URLs at the
-   time of each re-release.
+6. Use verified McRetro replacement video IDs in newly published articles,
+   respecting existing release schedules and explicit owner decisions.
 7. Keep the original Git snapshot and preserve original video metadata
    and source files before any YouTube retirement. Do not retire the
    original YouTube channel until desired content is approved, migrated

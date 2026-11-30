@@ -207,6 +207,30 @@ Text approval and permission to publish are separate decisions.
   Bird-mode navigation and archive features include eligible published
   posts automatically.
 
+## Outstanding Wild-Bird Recordings (1 December 2026)
+
+A separate group of 16 historical wild-bird recordings remains open for
+cross-channel reconciliation. These are not part of the intended pet-bird
+scope of the migrated Channel Chirp website. The private inventory records
+the original archived recordings; their correspondence with current
+Super Nature World uploads has not yet been established.
+
+- [ ] Obtain a complete read-only inventory of Super Nature World Videos
+  and Shorts, including all visibility states.
+- [ ] Compare all 16 historical recordings against that inventory using
+  original recording dates, titles, durations and footage where necessary.
+- [ ] Record confirmed matches, distinct editions and unresolved cases
+  individually in the private migration ledger.
+- [ ] Decide any remaining preservation or release actions separately;
+  do not infer that an unmatched recording is missing or needs re-uploading.
+- [ ] Reconcile the findings before requesting any channel-retirement approval.
+
+No new website articles, YouTube uploads, release or visibility changes,
+deletions or retirement actions are proposed by this review. Keep exact
+IDs, local paths and owner review evidence in the private inventory.
+The earlier migration progress table remains a historical snapshot, not
+a current final count.
+
 ## Required Checks Before Further Publication or YouTube Retirement
 
 1. Continue the existing reviewed inventory: complete the 58 unscheduled

@@ -1,5 +1,5 @@
 ---
-title: "New Home – Settling In!"
+title: "New Home - Settling In!"
 author: "Nix McRetro"
 date: "2019-03-28T18:14:04+10:00"
 categories: [parrots, reconstructed]
@@ -17,8 +17,4 @@ But all stories eventually come to an end. This post marks the final chapter of 
 
 <center>❤️ 🦜 ❤️ 🦜 ❤️ 🦜 ❤️</center>
 
-### Photographs
-
-- [View photograph 1](/assets/images/2019/03/new-home-settling-in/resized_20190324_124141_4893.jxl) — New home, yet somehow different, luckily there are the familiar foods hidden in their bowls!
-- [View photograph 2](/assets/images/2019/03/new-home-settling-in/resized_20190325_094517_1899.jxl) — Play time is always an option when you're this green!
-- [View photograph 3](/assets/images/2019/03/new-home-settling-in/resized_20190328_095119_3091.jxl) — Preen time and the ongoing battle to nap never ends!
+<p><small><a href="/assets/images/2019/03/new-home-settling-in/resized_20190324_124141_4893.jxl" title="New home, yet somehow different, luckily there are the familiar foods hidden in their bowls!">Photo 1</a>, <a href="/assets/images/2019/03/new-home-settling-in/resized_20190325_094517_1899.jxl" title="Play time is always an option when you're this green!">Photo 2</a>, <a href="/assets/images/2019/03/new-home-settling-in/resized_20190328_095119_3091.jxl" title="Preen time and the ongoing battle to nap never ends!">Photo 3</a></small></p>

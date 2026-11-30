@@ -1021,15 +1021,17 @@
 }
 
 /* CSS-DOC: Full-height page shell: content grows on short pages so the copyright bar stays beneath the content. Footer geometry belongs to this shared shell. */
-/* Channel Chirp pages use a full-height column so their copyright bar reaches
+/* Dedicated Channel Chirp pages and shared articles in Bird Mode use a full-height column so their copyright bar reaches
  * the bottom of short desktop and mobile viewports without overlapping content.
  * On mobile the sidebar still precedes the footer in normal document order. */
+:root[data-theme="bird"][data-chirp-article="true"] body,
 :root[data-chirp-landing="true"] body.channel-chirp-page {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
 }
+:root[data-theme="bird"][data-chirp-article="true"] body > .site-content,
 :root[data-chirp-landing="true"] body.channel-chirp-page > .site-content {
   flex: 1 0 auto;
   padding-bottom: 40px;
@@ -1038,6 +1040,13 @@
 /* Original Channel Chirp's solid-black footer bar. The copyright mark is
  * plain text; the year and Channel Chirp name underline on hover or keyboard focus.
  * Keep it legible even if someone switches theme while on /chirp/. */
+/* Only shared articles have both footers. Hide the inactive landmark and links. */
+:root[data-chirp-article="true"]:not([data-chirp-landing="true"]):not([data-theme="bird"]) .site-footer--chirp,
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer:not(.site-footer--chirp) {
+  display: none;
+}
+
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp,
 :root[data-chirp-landing="true"] .site-footer--chirp {
   display: block;
   flex-shrink: 0;
@@ -1051,12 +1060,17 @@
   color: #FFFFFF;
   text-align: center;
 }
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp p,
 :root[data-chirp-landing="true"] .site-footer--chirp p { margin: 0; color: #FFFFFF; }
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp a,
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp a:visited,
 :root[data-chirp-landing="true"] .site-footer--chirp a,
 :root[data-chirp-landing="true"] .site-footer--chirp a:visited {
   color: #FFFFFF;
   text-decoration: none;
 }
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp a:hover,
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp a:focus-visible,
 :root[data-chirp-landing="true"] .site-footer--chirp a:hover,
 :root[data-chirp-landing="true"] .site-footer--chirp a:focus-visible {
   color: #FFFFFF;

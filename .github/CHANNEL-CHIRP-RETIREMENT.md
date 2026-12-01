@@ -1,10 +1,10 @@
 # Channel Chirp: Staged Migration to McRetro
 
-**Status (30 November 2026):** McRetro PR #282 has merged. The original
-Channel Chirp website has been replaced by a moving-home page through
-ChannelChirp/website PRs #1, #2 and #3. The original website source remains
-in Git history. The video and article migration is ongoing; the status of
-the original YouTube channel must be verified before retirement.
+**Status (1 December 2026):** The approved article migration is complete in
+repository source, with final preservation checks outstanding. The original
+Channel Chirp website was replaced by a moving-home page through
+ChannelChirp/website PRs #1, #2 and #3. The historical source remains in Git
+history. The original YouTube channel has not been authorised for retirement.
 
 **Historical source:** [Original website snapshot](https://github.com/ChannelChirp/website/tree/4bb407a15f29cb75000d4ef636d441af009b2a48).
 Use the commit rather than deleted archive branches.
@@ -14,24 +14,47 @@ against McRetro main at `16e0b8bc441df9935af32ca6c695a72888ff3d57` found 50 exac
 date-and-slug filename matches and 179 unmatched filenames. That preliminary
 comparison has been superseded by a detailed article and video reconciliation.
 
-## Migration Progress (30 November 2026)
+## Migration Progress (1 December 2026)
 
-| Phase | Articles | Status |
+| Phase | New articles | Merged PR |
 | --- | ---: | --- |
-| Phase 1: public videos | 9 | Published and accepted |
-| Phase 2: scheduled videos | 45 | Published and accepted ([PR #413](https://github.com/NixMcRetro/mcretro.net/pull/413)) |
-| Phase 3: other public and scheduled videos | 23 | Published; final visual acceptance pending ([PR #414](https://github.com/NixMcRetro/mcretro.net/pull/414)) |
-| **Newly migrated total** | **77** | **Deployed** |
+| Phase 1 | 9 | #412 |
+| Phase 2 | 45 | #413 |
+| Phase 3 | 23 | #414 |
+| Stage 5 | 58 | #416 |
+| Stage 6 | 20 | #418 |
+| Recovery sequence | 6 | #419 |
+| Farewell | 1 | #420 |
+| Final approved articles | 7 | #422 |
+| Birds Aren't Real! | 1 | #428 |
+| **Total** | **170** | |
 
-The owner also chose to retain 36 existing articles unchanged. The next
-article review stage contains 58 unscheduled draft candidates. The separate
-evidence and unresolved-case queue originally contained 77 records; some
-have since been resolved by explicit owner decisions. Review records may
-overlap and must not be counted as additional unique articles.
+The private final reconciliation (CP55) verified all 170 distinct new post
+paths on main at commit `5284c74029377f3e20fbaac60350aa87a0523fa6`,
+which contained 1,140 top-level Markdown posts. The existing-post correction
+in #419 and farewell refinement in #421 are not additional articles.
 
-The original source remains preserved. The old YouTube channel has not
-been authorised for retirement. No change to the YouTube release schedule
-is implied by article publication.
+All 229 historical articles have a recorded disposition: 170 newly restored,
+55 previously associated with 53 existing posts, two further retain-current
+decisions, and two archive-only articles. The 227 represented source articles
+correspond to 225 distinct destination posts. All desired article editorial
+approvals are complete; preserve the original 36 retain-current decisions.
+The 170 new articles have unique historical permalinks and 174 distinct
+replacement embed IDs. The latest deployment for #428 succeeded; repository
+checks do not establish live HTML, redirects or video playback.
+
+Across 264 original video IDs, all historical recordings are indexed in
+saved Cold Storage and successful technical-probe inventories. All 264
+replacement IDs have been identified: 263 appear in saved Studio exports
+and one is owner-reported. These are dated evidence, not live visibility or
+proof of identical editions, playback or durable backup integrity. No exact
+replacement-ID match was found in the saved backup inventories; other
+archives may contain those editions. Verify actual backup coverage before
+retirement. Preserve distinct edits and protected drafts separately.
+
+The deferred share-description audit (#425) is not a retirement blocker.
+No YouTube release schedule, visibility or retirement change is implied by
+article publication.
 
 ## The Intended Experience
 
@@ -63,8 +86,9 @@ live directly beneath `/chirp/`, with coherent navigation and sidebars.
 ## Release Cadence
 
 The owner is **gradually re-releasing historical Channel Chirp YouTube
-videos on the main McRetro YouTube channel** and adding updated blog
-articles as each is ready. The original Channel Chirp YouTube channel will
+videos on the main McRetro YouTube channel**, with wild-bird recordings
+associated with Super Nature World. Approved website articles may be in
+place before their corresponding video releases. The original Channel Chirp YouTube channel will
 eventually be retired. Do **not** bulk-publish the original 229 historical
 posts or embed links to old videos that are scheduled to disappear.
 
@@ -77,9 +101,11 @@ posts or embed links to old videos that are scheduled to disappear.
   staging, not this public repository.
 - Record original-to-McRetro article/video IDs in a private migration
   inventory. Do not expose private or unscheduled video URLs or drafts.
-- With explicit owner approval, articles may contain verified replacement
-  embeds for already scheduled YouTube releases. Playback may be unavailable
-  until the existing release date; do not reschedule videos or change visibility.
+- With explicit owner approval, articles may be published with verified
+  replacement embeds before video release, including specifically authorised
+  draft-video embeds. Playback may be unavailable until release; do not
+  reschedule videos or change visibility. Do not infer blanket approval
+  to disclose other private IDs.
 - Published adventures appear in the Bird-only Adventures roll and archive
   calendar as new articles are published.
 
@@ -96,9 +122,13 @@ posts or embed links to old videos that are scheduled to disappear.
   JPEG XL image policies.
 
 The current repository contains the Soundborb audio and flock pages under
-`/chirp/`. Verify the final published catalogue, playback and feature
-parity against the original approved inventory if needed. Do not link
-to audio or a player hosted by the original domain.
+`/chirp/`. All 509 original MP3 files match destination Git blob IDs.
+All ten migrated article image blobs match the merged PR inventory: six
+match historical JPEG/PNG originals and four match approved JPEG XL files
+in private storage. The three original farewell PNGs and other historical
+site assets remain identifiable in the pinned source tree. These checks
+are not a fresh playback, catalogue or independent full-source-backup test.
+Do not link to audio or a player hosted by the original domain.
 
 The main search uses Pagefind; the Bird search uses its own curated index.
 [PR #415](https://github.com/NixMcRetro/mcretro.net/pull/415) excludes the
@@ -157,13 +187,14 @@ Suggested fields:
 
 Keep private or unlisted IDs, unscheduled drafts, private footage,
 credentials and private review data out of the public Git repository.
-Do not overwrite raw descriptions. Only explicitly approved public or
-scheduled replacement embeds belong in published article files.
+Do not overwrite raw descriptions. Only explicitly authorised replacement
+embeds belong in published article files; other private or unscheduled
+IDs remain in private storage.
 
 The working review inventory and dated checkpoints are maintained in
-private storage. Use the existing offline reviewer: review ranked stages,
-export the decision JSON, and validate record identities and evidence,
-proposal and current-content hashes against the original dataset. Preserve
+private storage. Preserve the completed offline reviews, exported decision
+JSON, record identities, evidence and proposal/current-content hashes
+against the original dataset; do not restart accepted reviews. Preserve
 prior owner decisions, including retain-current decisions. Record explicit
 linked-evidence resolutions without silently clearing other holds.
 Text approval and permission to publish are separate decisions.
@@ -189,43 +220,75 @@ Text approval and permission to publish are separate decisions.
   original blog prose and supplement with meaningful original YouTube
   description material when approved; do not invent footage details.
 - Use Australian English and the established editorial voice. Keep
-  `share_description` at 120-180 Unicode graphemes, normally with zero
-  or one relevant emoji at the end (up to two only when justified).
+  `share_description` targets 120-180 Unicode graphemes, normally with zero
+  or one relevant emoji at the end (up to two only when justified). Shorter
+  accurate descriptions are acceptable for sparse or video-led articles;
+  never pad or invent details.
   Keep the complete Bluesky draft, including two newlines and canonical
   URL, at or below 300 graphemes. Avoid em and en dashes, invented facts
   and promotional filler. Validate grapheme counts before publication.
 - Prepare optional updated YouTube descriptions from approved article
   text, but do not modify the YouTube channel or upload videos without
   explicit authorisation.
-- Publish only explicitly authorised articles with verified public or
-  already scheduled replacement videos. Unscheduled drafts require a
-  separate release decision. Do not infer approval from video matching,
-  article text approval or a pending evidence record.
+- Publish only explicitly authorised articles. Website publication can
+  precede video release when the owner specifically approves the embed.
+  Video release and visibility remain separate owner decisions. Do not
+  infer approval from matching, text approval or a pending evidence record.
 - Create a narrowly scoped pull request, verify the exact candidate and
   automated checks, obtain owner merge approval, and verify the production
   deployment. Record visual acceptance separately from build success.
   Bird-mode navigation and archive features include eligible published
   posts automatically.
 
-## Required Checks Before Further Publication or YouTube Retirement
+## Wild-Bird Reconciliation (1 December 2026)
 
-1. Continue the existing reviewed inventory: complete the 58 unscheduled
-   draft reviews and outstanding evidence cases, preserving the published
-   and retained articles. Verify release eligibility before further publication.
-2. Publish *only* approved reworked posts, not the original bulk archive.
-3. Review legacy source images for privacy, consent, embedded personal
-   documents, metadata, and conversion to JPEG XL.
-4. Verify Soundborb's **approved** audio and assets under `/chirp/`,
-   without external domain runtime dependencies; verify hashes and playback.
-5. Test Bird content isolation, recent-posts counts, back-to-McRetro
-   controls, keyboard navigation, mobile sizes, and each theme's
-   header/sidebar changes.
-6. Use verified McRetro replacement video IDs in newly published articles,
-   respecting existing release schedules and explicit owner decisions.
-7. Keep the original Git snapshot and preserve original video metadata
-   and source files before any YouTube retirement. Do not retire the
-   original YouTube channel until desired content is approved, migrated
-   and tested.
+All 16 historical wild-bird recordings now have identified Super Nature
+World destination IDs. They remain outside the intended pet-bird website
+scope. Fifteen associations are supported by the saved Studio metadata;
+the final draft upload is owner-reported. Historical copies are indexed.
+Actual footage equivalence, processing, playback and exact replacement
+backup integrity have not been independently verified.
+
+- [x] Collect and reconcile available Super Nature World Videos and Shorts
+  snapshots; no claim of exhaustive channel coverage.
+- [x] Identify destination IDs for all 16 recordings and record the
+  evidence and confidence privately.
+- [ ] Verify durable original and replacement-edition backup coverage
+  and integrity, including distinct edits, or obtain an explicit owner
+  decision on acceptable preservation scope.
+- [ ] Confirm any required playback checks and retirement decisions
+  separately; no duplicate uploads or automatic releases.
+
+Keep exact IDs, local paths, private evidence and unreleased metadata out
+of the public documentation. No new article or release action is proposed.
+
+## Final Retirement Checklist
+
+- [x] Complete approved article reviews and reconcile all 229 source
+  dispositions against the destination repository.
+- [x] Identify replacement IDs for all 264 historical recordings, reconcile
+  saved Studio snapshots and preserve protected draft decisions.
+- [x] Reconcile migrated article images and all 509 Soundborb audio blobs
+  against historical and approved publication sources.
+- [x] Verify the latest article deployment. The owner marked final visual
+  acceptance of Birds Aren't Real! complete in the retirement checklist.
+  Prior owner visual acceptances remain valid.
+- [ ] Address any genuinely outstanding live navigation, critical link,
+  moving-home or Soundborb checks, if needed. Do not repeat accepted reviews
+  or mistake scheduled video unavailability for a site failure.
+- [ ] Verify durable full historical repository and media backups, including
+  original images, audio, metadata and history; keep the pinned repository.
+- [ ] Verify exact replacement-edition backups and actual media integrity
+  or obtain an explicit preservation-scope decision. Distinct edits and
+  protected drafts require separate consideration.
+- [ ] Approve this documentation and separately approve its merge.
+- [ ] Obtain explicit owner approval for whether, when and how to retire
+  Channel Chirp after the preservation and desired availability checks.
+
+The final reconciliation is recorded in the private project evidence.
+Share-description refinements remain deferred; do not reopen completed
+editorial reviews. No deletion, DNS, scheduling, visibility or channel
+retirement action is authorised by this checklist.
 
 This plan does not authorise media uploads, DNS changes, destructive
 operations, article publication or merging to `main` without explicit

@@ -22,7 +22,30 @@ class PackageBoundaryTests(unittest.TestCase):
         self.pin = Path('.github/vrampage-release.json')
 
     def test_approved_package_passes(self):
-        self.assertEqual(PACKAGE.verify(self.site, self.pin), 17)
+        manifest = json.loads((self.site / 'cartridges.json').read_text())
+        self.assertEqual(PACKAGE.verify(self.site, self.pin),
+                         len(PACKAGE.RUNTIME) + len(manifest['cartridges']) + 1)
+
+    def test_unreviewed_beta_version_is_rejected(self):
+        info_path = self.site / 'build-info.json'
+        info = json.loads(info_path.read_text())
+        info['beta_version'] = '9.9.9z'
+        info_path.write_text(json.dumps(info))
+        with self.assertRaisesRegex(ValueError, 'Beta version differs from reviewed pin'):
+            PACKAGE.verify(self.site, self.pin)
+
+    def test_independent_cartridge_pin_catches_wrong_default(self):
+        manifest = json.loads((self.site / 'cartridges.json').read_text())
+        pin = json.loads(self.pin.read_text())
+        pin['cartridges'] = {
+            'default': next(cart['id'] for cart in manifest['cartridges']
+                            if cart['id'] != manifest['defaultCartridge']),
+            'versions': {cart['id']: cart['version'] for cart in manifest['cartridges']},
+        }
+        changed_pin = self.root / 'changed-pin.json'
+        changed_pin.write_text(json.dumps(pin))
+        with self.assertRaisesRegex(ValueError, 'Cartridge versions or default differ from reviewed pin'):
+            PACKAGE.verify(self.site, changed_pin)
 
     def test_unknown_rom_is_rejected(self):
         (self.site / 'demo/unapproved-commercial.bin').write_bytes(b'unknown cartridge')

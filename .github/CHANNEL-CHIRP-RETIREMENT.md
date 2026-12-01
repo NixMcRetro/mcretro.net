@@ -1,13 +1,23 @@
 # Channel Chirp: Staged Migration to McRetro
 
-**Status (1 December 2026):** The approved article migration is complete in
-repository source, with final preservation checks outstanding. The original
-Channel Chirp website was replaced by a moving-home page through
-ChannelChirp/website PRs #1, #2 and #3. The historical source remains in Git
-history. The original YouTube channel has not been authorised for retirement.
+**Status (2 December 2026):** The approved article migration is complete.
+The farewell website has been relocated to
+[NixMcRetro/channelchirp.com](https://github.com/NixMcRetro/channelchirp.com).
+It publishes directly from `main` at the repository root, with Jekyll
+processing disabled. The owner accepted staging and production, confirmed
+both https://channelchirp.com/ and https://www.channelchirp.com/ work, and
+confirmed HTTPS enforcement. The original repository and YouTube channel
+have not been authorised for deletion or retirement.
 
-**Historical source:** [Original website snapshot](https://github.com/ChannelChirp/website/tree/4bb407a15f29cb75000d4ef636d441af009b2a48).
-Use the commit rather than deleted archive branches.
+**Historical source:** `ChannelChirp/website`, commit
+`4bb407a15f29cb75000d4ef636d441af009b2a48`. The historical Git repository
+has been backed up privately and restored successfully; the owner accepted
+Cold Storage verification as complete. The final redesigned farewell page
+is preserved separately at source commit
+`9c13f48dfb3c14e26fafde66741703cc109f297b`. Use the private preserved
+Git history and final production backup for provenance rather than depending
+on a live URL in the original repository. Backup locations and private
+migration evidence remain in the private project index.
 
 **Historical inventory:** 229 original post files. The initial comparison
 against McRetro main at `16e0b8bc441df9935af32ca6c695a72888ff3d57` found 50 exact
@@ -96,9 +106,9 @@ posts or embed links to old videos that are scheduled to disappear.
 - New posts are added as usual, normally with the `parrots` category,
   and automatically become eligible for the random-bird widget.
 - Use `channel_chirp: false` for unrelated Parrots category entries.
-- The original public Git snapshot is a historical reference, not an extra
-  published blog archive. Keep unpublished migration metadata in private
-  staging, not this public repository.
+- The preserved original Git snapshot is a historical reference, not an
+  extra published blog archive. Keep unpublished migration metadata in
+  private storage, not this public repository.
 - Record original-to-McRetro article/video IDs in a private migration
   inventory. Do not expose private or unscheduled video URLs or drafts.
 - With explicit owner approval, articles may be published with verified
@@ -276,14 +286,23 @@ of the public documentation. No new article or release action is proposed.
 - [ ] Address any genuinely outstanding live navigation, critical link,
   moving-home or Soundborb checks, if needed. Do not repeat accepted reviews
   or mistake scheduled video unavailability for a site failure.
-- [ ] Verify durable full historical repository and media backups, including
-  original images, audio, metadata and history; keep the pinned repository.
+- [x] Preserve the historical Git repository, verify restoration, and
+  retain the separately preserved final farewell website. The owner has
+  accepted Cold Storage verification; do not repeat it.
+- [x] Relocate the farewell website to NixMcRetro/channelchirp.com, verify
+  branch deployment and obtain owner acceptance of staging, both public
+  domain addresses and HTTPS enforcement.
+- [ ] Confirm final account-level domain verification, DNS ownership
+  records and release of the old repository's custom-domain assignment.
+  Review any remaining GitHub-only records and obtain explicit approval
+  before retiring the original repository.
 - [ ] Verify exact replacement-edition backups and actual media integrity
   or obtain an explicit preservation-scope decision. Distinct edits and
   protected drafts require separate consideration.
 - [ ] Approve this documentation and separately approve its merge.
-- [ ] Obtain explicit owner approval for whether, when and how to retire
-  Channel Chirp after the preservation and desired availability checks.
+- [ ] Obtain separate explicit owner approvals for original GitHub
+  repository retirement and original YouTube channel retirement. Neither
+  follows automatically from the successful website cutover.
 
 The final reconciliation is recorded in the private project evidence.
 Share-description refinements remain deferred; do not reopen completed

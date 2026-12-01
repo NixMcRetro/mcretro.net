@@ -6,8 +6,10 @@ The farewell website has been relocated to
 It publishes directly from `main` at the repository root, with Jekyll
 processing disabled. The owner accepted staging and production, confirmed
 both https://channelchirp.com/ and https://www.channelchirp.com/ work, and
-confirmed HTTPS enforcement. The original repository and YouTube channel
-have not been authorised for deletion or retirement.
+confirmed HTTPS enforcement. Domain ownership and targeted DNS checks
+were completed. The owner subsequently authorised retirement of the original
+GitHub account; GitHub confirmed its deletion on 2 December 2026.
+The original YouTube channel has not been authorised for retirement.
 
 **Historical source:** `ChannelChirp/website`, commit
 `4bb407a15f29cb75000d4ef636d441af009b2a48`. The historical Git repository
@@ -16,7 +18,9 @@ Cold Storage verification as complete. The final redesigned farewell page
 is preserved separately at source commit
 `9c13f48dfb3c14e26fafde66741703cc109f297b`. Use the private preserved
 Git history and final production backup for provenance rather than depending
-on a live URL in the original repository. Backup locations and private
+on a live URL in the deleted original repository. The historical repository
+name and commit hashes are provenance only, not operational dependencies.
+Backup locations and private
 migration evidence remain in the private project index.
 
 **Historical inventory:** 229 original post files. The initial comparison
@@ -56,8 +60,15 @@ checks do not establish live HTML, redirects or video playback.
 Across 264 original video IDs, all historical recordings are indexed in
 saved Cold Storage and successful technical-probe inventories. All 264
 replacement IDs have been identified: 263 appear in saved Studio exports
-and one is owner-reported. These are dated evidence, not live visibility or
-proof of identical editions, playback or durable backup integrity. No exact
+and one was initially owner-reported. The later CP60 inventory and CP62
+handover account for all 264 replacement IDs in saved Studio snapshots.
+The original channel catalogue contains 265 distinct IDs; 264 have exact
+archive/probe ID matches, while the remaining recording has an owner-confirmed
+playable original source and private transfer, not an exact old-rendition
+backup. The owner also confirmed private transfers and playback of both
+protected recordings. These are dated evidence and owner confirmations,
+not independent proof of live visibility, identical editions or durable
+backup integrity. No exact
 replacement-ID match was found in the saved backup inventories; other
 archives may contain those editions. Verify actual backup coverage before
 retirement. Preserve distinct edits and protected drafts separately.
@@ -136,7 +147,7 @@ The current repository contains the Soundborb audio and flock pages under
 All ten migrated article image blobs match the merged PR inventory: six
 match historical JPEG/PNG originals and four match approved JPEG XL files
 in private storage. The three original farewell PNGs and other historical
-site assets remain identifiable in the pinned source tree. These checks
+site assets remain identifiable in the preserved historical Git tree. These checks
 are not a fresh playback, catalogue or independent full-source-backup test.
 Do not link to audio or a player hosted by the original domain.
 
@@ -292,17 +303,18 @@ of the public documentation. No new article or release action is proposed.
 - [x] Relocate the farewell website to NixMcRetro/channelchirp.com, verify
   branch deployment and obtain owner acceptance of staging, both public
   domain addresses and HTTPS enforcement.
-- [ ] Confirm final account-level domain verification, DNS ownership
-  records and release of the old repository's custom-domain assignment.
-  Review any remaining GitHub-only records and obtain explicit approval
-  before retiring the original repository.
+- [x] Complete account-level domain verification and targeted DNS checks.
+  The owner accepted the remaining GitHub-only records as non-essential
+  and authorised retirement of the original GitHub account. GitHub confirmed
+  the account and repository deletion on 2 December 2026; the replacement
+  repository remains accessible and Pages enabled.
 - [ ] Verify exact replacement-edition backups and actual media integrity
   or obtain an explicit preservation-scope decision. Distinct edits and
   protected drafts require separate consideration.
-- [ ] Approve this documentation and separately approve its merge.
-- [ ] Obtain separate explicit owner approvals for original GitHub
-  repository retirement and original YouTube channel retirement. Neither
-  follows automatically from the successful website cutover.
+- [x] Original GitHub retirement separately authorised and completed.
+- [ ] Obtain separate explicit owner approval for original YouTube channel
+  retirement after the preservation review. No YouTube visibility, release
+  schedule, upload or deletion action is authorised by GitHub retirement.
 
 The final reconciliation is recorded in the private project evidence.
 Share-description refinements remain deferred; do not reopen completed

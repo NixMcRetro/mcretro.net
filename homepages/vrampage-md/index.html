@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#dedbd2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#171c20" media="(prefers-color-scheme: dark)">
-  <title>VRAMpage MD v0.5.1 experimental | Mega Drive circuit bending</title>
+  <title>VRAMpage MD v0.5.2 experimental | Mega Drive circuit bending</title>
   <link rel="stylesheet" href="style.css">
   <script src="core/genplus.js" defer onerror="window.__coreMissing = true"></script>
   <script src="framebuffer.js" defer></script>
@@ -20,7 +20,7 @@
   <main class="shell">
     <header class="masthead">
       <div>
-        <div class="brand"><h1>VRAMpage <span>MD</span></h1><span class="version">v0.5.1 experimental</span></div>
+        <div class="brand"><h1>VRAMpage <span>MD</span></h1><span class="version">v0.5.2 experimental</span></div>
         <p class="subtitle">Mega Drive memory experiments. Model 1 logical fault models.</p>
       </div>
       <div class="machine-status"><span class="led" id="powerLed"></span><span id="powerLabel">CORE NOT READY</span></div>
@@ -41,24 +41,35 @@
         <div class="screen-info"><span id="romName">NO CARTRIDGE INSERTED</span><span id="fpsIndicator">— FPS</span></div>
         <div class="video-options"><label><input id="rawVideoToggle" type="checkbox"> Raw Emulator Output</label><span id="videoStatus" role="status" aria-live="polite">Video: native pixels</span></div>
         <div class="toolbar">
-          <select id="cartridgeSelect" aria-label="Choose Cartridge" class="cartridge-select">
-            <option value="">Choose Cartridge</option>
-            <option value="local">Load Your Own ROM…</option>
-          </select>
-          <input id="romFile" type="file" accept=".bin,.md,.gen,application/octet-stream" aria-label="Load Mega Drive ROM">
+          <details id="cartridgeChooser" class="cartridge-chooser">
+            <summary>Choose Cartridge</summary>
+            <div class="cartridge-choices">
+              <button type="button" data-cartridge="local">Load Your Own ROM…</button>
+            </div>
+          </details>
+          <input id="romFile" type="file" accept=".bin,.md,.gen,application/octet-stream" aria-label="Load Mega Drive ROM" tabindex="-1">
           <button id="resetBtn" type="button" disabled title="Disconnect faults and reboot from the same cartridge">Clean Restart</button>
           <button id="pauseBtn" type="button" disabled>Pause</button>
           <button id="soundBtn" type="button" disabled aria-pressed="false">Enable Sound</button>
           <button id="fullscreenBtn" type="button" aria-pressed="false">Fullscreen</button>
         </div>
         <div class="machine-options">
-          <label for="regionSelect">Region</label>
-          <select id="regionSelect" aria-describedby="regionStatus" disabled>
-            <option value="1">NTSC-U</option><option value="3">NTSC-J</option>
-            <option value="2">PAL (Europe)</option><option value="0">Auto (ROM Header)</option>
-            <option value="4">Japan PAL (Core Mode)</option>
-          </select>
-          <span id="regionStatus" role="status" aria-live="polite">Checking Region Support…</span>
+          <div class="machine-option-group">
+            <label for="regionSelect">Region</label>
+            <select id="regionSelect" aria-describedby="regionStatus" disabled>
+              <option value="1">NTSC-U</option><option value="3">NTSC-J</option>
+              <option value="2">PAL (Europe)</option><option value="0">Auto (ROM Header)</option>
+              <option value="4">Japan PAL (Core Mode)</option>
+            </select>
+            <span id="regionStatus" role="status" aria-live="polite">Checking Region Support…</span>
+          </div>
+          <div class="machine-option-group">
+            <label for="fmOutputModelSelect">FM Output Model</label>
+            <select id="fmOutputModelSelect" aria-describedby="fmOutputModelStatus" disabled>
+              <option value="" disabled>Unavailable</option><option value="0">Discrete</option><option value="1">Integrated</option>
+            </select>
+            <span id="fmOutputModelStatus" role="status" aria-live="polite">Checking FM Output Model Support…</span>
+          </div>
         </div>
         <div class="instructions">
           <p><strong>PLAY</strong> Arrows / Z X C / Enter <span class="help-divider">|</span> <strong>FAULTS</strong> 1–9 toggle / Shift+1–9 hold / 0 next chip / P pause</p>
@@ -84,6 +95,13 @@
             </div>
             <p id="connectionLabel" class="chip-state" aria-live="polite">NONE — NORMAL ADDRESSING</p>
             <p id="vramModelStatus" class="chip-state" role="status" aria-live="polite">Frame projection is the default model.</p>
+            <div class="line-activity-controls">
+              <label title="VRAM activity needs the Transaction model in VDP Mode 5."><input id="vramAddressActivity" type="checkbox" aria-describedby="vramAddressActivityHelp" disabled> Show VRAM Activity</label>
+              <div id="vramAddressActivityHelp" class="line-activity-legend" hidden>
+                <span><i aria-hidden="true"></i> Recent Access</span>
+                <span><i class="activity-bright" aria-hidden="true"></i> Address Changed</span>
+              </div>
+            </div>
           </section>
           <section class="chip-card" data-keyboard-chip="WRAM" aria-label="SRAM (Work RAM) chip">
             <h2>SRAM (Work RAM)</h2>
@@ -98,12 +116,17 @@
               <div class="ram-chip-body"><strong>SRAM</strong><span>64 KiB</span><small>A1–A15</small></div>
             </div>
             <button id="chipRestoreBtn" type="button" disabled>Reconnect All A Lines</button>
+            <label class="ram-activity-toggle"><input id="workRamActivity" type="checkbox" aria-label="Show Work RAM Activity" aria-describedby="workRamActivityHelp" disabled> Activity</label>
             <p id="ramChipState" class="chip-state" aria-live="polite">Address lines are connected.</p>
+            <div id="workRamActivityHelp" class="line-activity-legend" hidden>
+              <span><i aria-hidden="true"></i> Recent Access</span>
+              <span><i class="activity-bright" aria-hidden="true"></i> Bit Changed</span>
+            </div>
           </section>
           <section class="chip-card" data-keyboard-chip="FM" aria-label="FM chip">
             <h2>FM <small>YM2612 Register Data</small></h2>
             <label class="chip-compact-control">Leg Action
-              <select id="fmLegMode"><option value="bridge">Bridge Two Bits</option><option value="ground" data-audio-mask>Force Selected Bits Low</option></select>
+              <select id="fmLegMode"><option value="bridge">Bridge Pair</option><option value="ground" data-audio-mask>Force Low</option></select>
             </label>
             <div id="fmChip" class="data-chip" role="group" aria-label="FM data inputs D0 through D7"></div>
             <p id="fmChipState" class="chip-state" aria-live="polite">No FM data fault.</p>
@@ -111,13 +134,20 @@
           <section class="chip-card" data-keyboard-chip="PSG" aria-label="PSG chip">
             <h2>PSG / VDP <small>Programmable Sound Data</small></h2>
             <label class="chip-compact-control">Leg Action
-              <select id="psgLegMode"><option value="bridge">Bridge Two Bits</option><option value="ground" data-audio-mask>Force Selected Bits Low</option></select>
+              <select id="psgLegMode"><option value="bridge">Bridge Pair</option><option value="ground" data-audio-mask>Force Low</option></select>
             </label>
             <div id="psgChip" class="data-chip" role="group" aria-label="PSG data inputs D0 through D7"></div>
             <p id="psgChipState" class="chip-state" aria-live="polite">No PSG data fault.</p>
           </section>
         </div>
         <div class="logic-actions chip-workbench-actions">
+          <div class="line-activity-controls">
+            <label><input id="audioInputActivity" type="checkbox" aria-describedby="audioInputActivityHelp" disabled> Show Audio Input Activity</label>
+            <div id="audioInputActivityHelp" class="line-activity-legend" hidden>
+              <span><i aria-hidden="true"></i> Recent Write</span>
+              <span><i class="activity-bright" aria-hidden="true"></i> Bit Changed</span>
+            </div>
+          </div>
           <button id="disconnectAllFaultsBtn" type="button" disabled title="Attempts to clear VRAM, Work RAM, Z80 RAM, PSG, FM and RGB encoder faults. Confirmed success preserves the current run state; any uncertainty pauses before the next frame.">Disconnect All Faults</button>
         </div>
         <div class="randomiser-row" role="group" aria-label="Randomiser chip controls">
@@ -278,7 +308,7 @@
         <div class="logic-actions">
           <button id="circuitConfigDownload" type="button">Download Configuration</button>
           <label id="circuitConfigFileLabel" class="load-btn" for="circuitConfigFile" role="button" tabindex="0">Load Configuration</label>
-          <input id="circuitConfigFile" type="file" accept=".json,application/json" aria-label="Load circuit configuration JSON">
+          <input id="circuitConfigFile" type="file" accept=".json,application/json" aria-label="Load circuit configuration JSON" tabindex="-1">
           <button id="circuitConfigApply" type="button" disabled>Apply Staged Configuration</button>
           <button id="circuitConfigCancel" type="button" disabled>Discard Preview</button>
         </div>
@@ -289,8 +319,8 @@
         <div class="section-heading"><h2>09 <span>/</span> Compare Exports</h2><span>Local · Read-Only</span></div>
         <p>Load two experiment JSON exports to compare recorded identity, fault settings, counters and outcomes. Files are read in this browser only. Unknown values may be absent, invalid, or unavailable; long values are shortened. Comparison does not establish causal or gameplay equivalence.</p>
         <div class="logic-actions">
-          <label id="compareFileALabel" class="load-btn" for="compareFileA" role="button" tabindex="0">Load Export A</label><input id="compareFileA" type="file" accept=".json,application/json" aria-label="Load experiment export A">
-          <label id="compareFileBLabel" class="load-btn" for="compareFileB" role="button" tabindex="0">Load Export B</label><input id="compareFileB" type="file" accept=".json,application/json" aria-label="Load experiment export B">
+          <label id="compareFileALabel" class="load-btn" for="compareFileA" role="button" tabindex="0">Load Export A</label><input id="compareFileA" type="file" accept=".json,application/json" aria-label="Load experiment export A" tabindex="-1">
+          <label id="compareFileBLabel" class="load-btn" for="compareFileB" role="button" tabindex="0">Load Export B</label><input id="compareFileB" type="file" accept=".json,application/json" aria-label="Load experiment export B" tabindex="-1">
           <button id="compareCancel" type="button">Cancel / Clear</button>
         </div>
         <p id="compareStatus" class="logic-status" role="status" aria-live="polite">Choose two exported experiment JSON files.</p>
@@ -309,7 +339,7 @@
         <p class="small-note">Emulator: <a href="https://github.com/h1romas4/wasm-genplus" target="_blank" rel="noreferrer">wasm-genplus</a> / <a href="https://github.com/ekeeke/Genesis-Plus-GX" target="_blank" rel="noreferrer">Genesis Plus GX</a>. Redistributing a modified core requires its corresponding source and applicable licence notices.</p>
       </details>
     </section>
-    <footer><a href="source-and-licences.html">Source Code &amp; Licences</a><span>VRAMpage MD &nbsp;·&nbsp; v0.5.1 experimental (review candidate)</span><span id="machineFooter">NTSC Hardware Mode / Automatic Missing-Line Recovery</span></footer>
+    <footer><a href="source-and-licences.html">Source Code &amp; Licences</a><span id="releaseFooter">VRAMpage MD &nbsp;·&nbsp; v0.5.3a</span><span id="machineFooter">NTSC Hardware Mode / Automatic Missing-Line Recovery</span></footer>
   </main>
 </body>
 </html>

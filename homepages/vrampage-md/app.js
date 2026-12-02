@@ -11,6 +11,7 @@
   let frameMs = 1000 / NTSC_FPS, targetFps=NTSC_FPS;
   let videoWidth=GAME_WIDTH, videoHeight=GAME_HEIGHT;
   let requestedRegion=1, activeRegionRequest=1;
+  const FM_OUTPUT_MODEL_NAMES=['Discrete','Integrated'];
   const AUDIO_RATE = 44100;
   const PRESETS = [[0,1], [0,2], [1,3], [2,4], [3,5], [4,6], [5,7], [6,7]];
   const QUICK_RAM_PAIRS = Array.from({length:5},(_,i)=>Array.from({length:4-i},(_,j)=>[i+10,i+11+j])).flat();
@@ -69,7 +70,7 @@
   let coreReadyPromise, cartridgeManifestPromise;
   let romIdentity = null;
   const CORE_PIN = '6090aff9e9b2f578cd28882bd4571d2e35b1d674';
-  const APPLICATION_VERSION = '0.5.1';
+  const APPLICATION_VERSION = '0.5.2';
   let buildInfo = {status:'unavailable',applicationVersion:APPLICATION_VERSION,sourceCommit:null};
   loadBuildInfo().then(info=>{buildInfo=info;});
 
@@ -100,6 +101,7 @@
     const s=readRegionState();
     return {schemaVersion:1,available:!!(started&&s?.loaded),requestedRegion,
       activeRequestedRegion:started?activeRegionRequest:null,
+      fmOutputModel:fmOutputModelObservation(),
       reason:!regionApiReady()?'api-unavailable':!s||started&&!s.loaded?'state-unavailable':!started?'no-cartridge':'none',
       regionCode:started?s?.regionCode??null:null,pal:started?s?.pal??null:null,
       masterClock:started?s?.masterClock??null:null,frameRate:started?s?.frameRate??null:null,
@@ -146,6 +148,64 @@
     } catch(error) {
       $('regionSelect').value=String(requestedRegion);
       $('regionStatus').textContent=error.message;
+    }
+  }
+
+  function fmOutputModelApiReady() {
+    return typeof emulator?._set_fm_output_model_request==='function' &&
+      typeof emulator?._get_fm_output_model_state==='function';
+  }
+  function readFmOutputModelState() {
+    if (!fmOutputModelApiReady()) return null;
+    try {
+      const s=emulator._get_fm_output_model_state();
+      if (!s || s.schemaVersion!==1 || s.available!==true || typeof s.supported!=='boolean' ||
+          typeof s.loaded!=='boolean' || !['discrete','integrated'].includes(s.requestedModel)) return null;
+      if (s.loaded) {
+        if (!['mame-opn2','nuked-opn2'].includes(s.backend)) return null;
+        if (s.supported && (s.backend!=='mame-opn2' || !['discrete','integrated'].includes(s.effectiveModel))) return null;
+        if (!s.supported && s.effectiveModel!==null) return null;
+      } else if (s.effectiveModel!==null || s.backend!==null) return null;
+      return {schemaVersion:1,available:true,supported:s.supported,loaded:s.loaded,
+        requestedModel:s.requestedModel,effectiveModel:s.effectiveModel,backend:s.backend,reason:s.reason};
+    } catch (_) { return null; }
+  }
+  function fmOutputModelObservation() {
+    const s=readFmOutputModelState();
+    const loaded=!!(started&&s?.loaded);
+    return {schemaVersion:1,available:!!s,supported:s?.supported??false,loaded,
+      requestedModel:s?.requestedModel??null,effectiveModel:loaded&&s.supported?s.effectiveModel:null,
+      backend:loaded?s.backend:null,
+      reason:!fmOutputModelApiReady()?'api-unavailable':!s?'state-unavailable':!s.supported?s.reason:
+        loaded?'none':started?'state-unavailable':'not-started'};
+  }
+  function refreshFmOutputModelState(requireLoaded=false) {
+    const s=readFmOutputModelState();
+    if (requireLoaded && s?.available && s.supported &&
+        (!s.loaded || s.backend!=='mame-opn2' || !s.effectiveModel))
+      throw new Error('Core FM Output Model state is unavailable after cartridge activation.');
+    const select=$('fmOutputModelSelect');
+    select.disabled=!s?.available||!s.supported;
+    select.value=s?.available&&s.supported?(s.requestedModel==='discrete'?'0':'1'):'';
+    const status=!fmOutputModelApiReady()?'FM Output Model Unavailable · Core Does Not Report It':!s?
+      'FM Output Model State Unavailable':!s.supported?`FM Output Model Unsupported · ${s.backend??'Backend Unknown'}`:
+      !started?`${FM_OUTPUT_MODEL_NAMES[s.requestedModel==='discrete'?0:1]} · Applied on ROM Load`:
+      !s.loaded?'FM Output Model State Unavailable':s.requestedModel!==s.effectiveModel?
+      `${FM_OUTPUT_MODEL_NAMES[s.effectiveModel==='discrete'?0:1]} Active · ${FM_OUTPUT_MODEL_NAMES[s.requestedModel==='discrete'?0:1]} Pending${window.innerHeight>420?' · Use Clean Restart':''}`:
+      `${FM_OUTPUT_MODEL_NAMES[s.effectiveModel==='discrete'?0:1]} Active`;
+    if ($('fmOutputModelStatus').textContent!==status) $('fmOutputModelStatus').textContent=status;
+  }
+  function stageFmOutputModel() {
+    const select=$('fmOutputModelSelect'),value=select.value;
+    try {
+      if (!fmOutputModelApiReady() || !/^[01]$/.test(value))
+        throw new Error('FM Output Model selection is unavailable or invalid.');
+      const result=emulator._set_fm_output_model_request(Number(value));
+      if (result!==0) throw new Error(`FM Output Model request refused (status ${result}).`);
+      refreshFmOutputModelState();
+    } catch(error) {
+      refreshFmOutputModelState();
+      $('fmOutputModelStatus').textContent=error.message;
     }
   }
 
@@ -2767,7 +2827,7 @@
       schemaVersion:1,
       machine:machineObservation(),
       build:{...buildInfo},
-      modelVersion:'0.5.1-experimental',
+      modelVersion:'0.5.2-experimental',
       vramFault:{kind:vramAddressMask?'address-stuck-low':actualPair()?'address-bridge':'none',
         addressMask:vramAddressMask,lines:vramLines(vramAddressMask),bridge:actualPair()?[...actualPair()]:null},
       vramAddressLineChanges:vramAddressLineChanges.map(entry=>({...entry})),
@@ -3081,16 +3141,29 @@
     if (pressed.has('KeyX')) inputView[11] = 1; // B
     if (pressed.has('KeyC')) inputView[10] = 1; // A
     if (pressed.has('Enter')) inputView[15] = 1; // Start
-    const gamepad = navigator.getGamepads?.()[0];
-    if (checkpointBlockGamepad && (!gamepad ||
+    let gamepads, gamepadsReadable=false;
+    try {
+      if (navigator.getGamepads) {
+        gamepads=navigator.getGamepads();
+        gamepadsReadable=true;
+      }
+    } catch { /* A blocked gamepad API must not stop keyboard input or the frame loop. */ }
+    const gamepad = gamepads?.find(Boolean);
+    if (gamepadsReadable && checkpointBlockGamepad && (!gamepad ||
         !(Math.abs(gamepad.axes?.[0]||0)>0.4 || Math.abs(gamepad.axes?.[1]||0)>0.4 ||
-          [0,1,9].some(index=>gamepad.buttons?.[index]?.pressed)))) checkpointBlockGamepad=false;
+          [0,1,2,9,12,13,14,15].some(index=>gamepad.buttons?.[index]?.pressed)))) checkpointBlockGamepad=false;
     if (gamepad && !checkpointBlockGamepad) {
       const x = gamepad.axes?.[0] || 0, y = gamepad.axes?.[1] || 0;
+      const buttons=gamepad.buttons;
       if (Math.abs(x) > 0.4) inputView[6] = Math.sign(x);
+      else if (buttons?.[14]?.pressed || buttons?.[15]?.pressed)
+        inputView[6] = Number(!!buttons[15]?.pressed) - Number(!!buttons[14]?.pressed);
       if (Math.abs(y) > 0.4) inputView[7] = Math.sign(y);
+      else if (buttons?.[12]?.pressed || buttons?.[13]?.pressed)
+        inputView[7] = Number(!!buttons[13]?.pressed) - Number(!!buttons[12]?.pressed);
       if (gamepad.buttons?.[0]?.pressed) inputView[9] = 1;
       if (gamepad.buttons?.[1]?.pressed) inputView[11] = 1;
+      if (gamepad.buttons?.[2]?.pressed) inputView[10] = 1;
       if (gamepad.buttons?.[9]?.pressed) inputView[15] = 1;
     }
     emulator._wasm_input_update();
@@ -3144,6 +3217,7 @@
     // scanlines. It never changes the emulator's memory or signal simulation.
     const raw = $('rawVideoToggle').checked;
     refreshRegionState();
+    refreshFmOutputModelState();
     const result = frameAdapter.copyActiveFrame(frameView, imageData.data, {raw,width:videoWidth,height:videoHeight});
     if (!raw) rgbEncoderPlan.apply(imageData.data);
     ctx.putImageData(imageData, 0, 0);
@@ -3180,8 +3254,113 @@
     refreshZ80RamControls();
   }
 
+  function paintLineActivity(pins, active, changed) {
+    pins.forEach((pin, bit) => {
+      pin.classList.toggle('input-write', Boolean(active & (1 << bit)));
+      pin.classList.toggle('input-changed', Boolean(changed & (1 << bit)));
+    });
+  }
+
+  let vramActivityCore = null;
+  let vramActivityNext = 0;
+
+  function updateVramAddressActivity(time) {
+    const control = $('vramAddressActivity');
+    const supported = started && vramModelId === 2 &&
+      typeof emulator?._set_vram_address_activity === 'function' &&
+      typeof emulator?._take_vram_address_activity === 'function' &&
+      Boolean(emulator._get_vram_supported_model_mask?.() & 4);
+    if (control.disabled === supported) {
+      control.disabled = !supported;
+      control.parentElement.title = supported ? '' : 'VRAM activity needs the Transaction model in VDP Mode 5.';
+    }
+    const show = supported && control.checked;
+    const help = $('vramAddressActivityHelp');
+    if (help.hidden === show) help.hidden = !show;
+    const core = show && !paused && !document.hidden ? emulator : null;
+    if (!core && !vramActivityCore) return;
+    if (core !== vramActivityCore) {
+      vramActivityCore?._set_vram_address_activity(0);
+      vramActivityCore = core;
+      core?._set_vram_address_activity(1);
+      vramActivityNext = time;
+    }
+    if (time < vramActivityNext) return;
+    vramActivityNext = time + 120;
+    const sample = core?._take_vram_address_activity() ?? 0;
+    paintLineActivity(pinButtons, sample & 0x100 ? 0xff : 0, sample & 0xff);
+  }
+
+  let audioActivityCore = null;
+  let audioActivityNext = 0;
+
+  function updateAudioInputActivity(time) {
+    const control = $('audioInputActivity');
+    const supported = started &&
+      typeof emulator?._set_fm_input_activity === 'function' &&
+      typeof emulator?._set_psg_input_activity === 'function' &&
+      typeof emulator?._take_fm_input_activity === 'function' &&
+      typeof emulator?._take_psg_input_activity === 'function';
+    if (control.disabled === supported) control.disabled = !supported;
+    const show = supported && control.checked;
+    const help = $('audioInputActivityHelp');
+    if (help.hidden === show) help.hidden = !show;
+    const core = show && !paused && !document.hidden ? emulator : null;
+    if (!core && !audioActivityCore) return;
+    if (core !== audioActivityCore) {
+      audioActivityCore?._set_fm_input_activity(0);
+      audioActivityCore?._set_psg_input_activity(0);
+      audioActivityCore = core;
+      core?._set_fm_input_activity(1);
+      core?._set_psg_input_activity(1);
+      audioActivityNext = time;
+    }
+    if (time < audioActivityNext) return;
+    audioActivityNext = time + 120;
+    const fm = core?._take_fm_input_activity() ?? 0;
+    const psg = core?._take_psg_input_activity() ?? 0;
+    paintLineActivity(fmPinButtons, fm & 0x100 ? 0xff : 0, fm & 0xff);
+    paintLineActivity(psgPinButtons, psg & 0x100 ? 0xff : 0, psg & 0xff);
+  }
+
+  let workRamActivityCore = null;
+  let workRamActivityAccess = 0;
+  let workRamActivityNext = 0;
+
+  function updateWorkRamActivity(time) {
+    const control = $('workRamActivity'), kind = $('ramChipSignals').value;
+    const supported = started && kind !== '3' &&
+      typeof emulator?._set_work_ram_activity === 'function' &&
+      typeof emulator?._take_work_ram_address_activity === 'function' &&
+      typeof emulator?._take_work_ram_data_activity === 'function';
+    if (control.disabled === supported) control.disabled = !supported;
+    const show = supported && control.checked;
+    const help = $('workRamActivityHelp');
+    if (help.hidden === show) help.hidden = !show;
+    const core = show && !paused && !document.hidden ? emulator : null;
+    if (!core && !workRamActivityCore) return;
+    const access = core ? Number($('logicAccess').value) : 0;
+    if (core !== workRamActivityCore || access !== workRamActivityAccess) {
+      if (core !== workRamActivityCore) workRamActivityCore?._set_work_ram_activity(0);
+      workRamActivityCore = core;
+      workRamActivityAccess = access;
+      core?._set_work_ram_activity(access);
+      workRamActivityNext = time;
+    }
+    if (time < workRamActivityNext) return;
+    workRamActivityNext = time + 120;
+    const address = core?._take_work_ram_address_activity() ?? 0;
+    const data = core?._take_work_ram_data_activity() ?? 0;
+    const pins = $('ramChip').querySelectorAll('[data-chip-line]');
+    if (kind === '2') paintLineActivity(pins, data >>> 16, data & 0xffff);
+    else paintLineActivity(pins, address & 0x8000 ? 0x7fff : 0, address & 0x7fff);
+  }
+
   function animationFrame(time) {
     requestAnimationFrame(animationFrame);
+    updateAudioInputActivity(time);
+    updateWorkRamActivity(time);
+    updateVramAddressActivity(time);
     if (!started || paused || document.hidden) {
       lastFrame = time;
       return;
@@ -3217,8 +3396,8 @@
     const enabling = !audioOn;
     if (enabling) {
       if (!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:AUDIO_RATE});
-      if (audioCtx.state==='suspended') await audioCtx.resume();
-      if (audioCtx.state !== 'running') throw new Error('Browser audio is not running. Check Firefox audio permissions.');
+      if (audioCtx.state==='suspended' || audioCtx.state==='interrupted') await audioCtx.resume();
+      if (audioCtx.state !== 'running') throw new Error('Browser audio is not running. Check browser audio permissions.');
     }
     clearAudioQueue();
     audioOn=enabling;
@@ -3247,7 +3426,10 @@
       const target=new Uint8Array(emulator.HEAPU8.buffer,ptr,bytes.length);
       if (typeof emulator._discard_session_checkpoint==='function') emulator._discard_session_checkpoint();
       sessionCheckpoint=null;checkpointEvents=[];checkpointSegment=0;
-      if(regionApiReady()&&requestedRegion!==activeRegionRequest)blockHeldInputs();
+      const pendingFmModel=readFmOutputModelState();
+      if(regionApiReady()&&requestedRegion!==activeRegionRequest ||
+          pendingFmModel?.loaded&&pendingFmModel.supported&&pendingFmModel.requestedModel!==pendingFmModel.effectiveModel)
+        blockHeldInputs();
       else {checkpointBlockedKeys.clear();checkpointBlockGamepad=false;}
       checkpointMessage='No Session Checkpoint';
       target.set(bytes);
@@ -3261,6 +3443,7 @@
       coreMutated=true; // _start can mutate native state before it throws.
       emulator._start();
       refreshRegionState(true);
+      refreshFmOutputModelState(true);
       activeRegionRequest=requestedRegion;
       if (typeof emulator._set_vram_short !== 'function')
         throw new Error('Core missing _set_vram_short. You must build the patched core (not the upstream prebuilt WASM).');
@@ -3308,6 +3491,7 @@
       resetCpuRecoveryObservation();
       updateLogicControls();
       refreshRegionState();
+      refreshFmOutputModelState();
       stamp(`Cartridge inserted: ${name} (${regionApiReady()?EFFECTIVE_REGION_NAMES[readRegionState()?.regionCode]??'Region Unknown':'fixed NTSC-U'})`);
     } catch (error) {
       if (coreMutated) {
@@ -3341,10 +3525,12 @@
     const response=await fetch('./cartridges.json',{credentials:'same-origin',cache:'no-cache'});
     if (!response.ok) throw new Error(`Cartridge manifest HTTP ${response.status}`);
     const manifest=window.VRAMpageCartridges.validateManifest(await response.json());
-    const select=$('cartridgeSelect');
+    const choices=$('cartridgeChooser').querySelector('.cartridge-choices');
     for (const cart of manifest.cartridges) {
-      const option=new Option(`${cart.displayName} v${cart.version}`,cart.id);
-      select.insertBefore(option,select.querySelector('[value="local"]'));
+      const button=document.createElement('button');
+      button.type='button';button.dataset.cartridge=cart.id;
+      button.textContent=`${cart.displayName} v${cart.version}`;
+      choices.insertBefore(button,choices.querySelector('[data-cartridge="local"]'));
     }
     return manifest;
   }
@@ -3398,10 +3584,16 @@
       await startCartridge(bytes,file.name);
     } catch(error) { cartridgeLoadError(error,generation); }
   }
-  function chooseCartridge() {
-    const select=$('cartridgeSelect'), id=select.value;
-    select.value='';
-    if (!id) return;
+  function closeCartridgeChooser(restoreFocus=false) {
+    const chooser=$('cartridgeChooser');
+    chooser.open=false;
+    if (restoreFocus) chooser.querySelector('summary').focus();
+  }
+  function chooseCartridge(event) {
+    const button=event.target.closest('button[data-cartridge]');
+    if (!button) return;
+    const id=button.dataset.cartridge;
+    closeCartridgeChooser(true);
     if (id==='local') {
       // Choosing the file picker cancels pending automatic/explicit loads even if dismissed.
       ++romLoadGeneration; rememberCartridge('local');
@@ -3425,6 +3617,7 @@
     setKeyboardTarget(keyboardTarget);
     document.addEventListener('keydown', event => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target.closest?.('#cartridgeChooser')) return;
       if (event.target instanceof HTMLInputElement ||
           event.target instanceof HTMLSelectElement ||
           event.target instanceof HTMLTextAreaElement ||
@@ -3467,18 +3660,26 @@
       if (/^Digit[1-9]$/.test(event.code)) endKeyboardHold(event.code);
       else if (['Space','Enter'].includes(event.code) && keyboardHeld?.target==='WRAM') endKeyboardHold(event.code);
     });
-    window.addEventListener('blur',()=>{
+    function releaseFocusInputs() {
       cancelAutomaticRecovery();
       pressed.clear();checkpointBlockedKeys.clear();
       endKeyboardHold();
       if (ownedAddressHold?.type==='pointer') endAddressFrameHold('pointer',ownedAddressHold.pointerId);
       cancelAutomaticRecovery();
+    }
+    window.addEventListener('blur',()=>{
+      releaseFocusInputs();
       focusReleased=true;
     });
     window.addEventListener('focus',()=>{if(focusReleased){lastFrame=0;focusReleased=false;}});
     document.addEventListener('visibilitychange',()=>{
       lastFrame=0;clearAudioQueue();
-      if (document.hidden) cancelAutomaticRecovery();
+      if (document.hidden) {
+        updateAudioInputActivity(performance.now());
+        updateWorkRamActivity(performance.now());
+        updateVramAddressActivity(performance.now());
+        releaseFocusInputs();
+      }
     });
   }
 
@@ -3505,6 +3706,7 @@
       updateLogicControls();
       message('INSERT YOUR CARTRIDGE','Choose a built-in cartridge or load your own compatible Mega Drive ROM. Your file stays in this browser.');
       refreshRegionState();
+      refreshFmOutputModelState();
       stamp('Core loaded; ready for cartridge.');
 
     } catch(e) {
@@ -3620,6 +3822,7 @@
     $('saveCheckpointBtn').addEventListener('click',saveCheckpoint);
     $('restoreCheckpointBtn').addEventListener('click',restoreCheckpoint);
     $('regionSelect').addEventListener('change',stageRegion);
+    $('fmOutputModelSelect').addEventListener('change',stageFmOutputModel);
     $('armCpuRecoveryBtn').addEventListener('click',()=>{
       cpuRecoveryEnabled=!cpuRecoveryEnabled;resetCpuRecoveryObservation();updateLogicControls();
     });
@@ -3644,7 +3847,15 @@
       drawActiveVideo();
       refreshRgbEncoderControls();
     });
-    $('cartridgeSelect').addEventListener('change',chooseCartridge);
+    $('cartridgeChooser').querySelector('.cartridge-choices').addEventListener('click',chooseCartridge);
+    $('cartridgeChooser').addEventListener('keydown',event=>{
+      if (event.key==='Escape' && $('cartridgeChooser').open) {
+        event.preventDefault();closeCartridgeChooser(true);
+      }
+    });
+    document.addEventListener('pointerdown',event=>{
+      if ($('cartridgeChooser').open && !$('cartridgeChooser').contains(event.target)) closeCartridgeChooser();
+    });
     $('romFile').addEventListener('change',event=>{loadLocalRom(event.target.files?.[0]);event.target.value='';});
     $('resetBtn').addEventListener('click',cleanRestart);
     $('compactResetBtn').addEventListener('click',cleanRestart);

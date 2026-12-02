@@ -1,11 +1,15 @@
 {
-  "version": "0.5.1",
-  "source_commit": "bc7369c943f1f7cda5167632077235b7630ad41b",
-  "source_archive_sha256": "47d93c3b5c97892bd8ffe8c278dca431d82acdf4779cec60b0c9b9111208e8bf",
-  "checksums_sha256": "776ae0cdc5b38e8cc402ad12e2f3812023d0d9d802c2ca1d9cd8bf68725b47cd",
-  "stylesheet_documentation": {
-    "release_sha256": "cdf6fe11799c2b3d1c08f7d14f20b0e3b7ece59f4355730a4bb24ec60e3d6eb4",
-    "hosted_sha256": "80c089a63d41007c16d3ce3847c2d6319e7be2451a442f240afdd05594817a16",
-    "hosted_checksums_sha256": "e013ca031211dbac312a5bd98bd9349fdc656064dbed2fede784a9c05db7b907"
+  "version": "0.5.2",
+  "beta_version": "0.5.3a",
+  "source_commit": "75afb0a35a009489304eeb1b1d726b702012cbe3",
+  "source_archive_sha256": "dd0018422814f51183887f75894b9c3b0da1858ddf5215a7650d0926b9f66786",
+  "checksums_sha256": "165b9c2bf2560de1183b93a88adaa68c846f0f8a63a0246cc9f864af76168d47",
+  "cartridges": {
+    "default": "demo",
+    "versions": {
+      "demo": "0.3.8",
+      "colour-test": "1",
+      "demo-playback": "0.3.9a"
+    }
   }
 }

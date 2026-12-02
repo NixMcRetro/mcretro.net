@@ -73,9 +73,19 @@ def verify(site, pin_path):
     pin = json.loads(Path(pin_path).read_text())
     info = json.loads((site / 'build-info.json').read_text())
     manifest = json.loads((site / 'cartridges.json').read_text())
-    require(info['application_version'] == info['version'] == pin['version'], 'Application version differs from reviewed pin')
+    version = pin['version']
+    beta_version = pin.get('beta_version')
+    require(isinstance(version, str) and re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version),
+            'Invalid reviewed application version')
+    require(beta_version is None or (isinstance(beta_version, str)
+            and re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+[a-z]', beta_version)),
+            'Invalid reviewed beta version')
+    require(info['application_version'] == info['version'] == version, 'Application version differs from reviewed pin')
+    require(info.get('beta_version') == beta_version, 'Beta version differs from reviewed pin')
     require(info['source_commit'] == pin['source_commit'], 'Source commit differs from reviewed pin')
-    source_name = f"source/VRAMpage-MD-v{pin['version']}-corresponding-source.zip"
+    release_version = beta_version or version
+    archive_name = f'VRAMpage-MD-v{release_version}-corresponding-source.zip'
+    source_name = f'source/{archive_name}'
     require(info['source_archive']['path'] == source_name, 'Unexpected source archive path')
     source = (site / source_name).read_bytes()
     require(len(source) <= 32 * 1024 * 1024, 'Source archive too large')
@@ -84,6 +94,13 @@ def verify(site, pin_path):
     require(manifest['schemaVersion'] == 1 and len(roms) > 0, 'Invalid cartridge manifest')
     require(len({cart['id'] for cart in roms}) == len(roms), 'Duplicate cartridge ID')
     require(manifest['defaultCartridge'] in {cart['id'] for cart in roms}, 'Unapproved default cartridge')
+    reviewed_cartridges = pin.get('cartridges')
+    if beta_version is not None:
+        require(reviewed_cartridges is not None, 'Beta cartridge inventory must be reviewed')
+    if reviewed_cartridges is not None:
+        require(manifest['defaultCartridge'] == reviewed_cartridges['default']
+                and {cart['id']: cart['version'] for cart in roms} == reviewed_cartridges['versions'],
+                'Cartridge versions or default differ from reviewed pin')
     approved_paths = set()
     for cart in roms:
         path = cart['path']
@@ -136,7 +153,9 @@ def verify(site, pin_path):
             require(safe_name(member.filename) and not member.is_dir()
                     and not stat.S_ISLNK(member.external_attr >> 16), 'Unsafe source archive entry')
         source_info = json.loads(archive.read('SOURCE-INFO.json'))
-        require(source_info['version'] == pin['version'] and source_info['source_commit'] == pin['source_commit'], 'Source identity mismatch')
+        require(source_info['version'] == version and source_info['source_commit'] == pin['source_commit'],
+                'Source identity mismatch')
+        require(source_info.get('beta_version') == beta_version, 'Source beta version differs from reviewed pin')
         require(source_info['core_sha256'] == info['core_sha256'], 'Source and runtime core metadata differ')
         require(set(names) == set(source_info['files']) | {'SOURCE-INFO.json'}, 'Source inventory mismatch')
         for name, checksum in source_info['files'].items():
@@ -154,12 +173,20 @@ def verify(site, pin_path):
             data = (site / 'core' / name).read_bytes()
             require(digest(data) == checksum and data == archive.read('runtime/core/' + name), 'Compiled core does not match corresponding source')
         require((site / 'cartridges.json').read_bytes() == archive.read('project/site/cartridges.json'), 'Manifest differs from reviewed source')
+        if beta_version is not None:
+            require((site / 'index.html').read_bytes() == archive.read('project/site/index.html'),
+                    'Beta index differs from corresponding source')
         require(b'GNU LESSER GENERAL PUBLIC LICENSE' in archive.read('emulator/wasm-genplus/src/main/c/core/ntsc/license.txt'), 'Missing full LGPL licence')
     require((site / 'core/genplus.wasm').read_bytes().startswith(b'\0asm\x01\0\0\0'), 'Invalid WebAssembly module header')
     html = (site / 'index.html').read_text()
     page = (site / 'source-and-licences.html').read_text()
     require('href="source-and-licences.html"' in html, 'Missing source/licence page link')
     require('href="' + source_name + '"' in page, 'Missing same-origin corresponding-source link')
+    if beta_version is not None:
+        mirror = f'https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v{release_version}/{archive_name}'
+        require(f'href="{mirror}"' in page, 'Missing exact GitHub beta source mirror link')
+        require(re.search(r'<span id="releaseFooter">[^<]* v' + re.escape(beta_version) + r'</span>', html),
+                'Missing reviewed beta version in the footer')
     require('GNU LESSER GENERAL PUBLIC LICENSE' in page and 'Karl Stenerud' in page, 'Missing readable library notices')
     return len(paths)
 

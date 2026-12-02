@@ -3,12 +3,12 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-// v0.5.1 carries a verified same-origin source ZIP. Keep the historical v0.5.0
-// checks below for that unchanged, separately published release.
+// Modern packages carry a verified same-origin source ZIP. Keep the historical
+// v0.5.0 checks below for that unchanged, separately published release.
 const source = resolve('homepages/vrampage-md');
 const built = resolve(process.argv[2] || '_site', 'homepages/vrampage-md');
 const hostedInfo = JSON.parse(readFileSync(join(source, 'build-info.json'), 'utf8'));
-if (hostedInfo.application_version === '0.5.1') {
+if (hostedInfo.application_version !== '0.5.0') {
   for (const directory of [source, built]) {
     execFileSync('python3', ['.github/tests/vrampage-package.py', directory], { stdio: 'inherit' });
   }
@@ -26,7 +26,8 @@ if (hostedInfo.application_version === '0.5.1') {
   assert.ok(text.includes('Copyright Karl Stenerud.  All rights reserved.')
     && text.includes('copyright notice remains unaltered'), 'Missing Musashi copyright terms inside WASM');
   assert.ok(!readFileSync(join(built, 'index.html'), 'utf8').startsWith('---'), 'Standalone runtime must not have front matter');
-  console.log('VRAMpage v0.5.1: ' + expected.length + ' exact files, approved cartridges and complete same-origin source preserved');
+  const releaseVersion = hostedInfo.beta_version ?? hostedInfo.application_version;
+  console.log('VRAMpage v' + releaseVersion + ': ' + expected.length + ' exact files, approved cartridges and complete same-origin source preserved');
   process.exit(0);
 }
 const version = '0.5.0';

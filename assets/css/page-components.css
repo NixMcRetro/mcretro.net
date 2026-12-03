@@ -375,7 +375,7 @@ a.goodies-archive-button:focus-visible {
 .mcretro-search-page #search .pagefind-ui__filter-panel { display: none; }
 .mcretro-search-page #search .mcretro-search-result-date {
   display: block;
-  margin: 0;
+  margin: 0 0 .45rem;
   color: var(--search-ink);
   font: 500 .8rem/1.45 Montserrat, sans-serif;
 }
@@ -510,6 +510,14 @@ a.goodies-archive-button:focus-visible {
   margin: 0 0 .45rem;
   font: 400 1rem/1.6 Arial, Helvetica, sans-serif;
   color: var(--search-ink);
+}
+/* Keep dates visually attached to their titles without changing undated results. */
+.mcretro-search-page #search .pagefind-ui__result-title:has(+ .mcretro-search-result-date) {
+  margin-bottom: .15rem;
+}
+/* Move the existing excerpt-to-date gap above the excerpt instead. */
+.mcretro-search-page #search .mcretro-search-result-date + .pagefind-ui__result-excerpt {
+  margin-bottom: 0;
 }
 /* The date is rendered once as a human-readable time element. */
 .mcretro-search-page #search [data-pagefind-ui-meta="date"] { display: none; }

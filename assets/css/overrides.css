@@ -691,14 +691,6 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
   margin-bottom: 0;
 }
 
-/* Keep McRetro sidebar actions compact and square like the archive grid.
-   Parrot mode retains the shared action geometry. */
-.sidebar-mode-mcretro .sidebar-action-link {
-  min-height: 38px;
-  padding-block: .35rem;
-  border-radius: 0;
-}
-
 /* Full-width archive action and two evenly distributed post actions. */
 .sidebar .archive-all-link { width: 100%; }
 .recent-posts-actions {

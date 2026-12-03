@@ -3,6 +3,7 @@ layout: default
 title: Find-a-Squawk - Channel Chirp Search
 permalink: /chirp/search/
 channel_chirp: true
+chirp_tab_title: Find-a-Squawk
 pagefind: false
 ---
 <section class="chirp-search-page" aria-labelledby="chirp-search-heading">

@@ -256,8 +256,25 @@ for (const [name, html] of Object.entries(pages)) {
 assert.match(pages.nest, /class="chirp-home-panel"/);
 assert.doesNotMatch(pages.nest, /class="nest-post-card"/);
 assert.match(pages.nest, /Welcome to the Nest/);
-assert.deepEqual([...pages.nest.matchAll(/<title>([^<]*)<\/title>/g)].map(m=>m[1]),
-  ['Channel Chirp - Welcome to the Nest']);
+const tabTitles = {
+  nest: 'Welcome to the Nest',
+  adventures: 'Adventures',
+  archive: 'Archives',
+  random: 'Random Adventure',
+  about: 'About the Flock',
+  search: 'Find-a-Squawk',
+  soundborb: 'Soundborb',
+  diet: 'Our Diet',
+};
+const readTabTitles = html => [...html.matchAll(/<title>([^<]*)<\/title>/g)].map(m => m[1]);
+for (const [name, label] of Object.entries(tabTitles)) {
+  assert.deepEqual(readTabTitles(pages[name]), ['Channel Chirp - ' + label], name + ' tab title');
+}
+for (const html of [root, blog, conure, corella]) {
+  const titles = readTabTitles(html);
+  assert.equal(titles.length, 1);
+  assert.match(titles[0], /^McRetro\.net(?: - |$)/, 'main site tab title remains independent');
+}
 
 assert.match(pages.nest, /Welcome to our homepage! We are the most adorable <strong>green-cheeked conures<\/strong> in Australia!/);
 assert.match(pages.nest, /href="\/chirp\/adventures\/">our adventures<\/a>/);
@@ -529,6 +546,7 @@ const rollPages = Array.from({length: Math.ceil(randomPosts.length / 5)}, (_, i)
   const page = i === 0
     ? pages.adventures
     : read('chirp/adventures/page' + (i + 1) + '/index.html');
+  assert.deepEqual(readTabTitles(page), ['Channel Chirp - Adventures'], 'paginated Adventure tab title');
   assert.match(page, /class="blog-list chirp-blog-list"/);
   assert.match(page, /data-chirp-landing="true"/);
   assert.doesNotMatch(page, /class="nest-post-card"|class="nest-year-title"|nest-search-input/);
@@ -807,6 +825,7 @@ for (const [month, count] of birdByMonth) {
   assert.ok(main.includes('href="/chirp/archive/#year-' + year + '">' + year + '</a>'));
   const monthName = new Date(Date.UTC(Number(year), Number(number) - 1, 1))
     .toLocaleString('en-AU', {month: 'long', timeZone: 'UTC'});
+  assert.deepEqual(readTabTitles(monthly), ['Channel Chirp - ' + monthName + ' ' + year], 'monthly archive tab title');
   assert.ok(main.includes('<h1 class="post-title">' + monthName + ' ' + year + '</h1>'));
   assert.match(monthly, new RegExp('data-archive-context-year="' + year + '"'));
   const subtitle = main.match(/<p class="archive-month-count">([\s\S]*?)<\/p>/)?.[1]

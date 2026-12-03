@@ -350,27 +350,37 @@ try{
       const screenshot=await page.screenshot({path:path.join(output,label+suffix+'-'+variant+'.png'),animations:'disabled',fullPage:false});
       captures[variant]={styles,screenshot};
       if (variant==='after' && await page.locator('.site-footer').count()) {
-        const band=page.locator('.acknowledgement-of-country');
-        assert.equal(await band.count(),1,'one acknowledgement on the page');
-        assert.ok(await band.isVisible());
+        const band=page.locator('.acknowledgement-of-country:visible');
+        assert.equal(await band.count(),1,'one visible acknowledgement on the page');
         const bounds=await band.evaluate(el=>{
           const r=el.getBoundingClientRect(), s=getComputedStyle(el);
           const paragraphs=[...el.querySelectorAll('p')];
           const footers=[...document.querySelectorAll('.site-footer')].filter(f=>getComputedStyle(f).display!=='none');
           return {x:r.x,width:r.width,viewport:document.documentElement.clientWidth,
-            top:r.top,footerBottom:Math.max(...footers.map(f=>f.getBoundingClientRect().bottom)),
+            top:r.top,bottom:r.bottom,footerBottom:Math.max(...footers.map(f=>f.getBoundingClientRect().bottom)),
+            footerX:footers[0]?.getBoundingClientRect().x,footerWidth:footers[0]?.getBoundingClientRect().width,
+            insideChirp:!!el.closest('.site-footer--chirp'),
             align:s.textAlign,background:s.backgroundColor,color:s.color,
+            parentBackground:getComputedStyle(el.parentElement).backgroundColor,
             fits:paragraphs.every(p=>p.scrollWidth<=p.clientWidth+1),
             lines:paragraphs.map(p=>p.textContent)};
         });
-        assert.ok(Math.abs(bounds.x)<1&&Math.abs(bounds.width-bounds.viewport)<1,'acknowledgement spans viewport');
-        assert.ok(bounds.top>=bounds.footerBottom-1,'acknowledgement follows visible footer');
+        if(bounds.insideChirp) {
+          assert.ok(Math.abs(bounds.footerX)<1&&Math.abs(bounds.footerWidth-bounds.viewport)<1,'combined Bird footer spans viewport');
+          assert.ok(bounds.bottom<=bounds.footerBottom+1,'acknowledgement inside Bird footer');
+        } else {
+          assert.ok(Math.abs(bounds.x)<1&&Math.abs(bounds.width-bounds.viewport)<1,'acknowledgement spans viewport');
+          assert.ok(bounds.top>=bounds.footerBottom-1,'acknowledgement follows visible footer');
+        }
         assert.equal(bounds.align,'center');
         assert.ok(bounds.fits,'no text overflow');
         assert.deepEqual(bounds.lines,["I pay my respects to the Traditional Custodians of the Country I call home, and to Elders past and present.","Always was, always will be Aboriginal land."]);
         if(scenario.theme==='bird') {
-          assert.equal(bounds.background,'rgb(23, 23, 23)');
-          assert.equal(bounds.color,'rgb(245, 245, 245)');
+          assert.ok(bounds.insideChirp);
+          assert.equal(bounds.background,'rgba(0, 0, 0, 0)');
+          assert.equal(bounds.parentBackground,'rgb(0, 0, 0)');
+          assert.equal(bounds.color,'rgb(255, 255, 255)');
+          assert.equal(await page.locator('.sidebar-mode-bird .chirp-gay-exit').isVisible(),false);
         }
       }
       // Verify the real candidate's visible footer, including switching the
@@ -384,6 +394,8 @@ try{
           assert.equal(await chirp.count(),1);
           assert.equal(await standard.isVisible(),theme!=='bird');
           assert.equal(await chirp.isVisible(),theme==='bird');
+          assert.equal(await page.locator('.acknowledgement-of-country:visible').count(),1);
+          assert.equal(await chirp.locator('.acknowledgement-of-country').isVisible(),theme==='bird');
           if(theme==='bird'){
             const footer=await chirp.evaluate(el=>{
               const style=getComputedStyle(el), r=el.getBoundingClientRect();
@@ -648,6 +660,21 @@ try{
           page.waitForURL(url=>url.pathname===destination&&url.search===''&&url.hash===''),
           form.locator('button').click()
         ]);
+      }
+      if (variant==='after' && currentOnly && scenario.name==='bird-home') {
+        // Existing session flag must reveal the badge only in the Bird sidebar.
+        await page.evaluate(()=>sessionStorage.setItem('mcretro-no-straight-lines','1'));
+        await page.reload({waitUntil:'domcontentloaded'});
+        const exit=page.locator('.sidebar-mode-bird .chirp-gay-exit');
+        await exit.waitFor({state:'visible'});
+        assert.equal(await exit.getAttribute('aria-pressed'),'true');
+        assert.equal(await page.locator('.site-footer--chirp [data-no-straight-toggle]').count(),0);
+        const ack=page.locator('.acknowledgement-of-country:visible');
+        assert.equal(await ack.evaluate(el=>getComputedStyle(el).rotate),'none');
+        await exit.click();
+        await exit.waitFor({state:'hidden'});
+        assert.equal(await page.locator('html').getAttribute('data-no-straight-lines'),null);
+        assert.equal(await page.evaluate(()=>sessionStorage.getItem('mcretro-no-straight-lines')),'0');
       }
       await fs.writeFile(path.join(output,label+suffix+'-'+variant+'.json'),JSON.stringify(styles,null,2));
       await context.close();

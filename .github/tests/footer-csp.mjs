@@ -44,12 +44,13 @@ test('McRetro retains eight footer badges with the new animated toggle', () => {
   assert.match(footer, /counter\.gif/);
 });
 
-test('Channel Chirp provides a hidden exit toggle outside the main badge strip', () => {
+test('Channel Chirp puts the active-only exit toggle in its sidebar, not the footer', () => {
   const chirp = footer.match(/<footer class="site-footer site-footer--chirp"[^>]*>([\s\S]*?)<\/footer>/)?.[1] || '';
-  assert.match(chirp, /<button\b[^>]*data-no-straight-toggle[^>]*data-no-straight-exit-only\s+hidden\b[^>]*aria-pressed="false"/);
-  assert.match(chirp, /src="\/assets\/images\/footer\/gaaaay\.gif"/);
-  const overrides = read('assets/css/no-straight-lines.css');
-  assert.match(overrides, /\.no-straight-toggle\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+  const sidebar = read('_includes/channel-chirp-sidebar.html');
+  assert.doesNotMatch(chirp, /data-no-straight-toggle|gaaaay\.gif/);
+  assert.match(sidebar, /<button\b[^>]*class="no-straight-toggle chirp-gay-exit"[^>]*data-no-straight-toggle[^>]*data-no-straight-exit-only\s+hidden\b[^>]*aria-pressed="false"/);
+  assert.match(sidebar, /src="\/assets\/images\/footer\/gaaaay\.gif"/);
+  assert.match(read('assets/css/no-straight-lines.css'), /\.no-straight-toggle\[hidden\]\s*\{\s*display:\s*none\s*!important/);
 });
 
 test('visitor counter alignment targets its actual nested markup', () => {
@@ -269,11 +270,12 @@ test('pride cursors retain the original arrow shape and use the exact glitter co
 });
 
 
-test('one full-width acknowledgement follows both footer variants without theme or location dependence', () => {
+test('acknowledgement is shared by both footer presentations without location dependence', () => {
   const statement = read('_includes/acknowledgement-of-country.html');
   assert.equal(statement.trim(), "<div class=\"acknowledgement-of-country\" data-pagefind-ignore=\"all\">\n  <p>I pay my respects to the Traditional Custodians of the Country I call home, and to Elders past and present.</p>\n  <p class=\"acknowledgement-closing\">Always was, always will be Aboriginal land.</p>\n</div>");
-  assert.equal(footer.split('{% include acknowledgement-of-country.html %}').length, 2);
-  assert.ok(footer.trim().endsWith('{% endunless %}\n{% include acknowledgement-of-country.html %}'));
+  assert.equal(footer.split('{% include acknowledgement-of-country.html %}').length, 3);
+  assert.ok(footer.trim().endsWith('</footer>\n{% include acknowledgement-of-country.html %}\n{% endunless %}'));
+  assert.match(footer, /<footer class="site-footer site-footer--chirp"[^>]*>[\s\S]*?\{% include acknowledgement-of-country.html %\}\s*<\/footer>/);
   const band = css.match(/(?:^|\n)\.acknowledgement-of-country \{([^}]+)\}/)?.[1] || '';
   assert.match(band, /width: 100%;/);
   assert.match(band, /flex-shrink: 0;/);

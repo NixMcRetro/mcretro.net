@@ -753,7 +753,7 @@ pre code {
   font-size: 1rem;
 }
 
-/* Full-width closing band, outside both theme-switching footers. */
+/* Full-width standard closing band; Bird integrates it into the copyright footer. */
 .acknowledgement-of-country {
   box-sizing: border-box;
   width: 100%;
@@ -777,11 +777,17 @@ pre code {
   margin-top: .3rem;
   font-weight: 700;
 }
-:root[data-theme="bird"] .acknowledgement-of-country,
-:root[data-chirp-landing="true"] .acknowledgement-of-country {
-  background: #171717;
-  color: #F5F5F5;
-  border-top-color: #454545;
+:root[data-theme="bird"][data-chirp-article="true"] body > .acknowledgement-of-country {
+  display: none;
+}
+.site-footer--chirp .acknowledgement-of-country {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: .85rem 0 0;
+}
+.site-footer--chirp .acknowledgement-of-country > p.acknowledgement-closing {
+  margin-top: .3rem;
 }
 
 /* Preserve footer spacing and historical image styling without inline CSS. */

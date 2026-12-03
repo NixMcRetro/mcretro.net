@@ -265,7 +265,7 @@ try{
         const gaps = await page.evaluate(() => {
           const entries = [...document.querySelectorAll('.blog-list:not(.archive-blog-list):not(.chirp-blog-list) > .post-entry')];
           const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-          return {expected: rem * (innerWidth > 750 ? 1.25 : 1), entries: entries.slice(0,-1).map(entry => {
+          return {expected: rem * (innerWidth > 750 ? 1.5 : 1), entries: entries.slice(0,-1).map(entry => {
             const style = getComputedStyle(entry);
             const rect = entry.getBoundingClientRect();
             const row = entry.querySelector('.post-meta-row').getBoundingClientRect();

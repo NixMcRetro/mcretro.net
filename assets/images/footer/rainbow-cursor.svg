@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
   <defs>
     <linearGradient id="rainbow" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
-      <stop offset="0" stop-color="#f13952"/><stop offset=".1667" stop-color="#f13952"/>
-      <stop offset=".1667" stop-color="#ff9831"/><stop offset=".3333" stop-color="#ff9831"/>
-      <stop offset=".3333" stop-color="#ffe84d"/><stop offset=".5" stop-color="#ffe84d"/>
-      <stop offset=".5" stop-color="#39c96b"/><stop offset=".6667" stop-color="#39c96b"/>
-      <stop offset=".6667" stop-color="#3c9df5"/><stop offset=".8333" stop-color="#3c9df5"/>
-      <stop offset=".8333" stop-color="#b05bea"/><stop offset="1" stop-color="#b05bea"/>
+      <stop offset="0.000000" stop-color="#ff3658"/><stop offset="0.166667" stop-color="#ff3658"/>
+      <stop offset="0.166667" stop-color="#ff9d24"/><stop offset="0.333333" stop-color="#ff9d24"/>
+      <stop offset="0.333333" stop-color="#ffe74a"/><stop offset="0.500000" stop-color="#ffe74a"/>
+      <stop offset="0.500000" stop-color="#36db76"/><stop offset="0.666667" stop-color="#36db76"/>
+      <stop offset="0.666667" stop-color="#29b9ff"/><stop offset="0.833333" stop-color="#29b9ff"/>
+      <stop offset="0.833333" stop-color="#b668ff"/><stop offset="1.000000" stop-color="#b668ff"/>
     </linearGradient>
   </defs>
   <!-- Classic straight mouse arrow: hotspot (2,2), stem tail around (13,22). -->

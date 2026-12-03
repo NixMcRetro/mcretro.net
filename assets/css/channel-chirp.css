@@ -872,22 +872,6 @@
   padding: 0 .06em;
   border-radius: 2px;
 }
-:root[data-theme="bird"] .chirp-search-more {
-  margin: 1.1rem 0 0;
-  padding: .7rem 1.25rem;
-  border: 1px solid #29A518;
-  border-radius: 4px;
-  background: #E7F5E4;
-  color: #000000;
-  cursor: pointer;
-  font: 700 .9rem Montserrat, sans-serif;
-}
-:root[data-theme="bird"] .chirp-search-more:hover,
-:root[data-theme="bird"] .chirp-search-more:focus-visible {
-  background: #C8E5BD;
-  outline: 2px solid #29A518;
-  outline-offset: 2px;
-}
 :root[data-theme="bird"] .chirp-search-empty {
   margin-top: 1rem;
   color: #FFFFFF;

@@ -474,7 +474,11 @@ assert.ok(chirpSearch.includes('aria-label="Channel Chirp search results"'));
 assert.ok(chirpSearch.includes('role="search" aria-label="Search Channel Chirp"'));
 assert.ok(chirpSearch.includes('id="nest-search-input" name="q" type="search"'));
 assert.ok(chirpSearch.includes('id="nest-search-clear"'));
-assert.ok(chirpSearch.includes('id="nest-search-more"'));
+assert.match(chirpSearch, /id="nest-search-more" hidden>Load More Results<\/button>/);
+const searchControlCss = read('assets/css/page-components.css');
+assert.match(searchControlCss, /\.mcretro-search-page #search \.pagefind-ui__button,\s*\.chirp-search-page \.chirp-search-more\s*\{[^}]*margin:\s*1\.25rem auto 0;[^}]*background:\s*var\(--archive-filled\);[^}]*font:\s*700 \.9rem\/1\.4 Montserrat/);
+assert.match(searchControlCss, /\.chirp-search-more:hover:not\(:disabled\)\s*\{[^}]*background:\s*var\(--archive-filled-hover\);[^}]*transform:\s*none;/);
+assert.match(searchControlCss, /\.chirp-search-more:focus-visible\s*\{[^}]*outline:\s*2px solid/);
 assert.ok(chirpSearch.includes('id="nest-search-status"'));
 assert.ok(chirpSearch.includes('/assets/js/channel-chirp-filter.js'));
 assert.ok(!chirpSearch.includes('class="chirp-page-intro"'));
@@ -501,7 +505,7 @@ assert.match(birdLayout, /\.chirp-search-field input\[type="search"\]\s*\{[^}]*h
   'Bird input stays inside the outer border and never paints over it');
 assert.ok(birdLayout.includes('.chirp-search-result[hidden],'),
   'hidden search results stay hidden regardless of CSS rules');
-assert.ok(pages.search.includes('channel-chirp.css?v=20261203-nest-splash-controls-border'),
+assert.ok(pages.search.includes('channel-chirp.css?v=20261203-nest-splash-controls-border-more'),
   'search loads the newest Bird search stylesheet');
 
 
@@ -773,9 +777,9 @@ assert.ok(birdLayout.includes('.chirp-archive-index > .archive-index-intro,'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs [aria-current="page"] {'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs a {'));
 assert.ok(birdLayout.includes('color: #BDF7B0;'));
-assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls-border"'),
+assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls-border-more"'),
   'Bird archive loads fresh stylesheet to avoid a stale dark-on-charcoal heading');
-assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls-border"'),
+assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls-border-more"'),
   'Shared template loads the same current Bird stylesheet');
 
 const birdByMonth = new Map();
@@ -886,7 +890,7 @@ assert.ok(birdLayout.includes('.chirp-archive-month .archive-blog-list .post-ent
 for (const month of birdByMonth.keys()) {
   const [year, number] = month.split('-');
   assert.ok(read('chirp/archive/' + year + '/' + number + '/index.html')
-    .includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls-border"'),
+    .includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls-border-more"'),
     'all Bird month pages receive the updated stylesheet: ' + month);
 }
 assert.deepEqual(fs.readdirSync(path.join(site, 'chirp/archive')).sort(),

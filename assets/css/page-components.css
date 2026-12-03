@@ -381,6 +381,8 @@ a.goodies-archive-button:focus-visible {
   font: 500 .8rem/1.45 Montserrat, sans-serif;
 }
 
+/* Controls use colour, fill and focus outlines rather than underlines.
+ * Search inputs use the locally available regular Montserrat weight. */
 /* Shared search geometry: match the two independent front ends without
  * changing either search scope, palette or the site-wide reading typography. */
 :root[data-theme="dark"] .mcretro-search-page { --search-ink: var(--text); }

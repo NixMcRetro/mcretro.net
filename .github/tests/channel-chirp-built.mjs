@@ -609,6 +609,10 @@ assert.ok(calendarPos < randomPos, 'Bird archive calendar precedes Random Posts'
 assert.equal(coolPos, -1, 'Cool Links section is removed from the Bird sidebar');
 assert.match(sidebar, /action="\/chirp\/search\/" method="get"/);
 assert.match(sidebar, /id="bird-sidebar-search" type="text" name="q"/);
+assert.doesNotMatch(sidebar, /id="bird-sidebar-search"[^>]*\brequired\b/);
+assert.match(root, /id="sidebar-search" type="text" name="q"/);
+assert.doesNotMatch(root, /id="sidebar-search"[^>]*\brequired\b/);
+assert.ok(root.includes('/assets/js/sidebar-search.js') && pages.nest.includes('/assets/js/sidebar-search.js'));
 assert.match(sidebar, /class="archive-calendar" data-chirp-calendar/);
 assert.match(sidebar, /data-chirp-older/);
 assert.match(sidebar, /data-chirp-newer/);

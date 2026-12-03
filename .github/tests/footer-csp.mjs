@@ -274,7 +274,7 @@ test('pride cursors retain the original arrow shape and use the exact glitter co
 
 test('acknowledgement is shared by both footer presentations without location dependence', () => {
   const statement = read('_includes/acknowledgement-of-country.html');
-  assert.equal(statement.trim(), "<div class=\"acknowledgement-of-country\" data-pagefind-ignore=\"all\">\n  <p>I pay my respects to the Traditional Custodians of the Country I call home, and to Elders past and present.</p>\n  <p class=\"acknowledgement-closing\">Always was, always will be Aboriginal land.</p>\n</div>");
+  assert.equal(statement.trim(), "<div class=\"acknowledgement-of-country\" data-pagefind-ignore=\"all\">\n  <p>I acknowledge the Traditional Custodians of the Country on which I live, and pay my respects to Elders past and present.</p>\n  <p class=\"acknowledgement-closing\">Always was, always will be Aboriginal land.</p>\n</div>");
   assert.equal(footer.split('{% include acknowledgement-of-country.html %}').length, 3);
   assert.ok(footer.trim().endsWith('</footer>\n{% include acknowledgement-of-country.html %}\n{% endunless %}'));
   assert.match(footer, /<footer class="site-footer site-footer--chirp"[^>]*>[\s\S]*?\{% include acknowledgement-of-country.html %\}\s*<\/footer>/);
@@ -291,7 +291,7 @@ test('acknowledgement uses compact regular text and Chirp copyright styles canno
   assert.match(band, /font-weight: 400;/);
   assert.match(band, /padding: \.65rem 5%;/);
   assert.match(band, /background: #000000;/);
-  assert.match(band, /color: #BFBFBF;/);
+  assert.match(band, /color: #E6E6E6;/);
   assert.match(band, /border: 0;/);
   assert.match(css, /\.acknowledgement-of-country > p \{[^}]*margin: 0 auto;/);
   const bird = read('assets/css/channel-chirp.css');

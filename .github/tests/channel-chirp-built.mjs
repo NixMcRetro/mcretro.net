@@ -497,9 +497,11 @@ assert.ok(iconStyle.includes('width: 18px;') && iconStyle.includes('height: 18px
 assert.ok(iconStyle.includes('flex: 0 0 auto;'));
 assert.ok(birdLayout.includes('background: #F7FBF5;'), 'result hover card is distinct');
 assert.ok(birdLayout.includes('.chirp-search-result mark {'), 'Bird search matches are highlighted');
+assert.match(birdLayout, /\.chirp-search-field input\[type="search"\]\s*\{[^}]*height:\s*100%;[^}]*padding:\s*0;[^}]*background:\s*transparent;/,
+  'Bird input stays inside the outer border and never paints over it');
 assert.ok(birdLayout.includes('.chirp-search-result[hidden],'),
   'hidden search results stay hidden regardless of CSS rules');
-assert.ok(pages.search.includes('channel-chirp.css?v=20261203-nest-splash-controls'),
+assert.ok(pages.search.includes('channel-chirp.css?v=20261203-nest-splash-controls-border'),
   'search loads the newest Bird search stylesheet');
 
 
@@ -771,9 +773,9 @@ assert.ok(birdLayout.includes('.chirp-archive-index > .archive-index-intro,'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs [aria-current="page"] {'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs a {'));
 assert.ok(birdLayout.includes('color: #BDF7B0;'));
-assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls"'),
+assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls-border"'),
   'Bird archive loads fresh stylesheet to avoid a stale dark-on-charcoal heading');
-assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls"'),
+assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls-border"'),
   'Shared template loads the same current Bird stylesheet');
 
 const birdByMonth = new Map();
@@ -884,7 +886,7 @@ assert.ok(birdLayout.includes('.chirp-archive-month .archive-blog-list .post-ent
 for (const month of birdByMonth.keys()) {
   const [year, number] = month.split('-');
   assert.ok(read('chirp/archive/' + year + '/' + number + '/index.html')
-    .includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls"'),
+    .includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls-border"'),
     'all Bird month pages receive the updated stylesheet: ' + month);
 }
 assert.deepEqual(fs.readdirSync(path.join(site, 'chirp/archive')).sort(),

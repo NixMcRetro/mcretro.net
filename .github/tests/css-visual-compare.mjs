@@ -542,6 +542,15 @@ try{
       }
       if(variant==='after' && scenario.name==='bird-about'){
         const tab=page.locator('[data-flock-tab="pudge"]');
+        const buttons=page.locator('#chirp-flock-tabs button');
+        const boxes=await buttons.evaluateAll(els=>els.map(el=>{
+          const r=el.getBoundingClientRect();
+          return {width:r.width,height:r.height,x:r.x,y:r.y};
+        }));
+        assert.equal(boxes.length,4);
+        assert.ok(boxes.every(b=>Math.abs(b.width-boxes[0].width)<1&&b.height>=44),'equal-width, touch-friendly flock selectors');
+        const columns=viewport.name==='mobile'?2:4;
+        assert.equal(new Set(boxes.map(b=>Math.round(b.x))).size,columns,'responsive flock selector columns');
         const headingStyle=locator=>locator.evaluate(el=>{
           const s=getComputedStyle(el);
           return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.color,s.textAlign,s.marginBottom,s.paddingBottom,s.borderBottomWidth,s.borderBottomStyle,s.borderBottomColor];

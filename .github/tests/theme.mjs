@@ -829,9 +829,9 @@ test('advisory: recent sidebar post links underline on hover and keyboard focus'
   assert.match(style, /\.recent-posts-list li a:hover,\s*\.recent-posts-list li a:focus-visible\s*\{[^}]*text-decoration:\s*underline;/);
 });
 test('advisory: sidebar action links and monthly archive counts follow the active theme', () => {
-  assert.match(style, /\.sidebar-action-link\s*\{[^}]*color:\s*var\(--link\);/);
-  assert.match(style, /\.sidebar-action-link:hover,\s*\.sidebar-action-link:focus-visible\s*\{[^}]*color:\s*var\(--link-hover\);/);
-  assert.match(style, /\.sidebar-action-link:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--focus\)/);
+  assert.match(style, /\.sidebar-action-link\s*\{[^}]*color:\s*var\(--archive-filled-text\);/);
+  assert.match(style, /\.sidebar-action-link:hover:not\(:disabled\)\s*\{[^}]*color:\s*var\(--archive-filled-text\);/);
+  assert.match(style, /\.sidebar-action-link:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--sidebar-action-focus, var\(--focus\)\)/);
   assert.match(overrides, /\.archive-month-count\s*\{[^}]*font: 700 1\.25rem\/1\.3 Montserrat/);
   assert.match(dialup, /\.mcretro-modem-titlebar[\s\S]*background: #000080/);
 });
@@ -848,8 +848,8 @@ test('advisory: sidebar Search Go matches months with posts in both colour theme
   }
   assert.match(style, /\.sidebar \.inline-search-form button\s*\{[^}]*background:\s*var\(--archive-filled\);[^}]*color:\s*var\(--archive-filled-text\);[^}]*font-weight:\s*700;/);
   assert.match(style, /\.sidebar \.inline-search-form button:hover,\s*\.sidebar \.inline-search-form button:focus-visible\s*\{[^}]*background:\s*var\(--archive-filled-hover\);[^}]*color:\s*var\(--archive-filled-text\);/);
-  assert.match(style, /\.sidebar-action-link\s*\{[^}]*background:\s*var\(--archive-empty\);[^}]*color:\s*var\(--link\);/);
-  assert.match(style, /\.sidebar-action-link:hover,\s*\.sidebar-action-link:focus-visible\s*\{[^}]*background:\s*var\(--archive-filled\);/);
+  assert.match(style, /\.sidebar-action-link\s*\{[^}]*background:\s*var\(--archive-filled\);[^}]*color:\s*var\(--archive-filled-text\);/);
+  assert.match(style, /\.sidebar-action-link:hover:not\(:disabled\)\s*\{[^}]*background:\s*var\(--archive-filled-hover\);/);
   assert.match(overrides, /\.sidebar a\.archive-calendar-month\.has-posts \{[^}]*background: var\(--archive-filled\);/);
   assert.match(overrides, /\.sidebar a\.archive-calendar-month\.has-posts:hover \{[^}]*background: var\(--archive-filled-hover\);/);
   assert.match(style, /--link:\s*#0009B5;/);
@@ -968,7 +968,8 @@ test('advisory: Bird filled hover belongs to the expanded mobile menu only', () 
     'Random Posts do not inherit mobile-menu highlighting');
 
   const chirpSidebar = read('_includes/channel-chirp-sidebar.html');
-  assert.ok(chirpSidebar.includes('href="/" data-theme-exit="standard">↩ Return to McRetro.net</a>'));
+  assert.ok(chirpSidebar.includes('class="sidebar-action-link" href="{{ chirp_return_url | relative_url }}" data-theme-exit="standard"')); 
+  assert.ok(chirpSidebar.includes('aria-hidden="true">🔙</span><span class="sidebar-action-link__label">Return to McRetro.net</span>'));
   assert.ok(style.includes('.main-nav a:hover .nav-text,'),
     'Light and Dark navigation remains unchanged');
 });
@@ -1072,11 +1073,11 @@ test('advisory: Recent Posts has four entries and paired More Posts / random-blo
   assert.equal((sidebar.match(/class="sidebar-action-link__label"/g) || []).length, 3);
   assert.doesNotMatch(sidebar, /class="widget dial-homepage"/);
   assert.match(sidebar, /<dialog id="mcretro-modem-dialog"/);
-  assert.match(overrides, /\.recent-posts-actions\s*\{[^}]*display: flex;[^}]*flex-wrap: wrap;[^}]*justify-content: center;/);
-  assert.match(overrides, /\.sidebar \.archive-all-link\s*\{[^}]*display: flex;[^}]*width: fit-content;[^}]*margin-inline: auto;/);
+  assert.match(overrides, /\.recent-posts-actions\s*\{[^}]*display: grid;[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(overrides, /\.sidebar \.archive-all-link\s*\{[^}]*width: 100%;/);
   assert.match(overrides, /\.recent-posts-actions \.sidebar-action-link\s*\{ margin-top: 0; \}/);
-  assert.match(style, /\.sidebar-action-link\s*\{[^}]*font-weight:\s*700;/);
-  assert.match(style, /\.sidebar-action-link\s*\{[^}]*border-radius:\s*0;/);
+  assert.match(style, /\.sidebar-action-link\s*\{[^}]*font: 700 \.85rem\/1\.4 Montserrat/);
+  assert.match(style, /\.sidebar-action-link\s*\{[^}]*border-radius:\s*4px;/);
 });
 
 test('advisory: Bird inherits McRetro sidebar geometry and heading typography', () => {

@@ -346,8 +346,6 @@
 
 /* The Bird sidebar inherits the shared calendar control dimensions. */
 :root[data-theme="bird"] .chirp-return { padding: .2rem 0; }
-:root[data-theme="bird"] .chirp-return a { color: #FFFFFF; }
-:root[data-theme="bird"] .chirp-return a:hover { color: #E7F5E4; }
 
 @media screen and (max-width: 750px) {
   :root[data-theme="bird"] .main-nav {
@@ -467,20 +465,8 @@
 :root[data-theme="bird"] .sidebar-mode-bird .post-date-sidebar {
   color: #F0F0F0;
 }
-:root[data-theme="bird"] .sidebar-mode-bird .sidebar-action-link {
-  color: #17660D;
-  background: #FFFFFF;
-  border-color: #29A518;
-}
-:root[data-theme="bird"] .sidebar-mode-bird .sidebar-action-link:hover,
-:root[data-theme="bird"] .sidebar-mode-bird .sidebar-action-link:focus-visible {
-  color: #105B08;
-  background: #E7F5E4;
-  border-color: #17660D;
-}
-:root[data-theme="bird"] .sidebar-mode-bird .recent-posts-actions button.sidebar-action-link:disabled {
-  opacity: .65;
-  cursor: not-allowed;
+:root[data-theme="bird"] .sidebar-mode-bird {
+  --sidebar-action-focus: #BDF7B0;
 }
 /* Centre the Return link between the two green dividers.
  * Remove the preceding widget's margin only where this final row exists. */
@@ -493,8 +479,8 @@
   line-height: 1.4;
   border-bottom: 4px solid #29A518;
 }
-:root[data-chirp-landing="true"] .sidebar-mode-bird .chirp-return a {
-  display: block;
+:root[data-theme="bird"] .sidebar-mode-bird .chirp-return a.sidebar-action-link {
+  margin: 0;
 }
 
 /* CSS-DOC: Nest photograph: display the original aspect ratio; do not crop the historical asset. */
@@ -907,11 +893,10 @@
 :root[data-theme="bird"] .chirp-flock-jump button {
   appearance: none;
   min-height: 44px;
-  border: 0;
-  border-left: 3px solid #29A518;
-  border-radius: 2px;
-  background: #F5F5F5;
-  color: #17660D;
+  border: 1px solid var(--archive-accent);
+  border-radius: 4px;
+  background: var(--archive-filled);
+  color: var(--archive-filled-text);
   min-width: 0;
   padding: .55rem .5rem;
   text-align: center;
@@ -920,13 +905,13 @@
   transition: background-color .15s ease;
 }
 :root[data-theme="bird"] .chirp-flock-jump button:hover {
-  background: #E7F5E4;
+  background: var(--archive-filled-hover);
   text-decoration: none;
 }
 :root[data-theme="bird"] .chirp-flock-jump button[aria-selected="true"] {
-  background: #D6EFD0;
-  border-left-color: #17660D;
-  color: #104F08;
+  background: var(--archive-tile);
+  border-color: var(--archive-tile);
+  color: #FFFFFF;
   text-decoration: none;
 }
 :root[data-theme="bird"] .chirp-flock-jump button:focus-visible {

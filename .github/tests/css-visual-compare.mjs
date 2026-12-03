@@ -569,8 +569,29 @@ try{
         await tab.click();
         assert.equal(await tab.getAttribute('aria-selected'),'false');
       }
+      if(variant==='after' && scenario.name.endsWith('-goodies-open')){
+        const action=page.locator('.goodies-archive-actions .goodies-archive-button:visible').first();
+        const full=await action.evaluate(el=>Math.abs(el.getBoundingClientRect().width-el.parentElement.getBoundingClientRect().width)<1&&el.getBoundingClientRect().height>=44);
+        assert.ok(full,'Goodies archive button fills its panel');
+      }
       if(variant==='after' && ['light-home','dark-home','bird-home'].includes(scenario.name)){
         const scope=scenario.theme==='bird'?'.sidebar-mode-bird':'.sidebar-mode-mcretro';
+        const actionGeometry=await page.locator(scope).evaluate(el=>{
+          const archive=el.querySelector('.archive-all-link');
+          const group=el.querySelector('.recent-posts-actions');
+          const calendar=el.querySelector('.archive-calendar');
+          const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right};};
+          const actions=[...group.querySelectorAll('.sidebar-action-link')];
+          const ret=el.querySelector('.chirp-return a.sidebar-action-link');
+          return {archive:rect(archive),calendar:rect(calendar),group:rect(group),pair:actions.map(rect),styles:[archive,...actions,...(ret?[ret]:[])].map(a=>{const s=getComputedStyle(a);return [s.fontFamily,s.fontSize,s.fontWeight,s.backgroundColor,s.color,s.borderRadius,s.minHeight];}),returnButton:ret?rect(ret):null,returnRow:ret?rect(ret.parentElement):null};
+        });
+        const near=(a,b)=>Math.abs(a-b)<1;
+        assert.ok(near(actionGeometry.archive.w,actionGeometry.calendar.w)&&near(actionGeometry.archive.x,actionGeometry.calendar.x),'archive action spans calendar');
+        const [left,right]=actionGeometry.pair;
+        assert.ok(near(left.w,right.w)&&near(left.h,right.h)&&near(left.y,right.y)&&near(left.x,actionGeometry.group.x)&&near(right.right,actionGeometry.group.right),'sidebar pair fills two equal columns');
+        assert.ok(left.h>=44&&actionGeometry.archive.h>=44,'sidebar actions are touch friendly');
+        assert.ok(actionGeometry.styles.every(s=>s.every((v,i)=>v===actionGeometry.styles[0][i])),'sidebar actions share visual styling');
+        if(actionGeometry.returnButton)assert.ok(near(actionGeometry.returnButton.w,actionGeometry.returnRow.w),'return action spans sidebar');
         const tile=page.locator(scope+' a.archive-calendar-month.has-posts').first();
         await tile.hover();
         assert.equal(await tile.locator('.archive-calendar-month-name').evaluate(el=>getComputedStyle(el).textDecorationLine),'none');

@@ -682,35 +682,45 @@ pre code {
   margin-bottom: 0.5rem;
 }
 
-/* Matching sidebar action links in light and dark themes. */
-.sidebar-action-link {
-  display: inline-flex;
+/* Shared sidebar links and native buttons: the same geometry in all themes. */
+.sidebar .sidebar-action-link {
+  appearance: none;
+  box-sizing: border-box;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45em;
-  min-height: 2.4rem;
+  gap: .45em;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
   margin-top: 1rem;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--link);
-  border-radius: 0;
-  background: var(--archive-empty);
-  color: var(--link);
-  font-family: 'Montserrat', 'Helvetica Neue', sans-serif;
-  font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1.25;
-  text-decoration: none;
-}
-.sidebar-action-link:hover,
-.sidebar-action-link:focus-visible {
+  padding: .5rem .5rem;
+  border: 1px solid var(--archive-accent);
+  border-radius: 4px;
   background: var(--archive-filled);
-  color: var(--link-hover);
-  border-color: var(--link-hover);
+  color: var(--archive-filled-text);
+  font: 700 .85rem/1.4 Montserrat, "Helvetica Neue", sans-serif;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+.sidebar .sidebar-action-link:hover:not(:disabled) {
+  background: var(--archive-filled-hover);
+  color: var(--archive-filled-text);
   text-decoration: none;
 }
-.sidebar-action-link:focus-visible {
-  outline: 2px solid var(--focus);
+.sidebar .sidebar-action-link:focus-visible {
+  outline: 2px solid var(--sidebar-action-focus, var(--focus));
   outline-offset: 2px;
+  text-decoration: none;
+}
+.sidebar .sidebar-action-link:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar .sidebar-action-link { transition: none; }
 }
 
 /* Give different platform emoji the same space and text alignment. */
@@ -725,7 +735,8 @@ pre code {
   line-height: 1;
 }
 .sidebar-action-link__label {
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 

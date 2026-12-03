@@ -3,10 +3,14 @@
   <figcaption>A few of the flock's favourite foods.</figcaption>
 </figure>
 
-We love a varied diet of fresh fruits, vegetables, pellets, and seeds. Here's some of our favourites.
+The borbs loved a varied diet of fresh fruit, vegetables, pellets, and seeds. Here are some of their favourites.
 
-Banana, blueberries, strawberry, apple, diced beans (fresh, not frozen), corn (cob and frozen), carrot (not frozen), pellets, seeds (as a treat for when out of their cage, peanuts (Tillie), almonds (Chip), millet, dried pine cones (not technically food).
+- **Fruit:** Banana, blueberries, strawberries, and apple.
+- **Vegetables:** Diced beans (fresh, not frozen), corn (on the cob or frozen), and carrot (not frozen).
+- **Pellets:** Including soggy pellets as a treat.
+- **Treats:** Seeds when out of the cage, peanuts (Tillie), almonds (Chip), and millet.
+- **Other favourites:** Dried pine cones (not technically food).
 
-If changing their diet from the existing pellets or a change of brand it is recommended to introduce this slowly over several weeks. They love soggy pellets as a treat. Be warned, lots of fruit ensures runny poops. Stick to veggies and pellets.
+The original diet notes recommended introducing pellet changes gradually over several weeks. Be warned, lots of fruit meant runny poops! The advice at the time was to stick mainly to veggies and pellets.
 
 And always provide fresh water!

@@ -8,9 +8,9 @@ I've been documenting my adventures since 2012, back in the RetroJunkie.net days
 
 **Something interesting exists. I wonder how it works. There is probably only one way to find out.**
 
-[**🌐 Visit McRetro.net**](https://mcretro.net) | [**🎁 Explore the Goodies**](https://mcretro.net/goodies/) | [**👋 About me**](https://mcretro.net/about/) | [**🦜 Channel Chirp**](https://mcretro.net/chirp/)
+🌐 [**Visit McRetro.net**](https://mcretro.net) | 🎁 [**Explore the Goodies**](https://mcretro.net/goodies/) | 👋 [**About me**](https://mcretro.net/about/) | 🦜 [**Channel Chirp**](https://mcretro.net/chirp/)
 
-## 🕹️ What's lurking in the archive?
+## 🕹️ What's Lurking in the Archive?
 
 | Topic | What's in the archive? |
 | --- | --- |
@@ -24,17 +24,17 @@ There's plenty of Sega, Sony, old Macintosh hardware, SCSI drives, and a truly u
 
 **Some projects worked. Others became Part 2.**
 
-## 🎁 A few extra goodies
+## 🎁 A Few Extra Goodies
 
 Fancy making some noise? [Play Electronic Keyboard (Model EK-1)](https://mcretro.net/homepages/ek-1/), a little bit of home keyboard nostalgia in your browser. Or wander through the [Goodies page](https://mcretro.net/goodies/) for restored websites, experiments, and other bits and pieces.
 
-## 📼 Preserving the mess
+## 📼 Preserving the Mess
 
 Old posts aren't rewritten to pretend I knew something in 2012 that I only discovered years later. I'll correct technical errors, repair broken links, improve sources, and add context, but the original experiments, failures, and personality stay.
 
 The idea is to preserve what I can and leave enough information behind for somebody else to pick up where I left off. Some investigations use AI as a research and writing assistant, and pages substantially written by AI are identified as AI-generated.
 
-## ⚙️ Under the bonnet
+## ⚙️ Under the Bonnet
 
 Powered by [Jekyll](https://jekyllrb.com/), GitHub Pages, GitHub Actions, [Pagefind](https://pagefind.app/), and a collection of HTML, CSS, and Markdown.
 
@@ -57,7 +57,7 @@ Powered by [Jekyll](https://jekyllrb.com/), GitHub Pages, GitHub Actions, [Pagef
 
 The website itself has survived WordPress, Dropplets, FlatPress, Ghost, assorted Raspberry Pis, and enough questionable architectural decisions to become another project in its own right.
 
-## 📚 The useful bits
+## 📚 The Useful Bits
 
 - 🌐 [McRetro.net](https://mcretro.net) - explore the archive
 - 👋 [About](https://mcretro.net/about/) - a little more history
@@ -66,7 +66,7 @@ The website itself has survived WordPress, Dropplets, FlatPress, Ghost, assorted
 - 🛠️ [Contributing](CONTRIBUTING.md) - corrections, preservation, and website improvements
 - 💬 [Support and contact](SUPPORT.md) - how to get in touch
 
-## ❤️ Licence and credits
+## ❤️ Licence and Credits
 
 No repository-wide licence is currently declared. Original written prose authored by Nix McRetro is available under [CC BY-NC-ND 4.0](CONTENT-LICENSE.md) where I own or control the relevant copyright.
 

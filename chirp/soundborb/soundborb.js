@@ -1,4 +1,4 @@
-/* Soundborb v0.8. Static audio soundboard; no trackers or external services. */
+/* Soundborb v2. Static audio soundboard; no trackers or external services. */
 (() => {
   'use strict';
   const root = document.getElementById('soundborb');
@@ -7,7 +7,10 @@
   const audio = new Audio();
   audio.preload = 'none';
   audio.volume = 0.8;
-  const state = { clips: [], byId: new Map(), favourites: new Set(), filter: 'all', query: '', openSource: null, visibleBySource: new Map(), closedSearchGroups: new Set(), queue: [], playing: null, machine: false, machineIndex: -1, requestedToken: 0, party: false, partyDeck: [], partyRound: 0, partyLast: null, partyFailures: 0 };
+  const state = { clips: [], byId: new Map(), favourites: new Set(), filter: 'all', query: '', selected: null, queue: [], playing: null, machine: false, machineIndex: -1, requestedToken: 0, party: false, partyDeck: [], partyRound: 0, partyLast: null, partyFailures: 0 };
+  const categories = [];
+  const padCount = 12;
+  let bank = [];
   const storageKey = 'channelchirp-soundborb-favourites-v1';
   try { const saved = JSON.parse(localStorage.getItem(storageKey) || '[]'); if (Array.isArray(saved)) state.favourites = new Set(saved.filter((s) => typeof s === 'string')); } catch (_) { /* Private browsing may block local storage. */ }
   const status = (message) => { $('sb-status').textContent = message; };
@@ -16,81 +19,98 @@
   function saveFavourites() { try { localStorage.setItem(storageKey, JSON.stringify([...state.favourites])); } catch (_) {} }
   function shuffle(array) { const copy = [...array]; for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; } return copy; }
   function icon(isPlaying) { return isPlaying ? '⏸' : '▶'; }
-  function makeClipCard(clip, index) {
-    const card = document.createElement('article'); card.className = 'sb-card'; card.dataset.clipId = clip.id;
-    const top = document.createElement('div'); top.className = 'sb-card-top';
-    const number = document.createElement('span'); number.className = 'sb-card-number'; number.textContent = '#' + String(index + 1).padStart(2, '0');
-    const fav = document.createElement('button'); fav.className = 'sb-card-fav'; fav.type = 'button'; fav.dataset.action = 'favourite'; fav.dataset.id = clip.id; fav.title = 'Toggle favourite'; fav.setAttribute('aria-label', 'Favourite ' + clip.title); fav.setAttribute('aria-pressed', String(state.favourites.has(clip.id))); fav.innerHTML = state.favourites.has(clip.id) ? '♥' : '♡';
-    top.append(number, fav);
-    const title = document.createElement('h4'); title.className = 'sb-card-title'; title.textContent = clip.title;
-    const info = document.createElement('div'); info.className = 'sb-card-sub'; info.textContent = clip.collection + ' (' + clip.duration.toFixed(1) + 's)';
-    const waveform = document.createElement('div'); waveform.className = 'sb-waveform'; waveform.setAttribute('aria-hidden', 'true');
-    const peak = Math.max(0.01, ...(clip.waveform || []));
-    (clip.waveform || [0.2,0.6,0.4,0.8,0.3]).forEach((w) => { const bar = document.createElement('span'); bar.style.height = Math.max(7, Math.round(100 * w / peak)) + '%'; waveform.append(bar); });
-    const actions = document.createElement('div'); actions.className = 'sb-card-actions';
-    const play = document.createElement('button'); play.type = 'button'; play.className = 'sb-play'; play.dataset.action = 'play'; play.dataset.id = clip.id; play.innerHTML = icon(false) + ' <span>Play</span>'; play.setAttribute('aria-label', 'Play ' + clip.title);
-    const add = document.createElement('button'); add.type = 'button'; add.className = 'sb-queue-add'; add.dataset.action = 'add'; add.dataset.id = clip.id; add.title = 'Add ' + clip.title + ' to queue'; add.setAttribute('aria-label', 'Add ' + clip.title + ' to queue'); add.innerHTML = '+';
-    actions.append(play, add); card.append(top, title, info, waveform, actions); return card;
+  const numberLabel = (clip) => '#' + String(clip.number).padStart(3, '0');
+  function actionButton(clip, action, label, className, content) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = className; button.dataset.action = action;
+    button.dataset.id = clip.id; button.setAttribute('aria-label', label + ' ' + clip.title);
+    button.title = label + ' ' + clip.title; button.textContent = content;
+    return button;
   }
-  /* Group cards by their source recording. Render only open groups and a small page of clips. */
-  const groupPageSize = 12;
-  const sourceKey = (clip) => clip.source || clip.collection || 'Other sounds';
-  function filteredGroups() {
-    const groups = new Map();
-    for (const clip of state.clips) {
-      if (state.filter === 'favourites' && !state.favourites.has(clip.id)) continue;
-      if (!(clip.title + ' ' + clip.collection + ' ' + clip.id + ' ' + (clip.source || '')).toLowerCase().includes(state.query)) continue;
-      const key = sourceKey(clip);
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(clip);
+  function makeClipCard(clip) {
+    const card = document.createElement('article'); card.className = 'sb-card sb-pad'; card.dataset.clipId = clip.id;
+    const play = actionButton(clip, 'play', 'Play', 'sb-play', '');
+    const top = document.createElement('span'); top.className = 'sb-pad-top';
+    const number = document.createElement('span'); number.className = 'sb-pad-number'; number.textContent = numberLabel(clip);
+    const duration = document.createElement('span'); duration.className = 'sb-pad-duration'; duration.textContent = clip.duration.toFixed(1) + 's';
+    top.append(number, duration);
+    const label = document.createElement('span'); label.className = 'sb-pad-category'; label.textContent = clip.categories.join(' / ');
+    const playIcon = document.createElement('span'); playIcon.className = 'sb-play-icon'; playIcon.setAttribute('aria-hidden', 'true'); playIcon.textContent = icon(false);
+    play.append(top, label, playIcon);
+    const actions = document.createElement('div'); actions.className = 'sb-card-actions';
+    const fav = actionButton(clip, 'favourite', 'Favourite', 'sb-card-fav', state.favourites.has(clip.id) ? '♥' : '♡');
+    fav.setAttribute('aria-pressed', String(state.favourites.has(clip.id)));
+    const add = actionButton(clip, 'add', 'Add to queue', 'sb-queue-add', '+');
+    actions.append(fav, add); card.append(play, actions); return card;
+  }
+  /* A balanced bank uses distinct representatives, even if a recording has multiple tags. */
+  function chooseBank(mode) {
+    if (mode !== 'mix') return shuffle(state.clips.filter(c => mode === 'favourites' ? state.favourites.has(c.id) : c.categories.includes(mode))).slice(0, padCount);
+    // Match categories to distinct clips, processing small categories first.
+    const pools = new Map(categories.map(cat => [cat, shuffle(state.clips.filter(c => c.categories.includes(cat)))]));
+    const assigned = new Map();
+    function match(cat, visited) {
+      for (const clip of pools.get(cat)) {
+        if (visited.has(clip.id)) continue;
+        visited.add(clip.id);
+        if (!assigned.has(clip.id) || match(assigned.get(clip.id), visited)) { assigned.set(clip.id, cat); return true; }
+      }
+      return false;
     }
-    return groups;
+    for (const cat of [...categories].sort((a,b) => pools.get(a).length - pools.get(b).length)) match(cat, new Set());
+    const selected = [...assigned.keys()].map(id => state.byId.get(id));
+    return shuffle([...selected, ...shuffle(state.clips.filter(c => !assigned.has(c.id))).slice(0, Math.max(0, padCount - selected.length))]).slice(0, padCount);
+  }
+  function renderBank() {
+    const grid = $('sb-pads');
+    grid.replaceChildren(...bank.map(clip => makeClipCard(clip)));
+    for (let i = bank.length; i < padCount; i++) {
+      const empty = document.createElement('div'); empty.className = 'sb-pad-empty'; empty.textContent = 'Empty'; grid.append(empty);
+    }
+    $('sb-pad-count').textContent = bank.length + ' / ' + padCount + ' pads';
+    const note = $('sb-bank-note');
+    note.textContent = bank.length < padCount ? 'Only ' + humanCount(bank.length) + ' available in this selection.' : '';
+    note.hidden = !note.textContent;
+    $('sb-queue-bank').disabled = !$('sb-pads').querySelector('.sb-pad');
+    $('sb-save-bank').disabled = $('sb-queue-bank').disabled;
+    updatePlayingUI();
+  }
+  function randomiseBank() { bank = chooseBank($('sb-bank-mode').value); renderBank(); status('Sampler bank randomised'); }
+  function addToQueue(ids) {
+    state.queue.push(...ids.filter(id => state.byId.has(id)));
+    renderQueue(); status(humanCount(ids.length) + ' added to queue');
+  }
+  function saveBank() {
+    if (!bank.length) return;
+    const payload = { format: 'soundborb-sample-bank', version: 1, catalogue: 'https://mcretro.net/chirp/soundborb/tags.json', manifest: 'https://mcretro.net/chirp/soundborb/clips.json', slots: Array.from({length: padCount}, (_, i) => bank[i]?.id || null) };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2) + '\n'], {type: 'application/json'}));
+    const link = document.createElement('a'); link.href = url; link.download = 'soundborb-bank.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  // Compact library: one lightweight button per unique clip, no pagination.
+  function libraryMatches() {
+    return state.clips.filter(clip => {
+      if (state.filter === 'favourites' && !state.favourites.has(clip.id)) return false;
+      const numeric = /^#?\d+$/.test(state.query);
+      return numeric ? Number(state.query.replace('#','')) === clip.number : (numberLabel(clip) + ' ' + clip.categories.join(' ') + ' ' + clip.collection + ' ' + clip.id + ' ' + (clip.source || '')).toLowerCase().includes(state.query);
+    });
   }
   function renderCards() {
-    const groups = filteredGroups();
-    const container = $('sb-clips');
-    const fragment = document.createDocumentFragment();
-    const inFilteredView = Boolean(state.query) || state.filter === 'favourites';
-    let matchingCount = 0;
-    let groupIndex = 0;
-    const indexes = new Map(state.clips.map((clip, index) => [clip.id, index]));
-    for (const [source, clips] of groups) {
-      matchingCount += clips.length;
-      const sample = clips[0];
-      const title = sample.collection || source.replace(/\.[^.]+$/, '');
-      const section = document.createElement('section');
-      section.className = 'sb-group';
-      section.dataset.source = source;
-      const heading = document.createElement('h3'); heading.className = 'sb-group-heading';
-      const toggle = document.createElement('button');
-      toggle.type = 'button'; toggle.className = 'sb-group-toggle'; toggle.dataset.sourceToggle = source;
-      const expanded = inFilteredView ? !state.closedSearchGroups.has(source) : state.openSource === source;
-      toggle.setAttribute('aria-expanded', String(expanded));
-      const panelId = 'sb-group-panel-' + groupIndex++;
-      toggle.setAttribute('aria-controls', panelId);
-      const label = document.createElement('span'); label.className = 'sb-group-name'; label.textContent = title;
-      const amount = document.createElement('span'); amount.className = 'sb-group-total'; amount.textContent = humanCount(clips.length);
-      const chevron = document.createElement('span'); chevron.className = 'sb-group-chevron'; chevron.setAttribute('aria-hidden', 'true'); chevron.textContent = expanded ? '−' : '+';
-      toggle.append(label, amount, chevron); heading.append(toggle); section.append(heading);
-      const panel = document.createElement('div'); panel.className = 'sb-group-panel'; panel.id = panelId;
-      panel.hidden = !expanded;
-      if (expanded) {
-        const shown = Math.min(clips.length, state.visibleBySource.get(source) || groupPageSize);
-        const grid = document.createElement('div'); grid.className = 'sb-group-cards';
-        grid.append(...clips.slice(0, shown).map((clip) => makeClipCard(clip, indexes.get(clip.id))));
-        panel.append(grid);
-        if (shown < clips.length) {
-          const more = document.createElement('button'); more.type = 'button'; more.className = 'sb-group-more'; more.dataset.sourceMore = source;
-          more.textContent = 'Show ' + Math.min(groupPageSize, clips.length - shown) + ' More (' + shown + ' of ' + clips.length + ' shown)';
-          panel.append(more);
-        }
-      }
-      section.append(panel);
-      fragment.append(section);
+    const matches = libraryMatches();
+    const select = $('sb-library-category');
+    // Search is global, as on the original site. Restore category on clearing it.
+    select.disabled = Boolean(state.query) || !state.clips.length;
+    const selectedCategory = state.query ? 'all' : select.value;
+    const clips = matches.filter(c => selectedCategory === 'all' || c.categories.includes(selectedCategory));
+    const frag = document.createDocumentFragment();
+    for (const clip of clips) {
+      const button = actionButton(clip, 'play', 'Play', 'sb-library-number', numberLabel(clip));
+      button.title = clip.title + ' (' + clip.duration.toFixed(1) + 's)';
+      frag.append(button);
     }
-    container.replaceChildren(fragment);
-    $('sb-empty').hidden = matchingCount !== 0;
-    $('sb-count').textContent = humanCount(matchingCount);
+    $('sb-clips').replaceChildren(frag);
+    $('sb-empty').hidden = clips.length !== 0;
+    $('sb-count').textContent = humanCount(matches.length);
+    $('sb-library-count').textContent = humanCount(clips.length) + (state.query ? ' matching across all categories' : ' in this selection');
     $('sb-fav-count').textContent = String(state.favourites.size);
     updatePlayingUI();
   }
@@ -99,8 +119,35 @@
       const active = state.playing === card.dataset.clipId && !audio.paused;
       card.classList.toggle('is-playing', active);
       const play = card.querySelector('.sb-play');
-      play.innerHTML = icon(active) + '<span>' + (active ? 'Pause' : 'Play') + '</span>';
+      play.querySelector('.sb-play-icon').textContent = icon(active);
+      play.setAttribute('aria-pressed', String(active));
       play.setAttribute('aria-label', (active ? 'Pause ' : 'Play ') + state.byId.get(card.dataset.clipId).title);
+    });
+    const selected = state.byId.get(state.selected);
+    const active = Boolean(selected && state.playing === selected.id && !audio.paused);
+    $('sb-now-label').textContent = active ? 'Now Playing' : selected ? 'Selected Sound' : 'Now Playing';
+    $('sb-now-title').textContent = selected ? selected.title : 'Choose a sound';
+    for (const [name, action, label] of [['play','play',active?'Pause':'Play'], ['fav','favourite','Favourite'], ['add','add','Add to queue']]) {
+      const b = $('sb-selected-' + name);
+      b.disabled = !selected;
+      b.dataset.id = selected ? selected.id : '';
+      b.setAttribute('aria-label', label + ' ' + (selected ? selected.title : 'selected sound'));
+      b.title = b.getAttribute('aria-label');
+    }
+    $('sb-selected-play').textContent = icon(active);
+    $('sb-selected-play').setAttribute('aria-pressed', String(active));
+    const favourite = Boolean(selected && state.favourites.has(selected.id));
+    $('sb-selected-fav').textContent = favourite ? '♥' : '♡';
+    $('sb-selected-fav').setAttribute('aria-pressed', String(favourite));
+    $('sb-clips').querySelectorAll('.sb-library-number').forEach(button => {
+      const id = button.dataset.id;
+      const playing = state.playing === id && !audio.paused;
+      button.classList.toggle('is-playing', playing);
+      button.classList.toggle('is-selected', state.selected === id);
+      button.classList.toggle('is-favourite', state.favourites.has(id));
+      button.setAttribute('aria-pressed', String(playing));
+      const clip = state.byId.get(id);
+      button.setAttribute('aria-label', (playing ? 'Pause ' : 'Play ') + clip.title + (state.favourites.has(id) ? ', favourite' : ''));
     });
     $('sb-play-queue').innerHTML = (state.machine && !audio.paused ? '⏸ Pause Queue' : '▶ Play Queue');
     const partyButton = $('sb-party');
@@ -127,7 +174,7 @@
   async function playClip(id, asMachine = false, asParty = false) {
     const clip = state.byId.get(id); if (!clip) return;
     const token = ++state.requestedToken;
-    audio.pause(); state.playing = id;
+    audio.pause(); state.playing = id; state.selected = id;
     if (!asMachine) { state.machine = false; state.machineIndex = -1; }
     if (!asParty) { state.party = false; state.partyDeck = []; state.partyRound = 0; }
     audio.src = fullUrl(clip.src); audio.load();
@@ -144,7 +191,7 @@
     state.requestedToken++; audio.pause(); audio.removeAttribute('src'); audio.load();
     state.playing = null; state.machine = false; state.machineIndex = -1;
     state.party = false; state.partyDeck = []; state.partyRound = 0; state.partyLast = null; state.partyFailures = 0;
-    $('sb-now-title').textContent = 'Choose a sound'; $('sb-progress').style.width = '0%'; status(message); updatePlayingUI(); renderQueue();
+    $('sb-progress').style.width = '0%'; status(message); updatePlayingUI(); renderQueue();
   }
   function togglePlay(id) {
     // Manually selecting a chirp leaves Party Parrot mode, even if it is the currently playing sound.
@@ -187,6 +234,7 @@
   }
   function playQueueFrom(index) {
     if (index < 0 || index >= state.queue.length) { stopPlayback('Queue finished'); return; }
+    $('sb-queue-details').open = true;
     state.machine = true; state.machineIndex = index; void playClip(state.queue[index], true);
   }
   function renderQueue() {
@@ -201,34 +249,34 @@
       li.append(number,label,remove); list.append(li);
     });
     $('sb-queue-count').textContent = humanCount(state.queue.length);
+    $('sb-view-queue').textContent = 'View Queue (' + state.queue.length + ')';
     for (const id of ['sb-play-queue', 'sb-shuffle', 'sb-clear']) $(id).disabled = state.queue.length === 0;
     $('sb-queue-thirty').disabled = state.clips.length === 0;
     updatePlayingUI();
   }
-  $('sb-clips').addEventListener('click', (event) => {
-    const toggle = event.target.closest('button[data-source-toggle]');
-    if (toggle) {
-      const source = toggle.dataset.sourceToggle;
-      const searching = Boolean(state.query) || state.filter === 'favourites';
-      if (searching) {
-        state.closedSearchGroups.has(source) ? state.closedSearchGroups.delete(source) : state.closedSearchGroups.add(source);
-      } else {
-        state.openSource = state.openSource === source ? null : source;
-      }
-      renderCards(); return;
-    }
-    const more = event.target.closest('button[data-source-more]');
-    if (more) {
-      const source = more.dataset.sourceMore;
-      state.visibleBySource.set(source, (state.visibleBySource.get(source) || groupPageSize) + groupPageSize);
-      renderCards(); return;
-    }
+  root.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-action]'); if (!button) return;
     const {action, id} = button.dataset;
+    if (!state.byId.has(id)) return;
     if (action === 'play') togglePlay(id);
-    if (action === 'add') { state.queue.push(id); renderQueue(); status(state.byId.get(id).title + ' added to queue'); }
-    if (action === 'favourite') { state.favourites.has(id) ? state.favourites.delete(id) : state.favourites.add(id); saveFavourites(); renderCards(); status('Favourites updated'); }
+    if (action === 'add') addToQueue([id]);
+    if (action === 'favourite') {
+      state.favourites.has(id) ? state.favourites.delete(id) : state.favourites.add(id); saveFavourites();
+      // Keep bank positions and focus intact when favouriting a clip.
+      root.querySelectorAll('button[data-action="favourite"]').forEach(b => {
+        if (b.dataset.id === id) { b.setAttribute('aria-pressed', String(state.favourites.has(id))); b.textContent = state.favourites.has(id) ? '♥' : '♡'; }
+      });
+      if (state.filter === 'favourites') { const libraryFocus = $('sb-clips').contains(document.activeElement); renderCards(); if (libraryFocus) $('sb-search').focus(); }
+      else $('sb-fav-count').textContent = String(state.favourites.size);
+      updatePlayingUI();
+      status('Favourites updated');
+    }
   });
+  $('sb-randomise').addEventListener('click', randomiseBank);
+  $('sb-bank-mode').addEventListener('change', randomiseBank);
+  $('sb-queue-bank').addEventListener('click', () => addToQueue(bank.map(c => c.id)));
+  $('sb-save-bank').addEventListener('click', saveBank);
+  $('sb-view-queue').addEventListener('click', () => { $('sb-queue-details').open = true; $('sb-machine-heading').scrollIntoView({block:'start'}); $('sb-queue-details').querySelector('summary').focus({preventScroll:true}); });
   $('sb-queue').addEventListener('click', (event) => {
     const button = event.target.closest('button[data-remove-index]'); if (!button) return;
     const index = Number(button.dataset.removeIndex);
@@ -241,6 +289,17 @@
   $('sb-queue-thirty').addEventListener('click', fillQueueToThirty);
   $('sb-party').addEventListener('click', toggleParty);
   $('sb-stop').addEventListener('click', () => stopPlayback());
+  // Collapse the transport without interrupting playback or selection.
+  $('sb-hide-player').addEventListener('click', () => {
+    $('sb-player').hidden = true;
+    $('sb-show-player').hidden = false;
+    $('sb-show-player').focus({preventScroll:true});
+  });
+  $('sb-show-player').addEventListener('click', () => {
+    $('sb-player').hidden = false;
+    $('sb-show-player').hidden = true;
+    $('sb-hide-player').focus({preventScroll:true});
+  });
   $('sb-play-queue').addEventListener('click', () => {
     if (!state.queue.length) return;
     if (state.machine && !audio.paused) { audio.pause(); updatePlayingUI(); status('Queue paused'); return; }
@@ -250,8 +309,9 @@
   $('sb-shuffle').addEventListener('click', () => { stopPlayback('Queue shuffled'); state.queue = shuffle(state.queue); renderQueue(); });
   $('sb-clear').addEventListener('click', () => { stopPlayback('Queue cleared'); state.queue = []; renderQueue(); });
   $('sb-volume').addEventListener('input', (event) => { audio.volume = Number(event.target.value) / 100; });
-  $('sb-search').addEventListener('input', (event) => { state.query = event.target.value.trim().toLowerCase(); state.closedSearchGroups.clear(); state.visibleBySource.clear(); renderCards(); });
-  root.querySelectorAll('[data-filter]').forEach((button) => button.addEventListener('click', () => { state.filter = button.dataset.filter; state.openSource = null; state.closedSearchGroups.clear(); state.visibleBySource.clear(); root.querySelectorAll('[data-filter]').forEach((b) => { const on = b === button; b.classList.toggle('is-active',on); b.setAttribute('aria-pressed',String(on)); }); renderCards(); }));
+  $('sb-library-category').addEventListener('change', renderCards);
+  $('sb-search').addEventListener('input', (event) => { state.query = event.target.value.trim().toLowerCase(); renderCards(); });
+  root.querySelectorAll('[data-filter]').forEach((button) => button.addEventListener('click', () => { state.filter = button.dataset.filter; $('sb-library-category').value = 'all'; root.querySelectorAll('[data-filter]').forEach((b) => { const on = b === button; b.classList.toggle('is-active',on); b.setAttribute('aria-pressed',String(on)); }); renderCards(); }));
   audio.addEventListener('timeupdate', () => { $('sb-progress').style.width = (audio.duration && Number.isFinite(audio.duration) ? 100*audio.currentTime/audio.duration : 0) + '%'; });
   audio.addEventListener('play', updatePlayingUI); audio.addEventListener('pause', updatePlayingUI);
   audio.addEventListener('ended', () => {
@@ -262,15 +322,31 @@
   audio.addEventListener('error', () => { if (audio.src) handlePlaybackError(state.requestedToken); });
   async function init() {
     try {
-      const response = await fetch(root.dataset.manifest, { cache: 'no-cache' });
-      if (!response.ok) throw Error('HTTP ' + response.status);
-      const data = await response.json();
-      if (!Array.isArray(data.clips) || !data.clips.length) throw Error('No chirps found');
-      state.clips = data.clips.filter((c) => c.id && c.src && typeof c.title === 'string');
+      const responses = await Promise.all([root.dataset.manifest, root.dataset.tags].map(url => fetch(url, {cache:'no-cache'})));
+      if (responses.some(r => !r.ok)) throw Error('Catalogue or classifications unavailable');
+      const [data, tags] = await Promise.all(responses.map(r => r.json()));
+      if (!Array.isArray(data.clips) || !Array.isArray(tags.categories) || tags.version !== 1 || !tags.clips || typeof tags.clips !== 'object') throw Error('Invalid catalogue');
+      if (!tags.categories.length || tags.categories.length > padCount || new Set(tags.categories).size !== tags.categories.length || tags.categories.some(c => typeof c !== 'string' || !c)) throw Error('Invalid categories');
+      if (Object.keys(tags.clips).length !== data.clips.length || new Set(data.clips.map(c => c.id)).size !== data.clips.length) throw Error('Catalogue mismatch');
+      const numbers = new Set(); const approved = [];
+      for (const clip of data.clips) {
+        const tag = Object.hasOwn(tags.clips, clip.id) && tags.clips[clip.id];
+        if (!tag || !Number.isInteger(tag.number) || tag.number < 1 || numbers.has(tag.number) || !['keep','exclude'].includes(tag.disposition) || !Array.isArray(tag.categories) || new Set(tag.categories).size !== tag.categories.length || tag.categories.some(c => !tags.categories.includes(c))) throw Error('Invalid clip classification');
+        numbers.add(tag.number);
+        if (tag.disposition === 'exclude') { if (tag.categories.length) throw Error('Excluded sound has tags'); continue; }
+        if (!tag.categories.length || clip.src !== 'audio/' + clip.id + '.mp3' || !Number.isFinite(clip.duration) || clip.duration <= 0 || !Array.isArray(clip.waveform) || !clip.waveform.length || clip.waveform.some(w => !Number.isFinite(w) || w < 0)) throw Error('Invalid playable clip');
+        approved.push({...clip, number: tag.number, categories: tag.categories, title: '#' + String(tag.number).padStart(3,'0') + ' - ' + tag.categories.join(' / ')});
+      }
+      if (!approved.length) throw Error('No playable clips');
+      categories.push(...tags.categories); state.clips = approved.sort((a,b) => a.number - b.number);
       state.byId = new Map(state.clips.map((c) => [c.id,c]));
       state.favourites = new Set([...state.favourites].filter(id => state.byId.has(id)));
-      renderCards(); renderQueue(); status(humanCount(state.clips.length) + ' ready');
-    } catch (error) { $('sb-clips').textContent = 'Sorry, the chirps could not load. Please refresh this page.'; $('sb-count').textContent = 'Unavailable'; status('Failed to load chirps: ' + error.message); }
+      for (const cat of categories) { const opt = document.createElement('option'); opt.value = cat; opt.textContent = cat; $('sb-bank-mode').append(opt); const libraryOpt = opt.cloneNode(); libraryOpt.textContent = cat + ' (' + state.clips.filter(c => c.categories.includes(cat)).length + ')'; $('sb-library-category').append(libraryOpt); }
+      $('sb-library-category').options[0].textContent = 'All Categories (' + state.clips.length + ')';
+      $('sb-library-category').value = categories[0]; $('sb-library-category').disabled = false;
+      $('sb-bank-mode').disabled = false; $('sb-randomise').disabled = false;
+      renderCards(); renderQueue(); randomiseBank(); status(humanCount(state.clips.length) + ' ready');
+    } catch (error) { $('sb-clips').textContent = 'Sorry, the chirps could not load. Please refresh this page.'; $('sb-count').textContent = 'Unavailable'; $('sb-pad-count').textContent = 'Unavailable'; $('sb-bank-note').textContent = 'Unable to load the approved catalogue.'; $('sb-bank-note').hidden = false; status('Failed to load chirps: ' + error.message); }
   }
   void init();
 })();

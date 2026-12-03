@@ -19,28 +19,28 @@ pagefind: false
 
 <section class="chirp-flock-help" id="chirp-flock-help" aria-label="How to meet the flock">
   <h2>Who's that bird?</h2>
-  <p>Pick <strong>Pudge</strong>, <strong>Tillie</strong>, or <strong>Chip</strong> above to open their own photo, little facts, and original Channel Chirp story. Choose <strong>Diet</strong> to see what went into the food bowls. Nothing is open until you choose, and you can swap between them whenever you like. Click the selected name again to close its card.</p>
+  <p>Select <strong>Pudge</strong>, <strong>Tillie</strong>, or <strong>Chip</strong> to get to know each of the borbs, or choose <strong>Diet</strong> to see their favourite foods. Select the same button again to close its card.</p>
 </section>
 
 <section id="pudge" class="chirp-profile chirp-flock-panel" role="tabpanel" aria-labelledby="chirp-tab-pudge" tabindex="0" hidden>
   <h2>Pudge - The Boss</h2>
   {% capture chirp_pudge %}{% include chirp-flock/pudge.md %}{% endcapture %}
   {{ chirp_pudge | markdownify }}
-  <p class="chirp-flock-more"><a href="/chirp/search/?q=Pudge">Find Pudge's released adventures</a></p>
+  <p class="chirp-flock-more"><a href="/chirp/search/?q=Pudge">Explore Pudge's Adventures</a></p>
 </section>
 
 <section id="tillie" class="chirp-profile chirp-flock-panel" role="tabpanel" aria-labelledby="chirp-tab-tillie" tabindex="0" hidden>
   <h2>Tillie - The Talker</h2>
   {% capture chirp_tillie %}{% include chirp-flock/tillie.md %}{% endcapture %}
   {{ chirp_tillie | markdownify }}
-  <p class="chirp-flock-more"><a href="/chirp/search/?q=Tillie">Find Tillie's released adventures</a></p>
+  <p class="chirp-flock-more"><a href="/chirp/search/?q=Tillie">Explore Tillie's Adventures</a></p>
 </section>
 
 <section id="chip" class="chirp-profile chirp-flock-panel" role="tabpanel" aria-labelledby="chirp-tab-chip" tabindex="0" hidden>
-  <h2>Chip - Baby Borb</h2>
+  <h2>Chip - The Baby Borb</h2>
   {% capture chirp_chip %}{% include chirp-flock/chip.md %}{% endcapture %}
   {{ chirp_chip | markdownify }}
-  <p class="chirp-flock-more"><a href="/chirp/search/?q=Chip">Find Chip's released adventures</a></p>
+  <p class="chirp-flock-more"><a href="/chirp/search/?q=Chip">Explore Chip's Adventures</a></p>
 </section>
 
 <section id="diet" class="chirp-profile chirp-flock-panel" role="tabpanel" aria-labelledby="chirp-tab-diet" tabindex="0" hidden>

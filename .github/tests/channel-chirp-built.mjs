@@ -394,6 +394,20 @@ for (const name of ['pudge', 'tillie', 'chip', 'diet']) {
 assert.ok(pages.about.includes('role="tablist" aria-label="Choose a flock profile"'));
 assert.ok(pages.about.includes('aria-selected="false"'));
 assert.ok(pages.about.includes('id="chirp-flock-help"'));
+assert.match(pages.about, /<h2>Chip - The Baby Borb<\/h2>/);
+assert.match(pages.about, /Select <strong>Pudge<\/strong>, <strong>Tillie<\/strong>, or <strong>Chip<\/strong>/);
+for (const name of ['Pudge', 'Tillie', 'Chip']) {
+  assert.ok(pages.about.includes('href="/chirp/search/?q=' + name + '"'), name + ' adventure search');
+  assert.ok(pages.about.includes('Explore ' + name + "'s Adventures"), name + ' adventure link label');
+}
+for (const label of ['Adoption Date', 'Forever Home Date', 'Favourite Foods']) {
+  assert.equal(pages.about.split('<strong>' + label + ':</strong>').length - 1, 3, 'consistent profile label: ' + label);
+}
+for (const label of ['Fruit', 'Vegetables', 'Pellets', 'Treats', 'Other favourites']) {
+  assert.ok(pages.about.includes('<strong>' + label + ':</strong>'), 'Diet grouping: ' + label);
+}
+assert.match(birdLayout, /\.chirp-flock-intro \.chirp-flock-jump\s*\{[^}]*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
+assert.match(birdLayout, /@media \(max-width: 520px\)\s*\{\s*:root\[data-theme="bird"\] \.chirp-flock-intro \.chirp-flock-jump\s*\{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
 assert.match(birdLayout, /\.chirp-flock-help h2,\s*:root\[data-theme="bird"\] \.chirp-profile h2\s*\{[^}]*color: #000000;[^}]*margin: 0 0 \.85rem;/, 'Help and profile headings share text styling');
 assert.match(birdLayout, /\.chirp-flock-help h2,\s*:root\[data-theme="bird"\] \.chirp-profile h2\s*\{[^}]*padding-bottom: \.45rem;[^}]*border-bottom: 4px solid #29A518;/, 'Help and profile headings share the green divider');
 assert.ok(pages.about.includes('assets/js/chirp-flock-tabs.js'));
@@ -508,7 +522,7 @@ assert.match(birdLayout, /\.chirp-search-field input\[type="search"\]\s*\{[^}]*h
   'Bird input stays inside the outer border and never paints over it');
 assert.ok(birdLayout.includes('.chirp-search-result[hidden],'),
   'hidden search results stay hidden regardless of CSS rules');
-assert.ok(pages.search.includes('channel-chirp.css?v=20261203-flock-heading-match'),
+assert.ok(pages.search.includes('channel-chirp.css?v=20261203-flock-polish'),
   'search loads the newest Bird search stylesheet');
 
 
@@ -780,9 +794,9 @@ assert.ok(birdLayout.includes('.chirp-archive-index > .archive-index-intro,'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs [aria-current="page"] {'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs a {'));
 assert.ok(birdLayout.includes('color: #BDF7B0;'));
-assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-flock-heading-match"'),
+assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-flock-polish"'),
   'Bird archive loads fresh stylesheet to avoid a stale dark-on-charcoal heading');
-assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-flock-heading-match"'),
+assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-flock-polish"'),
   'Shared template loads the same current Bird stylesheet');
 
 const birdByMonth = new Map();
@@ -893,7 +907,7 @@ assert.ok(birdLayout.includes('.chirp-archive-month .archive-blog-list .post-ent
 for (const month of birdByMonth.keys()) {
   const [year, number] = month.split('-');
   assert.ok(read('chirp/archive/' + year + '/' + number + '/index.html')
-    .includes('href="/assets/css/channel-chirp.css?v=20261203-flock-heading-match"'),
+    .includes('href="/assets/css/channel-chirp.css?v=20261203-flock-polish"'),
     'all Bird month pages receive the updated stylesheet: ' + month);
 }
 assert.deepEqual(fs.readdirSync(path.join(site, 'chirp/archive')).sort(),

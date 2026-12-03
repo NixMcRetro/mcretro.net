@@ -65,7 +65,21 @@
       if (button.hasAttribute("data-no-straight-exit-only")) button.hidden = !enabled;
     }
     try { sessionStorage.setItem(key, enabled ? "1" : "0"); } catch (_) {}
-    if (enabled) scheduleRules(); else { clearRules(); finishGlitter(); resetTrail(); }
+    if (enabled) {
+      scheduleRules();
+      setPalette(0);
+      setFavicon(true);
+      startTaglines();
+      watchSearch();
+    } else {
+      clearRules();
+      finishGlitter();
+      resetTrail();
+      root.removeAttribute("data-pride-palette");
+      setFavicon(false);
+      stopTaglines();
+      stopSearch();
+    }
   }
   let canvas, ctx, particles = [], animation = 0;
   // Choose a pride palette at random, independently of the visitor.
@@ -80,14 +94,100 @@
     ["#000000", "#a3a3a3", "#ffffff", "#800080"]
   ];
   const rainbow = palettes[0];
+  let paletteIndex = 0;
   let trailPalette = rainbow;
+  function setPalette(index) {
+    paletteIndex = index;
+    trailPalette = palettes[index];
+    trailIndex = 0;
+    root.setAttribute("data-pride-palette", String(index));
+  }
+  function roulette() {
+    // Uniform selection among the other seven palettes; every click changes it.
+    const index = Math.floor(Math.random() * (palettes.length - 1));
+    setPalette(index >= paletteIndex ? index + 1 : index);
+    return trailPalette;
+  }
+
+  const icons = [...document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]')];
+  const iconAttributes = icons.map(icon => ["href", "type", "sizes"].map(name => [name, icon.getAttribute(name)]));
+  let prideIconActive = false;
+  function setFavicon(active) {
+    if (active === prideIconActive) return;
+    prideIconActive = active;
+    icons.forEach((icon, i) => {
+      if (active) {
+        icon.setAttribute("type", "image/svg+xml");
+        icon.setAttribute("sizes", "any");
+        icon.setAttribute("href", "/assets/favicon/favicon-pride.svg");
+      } else {
+        for (const [name, value] of iconAttributes[i]) {
+          if (value === null) icon.removeAttribute(name);
+          else icon.setAttribute(name, value);
+        }
+      }
+    });
+  }
+
+  const taglines = [
+    "Straight lines are a known issue.",
+    "Successfully failed heterosexual compatibility testing.",
+    "Best viewed with absolutely no straight lines.",
+    "404: Straight line not found.",
+    "Now with 256 fabulous colours.",
+    "Plug and Slay compatible.",
+    "Rainbow DMA enabled.",
+    "You have performed a fabulous operation."
+  ];
+  let tagline, taglineTimer = 0, taglineIndex = 0;
+  function stopTaglines() {
+    clearInterval(taglineTimer);
+    taglineTimer = 0;
+    if (tagline) tagline.remove();
+    tagline = null;
+  }
+  function startTaglines() {
+    stopTaglines();
+    const cycle = document.querySelector(".textcycle");
+    if (!cycle) return;
+    tagline = document.createElement("span");
+    tagline.className = "no-straight-tagline";
+    taglineIndex = 0;
+    tagline.textContent = taglines[taglineIndex];
+    cycle.appendChild(tagline);
+    if (!reducedMotion.matches) taglineTimer = setInterval(() => {
+      taglineIndex = (taglineIndex + 1) % taglines.length;
+      tagline.textContent = taglines[taglineIndex];
+    }, 6000);
+  }
+
+  let searchObserver, searchRoot;
+  function markSearchLoading() {
+    if (!searchRoot) return;
+    for (const status of searchRoot.querySelectorAll(".pagefind-ui__message, #nest-search-status")) {
+      status.toggleAttribute("data-no-straight-loading", /^(searching|loading)\b/i.test(status.textContent.trim()));
+    }
+  }
+  function watchSearch() {
+    searchRoot = document.querySelector("#search, .chirp-search-page");
+    if (!searchRoot) return;
+    searchObserver = new MutationObserver(markSearchLoading);
+    searchObserver.observe(searchRoot, {childList: true, subtree: true, characterData: true});
+    markSearchLoading();
+  }
+  function stopSearch() {
+    if (searchObserver) searchObserver.disconnect();
+    if (searchRoot) for (const status of searchRoot.querySelectorAll("[data-no-straight-loading]")) {
+      status.removeAttribute("data-no-straight-loading");
+    }
+    searchObserver = searchRoot = null;
+  }
   let trailIndex = 0;
   let lastTrail = 0, lastX = null, lastY = null;
   function resetTrail() {
     lastTrail = 0;
     lastX = lastY = null;
     trailIndex = 0;
-    trailPalette = rainbow;
   }
   function pickPalette() { return palettes[Math.floor(Math.random() * palettes.length)]; }
   function finishGlitter() {
@@ -190,14 +290,29 @@
     });
   }
   document.addEventListener("click", event => {
-    if (!enabled || reducedMotion.matches || event.button !== 0) return;
+    if (!enabled || event.button !== 0) return;
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     if (!target || target.closest("[data-no-straight-toggle]")) return;
     const {x, y} = clickOrigin(event, target);
-    const palette = pickPalette();
-    trailPalette = palette;
-    trailIndex = 0;
+    const palette = roulette();
     burst(x, y, {palette});
+  }, {capture: true, passive: true});
+  document.addEventListener("dblclick", event => {
+    if (!enabled || reducedMotion.matches || event.button !== 0) return;
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    if (!target || target.closest("[data-no-straight-toggle]") || !ensureCanvas()) return;
+    const {x, y} = clickOrigin(event, target);
+    const start = performance.now();
+    // Sample a parametric heart; the common drag and gravity keep its outline.
+    for (let i = 0; i < 96; i++) {
+      const t = i * Math.PI * 2 / 96;
+      const vx = 16 * Math.sin(t) ** 3;
+      const vy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+      particles.push({x, y, start, vx: vx * 23, vy: vy * 23 - 80,
+        size: 3 + Math.random() * 2, spin: (Math.random() - .5) * 5,
+        life: 1250, colour: trailPalette[i % trailPalette.length], star: i % 3 === 0});
+    }
+    queueGlitter();
   }, {capture: true, passive: true});
   document.addEventListener("pointermove", event => {
     if (!enabled || reducedMotion.matches || !event.isPrimary ||
@@ -209,7 +324,7 @@
     // The cursor's hotspot is its tip at (2,2); its stem ends near (13,22).
     // Emit behind the stem, never over the active pixel used for clicking.
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-    const arrow = !target || getComputedStyle(target).cursor.includes("rainbow-cursor.svg");
+    const arrow = !target || /rainbow-cursor(?:-[1-7])?\.svg/.test(getComputedStyle(target).cursor);
     const tailX = x + (arrow ? 11 : 4);
     const tailY = y + (arrow ? 20 : 15);
     const dx = lastX === null ? 0 : x - lastX;
@@ -240,6 +355,7 @@
     .observe(root, {attributes: true, attributeFilter: ["data-theme"]});
   if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", () => {
     if (reducedMotion.matches) { finishGlitter(); resetTrail(); }
+    if (enabled) startTaglines();
   });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && enabled && !event.defaultPrevented &&

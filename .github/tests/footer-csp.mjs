@@ -100,7 +100,7 @@ test('RSS feed uses a themed inline SVG in the footer, not the sidebar', () => {
 test('Gay Mode cursor effects remain opt-in and use an external rainbow cursor', () => {
   const source = read('assets/js/no-straight-lines.js');
   const styles = read('assets/css/no-straight-lines.css');
-  assert.match(styles, /:root\[data-no-straight-lines\]\s*\{\s*cursor: url\("\/assets\/images\/footer\/rainbow-cursor\.svg"\) 2 2, auto;/);
+  assert.match(styles, /:root\[data-no-straight-lines\]\s*\{\s*cursor: var\(--pride-cursor, url\("\/assets\/images\/footer\/rainbow-cursor\.svg"\)\) 2 2, auto;/);
   assert.match(read('assets/images/footer/rainbow-cursor.svg'), /<svg\b/);
   assert.match(styles, /pointer-events: none;/);
   assert.match(source, /if \(!enabled \|\| reducedMotion\.matches/);

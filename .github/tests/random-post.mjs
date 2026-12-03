@@ -14,6 +14,7 @@ function fixture(options = {}) {
   const visits = [];
   const link = {
     href: 'https://mcretro.net/blog/',
+    setAttribute() {}, removeAttribute() {},
     addEventListener(event, handler) { listeners[event] = handler; }
   };
   let fetchCount = 0;

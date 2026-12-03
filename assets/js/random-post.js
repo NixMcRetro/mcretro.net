@@ -44,6 +44,7 @@
 
     link.addEventListener('click', async function(event) {
       event.preventDefault();
+      link.setAttribute('data-no-straight-loading', '');
       try {
         var urls = await loadUrls();
         if (urls.length === 0) {
@@ -54,6 +55,8 @@
         window.location.assign(urls[randomIndex]);
       } catch (error) {
         window.location.assign(link.href);
+      } finally {
+        link.removeAttribute('data-no-straight-loading');
       }
     });
   });

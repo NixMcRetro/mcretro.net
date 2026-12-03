@@ -115,8 +115,13 @@
           event.shiftKey || event.altKey ||
           (typeof event.button === 'number' && event.button !== 0)) return;
       event.preventDefault();
-      if (loadingPromise) await loadingPromise;
-      if (!goToRandom(false)) window.location.assign('/chirp/adventures/');
+      randomPostLink.setAttribute('data-no-straight-loading', '');
+      try {
+        if (loadingPromise) await loadingPromise;
+        if (!goToRandom(false)) window.location.assign('/chirp/adventures/');
+      } finally {
+        randomPostLink.removeAttribute('data-no-straight-loading');
+      }
     });
   });
   // Avoid loading the bird-only catalogue while readers use Light/Dark.

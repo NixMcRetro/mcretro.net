@@ -713,7 +713,10 @@ try{
         assert.ok(near(actionGeometry.archive.w,actionGeometry.calendar.w)&&near(actionGeometry.archive.x,actionGeometry.calendar.x),'archive action spans calendar');
         const [left,right]=actionGeometry.pair;
         assert.ok(near(left.w,right.w)&&near(left.h,right.h)&&near(left.y,right.y)&&near(left.x,actionGeometry.group.x)&&near(right.right,actionGeometry.group.right),'sidebar pair fills two equal columns');
-        assert.ok(left.h>=44&&actionGeometry.archive.h>=44,'sidebar actions are touch friendly');
+        const minActionHeight=viewport.width<=860?44:38;
+        const actionRects=[actionGeometry.archive,...actionGeometry.pair,...(actionGeometry.returnButton?[actionGeometry.returnButton]:[])];
+        assert.ok(actionRects.every(r=>r.h>=minActionHeight),'sidebar actions meet responsive minimum height');
+        assert.ok(actionGeometry.styles.every(s=>s[5]==='0px'&&s[6]===minActionHeight+'px'),'sidebar actions are square and use responsive minimum height');
         assert.ok(actionGeometry.styles.every(s=>s.every((v,i)=>v===actionGeometry.styles[0][i])),'sidebar actions share visual styling');
         if(actionGeometry.returnButton)assert.ok(near(actionGeometry.returnButton.w,actionGeometry.returnRow.w),'return action spans sidebar');
         const tile=page.locator(scope+' a.archive-calendar-month.has-posts').first();

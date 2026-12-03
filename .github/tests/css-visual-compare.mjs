@@ -495,14 +495,15 @@ try{
           return [h.x,m.x,r.x,r.width,m.width];
         });
         assert.ok(Math.abs(geometry[0]-geometry[1])<1&&Math.abs(geometry[2]-geometry[1])<1);
-        assert.ok(Math.abs(geometry[3]-geometry[4])<1,'AltaVista input fills the content column');
+        assert.ok(Math.abs(geometry[3]-Math.min(600,geometry[4]))<1,'AltaVista input is capped at 600px and fills narrower columns');
+        assert.ok(await input.evaluate(el=>Math.abs(el.closest('form').getBoundingClientRect().width-document.querySelector('.content-area').getBoundingClientRect().width)<1),'AltaVista form and results retain the full column');
         const clearButton = page.locator('#search .pagefind-ui__search-clear');
         await clearButton.waitFor({state:'visible'});
         const bounds=await clearButton.evaluate(el=>{
           const button=el.getBoundingClientRect();
           const field=document.querySelector('#search .pagefind-ui__search-input').getBoundingClientRect();
           return button.top>=field.top+1 && button.bottom<=field.bottom-1 &&
-            button.left>=field.left+1 && button.right<=field.right-1;
+            button.left>=field.left+1 && Math.abs(button.right-(field.right-1))<.5;
         });
         assert.ok(bounds,'Clear button fits inside search input border');
         const boxStyle=await input.evaluate(el=>{
@@ -622,6 +623,14 @@ try{
           return [el.getBoundingClientRect().width,main.x,main.width,side.x,side.width];
         });
         assert.equal(await search.evaluate(el=>getComputedStyle(el).fontWeight),'400');
+        const fieldWidth=await search.evaluate(el=>{
+          const r=el.closest('.chirp-search-field').getBoundingClientRect();
+          const m=document.querySelector('.content-area').getBoundingClientRect();
+          const results=document.querySelector('.chirp-search-results').getBoundingClientRect();
+          return [r.x,m.x,r.width,m.width,results.width];
+        });
+        assert.ok(Math.abs(fieldWidth[0]-fieldWidth[1])<1&&Math.abs(fieldWidth[2]-Math.min(600,fieldWidth[3]))<1,'Find-a-Squawk is left-aligned and capped at 600px');
+        assert.ok(Math.abs(fieldWidth[4]-fieldWidth[3])<1,'Bird search results retain the full column');
         const fieldBorder = await search.evaluate(el=>{
           const field=el.closest('.chirp-search-field');
           const r=field.getBoundingClientRect(), input=el.getBoundingClientRect();

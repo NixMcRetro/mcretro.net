@@ -387,6 +387,13 @@ a.goodies-archive-button:focus-visible {
 .mcretro-search-page,
 .chirp-search-page {
   --search-field-height: 44px;
+  --search-field-max-width: 600px;
+}
+/* Cap only the search controls; the form and results remain full-width. */
+.chirp-search-page .chirp-search-field {
+  width: 100%;
+  max-width: var(--search-field-max-width);
+  margin-inline: 0 auto;
 }
 :root[data-theme="dark"] .mcretro-search-page { --search-ink: var(--text); }
 .mcretro-search-page #search {
@@ -396,6 +403,9 @@ a.goodies-archive-button:focus-visible {
   margin-bottom: 0;
 }
 .mcretro-search-page #search .pagefind-ui__search-input {
+  width: 100%;
+  max-width: var(--search-field-max-width);
+  margin-inline: 0 auto;
   height: var(--search-field-height);
   box-sizing: border-box;
   padding-left: calc(12px + 18px + .6rem + 1px);
@@ -418,10 +428,10 @@ a.goodies-archive-button:focus-visible {
   mask: url('/assets/images/search/search-magnifier.svg') center / contain no-repeat;
 }
 .mcretro-search-page #search .pagefind-ui__search-clear {
-  /* Keep the button entirely inside the input border. */
+  /* Keep the button entirely inside the input border, even when capped. */
   position: absolute;
   top: 1px;
-  right: 1px;
+  right: max(1px, calc(100% - var(--search-field-max-width) + 1px));
   bottom: auto;
   left: auto;
   height: calc(var(--search-field-height) - 2px);

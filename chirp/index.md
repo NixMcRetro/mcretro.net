@@ -13,7 +13,7 @@ pagefind: false
       <img src="/assets/images/2019/01/channel-chirp-nest/borbs1.jxl" width="1124" height="1399" decoding="async" fetchpriority="high" alt="Watercolour of Pudge, Tillie and Chip together.">
       <img class="chirp-home-flock-photo" src="/assets/images/2019/01/channel-chirp-nest/borbs2.jxl" width="1124" height="1399" decoding="async" alt="" aria-hidden="true">
     </div>
-    <figcaption class="media-caption">Chirp, chirp, <strong>quack!</strong></figcaption>
+    <figcaption class="media-caption">Pudge, Tillie and Chip – chirp, chirp, <strong>quack!</strong></figcaption>
   </figure>
   <div class="chirp-home-copy">
     <p>Welcome to our homepage! We are the most adorable <strong>green-cheeked conures</strong> in Australia! Thank you for taking the time to visit and be sure to check out <a href="/chirp/adventures/">our adventures</a>, a <a href="/chirp/random/" data-chirp-random-link>random post</a>, or our <a href="https://www.youtube.com/playlist?list=PLJAZP-TLMPj50jY6ytY53J3bQkgPIbeYP">YouTube playlist</a>.</p>

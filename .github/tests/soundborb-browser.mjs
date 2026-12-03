@@ -261,6 +261,9 @@ try {
   await stop();
   // Check keyboard activation, independent actions, partial banks and export.
   await page.setViewportSize({width:1100,height:850});
+  await page.locator('#sb-view-queue').click();
+  await page.locator('#sb-clear').click();
+  assert.equal(await page.locator('#sb-queue-count').textContent(),'0 sounds');
   await page.locator('#sb-bank-mode').selectOption('mix');
   const id = (await bankIds()).sort((a,b)=>byId.get(b).duration-byId.get(a).duration)[0];
   const pad = page.locator('#sb-pads .sb-pad').filter({has:page.locator('button[data-action="play"][data-id="'+id+'"]')});
@@ -283,6 +286,7 @@ try {
   await page.locator('#sb-view-queue').click();
   await page.locator('#sb-clear').click();
   n = await page.evaluate(()=>window.__sbPlayed.length);
+  await page.mouse.move(0,0);
   await play.press('Enter');
   await played(n+1);
   assert.ok(await play.evaluate(el=>el.getAttribute('aria-pressed')==='true' && el.closest('.sb-pad').classList.contains('is-playing') && getComputedStyle(el).backgroundColor==='rgb(24, 119, 12)'),'Active pad uses darker playback colour');

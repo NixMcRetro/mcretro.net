@@ -3,6 +3,7 @@ layout: default
 title: Random Channel Chirp Adventure
 permalink: /chirp/random/
 channel_chirp: true
+chirp_tab_title: Random Adventure
 pagefind: false
 ---
 <section class="chirp-page-intro" data-chirp-random-destination aria-labelledby="chirp-random-heading">

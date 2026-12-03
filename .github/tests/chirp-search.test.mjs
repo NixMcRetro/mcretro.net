@@ -44,9 +44,9 @@ test('queries the shared index with a mandatory released-only filter, renders ex
   const root=ids['nest-archive-list'];
   assert.equal(root.children.length,10);
   assert.equal(root.children[0].children[0].children[0].href,'/bird-0/');
-  assert.equal(root.children[0].children[1].children[0].tag,'mark');
-  assert.equal(root.children[0].children[1].children[1].textContent,'...');
-  assert.equal(root.children[0].children[2].children[0].textContent,'20th March 2019');
+  assert.equal(root.children[0].children[1].children[0].textContent,'20th March 2019');
+  assert.equal(root.children[0].children[2].children[0].tag,'mark');
+  assert.equal(root.children[0].children[2].children[1].textContent,'...');
   assert.equal(ids['nest-search-status'].textContent,'12 adventures found');
   ids['nest-search-more'].events.click();
   await new Promise(resolve=>setImmediate(resolve));

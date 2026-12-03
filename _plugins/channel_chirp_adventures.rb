@@ -63,6 +63,7 @@ module Jekyll
                                     "chirp/adventures/page#{number}", "index.html")
         page.data["layout"] = "default"
         page.data["title"] = "Channel Chirp Adventures"
+        page.data["chirp_tab_title"] = index.data["chirp_tab_title"]
         page.data["permalink"] = "/chirp/adventures/page#{number}/"
         page.data["channel_chirp"] = true
         page.data["pagefind"] = false

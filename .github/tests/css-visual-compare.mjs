@@ -382,7 +382,7 @@ try{
           assert.ok(Math.abs(bounds.x)<1&&Math.abs(bounds.width-bounds.viewport)<1,'acknowledgement spans viewport');
           assert.ok(bounds.top>=bounds.footerBottom-1,'acknowledgement follows visible footer');
           assert.equal(bounds.background,'rgb(0, 0, 0)','black closing strip in Light and Dark');
-          assert.equal(bounds.color,'rgb(255, 255, 255)');
+          assert.equal(bounds.color,'rgb(217, 217, 217)');
           const gaps=await page.locator('.site-footer:not(.site-footer--chirp):visible').evaluate(el=>{
             const rule=el.querySelector('.footer-rule').getBoundingClientRect();
             const badges=el.querySelector('.footer-badges').getBoundingClientRect();
@@ -434,7 +434,7 @@ try{
           assert.ok(bounds.insideChirp);
           assert.equal(bounds.background,'rgba(0, 0, 0, 0)');
           assert.equal(bounds.parentBackground,'rgb(0, 0, 0)');
-          assert.equal(bounds.color,'rgb(255, 255, 255)');
+          assert.equal(bounds.color,'rgb(217, 217, 217)');
           assert.equal(await page.locator('.sidebar-mode-bird .chirp-gay-exit').isVisible(),false);
         }
       }

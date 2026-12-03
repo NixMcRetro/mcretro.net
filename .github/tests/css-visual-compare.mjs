@@ -690,7 +690,7 @@ try{
         });
         await page.mouse.move(0,0);
         const birdRest = await birdGeometry();
-        await verifyRestingSearchOutline(birdResult,'rgb(141, 159, 133)','rgb(73, 78, 70)');
+        await verifyRestingSearchOutline(birdResult,'rgb(141, 159, 133)','rgb(76, 76, 76)');
         await birdResult.hover();
         assert.deepEqual(await birdGeometry(),birdRest,'Bird title does not move on hover');
         assert.equal(await birdLink.evaluate(el=>getComputedStyle(el).textDecorationLine),'none','no Bird title underline on hover');

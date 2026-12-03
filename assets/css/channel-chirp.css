@@ -850,7 +850,7 @@
 :root[data-theme="bird"] .chirp-search-result-title a,
 :root[data-theme="bird"] .chirp-search-result-title a:visited {
   color: #BDF7B0;
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: .15em;
 }
 :root[data-theme="bird"] .chirp-search-result-title a::after {
@@ -861,6 +861,7 @@
 :root[data-theme="bird"] .chirp-search-result:hover .chirp-search-result-title a,
 :root[data-theme="bird"] .chirp-search-result:focus-within .chirp-search-result-title a {
   color: #17660D;
+  text-decoration: underline;
 }
 :root[data-theme="bird"] .chirp-search-result-excerpt {
   margin: 0 0 .45rem;

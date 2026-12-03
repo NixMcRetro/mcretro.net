@@ -1,116 +1,55 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const start = require('../../assets/js/channel-chirp-filter.js');
 
-const script = readFileSync(new URL('../../assets/js/channel-chirp-filter.js', import.meta.url), 'utf8');
-
-function setup(query = '?q=tillie') {
-  const makeText = text => {
-    let value = text;
-    return {
-      nodes: [],
-      get textContent() { return value; },
-      set textContent(next) {
-        value = next;
-        this.nodes = []; // Mirrors DOM: replacing textContent removes child marks.
-      },
-      replaceChildren(...nodes) {
-        this.nodes = nodes;
-        value = nodes.map(node => node.textContent).join('');
-      }
-    };
+function fixture(query, count = 12) {
+  const node = (tag = '') => ({
+    tag, children: [], events: {}, hidden: false, disabled: false, value: '',
+    append(...items) { this.children.push(...items); },
+    replaceChildren(...items) { this.children = items; },
+    addEventListener(type, fn) { this.events[type] = fn; },
+    focus() { this.focused = true; }
+  });
+  const ids = Object.fromEntries(['nest-search-input','nest-archive-list','nest-search-status','nest-no-results','nest-search-clear','nest-search-more'].map(id => [id,node()]));
+  const doc = {
+    getElementById: id => ids[id],
+    createElement(tag) {
+      if (tag === 'template') return {content: {childNodes: [{nodeType: 1, tagName:'MARK', textContent:'bird'}]}};
+      return node(tag);
+    },
+    createTextNode: text => ({textContent:text})
   };
-  const cards = Array.from({ length: 15 }, (_, i) => {
-    const title = makeText((i < 12 ? 'Tillie ' : 'Chip ') + (i + 1));
-    const excerpt = makeText(i < 12 ? 'Silly Tillie makes noise' : 'Chip eats seeds');
-    return {
-      title,
-      excerpt,
-      textContent: title.textContent + ' ' + excerpt.textContent,
-      hidden: false,
-      querySelectorAll(selector) {
-        assert.equal(selector, '[data-nest-highlight]');
-        return [title, excerpt];
-      }
-    };
-  });
-  const control = () => ({
-    hidden: true,
-    events: {},
-    addEventListener(type, callback) { this.events[type] = callback; }
-  });
-  const field = control();
-  field.value = '';
-  field.focus = () => { field.focused = true; };
-  const clear = control();
-  const more = control();
-  const empty = { hidden: true };
-  const status = { textContent: '' };
-  const root = { querySelectorAll(selector) {
-    assert.equal(selector, '[data-nest-post]');
-    return cards;
+  const calls = [];
+  const pagefind = {async search(term, options) {
+    calls.push({term, options});
+    return {results: Array.from({length:count}, (_, i) => ({async data() {
+      return {url:'/bird-'+i+'/',meta:{title:'Bird '+i,date:'2019-03-20'},filters:{chirp:['released']},excerpt:'<mark>bird</mark>'};
+    }}))};
   }};
-  const byId = {
-    'nest-search-input': field,
-    'nest-archive-list': root,
-    'nest-search-status': status,
-    'nest-no-results': empty,
-    'nest-search-clear': clear,
-    'nest-search-more': more
-  };
-  const document = {
-    getElementById(id) { return byId[id]; },
-    createTextNode(text) { return { type: 'text', textContent: text }; },
-    createElement(tag) { return { tag, textContent: '' }; }
-  };
-  runInNewContext(script, {
-    document,
-    window: { location: { search: query } },
-    URLSearchParams
-  });
-  return { cards, field, clear, more, empty, status };
+  const ready = start(Promise.resolve(pagefind), doc, {search:query,href:'https://mcretro.net/chirp/search/'+query});
+  return {ids,calls,ready};
 }
-
-test('Find-a-Squawk loads query, highlights text safely and initially shows ten matches', () => {
-  const {cards, field, clear, more, empty, status} = setup();
-  assert.equal(field.value, 'tillie');
-  assert.equal(status.textContent, '12 adventures found');
-  assert.equal(cards.filter(card => !card.hidden).length, 10);
-  assert.equal(more.hidden, false);
-  assert.equal(clear.hidden, false);
-  assert.equal(empty.hidden, true);
-  assert.ok(cards[0].title.nodes.some(node => node.tag === 'mark' &&
-    node.textContent === 'Tillie'), 'matching text is marked with a DOM element');
-  assert.ok(!script.includes('innerHTML'), 'untrusted queries are never inserted as HTML');
-
-  more.events.click();
-  assert.equal(cards.filter(card => !card.hidden).length, 12);
-  assert.equal(more.hidden, true);
+test('queries the shared index with a mandatory released-only filter, renders excerpts and dates, pages results', async () => {
+  const {ids,calls,ready} = fixture('?q=bird');
+  await ready;
+  assert.deepEqual(calls,[{term:'bird',options:{filters:{chirp:'released'}}}]);
+  const root=ids['nest-archive-list'];
+  assert.equal(root.children.length,10);
+  assert.equal(root.children[0].children[0].children[0].href,'/bird-0/');
+  assert.equal(root.children[0].children[1].children[0].tag,'mark');
+  assert.equal(root.children[0].children[2].children[0].textContent,'20th March 2019');
+  assert.equal(ids['nest-search-status'].textContent,'12 adventures found');
+  ids['nest-search-more'].events.click();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(root.children.length,12);
+  assert.equal(ids['nest-search-more'].hidden,true);
 });
-
-test('Find-a-Squawk updates results, empty state, and clear control', () => {
-  const {cards, field, clear, more, empty, status} = setup();
-  field.value = 'chip';
-  field.events.input();
-  assert.equal(status.textContent, '3 adventures found');
-  assert.deepEqual(cards.map(card => !card.hidden).slice(12), [true, true, true]);
-  assert.equal(cards.filter(card => !card.hidden).length, 3);
-  assert.equal(more.hidden, true);
-
-  field.value = 'no such bird';
-  field.events.input();
-  assert.equal(status.textContent, '0 adventures found');
-  assert.equal(empty.hidden, false);
-
-  clear.events.click();
-  assert.equal(field.value, '');
-  assert.equal(field.focused, true);
-  assert.equal(status.textContent, '15 adventures');
-  assert.equal(cards.filter(card => !card.hidden).length, 10);
-  assert.equal(clear.hidden, true);
-  assert.equal(more.hidden, false);
-  assert.equal(empty.hidden, true);
-  assert.ok(cards[0].title.nodes.every(node => node.tag !== 'mark'),
-    'clearing restores original title text');
+test('blank searches browse newest first; zero results display the empty state', async () => {
+  const {ids,calls,ready}=fixture('',0);
+  await ready;
+  assert.deepEqual(calls,[{term:null,options:{filters:{chirp:'released'},sort:{date:'desc'}}}]);
+  assert.equal(ids['nest-no-results'].hidden,false);
+  assert.equal(ids['nest-search-clear'].hidden,true);
 });

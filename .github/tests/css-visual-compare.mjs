@@ -30,6 +30,7 @@ const originals = new Map(sheets.map(p=>{
 // A pre-fix footer template rendered no Chirp footer on shared articles.
 // Reconstruct just that old markup contract when comparing with such a base.
 const legacySearchArrows = !execFileSync('git',['show',base+':assets/css/overrides.css']).toString().includes('.pagefind-ui__result-nested .pagefind-ui__result-link::before');
+const sharedSearchMigration = !execFileSync('git',['show',base+':assets/js/channel-chirp-filter.js']).toString().includes("filters: {chirp: 'released'}");
 const legacyAltaVistaSearch = !execFileSync('git',['show',base+':search/index.html']).toString().includes('altavista-search-heading');
 const legacySharedFooter = /\{% if page\.channel_chirp == true %\}/.test(
   execFileSync('git',['show',base+':_includes/footer.html']).toString());
@@ -350,11 +351,12 @@ try{
           return [el.getBoundingClientRect().width,main.x,main.width,side.x,side.width];
         });
         await search.fill('birds');
-        assert.ok(await page.locator('[data-nest-post]:visible').count()>0);
+        await page.locator('.chirp-search-result').first().waitFor({timeout:25000});
+        assert.ok(await page.locator('.chirp-search-result-date time').first().isVisible());
         const populated=await geometry();
         await search.fill('zzzz-no-adventures-zzzz');
-        assert.equal(await page.locator('[data-nest-post]:visible').count(),0);
-        assert.equal(await page.locator('#nest-no-results').isVisible(),true);
+        await page.locator('#nest-no-results').waitFor({state:'visible',timeout:25000});
+        assert.equal(await page.locator('.chirp-search-result').count(),0);
         assert.deepEqual(await geometry(),populated,'empty search preserves full content and sidebar widths');
       }
       await fs.writeFile(path.join(output,label+suffix+'-'+variant+'.json'),JSON.stringify(styles,null,2));
@@ -362,7 +364,7 @@ try{
     }
     try{
       const before=captures.before.styles, after=captures.after.styles;
-      if(legacyAltaVistaSearch&&scenario.search){
+      if((legacyAltaVistaSearch&&scenario.search)||(sharedSearchMigration&&(scenario.search||scenario.name==='bird-search'))){
         // Requested redesign: capture both renders, verify the new heading,
         // full-width field and result hover/focus colors above, and retain exact shared
         // masthead/navigation styling. Only this page's search area changes.
@@ -393,9 +395,9 @@ try{
       }
     }
     catch(error){differences.push(label+' computed styles/geometry');console.error(error.message.slice(0,3500));break;}
-    if(legacyAltaVistaSearch&&scenario.search){
+    if((legacyAltaVistaSearch&&scenario.search)||(sharedSearchMigration&&(scenario.search||scenario.name==='bird-search'))){
       matched=true;
-      console.log('PASS '+label+': intentional AltaVista redesign; candidate result hover/focus and geometry verified, paired screenshots retained');
+      console.log('PASS '+label+': intentional shared-search changes; candidate search interactions and geometry verified, paired screenshots retained');
       break;
     }
     if(captures.before.screenshot.equals(captures.after.screenshot)){

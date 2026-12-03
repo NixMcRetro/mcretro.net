@@ -572,7 +572,7 @@ try{
           return [r.x + window.scrollX, r.y + window.scrollY, r.width, r.height];
         });
         const rest = await titleGeometry();
-        await verifyRestingSearchOutline(result,scenario.theme==='dark'?'rgb(75, 90, 99)':'rgb(187, 200, 191)');
+        await verifyRestingSearchOutline(result,scenario.theme==='dark'?'rgb(101, 118, 128)':'rgb(133, 143, 133)');
         await result.hover();
         assert.deepEqual(await titleGeometry(),rest,'AltaVista title does not move on hover');
         assert.equal(await link.evaluate(el=>getComputedStyle(el).textDecorationLine),'none','no title underline on hover');
@@ -690,7 +690,7 @@ try{
         });
         await page.mouse.move(0,0);
         const birdRest = await birdGeometry();
-        await verifyRestingSearchOutline(birdResult,'rgb(101, 118, 95)');
+        await verifyRestingSearchOutline(birdResult,'rgb(130, 149, 122)');
         await birdResult.hover();
         assert.deepEqual(await birdGeometry(),birdRest,'Bird title does not move on hover');
         assert.equal(await birdLink.evaluate(el=>getComputedStyle(el).textDecorationLine),'none','no Bird title underline on hover');

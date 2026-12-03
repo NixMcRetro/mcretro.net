@@ -530,14 +530,17 @@ a.goodies-archive-button:focus-visible {
   .mcretro-search-page #search .pagefind-ui__result { transition: none; }
 }
 
-/* Subtle resting outlines for both search front ends. Keep the reserved
- * 3px hover accent and card geometry intact; focus keeps its own outline. */
-.mcretro-search-page,
-.chirp-search-page {
-  --search-result-outline: var(--border-soft);
+/* Resting outlines distinguish tappable search cards without hover.
+ * Keep at least 3:1 contrast against each page background, and preserve
+ * the reserved hover accent, card geometry, and keyboard focus. */
+.mcretro-search-page {
+  --search-result-outline: #858F85;
+}
+:root[data-theme="dark"] .mcretro-search-page {
+  --search-result-outline: #657680;
 }
 :root[data-theme="bird"] .chirp-search-page {
-  --search-result-outline: #65765F;
+  --search-result-outline: #82957A;
 }
 .mcretro-search-page #search .pagefind-ui__result:not(:hover):not(:focus-within),
 :root[data-theme="bird"] .chirp-search-page .chirp-search-result:not(:hover):not(:focus-within) {

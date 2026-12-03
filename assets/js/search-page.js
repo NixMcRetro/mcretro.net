@@ -38,6 +38,7 @@ window.addEventListener('DOMContentLoaded', () => {
     element: '#search',
     showSubResults: true,
     excerptLength: 60,
+    pageSize: 10,
     showImages: false,
     processResult(result) {
       if (result.meta?.date) dates.set(key(result.meta.url || result.url), result.meta.date);

@@ -32,7 +32,7 @@ for (const html of [...Object.values(pages), conure, corella, blog, root, channe
   const shared = /<html[^>]*data-chirp-article="true"/.test(html);
   assert.equal(bands.length, shared ? 2 : 1, 'one acknowledgement per footer presentation');
   for (const band of bands) {
-    assert.ok(band[0].includes("I pay my respects to the Traditional Custodians of the Country I call home, and to Elders past and present."));
+    assert.ok(band[0].includes("I acknowledge the Traditional Custodians of the Country on which I live, and pay my respects to Elders past and present."));
     assert.ok(band[0].includes("Always was, always will be Aboriginal land."));
   }
 }

@@ -542,7 +542,7 @@ a.goodies-archive-button:focus-visible {
 }
 :root[data-theme="bird"] .chirp-search-page {
   --search-result-outline: #8D9F85;
-  --search-result-fill: #303030;
+  --search-result-fill: #383838;
 }
 .mcretro-search-page #search .pagefind-ui__result:not(:hover):not(:focus-within),
 :root[data-theme="bird"] .chirp-search-page .chirp-search-result:not(:hover):not(:focus-within) {

@@ -779,6 +779,11 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
 @media screen and (max-width: 860px) {
   .site-content { row-gap: 0; }
   .site-content > .sidebar { margin-top: 1.25rem; }
+
+  /* Search pages already have a full search field above the stacked sidebar. */
+  .site-content:has(> .content-area > :is(.mcretro-search-page, .chirp-search-page)) > .sidebar .search-widget {
+    display: none;
+  }
 }
 
 /* On desktop each footer sentence occupies its own centred line.

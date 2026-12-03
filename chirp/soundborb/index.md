@@ -80,4 +80,4 @@ soundborb: true
   <p class="sb-status visually-hidden" id="sb-status" role="status" aria-live="polite"></p>
   <noscript><p>Soundborb needs JavaScript to play and organise the recordings.</p></noscript>
 </section>
-<script src="/chirp/soundborb/soundborb.js?v=20261204-v2" defer></script>
+<script src="/chirp/soundborb/soundborb.js?v=20261204-v3" defer></script>

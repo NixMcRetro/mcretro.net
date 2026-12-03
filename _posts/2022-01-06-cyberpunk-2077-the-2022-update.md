@@ -30,7 +30,7 @@ The above image hit me with whatever the uncanny valley equivalent is for glass 
 
 {% include youtube.html id="KpDCnCzi1gM" %}
 
-I feel bad for my poor PlayStation 4, it's not your fault this game somehow made it past QA testing. It should never have happened. With game physics (read: bugs) reminiscent of early Fallout 4 and graphics of The Outer Worlds, it always was a recipe for disaster! 🏄‍♂️
+I feel bad for my poor PlayStation 4, it's not your fault this game somehow made it past QA testing. It should never have happened. With game physics (read: bugs) reminiscent of early Fallout 4 and graphics of The Outer Worlds, it always was a recipe for disaster! 🏄‍♀️
 
 ### Sources
 

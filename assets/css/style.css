@@ -763,7 +763,7 @@ pre code {
   padding: .65rem 5%;
   border: 0;
   background: #000000;
-  color: #FFFFFF;
+  color: #BFBFBF;
   text-align: center;
   font-size: .8125rem;
   font-weight: 400;
@@ -782,14 +782,14 @@ pre code {
 }
 .site-footer--chirp .acknowledgement-of-country {
   background: transparent;
-  color: inherit;
   border: 0;
   padding: .4rem 0 0;
 }
 
-/* Use the same gap between each retro footer group, including the black strip. */
+/* Match the sidebar's 1.3rem divider breathing room across every retro
+   footer group, including the black strip. Keep the thinner footer rule. */
 .site-footer:not(.site-footer--chirp) {
-  --footer-gap: 16px;
+  --footer-gap: 1.3rem;
   display: flex;
   flex-direction: column;
   gap: var(--footer-gap);

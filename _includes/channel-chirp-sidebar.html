@@ -107,9 +107,8 @@
 {% assign chirp_return_url = '/' %}
 {% if page.categories contains 'parrots' and page.channel_chirp != false %}
   {% assign chirp_return_url = page.url %}
-{% elsif page.chirp_page_posts.first %}
-  {% assign return_month = page.chirp_page_posts.first.date | date: '%Y/%m' %}
-  {% assign chirp_return_url = '/archive/' | append: return_month | append: '/' %}
+{% elsif page.url contains '/chirp/adventures/' %}
+  {% assign chirp_return_url = '/blog/' %}
 {% elsif page.url contains '/chirp/archive/' %}
   {% assign chirp_return_url = page.url | remove_first: '/chirp' %}
 {% elsif page.url == '/chirp/about/' %}

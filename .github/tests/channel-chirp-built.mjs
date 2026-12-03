@@ -576,14 +576,13 @@ const rollPages = Array.from({length: Math.ceil(randomPosts.length / 5)}, (_, i)
   return page;
 });
 const pageEntries = rollPages.map(html => html.split('<main class="content-area">')[1]?.split('</main>')[0]);
+assert.ok(exists('blog/index.html'), 'Return Blog exists');
 for(const [index, html] of rollPages.entries()){
   const first=pageEntries[index].match(/<h2 class="post-title"><a href="([^"]+)"/)?.[1];
-  const post=randomPosts.find(p=>p.url===first);
-  assert.ok(post, 'first Adventure post has a catalogue date');
-  const target='/archive/'+post.date.slice(0,7).replace('-','/')+'/';
-  assert.ok(html.includes('href="'+target+'" data-theme-exit="standard"'), 'Return follows the first Adventure month');
-  assert.ok(exists(target.slice(1)+'index.html'), 'Return archive exists');
+  assert.ok(randomPosts.find(p=>p.url===first), 'first Adventure post has a catalogue date');
+  assert.match(html, /<p class="chirp-return"><a class="sidebar-action-link" href="\/blog\/" data-theme-exit="standard">/, 'Adventure page '+(index+1)+' returns to Blog without JavaScript');
 }
+assert.ok(pages.archive.includes('href="/archive/" data-theme-exit="standard"'), 'Archive index still returns to Archive');
 assert.ok(conure.includes('href="/the-first-day/" data-theme-exit="standard"'));
 assert.ok(pages.search.includes('href="/search/" data-theme-exit="standard"'));
 assert.match(birdLayout,/\.site-content:has\(\.chirp-search-page\)\s*\{\s*width: 100%;/);

@@ -173,18 +173,17 @@ test('core: Blog and Adventures remain paired when cycling Light, Dark and Bird'
   blog.handlers.click();
   assert.deepEqual(blog.navigations.at(-1), {method:'assign',url:'/chirp/adventures/'});
 
-  const adventures=fixture(false,'bird',false,true,{path:'/chirp/adventures/',exitHref:'/archive/2019/03/'});
-  adventures.handlers.click();
-  assert.equal(adventures.attrs['data-theme'],'light');
-  assert.deepEqual(adventures.navigations.at(-1), {method:'assign',url:'/archive/2019/03/'});
-
-  // Bird pagination maps to its own month; ordinary Blog entry remains unchanged.
+  // Pagination is independent between the two sections.
   const blogPage=fixture(false,'dark',false,false,{unrelated:true,path:'/blog/page3/'});
   blogPage.handlers.click();
   assert.deepEqual(blogPage.navigations.at(-1), {method:'assign',url:'/chirp/adventures/'});
-  const birdPage=fixture(false,'bird',false,true,{path:'/chirp/adventures/page2/',exitHref:'/archive/2019/02/'});
-  birdPage.handlers.click();
-  assert.deepEqual(birdPage.navigations.at(-1), {method:'assign',url:'/archive/2019/02/'});
+  for (const path of ['/chirp/adventures/', '/chirp/adventures/page2/', '/chirp/adventures/page3/', '/chirp/adventures/page3/index.html']) {
+    // Even stale cached sidebar markup cannot redirect the toggle to an archive.
+    const birdPage=fixture(false,'bird',false,true,{path,exitHref:'/archive/2019/03/'});
+    birdPage.handlers.click();
+    assert.equal(birdPage.attrs['data-theme'],'light');
+    assert.deepEqual(birdPage.navigations.at(-1), {method:'assign',url:'/blog/'}, path);
+  }
 });
 
 test('core: Bird sidebar exit restores the prior theme and corresponding context', () => {
@@ -197,7 +196,10 @@ test('core: Bird sidebar exit restores the prior theme and corresponding context
     assert.equal(article.navigations.length,0);
   }
   for(const [path,exitHref,query,expected] of [
-    ['/chirp/adventures/page2/','/archive/2019/02/',undefined,'/archive/2019/02/'],
+    ['/chirp/adventures/','/blog/',undefined,'/blog/'],
+    ['/chirp/adventures/page2/','/blog/',undefined,'/blog/'],
+    ['/chirp/adventures/page3/','/blog/',undefined,'/blog/'],
+    ['/chirp/adventures/page3/','/archive/2019/03/',undefined,'/blog/'],
     ['/chirp/archive/2019/03/',undefined,undefined,'/archive/2019/03/'],
     ['/chirp/archive/',undefined,undefined,'/archive/'],
     ['/chirp/search/',undefined,'birds & seeds','/search/?q=birds%20%26%20seeds'],

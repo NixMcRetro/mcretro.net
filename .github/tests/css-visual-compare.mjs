@@ -691,7 +691,21 @@ try{
         await page.mouse.move(0,0);
         const birdRest = await birdGeometry();
         await verifyRestingSearchOutline(birdResult,'rgb(141, 159, 133)','rgb(48, 48, 48)');
+        const verifyBirdActivePalette=async()=>{
+          await page.waitForFunction(()=>{
+            const card=document.querySelector('.chirp-search-result');
+            const s=getComputedStyle(card);
+            return s.backgroundColor==='rgb(61, 74, 59)'&&s.borderTopColor==='rgb(105, 214, 91)'&&s.borderLeftColor==='rgb(41, 165, 24)';
+          });
+          assert.deepEqual(await birdResult.evaluate(el=>[
+            getComputedStyle(el).color,
+            getComputedStyle(el.querySelector('.chirp-search-result-title a')).color,
+            getComputedStyle(el.querySelector('.chirp-search-result-date')).color,
+            getComputedStyle(el).borderLeftWidth
+          ]),['rgb(245, 245, 245)','rgb(189, 247, 176)','rgb(216, 216, 216)','3px'],'Bird active card retains readable light text and green accent');
+        };
         await birdResult.hover();
+        await verifyBirdActivePalette();
         assert.deepEqual(await birdGeometry(),birdRest,'Bird title does not move on hover');
         assert.equal(await birdLink.evaluate(el=>getComputedStyle(el).textDecorationLine),'none','no Bird title underline on hover');
         const countGap=await search.evaluate(el=>{
@@ -701,6 +715,8 @@ try{
         assert.ok(countGap>=0&&countGap<=16,'Bird result count stays close to search input: '+countGap);
         await page.mouse.move(0,0);
         await birdLink.focus();
+        await verifyBirdActivePalette();
+        assert.equal(await birdResult.evaluate(el=>getComputedStyle(el).outlineWidth),'2px','Bird keyboard focus retains its outline');
         assert.deepEqual(await birdGeometry(),birdRest,'Bird title does not move on focus');
         await birdLink.blur();
         const populated=await geometry();

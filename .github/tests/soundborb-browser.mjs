@@ -91,9 +91,9 @@ try {
   assert.equal(await page.locator('#sb-machine-heading').textContent(),'Play Queue');
   assert.equal(await page.locator('#sb-library-heading').textContent(),'Sound Library');
   assert.doesNotMatch(await page.locator('#soundborb').innerText(), /[—–·]/u);
-  for (const selector of ['.sb-flock a','.sb-random-toolbar button','.sb-queue-toolbar button']) {
+  for (const selector of ['.sb-flock a','.sb-random-toolbar button','.sb-queue-toolbar button','.sb-tabs button']) {
     const boxes = await page.locator('#soundborb '+selector).evaluateAll(els => els.map(el => { const r=el.getBoundingClientRect(); return {center:r.x+r.width/2,width:r.width,y:r.y}; }));
-    assert.ok(boxes.length >= 3);
+    assert.ok(boxes.length >= (selector === '.sb-tabs button' ? 2 : 3));
     assert.ok(boxes.every(b => Math.abs(b.width-boxes[0].width)<1 && Math.abs(b.y-boxes[0].y)<1), selector+' should have equal-width items in a row');
     const step=boxes[1].center-boxes[0].center;
     assert.ok(boxes.slice(1).every((b,i) => Math.abs(b.center-boxes[i].center-step)<1), selector+' should have even spacing');

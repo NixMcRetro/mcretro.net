@@ -8,11 +8,11 @@ I've been documenting my adventures since 2012, back in the RetroJunkie.net days
 
 **Something interesting exists. I wonder how it works. There is probably only one way to find out.**
 
-[**🌐 Visit McRetro.net**](https://mcretro.net) | [**🎁 Explore the Goodies**](https://mcretro.net/goodies/) | [**👋 About me**](https://mcretro.net/about/)
+[**🌐 Visit McRetro.net**](https://mcretro.net) | [**🎁 Explore the Goodies**](https://mcretro.net/goodies/) | [**👋 About me**](https://mcretro.net/about/) | [**🦜 Channel Chirp**](https://mcretro.net/chirp/)
 
 ## 🕹️ What's lurking in the archive?
 
-| | |
+| Topic | What's in the archive? |
 | --- | --- |
 | 🖥️ **Retro hardware** | Vintage computers, consoles, development systems, repairs, and modifications |
 | 💽 **Digital preservation** | BIOS and ROM dumps, disk imaging, software recovery, and archival storage |
@@ -47,7 +47,8 @@ Powered by [Jekyll](https://jekyllrb.com/), GitHub Pages, GitHub Actions, [Pagef
 | `_layouts/` | Page layouts |
 | `_includes/` | Reusable components |
 | `assets/` | Images, styles, and scripts |
-| `homepages/` | Restored personal websites |
+| `homepages/` | Restored personal websites and interactive projects |
+| `chirp/` | Channel Chirp, including the Soundborb soundboard |
 | `files/` | File and preservation resources |
 | `photos/` | Photo archive |
 | `.github/` | Build and deployment workflows |
@@ -62,6 +63,8 @@ The website itself has survived WordPress, Dropplets, FlatPress, Ghost, assorted
 - 👋 [About](https://mcretro.net/about/) - a little more history
 - ♿ [Accessibility statement](ACCESSIBILITY.md) - supported environments, known limitations, and reporting accessibility problems
 - 📜 [Content licence](CONTENT-LICENSE.md) - what's covered and what isn't
+- 🛠️ [Contributing](CONTRIBUTING.md) - corrections, preservation, and website improvements
+- 💬 [Support and contact](SUPPORT.md) - how to get in touch
 
 ## ❤️ Licence and credits
 

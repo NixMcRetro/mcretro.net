@@ -270,8 +270,7 @@ body[data-recipe-page="true"] .content-area > p.media-caption:has(+ p:not(.media
 }
 .post-full .chirp-view-invitation a:hover {
   background: var(--interactive-hover);
-  text-decoration: underline;
-  text-underline-offset: 0.12em;
+  text-decoration: none;
 }
 .post-full .chirp-view-invitation a:focus-visible {
   outline: 3px solid var(--focus);
@@ -312,8 +311,7 @@ body[data-recipe-page="true"] .content-area > p.media-caption:has(+ p:not(.media
 a.goodies-archive-button:hover {
   background: var(--archive-filled-hover);
   color: var(--archive-filled-text);
-  text-decoration: underline;
-  text-underline-offset: 0.12em;
+  text-decoration: none;
 }
 a.goodies-archive-button:focus-visible {
   outline: 3px solid var(--focus);
@@ -383,6 +381,8 @@ a.goodies-archive-button:focus-visible {
   font: 500 .8rem/1.45 Montserrat, sans-serif;
 }
 
+/* Controls use colour, fill and focus outlines rather than underlines.
+ * Search inputs use the locally available regular Montserrat weight. */
 /* Shared search geometry: match the two independent front ends without
  * changing either search scope, palette or the site-wide reading typography. */
 :root[data-theme="dark"] .mcretro-search-page { --search-ink: var(--text); }
@@ -397,7 +397,7 @@ a.goodies-archive-button:focus-visible {
   box-sizing: border-box;
   padding-left: calc(.85rem + 18px + .6rem + 2px);
   padding-right: 5rem;
-  font: 600 1rem/1.35 Montserrat, sans-serif;
+  font: 400 1rem/1.35 Montserrat, sans-serif;
   color: var(--search-ink);
 }
 .mcretro-search-page #search .pagefind-ui__form::before {
@@ -430,7 +430,8 @@ a.goodies-archive-button:focus-visible {
 }
 .mcretro-search-page #search .pagefind-ui__search-clear:hover,
 .mcretro-search-page #search .pagefind-ui__search-clear:focus-visible {
-  text-decoration: underline;
+  background: var(--interactive-hover);
+  text-decoration: none;
 }
 .mcretro-search-page #search .pagefind-ui__search-clear:focus-visible {
   outline: 2px solid var(--focus);

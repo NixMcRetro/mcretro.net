@@ -17,7 +17,9 @@
 #soundborb .sb-primary:hover:not(:disabled), #soundborb button[aria-pressed="true"].sb-tab:hover, #soundborb #sb-party[aria-pressed="true"]:hover { background: var(--button-hover); }
 /* CSS-DOC: Flock and playback: existing JXL portraits remain uncropped. The portrait grid distributes the birds evenly; toolbar sizing is defined below. */
 #soundborb .sb-flock { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .8rem; justify-items: center; margin: 1rem 0 1.2rem; }
-#soundborb .sb-flock a { display: flex; flex-direction: column; align-items: center; gap: .25rem; width: 100%; max-width: 136px; font-weight: 600; text-align: center; }
+#soundborb .sb-flock a { display: flex; flex-direction: column; align-items: center; gap: .25rem; width: 100%; max-width: 136px; font-weight: 600; text-align: center; text-decoration: none; }
+#soundborb .sb-flock a:hover, #soundborb .sb-flock a:focus-visible { text-decoration: none; }
+#soundborb .sb-flock a:hover img, #soundborb .sb-flock a:focus-visible img { border-color: var(--link); background: var(--interactive-hover); }
 #soundborb .sb-flock img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--panel-subtle); border: 1px solid var(--border-soft); border-radius: 2px; margin: 0; }
 #soundborb .sb-toolbar, #soundborb .sb-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
 /* CSS-DOC: Transport: JavaScript updates the current title and progress width; the range input changes volume. */

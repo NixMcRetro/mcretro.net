@@ -34,6 +34,7 @@ const nestSplashMigration = !execFileSync('git',['show',base+':assets/css/channe
 const returnAlignmentMigration = !execFileSync('git',['show',base+':assets/css/channel-chirp.css']).toString().includes('Centre the Return link between the two green dividers');
 const sharedChromeMigration = !execFileSync('git',['show',base+':assets/css/channel-chirp.css']).toString().includes('Shared sidebar geometry comes from McRetro');
 const compactSearchMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Compact count spacing:');
+const controlsSearchMigration = !originals.get('/assets/css/page-components.css').toString().includes('Search inputs use the locally available regular Montserrat weight.');
 const searchPolishMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Keep the button entirely inside the input border');
 const searchAlignmentMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Shared search geometry:');
 const stableSearchHoverMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Reserve the accent width even at rest');
@@ -349,6 +350,9 @@ try{
             button.left>=field.left+1 && button.right<=field.right-1;
         });
         assert.ok(bounds,'Clear button fits inside search input border');
+        assert.equal(await input.evaluate(el=>getComputedStyle(el).fontWeight),'400');
+        await clearButton.hover();
+        assert.equal(await clearButton.evaluate(el=>getComputedStyle(el).textDecorationLine),'none');
         assert.match(await page.locator('#search .pagefind-ui__result-excerpt').first().textContent(),/(?:\.{3}|…)$/);
         const result=page.locator('#search .pagefind-ui__result').first();
         const link=result.locator('.pagefind-ui__result-link').first();
@@ -446,7 +450,11 @@ try{
           const side=el.querySelector('.sidebar').getBoundingClientRect();
           return [el.getBoundingClientRect().width,main.x,main.width,side.x,side.width];
         });
+        assert.equal(await search.evaluate(el=>getComputedStyle(el).fontWeight),'400');
         await search.fill('birds');
+        const clear=page.locator('#nest-search-clear');
+        await clear.hover();
+        assert.equal(await clear.evaluate(el=>getComputedStyle(el).textDecorationLine),'none');
         await page.locator('.chirp-search-result').first().waitFor({timeout:25000});
         assert.ok(await page.locator('.chirp-search-result-date time').first().isVisible());
         assert.match(await page.locator('.chirp-search-result-excerpt').first().textContent(),/(?:\.{3}|…)$/);
@@ -476,12 +484,35 @@ try{
         assert.equal(await page.locator('.chirp-search-result').count(),0);
         assert.deepEqual(await geometry(),populated,'empty search preserves full content and sidebar widths');
       }
+      if(variant==='after' && scenario.name==='bird-about'){
+        const tab=page.locator('[data-flock-tab="pudge"]');
+        await tab.hover();
+        assert.equal(await tab.evaluate(el=>getComputedStyle(el).textDecorationLine),'none');
+        await tab.click();
+        assert.equal(await tab.getAttribute('aria-selected'),'true');
+        assert.equal(await tab.evaluate(el=>getComputedStyle(el).textDecorationLine),'none');
+        await tab.click();
+        assert.equal(await tab.getAttribute('aria-selected'),'false');
+      }
+      if(variant==='after' && ['light-home','dark-home','bird-home'].includes(scenario.name)){
+        const scope=scenario.theme==='bird'?'.sidebar-mode-bird':'.sidebar-mode-mcretro';
+        const tile=page.locator(scope+' a.archive-calendar-month.has-posts').first();
+        await tile.hover();
+        assert.equal(await tile.locator('.archive-calendar-month-name').evaluate(el=>getComputedStyle(el).textDecorationLine),'none');
+        const form=page.locator(scope+' .inline-search-form');
+        await form.locator('input').fill('');
+        const destination=scenario.theme==='bird'?'/chirp/search/':'/search/';
+        await Promise.all([
+          page.waitForURL(url=>url.pathname===destination&&url.searchParams.get('q')==='search'),
+          form.locator('button').click()
+        ]);
+      }
       await fs.writeFile(path.join(output,label+suffix+'-'+variant+'.json'),JSON.stringify(styles,null,2));
       await context.close();
     }
     try{
       const before=captures.before.styles, after=captures.after.styles;
-      if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
+      if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration||controlsSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
         // Requested redesign: capture both renders, verify the new heading,
         // full-width field and result hover/focus colors above, and retain exact shared
         // masthead/navigation styling. Only this page's search area changes.
@@ -532,7 +563,7 @@ try{
       }
     }
     catch(error){differences.push(label+' computed styles/geometry');console.error(error.message.slice(0,3500));break;}
-    if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
+    if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration||controlsSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
       matched=true;
       console.log('PASS '+label+': intentional shared-search changes; candidate search interactions and geometry verified, paired screenshots retained');
       break;

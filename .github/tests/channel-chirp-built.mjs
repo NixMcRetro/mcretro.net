@@ -542,7 +542,7 @@ assert.match(birdLayout, /\.chirp-search-field input\[type="search"\]\s*\{[^}]*h
   'Bird input stays inside the outer border and never paints over it');
 assert.ok(birdLayout.includes('.chirp-search-result[hidden],'),
   'hidden search results stay hidden regardless of CSS rules');
-assert.ok(pages.search.includes('channel-chirp.css?v=20261203-country-compact'),
+assert.ok(pages.search.includes('channel-chirp.css?v=20261203-boxy-search'),
   'search loads the newest Bird search stylesheet');
 
 
@@ -813,9 +813,9 @@ assert.ok(birdLayout.includes('.chirp-archive-index > .archive-index-intro,'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs [aria-current="page"] {'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs a {'));
 assert.ok(birdLayout.includes('color: #BDF7B0;'));
-assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-country-compact"'),
+assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-boxy-search"'),
   'Bird archive loads fresh stylesheet to avoid a stale dark-on-charcoal heading');
-assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-country-compact"'),
+assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-boxy-search"'),
   'Shared template loads the same current Bird stylesheet');
 
 const birdByMonth = new Map();
@@ -926,7 +926,7 @@ assert.ok(birdLayout.includes('.chirp-archive-month .archive-blog-list .post-ent
 for (const month of birdByMonth.keys()) {
   const [year, number] = month.split('-');
   assert.ok(read('chirp/archive/' + year + '/' + number + '/index.html')
-    .includes('href="/assets/css/channel-chirp.css?v=20261203-country-compact"'),
+    .includes('href="/assets/css/channel-chirp.css?v=20261203-boxy-search"'),
     'all Bird month pages receive the updated stylesheet: ' + month);
 }
 assert.deepEqual(fs.readdirSync(path.join(site, 'chirp/archive')).sort(),

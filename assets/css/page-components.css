@@ -382,8 +382,12 @@ a.goodies-archive-button:focus-visible {
 
 /* Controls use colour, fill and focus outlines rather than underlines.
  * Search inputs use the locally available regular Montserrat weight. */
-/* Shared search geometry: match the two independent front ends without
- * changing either search scope, palette or the site-wide reading typography. */
+/* Shared search geometry: match the square sidebar search while keeping
+ * live search and the magnifier in both independent front ends. */
+.mcretro-search-page,
+.chirp-search-page {
+  --search-field-height: 44px;
+}
 :root[data-theme="dark"] .mcretro-search-page { --search-ink: var(--text); }
 .mcretro-search-page #search {
   --pagefind-ui-text: var(--search-ink);
@@ -392,18 +396,21 @@ a.goodies-archive-button:focus-visible {
   margin-bottom: 0;
 }
 .mcretro-search-page #search .pagefind-ui__search-input {
-  height: 3.15rem;
+  height: var(--search-field-height);
   box-sizing: border-box;
-  padding-left: calc(.85rem + 18px + .6rem + 2px);
-  padding-right: 5rem;
-  font: 400 1rem/1.35 Montserrat, sans-serif;
+  padding-left: calc(12px + 18px + .6rem + 1px);
+  padding-right: 6rem;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--input-bg);
+  font: 400 .9rem/1.2 Merriweather, Georgia, serif;
   color: var(--search-ink);
 }
 .mcretro-search-page #search .pagefind-ui__form::before {
   width: 18px;
   height: 18px;
-  left: calc(.85rem + 2px);
-  top: calc((3.15rem - 18px) / 2);
+  left: 13px;
+  top: calc((var(--search-field-height) - 18px) / 2);
   transform: none;
   background: var(--search-ink);
   opacity: 1;
@@ -413,28 +420,40 @@ a.goodies-archive-button:focus-visible {
 .mcretro-search-page #search .pagefind-ui__search-clear {
   /* Keep the button entirely inside the input border. */
   position: absolute;
-  top: 2px;
-  right: 2px;
+  top: 1px;
+  right: 1px;
   bottom: auto;
   left: auto;
-  height: calc(3.15rem - 4px);
+  height: calc(var(--search-field-height) - 2px);
+  width: auto;
+  min-width: 0;
   box-sizing: border-box;
-  padding: 0 .85rem;
-  background: transparent;
+  padding: 0 20px;
+  background: var(--archive-filled);
   border: 0;
-  border-radius: 6px;
-  font: 500 .8rem Montserrat, sans-serif;
-  color: var(--search-ink);
+  border-radius: 0;
+  font: 700 .85rem/1.2 Montserrat, sans-serif;
+  color: var(--archive-filled-text);
   cursor: pointer;
 }
 .mcretro-search-page #search .pagefind-ui__search-clear:hover,
 .mcretro-search-page #search .pagefind-ui__search-clear:focus-visible {
-  background: var(--interactive-hover);
+  background: var(--archive-filled-hover);
+  color: var(--archive-filled-text);
   text-decoration: none;
 }
 .mcretro-search-page #search .pagefind-ui__search-clear:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -3px;
+}
+/* Match sidebar keyboard focus without outlining the results drawer. */
+.mcretro-search-page #search .pagefind-ui__search-input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.mcretro-search-page #search .pagefind-ui__search-input::placeholder {
+  color: var(--search-ink);
+  opacity: .65;
 }
 /* Compact count spacing: remove Pagefind's extra wrapper offsets. */
 .mcretro-search-page #search .pagefind-ui__drawer,

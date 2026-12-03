@@ -505,6 +505,13 @@ try{
             button.left>=field.left+1 && button.right<=field.right-1;
         });
         assert.ok(bounds,'Clear button fits inside search input border');
+        const boxStyle=await input.evaluate(el=>{
+          const s=getComputedStyle(el), sidebar=getComputedStyle(document.querySelector('.sidebar-mode-mcretro .inline-search-form'));
+          const clear=getComputedStyle(document.querySelector('#search .pagefind-ui__search-clear'));
+          const go=getComputedStyle(document.querySelector('.sidebar-mode-mcretro .inline-search-form button'));
+          return [s.borderRadius,s.borderTopWidth,s.borderTopColor===sidebar.borderTopColor,s.height,clear.borderRadius,clear.backgroundColor===go.backgroundColor,clear.color===go.color,clear.fontWeight];
+        });
+        assert.deepEqual(boxStyle,['0px','1px',true,'44px','0px',true,true,'700'],'AltaVista matches boxy sidebar search');
         await verifyLoadMore(page,page.locator('#search .pagefind-ui__button').first());
         await page.evaluate(()=>window.scrollTo(0,0));
         assert.equal(await input.evaluate(el=>getComputedStyle(el).fontWeight),'400');
@@ -628,9 +635,17 @@ try{
         });
         assert.ok(fieldBorder.top>=-.1 && fieldBorder.bottom>=-.1,'Bird input must not overlap the wrapper border');
         assert.equal(fieldBorder.background,'rgba(0, 0, 0, 0)');
-        assert.deepEqual(fieldBorder.widths,['2px','2px','2px','2px']);
+        assert.deepEqual(fieldBorder.widths,['1px','1px','1px','1px']);
         await search.fill('birds');
         const clear=page.locator('#nest-search-clear');
+        await clear.waitFor({state:'visible'});
+        const boxStyle=await search.evaluate(el=>{
+          const s=getComputedStyle(el.closest('.chirp-search-field')), sidebar=getComputedStyle(document.querySelector('.sidebar-mode-bird .inline-search-form'));
+          const clear=getComputedStyle(document.querySelector('#nest-search-clear'));
+          const go=getComputedStyle(document.querySelector('.sidebar-mode-bird .inline-search-form button'));
+          return [s.borderRadius,s.borderTopColor===sidebar.borderTopColor,s.height,clear.borderRadius,clear.backgroundColor===go.backgroundColor,clear.color===go.color,clear.fontWeight];
+        });
+        assert.deepEqual(boxStyle,['0px',true,'44px','0px',true,true,'700'],'Find-a-Squawk matches boxy sidebar search');
         await clear.hover();
         assert.equal(await clear.evaluate(el=>getComputedStyle(el).textDecorationLine),'none');
         await page.locator('.chirp-search-result').first().waitFor({timeout:25000});

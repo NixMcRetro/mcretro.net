@@ -91,6 +91,13 @@ const cases=[
 const widths=[{name:'desktop',width:1100,height:850},{name:'mobile',width:390,height:844}];
 const properties=['display','position','visibility','color','background-color','font-family','font-size','font-weight','line-height','text-transform','width','height','min-width','max-width','margin-top','margin-bottom','padding-top','padding-bottom','padding-left','padding-right','border-top-width','border-left-width','border-top-color','border-left-color','grid-template-columns','column-gap','row-gap','align-items','justify-content','overflow-x','overflow-y','opacity'];
 const targets=['.site-header','.main-nav','.site-content','.content-area','.sidebar','.site-footer','.site-logo','.post-entry','.post-title','.post-meta','.pagefind-ui__button','#soundborb','.sb-panel','.sb-flock','.sb-flock a','.sb-heading-row','.sb-machine .sb-note','.sb-toolbar button','.sb-card','.sb-queue-item','.mcretro-modem-page','.mcretro-modem-explorer','.mcretro-modem-explorer-titlebar','.mcretro-modem-shortcut','.mcretro-modem-dialog','.mcretro-modem-card','.mcretro-modem-titlebar','.mcretro-modem-fields input','.mcretro-modem-controls button','.mcretro-modem-progress-message','.mcretro-modem-connected-layout','.mcretro-modem-connected-buttons button','.mcretro-modem-create-form','.mcretro-modem-taskbar','.theme-toggle','.nav-toggle','.main-nav a','.site-logo--bird','.bird-tagline','.nest-year-title','.nest-post-card','.nest-widget','.sidebar-mode-bird .widget','.post-full','.post-date','.chirp-profile','.chirp-flock-jump','.chirp-search-form','.archive-index-month','.about-running-cat','.channels-tv-art','.goodies-floppy-art','.goodies-floppy-frame','.channels-art','.about-panel[open]','.goodies-archive-button','.goodies-archive-actions','body[data-recipe-page="true"] .content-area > h2','body[data-recipe-page="true"] .media-caption','.chirp-view-invitation','.chirp-view-invitation a'];
+async function verifyRestingSearchOutline(card, expectedColor) {
+  const actual=await card.evaluate(el=>{
+    const s=getComputedStyle(el);
+    return [s.outlineColor,s.outlineWidth,s.outlineStyle,s.outlineOffset,s.backgroundColor];
+  });
+  assert.deepEqual(actual,[expectedColor,'1px','solid','-1px','rgba(0, 0, 0, 0)'],'unhovered result has a subtle outline and no fill');
+}
 async function verifySearchDateOrder(page, selector, titleSelector, excerptSelector) {
   const dates=page.locator(selector);
   await dates.first().waitFor({state:'visible'});
@@ -565,6 +572,7 @@ try{
           return [r.x + window.scrollX, r.y + window.scrollY, r.width, r.height];
         });
         const rest = await titleGeometry();
+        await verifyRestingSearchOutline(result,scenario.theme==='dark'?'rgb(75, 90, 99)':'rgb(187, 200, 191)');
         await result.hover();
         assert.deepEqual(await titleGeometry(),rest,'AltaVista title does not move on hover');
         assert.equal(await link.evaluate(el=>getComputedStyle(el).textDecorationLine),'none','no title underline on hover');
@@ -682,6 +690,7 @@ try{
         });
         await page.mouse.move(0,0);
         const birdRest = await birdGeometry();
+        await verifyRestingSearchOutline(birdResult,'rgb(101, 118, 95)');
         await birdResult.hover();
         assert.deepEqual(await birdGeometry(),birdRest,'Bird title does not move on hover');
         assert.equal(await birdLink.evaluate(el=>getComputedStyle(el).textDecorationLine),'none','no Bird title underline on hover');

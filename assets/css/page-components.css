@@ -530,6 +530,21 @@ a.goodies-archive-button:focus-visible {
   .mcretro-search-page #search .pagefind-ui__result { transition: none; }
 }
 
+/* Subtle resting outlines for both search front ends. Keep the reserved
+ * 3px hover accent and card geometry intact; focus keeps its own outline. */
+.mcretro-search-page,
+.chirp-search-page {
+  --search-result-outline: var(--border-soft);
+}
+:root[data-theme="bird"] .chirp-search-page {
+  --search-result-outline: #65765F;
+}
+.mcretro-search-page #search .pagefind-ui__result:not(:hover):not(:focus-within),
+:root[data-theme="bird"] .chirp-search-page .chirp-search-result:not(:hover):not(:focus-within) {
+  outline: 1px solid var(--search-result-outline);
+  outline-offset: -1px;
+}
+
 /* Shared Load More Results control: one geometry and interaction contract
  * for Pagefind's AltaVista button and the custom Find-a-Squawk button. */
 :root[data-theme="bird"] .chirp-search-page {

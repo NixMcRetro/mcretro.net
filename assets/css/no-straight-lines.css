@@ -197,3 +197,10 @@
     pointer-events: none;
   }
 }
+
+@media (forced-colors: active) {
+  :root[data-no-straight-lines] a[href]:is(:hover, :focus-visible) {
+    text-decoration-color: currentColor !important;
+    background-image: none;
+  }
+}

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
 const footer = read('_includes/footer.html');
@@ -133,4 +134,136 @@ test('rainbow trail starts behind a conventional pointer and wonkiness spans all
   assert.match(styles, /rotate: var\(--wonky-angle\)/);
   assert.match(styles, /rotate: var\(--wonky-counter-angle\)/);
   assert.doesNotMatch(styles, /(?:^|\n)\s*:root\[data-no-straight-lines\] body\s*\{/);
+});
+
+function gayModeFixture({reduced = false, persisted = false} = {}) {
+  const handlers = {}, winHandlers = {}, timers = new Map(), frames = new Map();
+  let nextId = 0, storage = persisted ? '1' : '0', now = 1000, searchObserver, motionListener;
+  const drawn = [];
+  const ctx = {setTransform(){}, clearRect(){}, save(){}, restore(){}, rotate(){},
+    translate(x,y){drawn.push([x,y]);}, beginPath(){}, moveTo(){}, lineTo(){}, closePath(){}, fill(){}, fillRect(){}};
+  class Element {
+    constructor(attrs = {}) {this.attrs = {...attrs}; this.children = []; this.textContent = ''; this.listeners = {};}
+    getAttribute(name){return this.attrs[name] ?? null;}
+    hasAttribute(name){return name in this.attrs;}
+    setAttribute(name,value){this.attrs[name] = String(value);}
+    removeAttribute(name){delete this.attrs[name];}
+    toggleAttribute(name,value){if(value)this.setAttribute(name,'');else this.removeAttribute(name);}
+    addEventListener(name,fn){this.listeners[name]=fn;}
+    appendChild(child){this.children.push(child);child.parentElement=this;}
+    remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(c=>c!==this);}
+    closest(selector){return selector === '[data-no-straight-toggle]' && this.hasAttribute('data-no-straight-toggle') ? this : null;}
+    getBoundingClientRect(){return {left:10,top:20,width:88,height:31};}
+    getContext(){return ctx;}
+  }
+  const root = new Element(), body = new Element(), cycle = new Element();
+  const toggle = new Element({'data-no-straight-toggle':'','aria-pressed':'false'});
+  const exit = new Element({'data-no-straight-toggle':'','data-no-straight-exit-only':''});
+  const png = new Element({href:'/favicon.png?v=original',type:'image/png',sizes:'32x32'});
+  const ico = new Element({href:'/favicon.ico?v=original'});
+  const status = new Element();status.textContent = 'Searching adventures…';
+  const search = new Element();search.querySelectorAll = () => [status];
+  const document = {
+    documentElement:root,body,
+    querySelectorAll(s) {
+      if(s === '[data-no-straight-toggle]') return [toggle,exit];
+      if(s.startsWith('link[')) return [png,ico];
+      return [];
+    },
+    querySelector(s){return s === '.textcycle' ? cycle : s.startsWith('#search') ? search : null;},
+    createElement(){return new Element();},
+    addEventListener(name,fn){handlers[name]=fn;}
+  };
+  const motion = {matches:reduced,addEventListener(_,fn){motionListener=fn;}};
+  runInNewContext(read('assets/js/no-straight-lines.js'),{
+    document,Element,window:{matchMedia:()=>motion,innerWidth:800,innerHeight:600,addEventListener(n,fn){winHandlers[n]=fn;}},
+    sessionStorage:{getItem:()=>storage,setItem(_,v){storage=v;}},
+    CSS:{supports:()=>false},getComputedStyle:()=>({cursor:'url(rainbow-cursor-1.svg)'}),
+    performance:{now:()=>now},Math:Object.assign(Object.create(Math),{random:()=>0}),
+    requestAnimationFrame(fn){frames.set(++nextId,fn);return nextId;},
+    cancelAnimationFrame(id){frames.delete(id);},
+    setInterval(fn){timers.set(++nextId,fn);return nextId;},
+    clearInterval(id){timers.delete(id);},
+    MutationObserver:class{constructor(fn){this.fn=fn;}observe(node){if(node===search)searchObserver=this.fn;}disconnect(){}}
+  });
+  const target = new Element();
+  const event = {target,detail:1,button:0,clientX:100,clientY:100};
+  return {root,body,cycle,toggle,exit,png,ico,status,timers,drawn,handlers,event,
+    get storage(){return storage;},
+    enable(){toggle.listeners.click({...event,target:toggle});},
+    escape(){handlers.keydown({key:'Escape',target});},
+    searchChanged(text){status.textContent=text;searchObserver();},
+    motion(value){motion.matches=value;motionListener();},
+    advance(ms){now+=ms;const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(now));}
+  };
+}
+
+test('Gay Mode restores original favicons, taglines and exit state; all palettes change without blocking clicks', () => {
+  const app=gayModeFixture({reduced:true});
+  assert.equal(app.root.hasAttribute('data-no-straight-lines'),false);
+  assert.equal(app.png.getAttribute('href'),'/favicon.png?v=original');
+  assert.equal(app.cycle.children.length,0);
+  assert.equal(app.exit.hidden,true);
+  app.enable();
+  assert.equal(app.storage,'1');
+  assert.equal(app.exit.hidden,false);
+  assert.equal(app.root.getAttribute('data-pride-palette'),'0');
+  assert.equal(app.png.getAttribute('href'),'/assets/favicon/favicon-pride.svg');
+  assert.equal(app.ico.getAttribute('type'),'image/svg+xml');
+  assert.equal(app.cycle.children[0].textContent,'Straight lines are a known issue.');
+  assert.equal(app.timers.size,0);
+  assert.equal(app.status.hasAttribute('data-no-straight-loading'),true);
+  app.searchChanged('12 adventures found');
+  assert.equal(app.status.hasAttribute('data-no-straight-loading'),false);
+  app.handlers.click(app.event);
+  assert.equal(app.root.getAttribute('data-pride-palette'),'1');
+  app.handlers.click(app.event);
+  assert.equal(app.root.getAttribute('data-pride-palette'),'0');
+  app.handlers.dblclick(app.event);
+  assert.equal(app.body.children.length,0,'reduced motion does not create canvas');
+  app.motion(false);
+  assert.equal(app.timers.size,1);
+  [...app.timers.values()][0]();
+  assert.equal(app.cycle.children[0].textContent,'Successfully failed heterosexual compatibility testing.');
+  app.escape();
+  assert.equal(app.storage,'0');
+  assert.equal(app.root.hasAttribute('data-pride-palette'),false);
+  assert.deepEqual(app.png.attrs,{href:'/favicon.png?v=original',type:'image/png',sizes:'32x32'});
+  assert.deepEqual(app.ico.attrs,{href:'/favicon.ico?v=original'});
+  assert.equal(app.cycle.children.length,0);
+  assert.equal(app.timers.size,0);
+  assert.equal(app.exit.hidden,true);
+  assert.equal(app.toggle.getAttribute('aria-pressed'),'false');
+});
+
+test('persisted Gay Mode draws a symmetric heart contour and Escape removes its canvas', () => {
+  const app=gayModeFixture({persisted:true});
+  assert.equal(app.root.hasAttribute('data-no-straight-lines'),true);
+  app.handlers.dblclick({...app.event,detail:2});
+  app.advance(400);
+  assert.equal(app.drawn.length,96);
+  assert.ok(Math.min(...app.drawn.map(p=>p[0])) < 40);
+  assert.ok(Math.max(...app.drawn.map(p=>p[0])) > 160);
+  assert.ok(Math.abs(app.drawn[0][0]-100)<1e-6);
+  assert.ok(Math.abs(app.drawn[24][0]+app.drawn[72][0]-200)<1e-6);
+  assert.ok(Math.abs(app.drawn[24][1]-app.drawn[72][1])<1e-6);
+  app.escape();
+  assert.equal(app.body.children.length,0);
+  app.handlers.click(app.event);
+  assert.equal(app.body.children.length,0);
+});
+
+test('pride cursors retain the original arrow shape and use the exact glitter colours', () => {
+  const source=read('assets/js/no-straight-lines.js');
+  const palettes=JSON.parse(source.match(/const palettes = (\[[\s\S]*?\n  \]);/)[1]);
+  for(let i=0;i<palettes.length;i++){
+    const svg=read('assets/images/footer/rainbow-cursor'+(i?'-'+i:'')+'.svg');
+    assert.match(svg,/width="24" height="24"/);
+    assert.match(svg,/M2 2L2 19L7 14L11 22L15 20L11 12L18 12Z/);
+    assert.deepEqual([...svg.matchAll(/stop-color="(#[a-f0-9]+)"/g)].map(m=>m[1]),palettes[i].flatMap(c=>[c,c]));
+  }
+  const original=readFileSync(new URL('../../assets/favicon/favicon-96x96.png',import.meta.url));
+  const svg=read('assets/favicon/favicon-pride.svg');
+  const embedded=svg.match(/data:image\/png;base64,([^"]+)/)[1];
+  assert.deepEqual(Buffer.from(embedded,'base64'),original);
 });

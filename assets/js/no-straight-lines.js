@@ -110,7 +110,7 @@
   }
 
   const icons = [...document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]')];
-  const iconAttributes = icons.map(icon => ["href", "type", "sizes"].map(name => [name, icon.getAttribute(name)]));
+  const iconAttributes = icons.map(icon => ["type", "sizes", "href"].map(name => [name, icon.getAttribute(name)]));
   let prideIconActive = false;
   function setFavicon(active) {
     if (active === prideIconActive) return;

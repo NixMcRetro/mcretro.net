@@ -43,6 +43,8 @@
     link.addEventListener('focus', preloadUrls);
 
     link.addEventListener('click', async function(event) {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+          (typeof event.button === 'number' && event.button !== 0)) return;
       event.preventDefault();
       link.setAttribute('data-no-straight-loading', '');
       try {

@@ -812,10 +812,10 @@
 }
 :root[data-theme="bird"] .chirp-search-result:hover,
 :root[data-theme="bird"] .chirp-search-result:focus-within {
-  background: #F7FBF5;
-  border-color: #B8D7B1;
+  background: #3D4A3B;
+  border-color: #69D65B;
   border-left: 3px solid #29A518;
-  color: #000000;
+  color: #F5F5F5;
 }
 :root[data-theme="bird"] .chirp-search-result:focus-within {
   outline: 2px solid #BDF7B0;
@@ -838,7 +838,7 @@
 }
 :root[data-theme="bird"] .chirp-search-result:hover .chirp-search-result-title a,
 :root[data-theme="bird"] .chirp-search-result:focus-within .chirp-search-result-title a {
-  color: #17660D;
+  color: #BDF7B0;
   text-decoration: none;
 }
 :root[data-theme="bird"] .chirp-search-result-excerpt {
@@ -859,7 +859,7 @@
 }
 :root[data-theme="bird"] .chirp-search-result:hover .chirp-search-result-date,
 :root[data-theme="bird"] .chirp-search-result:focus-within .chirp-search-result-date {
-  color: #000000;
+  color: #D8D8D8;
 }
 :root[data-theme="bird"] .chirp-search-result mark {
   background: #FFF176;

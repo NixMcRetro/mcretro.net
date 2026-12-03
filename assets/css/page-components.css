@@ -436,9 +436,15 @@ a.goodies-archive-button:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -3px;
 }
+/* Compact count spacing: remove Pagefind's extra wrapper offsets. */
+.mcretro-search-page #search .pagefind-ui__drawer,
+.mcretro-search-page #search .pagefind-ui__results-area {
+  margin-top: 0;
+  padding-top: 0;
+}
 .mcretro-search-page #search .pagefind-ui__message {
   box-sizing: content-box;
-  margin: 1.4rem 0 1rem;
+  margin: .75rem 0 .75rem;
   padding: 0;
   height: auto;
   font: 700 .9rem/1.4 Montserrat, sans-serif;
@@ -464,6 +470,12 @@ a.goodies-archive-button:focus-visible {
 .mcretro-search-page #search .pagefind-ui__result-link:hover,
 .mcretro-search-page #search .pagefind-ui__result-link:focus-visible {
   color: var(--search-ink);
+  text-decoration: none;
+}
+/* Nested section links retain an individual keyboard-focus indicator. */
+.mcretro-search-page #search .pagefind-ui__result-nested .pagefind-ui__result-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 .mcretro-search-page #search .pagefind-ui__result-excerpt {
   margin: 0 0 .45rem;

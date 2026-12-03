@@ -30,6 +30,7 @@ const originals = new Map(sheets.map(p=>{
 // A pre-fix footer template rendered no Chirp footer on shared articles.
 // Reconstruct just that old markup contract when comparing with such a base.
 const legacySearchArrows = !execFileSync('git',['show',base+':assets/css/overrides.css']).toString().includes('.pagefind-ui__result-nested .pagefind-ui__result-link::before');
+const compactSearchMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Compact count spacing:');
 const searchPolishMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Keep the button entirely inside the input border');
 const searchAlignmentMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Shared search geometry:');
 const stableSearchHoverMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Reserve the accent width even at rest');
@@ -316,6 +317,12 @@ try{
         const rest = await titleGeometry();
         await result.hover();
         assert.deepEqual(await titleGeometry(),rest,'AltaVista title does not move on hover');
+        assert.equal(await link.evaluate(el=>getComputedStyle(el).textDecorationLine),'none','no title underline on hover');
+        const countGap=await input.evaluate(el=>{
+          const count=document.querySelector('#search .pagefind-ui__message');
+          return count.getBoundingClientRect().top-el.getBoundingClientRect().bottom;
+        });
+        assert.ok(countGap>=0&&countGap<=16,'AltaVista result count stays close to search input: '+countGap);
         assert.deepEqual(await colors(),expected,'result hover uses the Archive-blue palette');
         await page.screenshot({path:path.join(output,label+suffix+'-result-hover-after.png'),animations:'disabled',fullPage:false});
         await page.mouse.move(0,0);
@@ -386,6 +393,12 @@ try{
         const birdRest = await birdGeometry();
         await birdResult.hover();
         assert.deepEqual(await birdGeometry(),birdRest,'Bird title does not move on hover');
+        assert.equal(await birdLink.evaluate(el=>getComputedStyle(el).textDecorationLine),'none','no Bird title underline on hover');
+        const countGap=await search.evaluate(el=>{
+          const field=el.closest('.chirp-search-field');
+          return document.querySelector('#nest-search-status').getBoundingClientRect().top-field.getBoundingClientRect().bottom;
+        });
+        assert.ok(countGap>=0&&countGap<=16,'Bird result count stays close to search input: '+countGap);
         await page.mouse.move(0,0);
         await birdLink.focus();
         assert.deepEqual(await birdGeometry(),birdRest,'Bird title does not move on focus');
@@ -401,7 +414,7 @@ try{
     }
     try{
       const before=captures.before.styles, after=captures.after.styles;
-      if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration)&&(scenario.search||scenario.name==='bird-search'))){
+      if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
         // Requested redesign: capture both renders, verify the new heading,
         // full-width field and result hover/focus colors above, and retain exact shared
         // masthead/navigation styling. Only this page's search area changes.
@@ -438,7 +451,7 @@ try{
       }
     }
     catch(error){differences.push(label+' computed styles/geometry');console.error(error.message.slice(0,3500));break;}
-    if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration)&&(scenario.search||scenario.name==='bird-search'))){
+    if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
       matched=true;
       console.log('PASS '+label+': intentional shared-search changes; candidate search interactions and geometry verified, paired screenshots retained');
       break;

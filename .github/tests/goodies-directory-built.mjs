@@ -124,8 +124,10 @@ assert.doesNotMatch(panelSections[1], /<button\b[^>]*disabled/,
 assert.match(panelSections[1], /404 page/,
   'File Server explicitly describes its current 404 destination');
 const goodiesStyles = readFileSync(new URL('../../assets/css/page-components.css', import.meta.url), 'utf8');
-assert.match(goodiesStyles, /\.goodies-archive-actions\s*\{[^}]*justify-content:\s*center;/,
-  'Both gallery buttons must be centred in their accordion');
+assert.match(goodiesStyles, /\.goodies-archive-actions\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/,
+  'Both archive buttons must span their accordion');
+assert.match(goodiesStyles, /\.goodies-archive-button\s*\{[^}]*width:\s*100%;/,
+  'Archive action links fill their grid');
 // Only sort the leading bold item titles, not secondary links within
 // descriptions (such as historical homepages' own photo galleries).
 const entryNames = panel => panel.split('\n')

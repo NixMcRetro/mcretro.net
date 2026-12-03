@@ -34,7 +34,7 @@
   <meta name="theme-color" content="#FFF8DC">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   {% capture tab_page_title %}{% if page.type == 'month' %}{{ page.date | date: "%B %Y" }}{% elsif page.title %}{{ page.title }}{% endif %}{% endcapture %}
-  <title>{% if channel_chirp_page and tab_page_title != empty %}{{ tab_page_title | escape }} - {{ site.title | escape }}{% else %}{{ site.title | escape }}{% if tab_page_title != empty %} - {{ tab_page_title | escape }}{% endif %}{% endif %}</title>
+  <title>{% if page.url == '/chirp/' %}{{ tab_page_title | escape }}{% elsif channel_chirp_page and tab_page_title != empty %}{{ tab_page_title | escape }} - {{ site.title | escape }}{% else %}{{ site.title | escape }}{% if tab_page_title != empty %} - {{ tab_page_title | escape }}{% endif %}{% endif %}</title>
   <meta data-pagefind-meta="title[content]" content="{% if page.type == 'month' %}{{ page.date | date: "%B %Y" }}{% elsif page.title %}{{ page.title }}{% else %}{{ site.title }}{% endif %}">
   <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | normalize_whitespace | truncate: 160 }}">
   <!-- Blocking external script: resolves system/manual preference before first paint (CSP safe). -->

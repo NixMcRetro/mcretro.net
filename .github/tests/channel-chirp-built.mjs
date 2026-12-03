@@ -257,7 +257,7 @@ assert.match(pages.nest, /class="chirp-home-panel"/);
 assert.doesNotMatch(pages.nest, /class="nest-post-card"/);
 assert.match(pages.nest, /Welcome to the Nest/);
 assert.deepEqual([...pages.nest.matchAll(/<title>([^<]*)<\/title>/g)].map(m=>m[1]),
-  ['Channel Chirp - Welcome to the Nest - McRetro.net']);
+  ['Channel Chirp - Welcome to the Nest']);
 
 assert.match(pages.nest, /Welcome to our homepage! We are the most adorable <strong>green-cheeked conures<\/strong> in Australia!/);
 assert.match(pages.nest, /href="\/chirp\/adventures\/">our adventures<\/a>/);

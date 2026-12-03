@@ -730,13 +730,13 @@
   display: flex;
   align-items: center;
   gap: .6rem;
-  height: 3.15rem;
+  height: var(--search-field-height);
   box-sizing: border-box;
-  padding: 0 .85rem;
-  background: #FFFFFF;
+  padding: 0 0 0 12px;
+  background: var(--input-bg);
   color: #000000;
-  border: 2px solid #9ABB94;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: 0;
 }
 :root[data-theme="bird"] .chirp-search-field:focus-within {
   border-color: #29A518;
@@ -763,31 +763,32 @@
   box-shadow: none;
   outline: none;
   color: #000000;
-  font: 400 1rem/1.35 Montserrat, sans-serif;
+  font: 400 .9rem/1.2 Merriweather, Georgia, serif;
 }
 :root[data-theme="bird"] .chirp-search-field input[type="search"]::placeholder {
   color: #000000;
-  opacity: 1;
+  opacity: .65;
 }
 :root[data-theme="bird"] .chirp-search-clear {
   flex: 0 0 auto;
-  padding: .45rem .25rem;
-  background: transparent;
+  align-self: stretch;
+  padding: 0 20px;
+  background: var(--archive-filled);
   border: 0;
-  color: #000000;
-  font: 500 .8rem Montserrat, sans-serif;
+  border-radius: 0;
+  color: var(--archive-filled-text);
+  font: 700 .85rem/1.2 Montserrat, sans-serif;
   cursor: pointer;
 }
 :root[data-theme="bird"] .chirp-search-clear:hover,
 :root[data-theme="bird"] .chirp-search-clear:focus-visible {
-  color: #17660D;
-  background: #E7F5E4;
-  border-radius: 4px;
+  color: var(--archive-filled-text);
+  background: var(--archive-filled-hover);
   text-decoration: none;
 }
 :root[data-theme="bird"] .chirp-search-clear:focus-visible {
   outline: 2px solid #17660D;
-  outline-offset: 1px;
+  outline-offset: -3px;
 }
 :root[data-theme="bird"] .chirp-search-status {
   margin: .75rem 0 .75rem;

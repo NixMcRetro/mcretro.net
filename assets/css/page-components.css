@@ -493,3 +493,61 @@ a.goodies-archive-button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .mcretro-search-page #search .pagefind-ui__result { transition: none; }
 }
+
+/* Shared Load More Results control: one geometry and interaction contract
+ * for Pagefind's AltaVista button and the custom Find-a-Squawk button. */
+:root[data-theme="bird"] .chirp-search-page {
+  --search-more-focus: #BDF7B0;
+}
+.mcretro-search-page #search .pagefind-ui__button,
+.chirp-search-page .chirp-search-more {
+  appearance: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  margin: 1.25rem auto 0;
+  padding: .7rem 1.25rem;
+  border: 1px solid var(--archive-accent);
+  border-radius: 4px;
+  background: var(--archive-filled);
+  color: var(--archive-filled-text);
+  font: 700 .9rem/1.4 Montserrat, sans-serif;
+  text-align: center;
+  text-transform: capitalize;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: none;
+  transform: none;
+  outline: none;
+  transition: background-color .15s ease;
+}
+.mcretro-search-page #search .pagefind-ui__button:hover:not(:disabled),
+.chirp-search-page .chirp-search-more:hover:not(:disabled) {
+  background: var(--archive-filled-hover);
+  color: var(--archive-filled-text);
+  border-color: var(--archive-accent);
+  text-decoration: none;
+  box-shadow: none;
+  transform: none;
+}
+.mcretro-search-page #search .pagefind-ui__button:focus-visible,
+.chirp-search-page .chirp-search-more:focus-visible {
+  outline: 2px solid var(--search-more-focus, var(--focus));
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.mcretro-search-page #search .pagefind-ui__button:disabled,
+.chirp-search-page .chirp-search-more:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+.chirp-search-page .chirp-search-more[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .mcretro-search-page #search .pagefind-ui__button,
+  .chirp-search-page .chirp-search-more { transition: none; }
+}

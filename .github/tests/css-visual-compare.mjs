@@ -10,8 +10,9 @@ import {execFileSync} from 'node:child_process';
 import {chromium} from 'playwright';
 
 const root = path.resolve(process.argv[2] || '_site');
-const base = process.argv[3];
-if (!base) throw Error('Usage: node .github/tests/css-visual-compare.mjs _site BASE_COMMIT');
+const currentOnly = process.argv[3] === '--current';
+const base = currentOnly ? 'HEAD' : process.argv[3];
+if (!base) throw Error('Usage: node .github/tests/css-visual-compare.mjs _site --current|BASE_COMMIT');
 const output = path.resolve(process.argv[4] || 'css-comparison');
 await fs.mkdir(output,{recursive:true});
 const sheets = [
@@ -99,7 +100,7 @@ async function verifyLoadMore(page, button) {
     const s=getComputedStyle(el), r=el.getBoundingClientRect();
     const parent=el.parentElement.getBoundingClientRect();
     return {
-      rect:[r.x,r.y,r.width,r.height],
+      rect:[r.x+window.scrollX,r.y+window.scrollY,r.width,r.height],
       center:Math.abs(r.x+r.width/2-parent.x-parent.width/2),
       fontWeight:s.fontWeight, fontSize:s.fontSize, radius:s.borderRadius,
       outline:s.outlineStyle, transform:s.transform, shadow:s.boxShadow,
@@ -130,6 +131,7 @@ try{
   browser=await chromium.launch({headless:true});
   for(const scenario of cases)for(const viewport of widths){
     if(scenario.mobileOnly&&viewport.name!=='mobile')continue;
+    if(currentOnly && scenario.sound)continue; // Dedicated Soundborb workflow covers this.
     const label=scenario.name+'-'+viewport.name;
     // Fresh paired renders can differ by a few antialiased pixels on Chromium.
     // Keep every attempt, require exact measured styles on every attempt,
@@ -138,7 +140,7 @@ try{
     for(let attempt=1;attempt<=3;attempt++){
     const captures={};
     const suffix=attempt===1?'':'-retry'+(attempt-1);
-    for(const variant of ['before','after']){
+    for(const variant of (currentOnly ? ['after'] : ['before','after'])){
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},reducedMotion:'reduce',deviceScaleFactor:1,colorScheme:scenario.theme==='dark'?'dark':'light'});
       const page=await context.newPage();
       await page.addInitScript(theme=>{
@@ -420,7 +422,8 @@ try{
         await link.blur();
         const titleGeometry = () => link.evaluate(el => {
           const r = el.getBoundingClientRect();
-          return [r.x, r.y, r.width, r.height];
+          // Playwright may scroll a result into view; compare document coordinates.
+          return [r.x + window.scrollX, r.y + window.scrollY, r.width, r.height];
         });
         const rest = await titleGeometry();
         await result.hover();
@@ -513,7 +516,7 @@ try{
         const birdLink = birdResult.locator('.chirp-search-result-title a');
         const birdGeometry = () => birdLink.evaluate(el => {
           const r=el.getBoundingClientRect();
-          return [r.x,r.y,r.width,r.height];
+          return [r.x+window.scrollX,r.y+window.scrollY,r.width,r.height];
         });
         await page.mouse.move(0,0);
         const birdRest = await birdGeometry();
@@ -562,6 +565,11 @@ try{
       }
       await fs.writeFile(path.join(output,label+suffix+'-'+variant+'.json'),JSON.stringify(styles,null,2));
       await context.close();
+    }
+    if(currentOnly){
+      matched=true;
+      console.log('PASS '+label+': current-page browser checks');
+      break;
     }
     try{
       const before=captures.before.styles, after=captures.after.styles;
@@ -647,7 +655,7 @@ try{
     count++;
   }
   assert.deepEqual(differences,[],'CSS visual comparison differences');
-  console.log('PASS: '+count+' real-page desktop/mobile comparisons.');
+  console.log('PASS: '+count+' real-page desktop/mobile '+(currentOnly?'checks.':'comparisons.'));
 }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));

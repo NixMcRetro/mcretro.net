@@ -499,7 +499,7 @@ assert.ok(birdLayout.includes('background: #F7FBF5;'), 'result hover card is dis
 assert.ok(birdLayout.includes('.chirp-search-result mark {'), 'Bird search matches are highlighted');
 assert.ok(birdLayout.includes('.chirp-search-result[hidden],'),
   'hidden search results stay hidden regardless of CSS rules');
-assert.ok(pages.search.includes('channel-chirp.css?v=20261203-nest-splash'),
+assert.ok(pages.search.includes('channel-chirp.css?v=20261203-nest-splash-controls'),
   'search loads the newest Bird search stylesheet');
 
 
@@ -507,7 +507,7 @@ assert.doesNotMatch(pages.soundborb, /Migration in progress/);
 assert.match(pages.soundborb, /data-manifest="\/chirp\/soundborb\/clips\.json"/);
 assert.match(pages.soundborb, /data-audio-root="\/chirp\/soundborb\/"/);
 assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js"/);
-assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css"/);
+assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=20261203-controls"/);
 for (const id of ['random','surprise','party','stop','volume','now-title','progress','queue','queue-count','queue-thirty','play-queue','shuffle','clear','search','clips','empty','count','fav-count','status']) {
   assert.ok(pages.soundborb.includes('id="sb-' + id + '"'), 'Missing Soundborb control: ' + id);
 }
@@ -767,9 +767,9 @@ assert.ok(birdLayout.includes('.chirp-archive-index > .archive-index-intro,'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs [aria-current="page"] {'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs a {'));
 assert.ok(birdLayout.includes('color: #BDF7B0;'));
-assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash"'),
+assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls"'),
   'Bird archive loads fresh stylesheet to avoid a stale dark-on-charcoal heading');
-assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash"'),
+assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls"'),
   'Shared template loads the same current Bird stylesheet');
 
 const birdByMonth = new Map();
@@ -880,7 +880,7 @@ assert.ok(birdLayout.includes('.chirp-archive-month .archive-blog-list .post-ent
 for (const month of birdByMonth.keys()) {
   const [year, number] = month.split('-');
   assert.ok(read('chirp/archive/' + year + '/' + number + '/index.html')
-    .includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash"'),
+    .includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash-controls"'),
     'all Bird month pages receive the updated stylesheet: ' + month);
 }
 assert.deepEqual(fs.readdirSync(path.join(site, 'chirp/archive')).sort(),

@@ -702,8 +702,22 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
 }
 .sidebar .recent-posts-actions .sidebar-action-link { margin-top: 0; }
 
-/* Compact the space around blog-post dividers on mobile only.
-   Leave monthly archives, individual posts and desktop spacing unchanged. */
+/* Give McRetro's blog dividers equal breathing room on desktop.
+   Continue reading is inline prose, not an extra block of whitespace.
+   Monthly archives, individual posts and Channel Chirp cards stay separate. */
+@media screen and (min-width: 751px) {
+  .blog-list:not(.archive-blog-list):not(.chirp-blog-list) .post-entry:not(:last-child) {
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+}
+
+.blog-list:not(.archive-blog-list):not(.chirp-blog-list) .read-more {
+  display: inline;
+  margin: 0;
+}
+
+/* Retain the existing compact mobile divider spacing. */
 @media screen and (max-width: 750px) {
   .blog-list:not(.archive-blog-list) .post-entry {
     padding-bottom: 1rem;

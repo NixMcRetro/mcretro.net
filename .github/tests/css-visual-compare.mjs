@@ -261,6 +261,28 @@ try{
         const style=getComputedStyle(e),r=e.getBoundingClientRect();
         return {selector,i,rect:[r.x,r.y,r.width,r.height].map(n=>Math.round(n*100)/100),properties:Object.fromEntries(properties.map(p=>[p,style.getPropertyValue(p)]))};
       })),{targets,properties});
+      if (variant==='after' && ['light-blog','dark-blog'].includes(scenario.name)) {
+        const gaps = await page.evaluate(() => {
+          const entries = [...document.querySelectorAll('.blog-list:not(.archive-blog-list):not(.chirp-blog-list) > .post-entry')];
+          const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+          return {expected: rem * (innerWidth > 750 ? 1.25 : 1), entries: entries.slice(0,-1).map(entry => {
+            const style = getComputedStyle(entry);
+            const rect = entry.getBoundingClientRect();
+            const row = entry.querySelector('.post-meta-row').getBoundingClientRect();
+            const next = entry.nextElementSibling.querySelector('.post-title').getBoundingClientRect();
+            const link = getComputedStyle(entry.querySelector('.read-more'));
+            return {above: rect.bottom - parseFloat(style.borderBottomWidth) - row.bottom,
+              below: next.top - rect.bottom, linkDisplay: link.display, linkMargin: link.marginBottom};
+          })};
+        });
+        assert.ok(gaps.entries.length > 0, 'Blog contains post dividers');
+        for (const gap of gaps.entries) {
+          assert.ok(Math.abs(gap.above-gaps.expected)<1, 'Space above divider is compact: '+JSON.stringify(gap));
+          assert.ok(Math.abs(gap.below-gaps.expected)<1, 'Space below divider is equal: '+JSON.stringify(gap));
+          assert.equal(gap.linkDisplay,'inline','Continue reading stays in the excerpt line');
+          assert.equal(gap.linkMargin,'0px','Continue reading adds no bottom margin');
+        }
+      }
       if (variant==='after' && scenario.theme==='bird') {
         // Compare common metrics against the reference sidebar on the same
         // page, without changing the stored theme or navigating.

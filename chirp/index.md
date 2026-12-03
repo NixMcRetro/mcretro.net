@@ -3,6 +3,7 @@ layout: default
 title: Channel Chirp - Welcome to the Nest
 permalink: /chirp/
 channel_chirp: true
+chirp_tab_title: Welcome to the Nest
 pagefind: false
 ---
 <section class="chirp-home-panel" aria-labelledby="chirp-welcome">

@@ -3,6 +3,7 @@ layout: default
 title: About The Flock
 permalink: /chirp/about/
 channel_chirp: true
+chirp_tab_title: About the Flock
 pagefind: false
 ---
 <section class="chirp-page-intro chirp-flock-intro" aria-labelledby="chirp-about-heading">

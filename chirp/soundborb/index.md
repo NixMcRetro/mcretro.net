@@ -3,6 +3,7 @@ layout: default
 title: Soundborb - Channel Chirp
 permalink: /chirp/soundborb/
 channel_chirp: true
+chirp_tab_title: Soundborb
 pagefind: false
 soundborb: true
 ---

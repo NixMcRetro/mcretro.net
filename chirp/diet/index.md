@@ -3,6 +3,7 @@ layout: default
 title: Our Diet - Channel Chirp
 permalink: /chirp/diet/
 channel_chirp: true
+chirp_tab_title: Our Diet
 pagefind: false
 ---
 <section class="chirp-page-intro" aria-labelledby="chirp-diet-heading">

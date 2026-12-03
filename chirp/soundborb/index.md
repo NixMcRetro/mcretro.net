@@ -27,7 +27,7 @@ soundborb: true
     </div>
     <div class="sb-bank-actions">
       <button type="button" id="sb-queue-bank" disabled>+ Queue Bank</button>
-      <button type="button" id="sb-save-bank" disabled>Save Bank</button>
+      <button type="button" id="sb-save-bank" disabled>Save Bank (Export)</button>
       <button type="button" id="sb-view-queue">View Queue (0)</button>
     </div>
     <div id="sb-pads" class="sb-pad-grid" aria-label="Sampler pads"></div>

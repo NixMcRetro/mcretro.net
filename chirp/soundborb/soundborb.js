@@ -155,7 +155,7 @@
     partyButton.classList.toggle('is-active', state.party);
     partyButton.innerHTML = state.party
       ? '■ Stop Party Parrot'
-      : '🦜 Party Parrot';
+      : '🎉 Party Parrot';
     $('sb-queue-thirty').disabled = !state.clips.length;
     $('sb-queue').querySelectorAll('.sb-queue-item').forEach((li) => li.classList.toggle('is-current', state.machine && Number(li.dataset.index) === state.machineIndex));
   }

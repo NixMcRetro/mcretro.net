@@ -28,9 +28,16 @@
     }
     // Pagefind supplies escaped text plus <mark> tags. Rebuild only text
     // and mark nodes from an inert template; never insert other HTML.
+    function finishExcerpt(excerpt) {
+      if (typeof excerpt !== 'string' || !excerpt.trim()) return excerpt;
+      const text = excerpt.trimEnd();
+      // Keep existing ellipses, including those inside a final highlight.
+      if (/(?:\.{3,}|…)(?:<\/mark>)*$/i.test(text)) return text;
+      return text.replace(/\.(?=(?:<\/mark>)*$)/i, '') + '...';
+    }
     function appendExcerpt(target, excerpt) {
       const template = doc.createElement('template');
-      template.innerHTML = excerpt || '';
+      template.innerHTML = finishExcerpt(excerpt) || '';
       for (const node of template.content.childNodes) {
         if (node.nodeType === 1 && node.tagName === 'MARK') {
           target.append(element('mark', '', node.textContent));

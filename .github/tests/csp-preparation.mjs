@@ -34,7 +34,7 @@ test('HTML loads the new scripts without changing random-post wiring', () => {
   assert.ok(layout.includes("'/assets/js/random-post.js' | relative_url"));
   assert.ok(!layout.includes('random-post-urls.html'));
   assert.ok(!layout.includes("document.querySelector('.nav-toggle')"));
-  assert.ok(searchHTML.includes('<script src="/assets/js/search-page.js?v=20261203-search-alignment"></script>'));
+  assert.ok(searchHTML.includes('<script src="/assets/js/search-page.js?v=20261203-search-polish"></script>'));
   assert.ok(searchHTML.indexOf('/pagefind/pagefind-ui.js') < searchHTML.indexOf('/assets/js/search-page.js'));
   assert.ok(!searchHTML.includes('new PagefindUI('));
 });
@@ -106,4 +106,13 @@ test('AltaVista applies URL query, retains global scope and renders article date
 });
 test('search without a query leaves the input unchanged', () => {
   assert.equal(searchFixture('').triggered,undefined);
+});
+
+test('search excerpts gain one trailing ellipsis without losing highlights', () => {
+  const {config}=searchFixture('');
+  const result=config.processResult({meta:{},excerpt:'A <mark>bird</mark>.',sub_results:[{excerpt:'Already done...'},{excerpt:'More <mark>birds</mark>'},{excerpt:''}]});
+  assert.equal(result.excerpt,'A <mark>bird</mark>...');
+  assert.equal(result.sub_results[0].excerpt,'Already done...');
+  assert.equal(result.sub_results[1].excerpt,'More <mark>birds</mark>...');
+  assert.equal(result.sub_results[2].excerpt,'');
 });

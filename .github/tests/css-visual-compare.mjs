@@ -30,6 +30,7 @@ const originals = new Map(sheets.map(p=>{
 // A pre-fix footer template rendered no Chirp footer on shared articles.
 // Reconstruct just that old markup contract when comparing with such a base.
 const legacySearchArrows = !execFileSync('git',['show',base+':assets/css/overrides.css']).toString().includes('.pagefind-ui__result-nested .pagefind-ui__result-link::before');
+const searchPolishMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Keep the button entirely inside the input border');
 const searchAlignmentMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Shared search geometry:');
 const stableSearchHoverMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Reserve the accent width even at rest');
 const sharedSearchMigration = !execFileSync('git',['show',base+':assets/js/channel-chirp-filter.js']).toString().includes("filters: {chirp: 'released'}");
@@ -271,6 +272,16 @@ try{
         });
         assert.ok(Math.abs(geometry[0]-geometry[1])<1&&Math.abs(geometry[2]-geometry[1])<1);
         assert.ok(Math.abs(geometry[3]-geometry[4])<1,'AltaVista input fills the content column');
+        const clearButton = page.locator('#search .pagefind-ui__search-clear');
+        await clearButton.waitFor({state:'visible'});
+        const bounds=await clearButton.evaluate(el=>{
+          const button=el.getBoundingClientRect();
+          const field=document.querySelector('#search .pagefind-ui__search-input').getBoundingClientRect();
+          return button.top>=field.top+1 && button.bottom<=field.bottom-1 &&
+            button.left>=field.left+1 && button.right<=field.right-1;
+        });
+        assert.ok(bounds,'Clear button fits inside search input border');
+        assert.match(await page.locator('#search .pagefind-ui__result-excerpt').first().textContent(),/(?:\.{3}|…)$/);
         const result=page.locator('#search .pagefind-ui__result').first();
         const link=result.locator('.pagefind-ui__result-link').first();
         const sectionLink=page.locator('#search .pagefind-ui__result-nested .pagefind-ui__result-link').first();
@@ -364,6 +375,7 @@ try{
         await search.fill('birds');
         await page.locator('.chirp-search-result').first().waitFor({timeout:25000});
         assert.ok(await page.locator('.chirp-search-result-date time').first().isVisible());
+        assert.match(await page.locator('.chirp-search-result-excerpt').first().textContent(),/(?:\.{3}|…)$/);
         const birdResult = page.locator('.chirp-search-result').first();
         const birdLink = birdResult.locator('.chirp-search-result-title a');
         const birdGeometry = () => birdLink.evaluate(el => {
@@ -389,7 +401,7 @@ try{
     }
     try{
       const before=captures.before.styles, after=captures.after.styles;
-      if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration)&&(scenario.search||scenario.name==='bird-search'))){
+      if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration)&&(scenario.search||scenario.name==='bird-search'))){
         // Requested redesign: capture both renders, verify the new heading,
         // full-width field and result hover/focus colors above, and retain exact shared
         // masthead/navigation styling. Only this page's search area changes.
@@ -426,7 +438,7 @@ try{
       }
     }
     catch(error){differences.push(label+' computed styles/geometry');console.error(error.message.slice(0,3500));break;}
-    if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration)&&(scenario.search||scenario.name==='bird-search'))){
+    if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration)&&(scenario.search||scenario.name==='bird-search'))){
       matched=true;
       console.log('PASS '+label+': intentional shared-search changes; candidate search interactions and geometry verified, paired screenshots retained');
       break;

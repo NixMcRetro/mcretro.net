@@ -14,6 +14,13 @@ window.addEventListener('DOMContentLoaded', () => {
     const suffix = day >= 11 && day <= 13 ? 'th' : ({1:'st',2:'nd',3:'rd'}[day % 10] || 'th');
     return day + suffix + ' ' + date.toLocaleDateString('en-AU', {month:'long',year:'numeric',timeZone:'UTC'});
   }
+  function finishExcerpt(excerpt) {
+    if (typeof excerpt !== 'string' || !excerpt.trim()) return excerpt;
+    const text = excerpt.trimEnd();
+    // Keep existing ellipses, including those inside a final highlight.
+    if (/(?:\.{3,}|…)(?:<\/mark>)*$/i.test(text)) return text;
+    return text.replace(/\.(?=(?:<\/mark>)*$)/i, '') + '...';
+  }
   function addDates() {
     root.querySelectorAll('.pagefind-ui__result-inner').forEach(inner => {
       const link = inner.querySelector('.pagefind-ui__result-title > .pagefind-ui__result-link');
@@ -41,11 +48,17 @@ window.addEventListener('DOMContentLoaded', () => {
     pageSize: 10,
     showImages: false,
     processResult(result) {
-      if (!result.meta?.date) return result;
-      dates.set(key(result.meta.url || result.url), result.meta.date);
+      if (result.meta?.date) dates.set(key(result.meta.url || result.url), result.meta.date);
       // Keep the indexed metadata intact; omit the default UI's duplicate tag.
-      const {date, ...meta} = result.meta;
-      return {...result, meta};
+      const {date, ...meta} = result.meta || {};
+      return {
+        ...result,
+        meta,
+        excerpt: finishExcerpt(result.excerpt),
+        ...(Array.isArray(result.sub_results) ? {
+          sub_results: result.sub_results.map(sub => ({...sub, excerpt: finishExcerpt(sub.excerpt)}))
+        } : {})
+      };
     }
   });
   const query = new URLSearchParams(window.location.search).get('q');

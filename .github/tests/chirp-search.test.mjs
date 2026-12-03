@@ -16,7 +16,13 @@ function fixture(query, count = 12) {
   const doc = {
     getElementById: id => ids[id],
     createElement(tag) {
-      if (tag === 'template') return {content: {childNodes: [{nodeType: 1, tagName:'MARK', textContent:'bird'}]}};
+      if (tag === 'template') return {
+        content: {childNodes: []},
+        set innerHTML(value) {
+          assert.equal(value,'<mark>bird</mark>...');
+          this.content.childNodes = [{nodeType:1,tagName:'MARK',textContent:'bird'},{nodeType:3,textContent:'...'}];
+        }
+      };
       return node(tag);
     },
     createTextNode: text => ({textContent:text})
@@ -39,6 +45,7 @@ test('queries the shared index with a mandatory released-only filter, renders ex
   assert.equal(root.children.length,10);
   assert.equal(root.children[0].children[0].children[0].href,'/bird-0/');
   assert.equal(root.children[0].children[1].children[0].tag,'mark');
+  assert.equal(root.children[0].children[1].children[1].textContent,'...');
   assert.equal(root.children[0].children[2].children[0].textContent,'20th March 2019');
   assert.equal(ids['nest-search-status'].textContent,'12 adventures found');
   ids['nest-search-more'].events.click();

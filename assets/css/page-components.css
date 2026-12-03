@@ -396,6 +396,7 @@ a.goodies-archive-button:focus-visible {
   height: 3.15rem;
   box-sizing: border-box;
   padding-left: calc(.85rem + 18px + .6rem + 2px);
+  padding-right: 5rem;
   font: 600 1rem/1.35 Montserrat, sans-serif;
   color: var(--search-ink);
 }
@@ -411,9 +412,29 @@ a.goodies-archive-button:focus-visible {
   mask: url('/assets/images/search/search-magnifier.svg') center / contain no-repeat;
 }
 .mcretro-search-page #search .pagefind-ui__search-clear {
-  height: 3.15rem;
+  /* Keep the button entirely inside the input border. */
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  bottom: auto;
+  left: auto;
+  height: calc(3.15rem - 4px);
+  box-sizing: border-box;
+  padding: 0 .85rem;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
   font: 500 .8rem Montserrat, sans-serif;
   color: var(--search-ink);
+  cursor: pointer;
+}
+.mcretro-search-page #search .pagefind-ui__search-clear:hover,
+.mcretro-search-page #search .pagefind-ui__search-clear:focus-visible {
+  text-decoration: underline;
+}
+.mcretro-search-page #search .pagefind-ui__search-clear:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
 }
 .mcretro-search-page #search .pagefind-ui__message {
   box-sizing: content-box;

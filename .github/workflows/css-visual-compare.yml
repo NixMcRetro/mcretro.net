@@ -19,8 +19,15 @@ on:
       - '.github/tests/css-visual-compare.mjs'
       - '.github/tests/css-inventory.mjs'
       - '.github/workflows/css-visual-compare.yml'
+      - '.github/tests/soundborb-browser.mjs'
+      - '.github/workflows/soundborb-browser.yml'
   workflow_dispatch:
     inputs:
+      suite:
+        description: Browser regression suite
+        type: choice
+        options: [website, soundborb, both]
+        default: website
       baseline:
         description: 'Optional baseline commit SHA for an exact historical CSS comparison; blank runs current browser checks only'
         required: false
@@ -37,6 +44,52 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Select browser suites
+        id: suites
+        env:
+          EVENT: ${{ github.event_name }}
+          SUITE: ${{ inputs.suite }}
+          BASELINE: ${{ inputs.baseline }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, subprocess
+          from fnmatch import fnmatchcase
+          if os.environ['EVENT'] == 'pull_request':
+              # Checkout is the PR merge commit. Include both sides of renames.
+              paths = subprocess.check_output(['git', 'diff', '--name-only', '--no-renames', '-z', 'HEAD^1', 'HEAD']).decode('utf-8', 'surrogateescape').split('\0')
+              sound_patterns = [
+                  'chirp/soundborb/**', 'assets/css/style.css', 'assets/css/overrides.css',
+                  'assets/css/page-components.css', 'assets/css/sticky-navigation.css',
+                  'assets/css/bird-theme.css', 'assets/css/channel-chirp.css',
+                  'assets/js/theme.js', '_layouts/default.html',
+                  '.github/tests/soundborb-browser.mjs',
+                  '.github/workflows/soundborb-browser.yml',
+                  '.github/workflows/css-visual-compare.yml',
+              ]
+              website_patterns = [
+                  'assets/css/**', 'assets/js/**', '_includes/**', '_layouts/**', 'chirp/**',
+                  'search/**', 'about.md', 'channels.md', 'goodies.md', 'homepages/modem/**',
+                  '_config.yml', 'Gemfile*', 'package*.json',
+                  '.github/tests/css-visual-compare.mjs', '.github/tests/css-inventory.mjs',
+                  '.github/workflows/css-visual-compare.yml',
+              ]
+              website = any(fnmatchcase(p, pattern) for p in paths for pattern in website_patterns)
+              soundborb = any(fnmatchcase(p, pattern) for p in paths for pattern in sound_patterns)
+              # GitHub may trigger on a path that is already present on the base.
+              if not website and not soundborb:
+                  website = soundborb = True
+          else:
+              suite = os.environ['SUITE'] or 'website'
+              website = suite in ('website', 'both')
+              soundborb = suite in ('soundborb', 'both')
+              if os.environ['BASELINE'] and not website:
+                  raise SystemExit('Historical baseline comparisons require the website suite')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              print(f'website={str(website).lower()}', file=out)
+              print(f'soundborb={str(soundborb).lower()}', file=out)
+          PY
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           ruby-version: '3.4'
@@ -44,10 +97,13 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
-      - name: Build real pages and search index
+      - name: Build real pages
         run: |
           python3 .github/tests/restore-fishtank-gallery.py
           bundle exec jekyll build --destination _site
+      - name: Generate search index
+        if: steps.suites.outputs.website == 'true'
+        run: |
           npm ci --no-audit --no-fund
           ./node_modules/.bin/pagefind --site _site --output-subdir pagefind --force-language en
       - name: Install pinned browser test tools
@@ -61,25 +117,38 @@ jobs:
         env:
           PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '60000'
         run: npx playwright install chromium
-      - name: Install JPEG XL decoder for comparison only
+      - name: Install JPEG XL decoder for screenshots
+        id: setup_jxl
         timeout-minutes: 5
         run: sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=60 update && sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=60 install -y libjxl-tools
       - name: Check current website in desktop and mobile browsers
-        if: github.event_name == 'pull_request' || inputs.baseline == ''
+        if: steps.suites.outputs.website == 'true' && (github.event_name == 'pull_request' || inputs.baseline == '')
         run: node .github/tests/css-visual-compare.mjs _site --current
       - name: Generate CSS inventory (manual)
-        if: github.event_name == 'workflow_dispatch'
+        if: steps.suites.outputs.website == 'true' && github.event_name == 'workflow_dispatch'
         run: node .github/tests/css-inventory.mjs _site css-comparison
       - name: Compare with explicitly requested historical baseline (manual)
-        if: github.event_name == 'workflow_dispatch' && inputs.baseline != ''
+        if: steps.suites.outputs.website == 'true' && github.event_name == 'workflow_dispatch' && inputs.baseline != ''
         env:
           BASE: ${{ inputs.baseline }}
         run: node .github/tests/css-visual-compare.mjs _site "$BASE"
       - name: Upload browser screenshots and computed style measurements
-        if: always()
+        if: always() && steps.suites.outputs.website == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: css-comparison
           path: css-comparison/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Exercise actual Soundborb audio playback and controls
+        if: ${{ !cancelled() && steps.setup_jxl.outcome == 'success' && steps.suites.outputs.soundborb == 'true' }}
+        run: node .github/tests/soundborb-browser.mjs _site
+      - name: Upload Soundborb desktop and mobile screenshots
+        if: always() && steps.suites.outputs.soundborb == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: soundborb-preview
+          path: soundborb-preview/
           if-no-files-found: warn
           retention-days: 14

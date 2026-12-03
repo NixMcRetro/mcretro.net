@@ -690,7 +690,7 @@ try{
         });
         await page.mouse.move(0,0);
         const birdRest = await birdGeometry();
-        await verifyRestingSearchOutline(birdResult,'rgb(141, 159, 133)','rgb(48, 48, 48)');
+        await verifyRestingSearchOutline(birdResult,'rgb(141, 159, 133)','rgb(56, 56, 56)');
         const verifyBirdActivePalette=async()=>{
           await page.waitForFunction(()=>{
             const card=document.querySelector('.chirp-search-result');

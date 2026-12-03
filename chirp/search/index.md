@@ -10,7 +10,7 @@ pagefind: false
     <img src="/assets/images/search/search.gif" width="35" height="35" alt="" aria-hidden="true">
     <div>
       <h1 id="chirp-search-heading">Find-a-Squawk</h1>
-      <p>Search Channel Chirp adventures.</p>
+      <p>Search Channel Chirp adventures!</p>
     </div>
   </header>
   <div class="chirp-search-form" role="search" aria-label="Search Channel Chirp">
@@ -30,4 +30,4 @@ pagefind: false
   <button type="button" class="chirp-search-more" id="nest-search-more" hidden>Show More Results</button>
   <p class="nest-no-results chirp-search-empty" id="nest-no-results" hidden>No chirps matched that search. Try a different word!</p>
 </section>
-<script src="/assets/js/channel-chirp-filter.js?v=20261203-shared-search" defer></script>
+<script src="/assets/js/channel-chirp-filter.js?v=20261203-search-polish" defer></script>

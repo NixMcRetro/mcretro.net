@@ -440,7 +440,7 @@ assert.ok(chirpSearch, 'Bird search must have its own main content');
 assert.ok(chirpSearch.includes('class="chirp-search-page"'));
 assert.ok(chirpSearch.includes('id="chirp-search-heading">Find-a-Squawk</h1>'));
 assert.ok(chirpSearch.includes('src="/assets/images/search/search.gif"'));
-assert.ok(chirpSearch.includes('<p>Search Channel Chirp adventures.</p>'));
+assert.ok(chirpSearch.includes('<p>Search Channel Chirp adventures!</p>'));
 assert.ok(!chirpSearch.includes('Search released Channel Chirp adventures only.'));
 assert.match(chirpSearch, /<svg[^>]*class="chirp-search-icon"[^>]*viewBox="0 0 24 24"[^>]*aria-hidden="true"[^>]*>/);
 assert.ok(chirpSearch.includes('<circle cx="11" cy="11" r="7"></circle>'));

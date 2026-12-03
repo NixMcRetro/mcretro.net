@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="rainbow" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0.000000" stop-color="#d60270"/><stop offset="0.333333" stop-color="#d60270"/>
+      <stop offset="0.333333" stop-color="#9b4f96"/><stop offset="0.666667" stop-color="#9b4f96"/>
+      <stop offset="0.666667" stop-color="#0038a8"/><stop offset="1.000000" stop-color="#0038a8"/>
+    </linearGradient>
+  </defs>
+  <!-- Classic straight mouse arrow: hotspot (2,2), stem tail around (13,22). -->
+  <path d="M2 2L2 19L7 14L11 22L15 20L11 12L18 12Z" fill="url(#rainbow)" stroke="#fff" stroke-width="2.7" stroke-linejoin="round"/>
+  <path d="M2 2L2 19L7 14L11 22L15 20L11 12L18 12Z" fill="url(#rainbow)" stroke="#171717" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

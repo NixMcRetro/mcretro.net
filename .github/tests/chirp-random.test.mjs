@@ -19,6 +19,7 @@ function setup({theme='bird', fail=false, current='/chirp-post-0/', randomValue=
   const redirects = [];
   const replacements = [];
   const randomLinks = Array.from({length: withRandomLink ? 2 : 0}, (_, index) => ({
+    setAttribute() {}, removeAttribute() {},
     addEventListener(type, listener) {
       listeners[index === 0 ? 'random:' + type : 'random:' + index + ':' + type] = listener;
     }

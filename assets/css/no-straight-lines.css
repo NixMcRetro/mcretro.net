@@ -74,7 +74,7 @@
    Native link hands, editing carets and other explicit cursors remain available. */
 @media (any-pointer: fine) {
   :root[data-no-straight-lines] {
-    cursor: url("/assets/images/footer/rainbow-cursor.svg") 2 2, auto;
+    cursor: var(--pride-cursor, url("/assets/images/footer/rainbow-cursor.svg")) 2 2, auto;
   }
   :root[data-no-straight-lines] :is(a[href], button, summary, [role="button"], label[for], select) {
     cursor: pointer;
@@ -142,5 +142,65 @@
     --wonky-angle: .4deg;
     --wonky-counter-angle: -.5deg;
     --wonky-shift: 1px;
+  }
+}
+
+/* Secret effects remain scoped to the existing mode, including Bird pages. */
+:root[data-no-straight-lines] {
+  --pride-gradient: linear-gradient(90deg, #ff3658, #ff9d24, #ffe74a, #36db76, #29b9ff, #b668ff);
+}
+:root[data-no-straight-lines][data-pride-palette="1"] { --pride-cursor: url("/assets/images/footer/rainbow-cursor-1.svg"); }
+:root[data-no-straight-lines][data-pride-palette="2"] { --pride-cursor: url("/assets/images/footer/rainbow-cursor-2.svg"); }
+:root[data-no-straight-lines][data-pride-palette="3"] { --pride-cursor: url("/assets/images/footer/rainbow-cursor-3.svg"); }
+:root[data-no-straight-lines][data-pride-palette="4"] { --pride-cursor: url("/assets/images/footer/rainbow-cursor-4.svg"); }
+:root[data-no-straight-lines][data-pride-palette="5"] { --pride-cursor: url("/assets/images/footer/rainbow-cursor-5.svg"); }
+:root[data-no-straight-lines][data-pride-palette="6"] { --pride-cursor: url("/assets/images/footer/rainbow-cursor-6.svg"); }
+:root[data-no-straight-lines][data-pride-palette="7"] { --pride-cursor: url("/assets/images/footer/rainbow-cursor-7.svg"); }
+:root[data-no-straight-lines] a[href]:is(:hover, :focus-visible) {
+  text-decoration: underline transparent !important;
+  background-image: var(--pride-gradient);
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 100% 2px;
+}
+:root[data-no-straight-lines] .textcycle :is(.phrase, .bird-tagline) {
+  display: none !important;
+}
+:root[data-no-straight-lines] .textcycle .no-straight-tagline {
+  display: block;
+  font-size: clamp(.85rem, 2.8vw, 1.1rem);
+  letter-spacing: .02em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+@supports selector(::-webkit-scrollbar) {
+  :root[data-no-straight-lines]::-webkit-scrollbar-thumb {
+    background: linear-gradient(#ff3658, #ff9d24, #ffe74a, #36db76, #29b9ff, #b668ff);
+    border-radius: 8px;
+    border: 2px solid var(--border, #888);
+  }
+  :root[data-no-straight-lines]::-webkit-scrollbar-track { background: var(--border, #888); }
+}
+@supports not selector(::-webkit-scrollbar) {
+  /* Firefox exposes a solid thumb colour, not a gradient. */
+  :root[data-no-straight-lines] { scrollbar-color: #b668ff var(--border, #777); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-no-straight-lines] [data-no-straight-loading]::after {
+    content: "";
+    display: inline-block;
+    width: 1.8em;
+    height: 1.8em;
+    vertical-align: middle;
+    margin-inline-start: .4em;
+    background: url("/assets/images/footer/biggayroll.gif") center / contain no-repeat;
+    pointer-events: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-no-straight-lines] a[href]:is(:hover, :focus-visible) {
+    text-decoration-color: currentColor !important;
+    background-image: none;
   }
 }

@@ -733,6 +733,8 @@ try{
           await page.evaluate(()=>window.scrollTo(0,0));
           const toggle=page.locator('.nav-toggle');
           await toggle.click();
+          const menuLabels=await page.locator('.nav-list .nav-text:visible').allTextContents();
+          assert.deepEqual(menuLabels,scenario.theme==='bird'?['Home','Adventures','Soundborb','Random','Search','About']:['Home','Blog','Channels','Goodies','Random','Search','About']);
           const search=row.getByRole('link',{name:'Search',exact:true});
           assert.equal(await search.count(),1,'only current theme search link is accessible');
           assert.equal(await search.getAttribute('href'),destination);

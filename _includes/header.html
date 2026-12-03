@@ -47,10 +47,6 @@
       
   <!-- Navigation list (same as before) -->
       <ul class="nav-list">
-        <li class="nav-item--mobile-only">
-          <a class="nav-mode-mcretro" href="/search/" {% if page.url == "/search/" or page.url == "/search/index.html" %}aria-current="page"{% endif %}><span class="nav-emoji" aria-hidden="true">🔎</span> <span class="nav-text">Search</span></a>
-          <a class="nav-mode-bird" href="/chirp/search/" {% if page.url == "/chirp/search/" or page.url == "/chirp/search/index.html" %}aria-current="page"{% endif %}><span class="nav-emoji" aria-hidden="true">🔎</span> <span class="nav-text">Search</span></a>
-        </li>
         <li>
           <a class="nav-mode-mcretro" href="/" {% if page.url == "/" or page.url == "/index.html" %}aria-current="page"{% endif %}><span class="nav-emoji" aria-hidden="true">🏡</span> <span class="nav-text">Home</span></a>
           <a class="nav-mode-bird" href="/chirp/" {% if page.url == "/chirp/" %}aria-current="page"{% endif %}><span class="nav-emoji" aria-hidden="true">🪺</span> <span class="nav-text">Home</span></a>
@@ -69,6 +65,10 @@
         </li>
         <li class="nav-item--mcretro-only">
           <a class="nav-mode-mcretro" href="/blog/" id="random-post-link"><span class="nav-emoji" aria-hidden="true">🌏</span> <span class="nav-text">Random</span></a>
+        </li>
+        <li class="nav-item--mobile-only">
+          <a class="nav-mode-mcretro" href="/search/" {% if page.url == "/search/" or page.url == "/search/index.html" %}aria-current="page"{% endif %}><span class="nav-emoji" aria-hidden="true">🔎</span> <span class="nav-text">Search</span></a>
+          <a class="nav-mode-bird" href="/chirp/search/" {% if page.url == "/chirp/search/" or page.url == "/chirp/search/index.html" %}aria-current="page"{% endif %}><span class="nav-emoji" aria-hidden="true">🔎</span> <span class="nav-text">Search</span></a>
         </li>
         <li>
           <a class="nav-mode-mcretro{% if page.url contains "/about/" %} active{% endif %}" href="/about/"><span class="nav-emoji" aria-hidden="true">📡</span> <span class="nav-text">About</span></a>

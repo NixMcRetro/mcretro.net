@@ -222,9 +222,9 @@ for (const [slug, label] of [
 // Five desktop Bird links plus the mobile-only Search shortcut.
 const birdNavigation = [...pages.nest.matchAll(/<a class="nav-mode-bird"[^>]*>([\s\S]*?)<\/a>/g)];
 assert.deepEqual(birdNavigation.map(item => item[1].match(/class="nav-text">([^<]+)</)?.[1]),
-  ['Search', 'Home', 'Adventures', 'Soundborb', 'Random', 'About']);
+  ['Home', 'Adventures', 'Soundborb', 'Random', 'Search', 'About']);
 assert.deepEqual(birdNavigation.map(item => item[1].match(/class="nav-emoji" aria-hidden="true">([^<]+)</)?.[1]),
-  ['🔎', '🪺', '🪶', '🔊', '🌏', '🦜']);
+  ['🪺', '🪶', '🔊', '🌏', '🔎', '🦜']);
 for (const html of [root, standardSearch, pages.nest, pages.search, conure]) {
   const mobileSearch = html.match(/<li class="nav-item--mobile-only">([\s\S]*?)<\/li>/)?.[1] || '';
   assert.match(mobileSearch, /class="nav-mode-mcretro" href="\/search\/"[^>]*>/);
@@ -236,7 +236,7 @@ assert.match(pages.nest, /class="bird-brand-name">Channel Chirp<\/span>/);
 assert.doesNotMatch(pages.nest, /bird-brand-mark/);
 assert.match(pages.nest, /href="\/chirp\/random\/" data-chirp-random-link(?:="")?/);
 // Correct About destination is checked against the rendered nav, independent of active state.
-assert.match(birdNavigation[4][0], /href="\/chirp\/about\/"/);
+assert.match(birdNavigation[5][0], /href="\/chirp\/about\/"/);
 assert.match(birdNavigation[3][0], /href="\/chirp\/random\/" data-chirp-random-link/);
 assert.match(birdNavigation[2][0], /href="\/chirp\/soundborb\/"/);
 assert.doesNotMatch(birdNavigation.map(item => item[0]).join(' '), /href="\/chirp\/timeline\/"/);

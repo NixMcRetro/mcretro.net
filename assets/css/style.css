@@ -787,9 +787,10 @@ pre code {
   padding: .4rem 0 0;
 }
 
-/* Use the same gap between each retro footer group, including the black strip. */
+/* Match the sidebar's 1.3rem divider breathing room across every retro
+   footer group, including the black strip. Keep the thinner footer rule. */
 .site-footer:not(.site-footer--chirp) {
-  --footer-gap: 16px;
+  --footer-gap: 1.3rem;
   display: flex;
   flex-direction: column;
   gap: var(--footer-gap);

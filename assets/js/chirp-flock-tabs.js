@@ -12,10 +12,11 @@
 
   function selectProfile(name, options = {}) {
     const selected = panels.has(name) ? name : null;
+    const idleTab = options.idleTab || tabs[0];
     for (const tab of tabs) {
       const active = tab.dataset.flockTab === selected;
       tab.setAttribute('aria-selected', String(active));
-      tab.tabIndex = active || (!selected && tab === tabs[0]) ? 0 : -1;
+      tab.tabIndex = active || (!selected && tab === idleTab) ? 0 : -1;
       panels.get(tab.dataset.flockTab).hidden = !active;
     }
     help.hidden = Boolean(selected);
@@ -33,7 +34,8 @@
   container.addEventListener('click', event => {
     const tab = event.target.closest('[data-flock-tab]');
     if (!tab || !container.contains(tab)) return;
-    selectProfile(tab.dataset.flockTab, { updateHash: true });
+    const isOpen = tab.getAttribute('aria-selected') === 'true';
+    selectProfile(isOpen ? null : tab.dataset.flockTab, { updateHash: true, idleTab: tab });
   });
 
   container.addEventListener('keydown', event => {

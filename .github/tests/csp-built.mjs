@@ -31,6 +31,10 @@ assert.ok(urls.every(url => typeof url === 'string' && url.startsWith('/') && !u
 const search = readFileSync(requiredFile('search/index.html'), 'utf8');
 const homePath = requiredFile('index.html');
 const home = readFileSync(homePath, 'utf8');
+assert.deepEqual([...home.matchAll(/<title>([^<]*)<\/title>/g)].map(m=>m[1]),
+  ['McRetro.net - Blast Processed Since 199X']);
+assert.deepEqual([...search.matchAll(/<title>([^<]*)<\/title>/g)].map(m=>m[1]),
+  ['McRetro.net - Search']);
 assert.ok(search.includes('/assets/js/search-page.js'), 'Missing external search script');
 assert.match(search, /<h1 id="altavista-search-heading">AltaVista Search<\/h1>/);
 assert.match(search, /<p>The most powerful and useful guide to the Net!<\/p>/);

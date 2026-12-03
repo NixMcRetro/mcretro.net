@@ -33,7 +33,8 @@
   <link rel="manifest" href="{{ '/assets/favicon/site.webmanifest' | relative_url }}?v=20261018b">
   <meta name="theme-color" content="#FFF8DC">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% if page.type == 'month' %}{{ page.date | date: "%B %Y" }}{% elsif page.title %}{{ page.title }}{% endif %} - {{ site.title }}</title>
+  {% capture tab_page_title %}{% if page.type == 'month' %}{{ page.date | date: "%B %Y" }}{% elsif page.title %}{{ page.title }}{% endif %}{% endcapture %}
+  <title>{% if channel_chirp_page and tab_page_title != empty %}{{ tab_page_title | escape }} - {{ site.title | escape }}{% else %}{{ site.title | escape }}{% if tab_page_title != empty %} - {{ tab_page_title | escape }}{% endif %}{% endif %}</title>
   <meta data-pagefind-meta="title[content]" content="{% if page.type == 'month' %}{{ page.date | date: "%B %Y" }}{% elsif page.title %}{{ page.title }}{% else %}{{ site.title }}{% endif %}">
   <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | normalize_whitespace | truncate: 160 }}">
   <!-- Blocking external script: resolves system/manual preference before first paint (CSP safe). -->
@@ -43,12 +44,12 @@
   <link rel="stylesheet" href="/assets/css/page-components.css?v=20261203-compact-search">
   <link rel="stylesheet" href="/assets/css/dialup.css">
   <link rel="stylesheet" href="/assets/css/bird-theme.css?v=20261203-shared-chrome">
-  <link rel="stylesheet" href="/assets/css/channel-chirp.css?v=20261203-shared-chrome">
+  <link rel="stylesheet" href="/assets/css/channel-chirp.css?v=20261203-return-alignment">
   <link rel="stylesheet" href="/assets/css/sticky-navigation.css">
   {% if page.soundborb %}<link rel="stylesheet" href="/chirp/soundborb/soundborb.css">{% endif %}
   <script src="{{ '/assets/js/accordion-navigation.js' | relative_url }}" defer></script>
   {% feed_meta %}
-  {% seo %}
+  {% seo title=false %}
 </head>
 <body {% if channel_chirp_page %}class="channel-chirp-page" {% endif %}{% if recipe_path_prefix == '/recipes/' %}data-recipe-page="true" {% endif %}{% if page.pagefind == false %}data-pagefind-ignore="all" {% endif %}{% if page.date %}data-archive-context-year="{{ page.date | date: '%Y' }}"{% endif %}>
   {% include header.html %}

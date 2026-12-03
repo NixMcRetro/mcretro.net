@@ -121,4 +121,4 @@
 {% elsif page.url == '/chirp/diet/' or page.url == '/chirp/random/' %}
   {% assign chirp_return_url = '/blog/' %}
 {% endif %}
-<p class="chirp-return"><a href="{{ chirp_return_url | relative_url }}" data-theme-exit="standard">↩ Return to McRetro.net</a></p>
+<p class="chirp-return"><a class="sidebar-action-link" href="{{ chirp_return_url | relative_url }}" data-theme-exit="standard"><span class="sidebar-action-link__icon" aria-hidden="true">🔙</span><span class="sidebar-action-link__label">Return to McRetro.net</span></a></p>

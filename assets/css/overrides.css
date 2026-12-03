@@ -691,33 +691,16 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
   margin-bottom: 0;
 }
 
-/* Centre all sidebar action buttons without resizing them.
-   The Recent Posts pair remains on a row when space allows and wraps if needed. */
-.sidebar .archive-all-link {
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: auto;
-}
+/* Full-width archive action and two evenly distributed post actions. */
+.sidebar .archive-all-link { width: 100%; }
 .recent-posts-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: .6rem;
   margin-top: 1rem;
 }
-.recent-posts-actions .sidebar-action-link { margin-top: 0; }
-/* A native button and a link share the same action geometry, even inside
- * a widget whose generic button styles would otherwise win the cascade. */
-.sidebar .recent-posts-actions button.sidebar-action-link {
-  padding: .3rem .7rem;
-  margin: 0;
-  border: 1px solid var(--link);
-}
-:root[data-theme="bird"] .sidebar .recent-posts-actions button.sidebar-action-link {
-  border-color: var(--archive-accent);
-}
+.sidebar .recent-posts-actions .sidebar-action-link { margin-top: 0; }
 
 /* Compact the space around blog-post dividers on mobile only.
    Leave monthly archives, individual posts and desktop spacing unchanged. */

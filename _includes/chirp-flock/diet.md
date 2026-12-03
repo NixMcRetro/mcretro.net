@@ -11,6 +11,6 @@ The borbs loved a varied diet of fresh fruit, vegetables, pellets, and seeds. He
 - **Treats:** Seeds when out of the cage, peanuts (Tillie), almonds (Chip), and millet.
 - **Other favourites:** Dried pine cones (not technically food).
 
-We introduced changes to their pellets gradually over several weeks. Lots of fruit meant runny poops, so we stuck mainly to veggies and pellets.
+The original diet notes recommended introducing pellet changes gradually over several weeks. Be warned, lots of fruit meant runny poops! The advice at the time was to stick mainly to veggies and pellets.
 
 And always provide fresh water!

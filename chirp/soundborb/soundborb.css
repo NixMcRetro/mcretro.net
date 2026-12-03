@@ -21,7 +21,11 @@
 #soundborb .sb-flock a:hover, #soundborb .sb-flock a:focus-visible { text-decoration: none; }
 #soundborb .sb-flock a:hover img, #soundborb .sb-flock a:focus-visible img { border-color: var(--link); background: var(--interactive-hover); }
 #soundborb .sb-flock img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--panel-subtle); border: 1px solid var(--border-soft); border-radius: 2px; margin: 0; }
-#soundborb .sb-toolbar, #soundborb .sb-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
+#soundborb .sb-toolbar { display: flex; flex-wrap: wrap; gap: .6rem; }
+#soundborb .sb-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; width: 100%; }
+#soundborb .sb-tabs button { min-width: 0; width: 100%; min-height: 44px; padding: .5rem; font-weight: 700; border-radius: 4px; }
+#soundborb .sb-tabs button:not([aria-pressed="true"]) { background: var(--archive-filled); color: var(--archive-filled-text); border-color: var(--archive-accent); }
+#soundborb .sb-tabs button:not([aria-pressed="true"]):hover { background: var(--archive-filled-hover); }
 /* CSS-DOC: Transport: JavaScript updates the current title and progress width; the range input changes volume. */
 #soundborb .sb-player { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; padding: .8rem; margin: .7rem 0 0; background: var(--panel-subtle); border-left: 3px solid var(--border); }
 #soundborb .sb-now { min-width: 120px; flex: 1 1 140px; }
@@ -86,10 +90,10 @@
 
 /* Align portrait labels and control rows with the evenly distributed flock grid. */
 #soundborb .sb-flock a span { font: 600 .9rem/1.4 Montserrat, sans-serif; }
-#soundborb .sb-random-toolbar, #soundborb .sb-queue-toolbar { display: grid; gap: .4rem; }
+#soundborb .sb-random-toolbar, #soundborb .sb-queue-toolbar { display: grid; gap: .6rem; }
 #soundborb .sb-random-toolbar { grid-template-columns: repeat(3, minmax(0,1fr)); }
 #soundborb .sb-queue-toolbar { grid-template-columns: repeat(4, minmax(0,1fr)); }
-#soundborb .sb-random-toolbar button, #soundborb .sb-queue-toolbar button { width: 100%; padding: .45rem .35rem; }
+#soundborb .sb-random-toolbar button, #soundborb .sb-queue-toolbar button { width: 100%; min-width: 0; min-height: 44px; padding: .5rem .35rem; font-weight: 700; border-radius: 4px; }
 #soundborb .sb-group:last-child { border-bottom: 0; }
 @media (max-width: 520px) {
   #soundborb .sb-flock { gap: .55rem; }

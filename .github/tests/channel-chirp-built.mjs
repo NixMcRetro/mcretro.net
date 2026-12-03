@@ -522,7 +522,7 @@ assert.match(birdLayout, /\.chirp-search-field input\[type="search"\]\s*\{[^}]*h
   'Bird input stays inside the outer border and never paints over it');
 assert.ok(birdLayout.includes('.chirp-search-result[hidden],'),
   'hidden search results stay hidden regardless of CSS rules');
-assert.ok(pages.search.includes('channel-chirp.css?v=20261203-flock-polish'),
+assert.ok(pages.search.includes('channel-chirp.css?v=20261203-unified-actions'),
   'search loads the newest Bird search stylesheet');
 
 
@@ -530,7 +530,7 @@ assert.doesNotMatch(pages.soundborb, /Migration in progress/);
 assert.match(pages.soundborb, /data-manifest="\/chirp\/soundborb\/clips\.json"/);
 assert.match(pages.soundborb, /data-audio-root="\/chirp\/soundborb\/"/);
 assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js"/);
-assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=20261203-controls"/);
+assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=20261203-unified-actions"/);
 for (const id of ['random','surprise','party','stop','volume','now-title','progress','queue','queue-count','queue-thirty','play-queue','shuffle','clear','search','clips','empty','count','fav-count','status']) {
   assert.ok(pages.soundborb.includes('id="sb-' + id + '"'), 'Missing Soundborb control: ' + id);
 }
@@ -722,7 +722,7 @@ assert.ok(birdLayout.slice(mobileNavLinkStart, birdLayout.indexOf('}', mobileNav
   .includes('color: #000000;'));
 
 assert.doesNotMatch(birdLayout, /border-left: 6px solid #0C4308/);
-assert.ok(pages.nest.includes('<p class="chirp-return"><a href="/" data-theme-exit="standard">↩ Return to McRetro.net</a></p>'));
+assert.ok(pages.nest.includes('<p class="chirp-return"><a class="sidebar-action-link" href="/" data-theme-exit="standard"><span class="sidebar-action-link__icon" aria-hidden="true">🔙</span><span class="sidebar-action-link__label">Return to McRetro.net</span></a></p>'));
 const chirpReturnRule = birdLayout.match(
   /:root\[data-chirp-landing="true"\] \.sidebar-mode-bird \.chirp-return \{([^}]+)\}/)?.[1];
 assert.ok(chirpReturnRule, 'Bird Return link needs a dedicated bottom divider');
@@ -794,9 +794,9 @@ assert.ok(birdLayout.includes('.chirp-archive-index > .archive-index-intro,'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs [aria-current="page"] {'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs a {'));
 assert.ok(birdLayout.includes('color: #BDF7B0;'));
-assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-flock-polish"'),
+assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-unified-actions"'),
   'Bird archive loads fresh stylesheet to avoid a stale dark-on-charcoal heading');
-assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-flock-polish"'),
+assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-unified-actions"'),
   'Shared template loads the same current Bird stylesheet');
 
 const birdByMonth = new Map();
@@ -907,7 +907,7 @@ assert.ok(birdLayout.includes('.chirp-archive-month .archive-blog-list .post-ent
 for (const month of birdByMonth.keys()) {
   const [year, number] = month.split('-');
   assert.ok(read('chirp/archive/' + year + '/' + number + '/index.html')
-    .includes('href="/assets/css/channel-chirp.css?v=20261203-flock-polish"'),
+    .includes('href="/assets/css/channel-chirp.css?v=20261203-unified-actions"'),
     'all Bird month pages receive the updated stylesheet: ' + month);
 }
 assert.deepEqual(fs.readdirSync(path.join(site, 'chirp/archive')).sort(),

@@ -229,7 +229,7 @@ test('core: AltaVista and Find-a-Squawk pair in both directions, preserving live
     assert.equal(standard.navigations.length,0,'Light to Dark stays on AltaVista');
     standard.handlers.click();
     assert.deepEqual(standard.navigations.at(-1),{method:'assign',url:'/chirp/search/'+suffix});
-    assert.equal(store.has('mcretro-bird-return-url'),false,'paired search must not visit the Nest fallback');
+    assert.ok(store.has('mcretro-bird-return-url'),'paired search remembers the original McRetro location');
     const bird=fixture(false,'bird',false,true,{path:'/chirp/search/',query,search,standard:'dark',exitLink:true});
     bird.handlers.click();
     assert.deepEqual(bird.navigations.at(-1),{method:'assign',url:'/search/'+suffix});
@@ -238,6 +238,45 @@ test('core: AltaVista and Find-a-Squawk pair in both directions, preserving live
     assert.equal(exit.attrs['data-theme'],'dark');
     assert.deepEqual(exit.navigations.at(-1),{method:'assign',url:'/search/'+suffix});
   }
+});
+
+
+test('core: return from Bird browsing restores the exact standard blog page in both controls', () => {
+  for (const exit of ['toggle','sidebar']) {
+    const navigationStore=new Map();
+    const src=fixture(false,'dark',false,false,{unrelated:true,path:'/blog/page23/',search:'?ref=bird',hash:'#post',navigationStore});
+    src.handlers.click();
+    assert.deepEqual(src.navigations.at(-1),{method:'assign',url:'/chirp/adventures/'});
+    const bird=fixture(false,'bird',false,true,{path:'/chirp/adventures/page3/',navigationStore,standard:'dark',exitLink:true,exitHref:'/archive/2019/03/'});
+    if (exit==='toggle') bird.handlers.click();
+    else bird.handlers.exitClick({button:0,preventDefault(){}});
+    assert.deepEqual(bird.navigations.at(-1),{method:'assign',url:'/blog/page23/?ref=bird#post'});
+    assert.equal(navigationStore.has('mcretro-bird-return-url'),false);
+  }
+});
+
+test('core: Bird articles retain the standard return page, direct standard arrivals clear it', () => {
+  const navigationStore=new Map();
+  const src=fixture(false,'dark',false,false,{unrelated:true,path:'/blog/page3/',navigationStore});
+  src.handlers.click();
+  const bird=fixture(false,'bird',false,false,{article:true,path:'/the-first-day/',navigationStore,standard:'dark',exitLink:true});
+  bird.handlers.exitClick({button:0,preventDefault(){}});
+  assert.deepEqual(bird.navigations.at(-1),{method:'assign',url:'/blog/page3/'});
+  src.handlers.click(); // Light after Bird in this same-document fixture.
+  const next=fixture(false,'dark',false,false,{unrelated:true,path:'/blog/page3/',navigationStore});
+  next.handlers.click();
+  const ordinary=fixture(false,'bird',false,false,{unrelated:true,path:'/channels/',navigationStore});
+  assert.equal(ordinary.navigations.length,0);
+  assert.equal(navigationStore.has('mcretro-bird-return-url'),false);
+});
+
+test('core: paired search retains the live query when returning directly', () => {
+  const navigationStore=new Map();
+  const src=fixture(false,'dark',false,false,{unrelated:true,path:'/search/',search:'?q=old',query:'old',navigationStore});
+  src.handlers.click();
+  const bird=fixture(false,'bird',false,true,{path:'/chirp/search/',query:'new birds',navigationStore});
+  bird.handlers.click();
+  assert.deepEqual(bird.navigations.at(-1),{method:'assign',url:'/search/?q=new%20birds'});
 });
 
 test('core: About and Channel Chirp About remain paired across modes', () => {
@@ -300,11 +339,11 @@ test('core: archive switches keep matching months and use the archive index for 
     assert.equal(normal.navigations.length,0);
     normal.handlers.click();
     assert.deepEqual(normal.navigations.at(-1),{method:'assign',url:expected});
-    assert.equal(navigationStore.has('mcretro-bird-return-url'),false);
+    assert.ok(navigationStore.has('mcretro-bird-return-url'));
     const bird=fixture(false,'bird',false,true,{path:expected,standard:'dark',exitLink:true,navigationStore});
     bird.handlers.click();
     assert.equal(bird.attrs['data-theme'],'light');
-    assert.deepEqual(bird.navigations.at(-1),{method:'assign',url:returnPath});
+    assert.deepEqual(bird.navigations.at(-1),{method:'assign',url:path});
     const exit=fixture(false,'bird',false,true,{path:expected,standard:'dark',exitLink:true});
     exit.handlers.exitClick({button:0,preventDefault(){}});
     assert.equal(exit.attrs['data-theme'],'dark');
@@ -312,7 +351,7 @@ test('core: archive switches keep matching months and use the archive index for 
   }
 });
 
-test('core: unmatched individual pages remember their source, paired pages do not', () => {
+test('core: unmatched and paired pages both remember their source', () => {
   for(const path of ['/channels/','/kodi-until-when/','/homepages/geocities/news/']) {
     const navigationStore=new Map();
     const origin=fixture(false,'light',false,false,{path,unrelated:true,navigationStore});
@@ -330,8 +369,8 @@ test('core: unmatched individual pages remember their source, paired pages do no
   });
   goodies.handlers.click();
   assert.deepEqual(goodies.navigations.at(-1),{method:'assign',url:'/chirp/soundborb/'});
-  assert.equal(pairedStore.has('mcretro-bird-return-url'),false,
-    'Paired routes should not create an unmatched-page return ticket');
+  assert.ok(pairedStore.has('mcretro-bird-return-url'),
+    'Paired routes also remember the exact starting page');
   const soundborb=fixture(false,'bird',false,true,{
     path:'/chirp/soundborb/',navigationStore:pairedStore
   });
@@ -350,7 +389,7 @@ test('core: stale, tampered or blocked return storage cannot hijack navigation',
   assert.equal(expiryStore.has(key),false);
 
   for(const url of ['//example.com/redirect', 'https://example.com/redirect','/chirp/about/']) {
-    const storage=new Map([[key,JSON.stringify({url,at:Date.now()})]]);
+    const storage=new Map([[key,JSON.stringify({url,version:2})]]);
     const bird=fixture(false,'bird',false,true,{path:'/chirp/',navigationStore:storage});
     bird.handlers.click();
     assert.deepEqual(bird.navigations.at(-1),{method:'assign',url:'/'});
@@ -369,7 +408,7 @@ test('core: stale, tampered or blocked return storage cannot hijack navigation',
   assert.deepEqual(nest.navigations.at(-1),{method:'assign',url:'/'});
 });
 
-test('core: navigating elsewhere in the Nest cancels an unmatched-page return ticket', () => {
+test('core: navigating elsewhere in the Nest preserves the McRetro return ticket', () => {
   const storage=new Map();
   const src=fixture(false,'dark',false,false,{
     path:'/channels/',unrelated:true,navigationStore:storage
@@ -384,6 +423,10 @@ test('core: navigating elsewhere in the Nest cancels an unmatched-page return ti
         hasAttribute() {return false;}};
     }}
   });
+  assert.ok(storage.has('mcretro-bird-return-url'));
+  const search=fixture(false,'bird',false,true,{path:'/chirp/search/',navigationStore:storage,exitLink:true});
+  search.handlers.exitClick({button:0,preventDefault(){}});
+  assert.deepEqual(search.navigations.at(-1),{method:'assign',url:'/channels/'});
   assert.equal(storage.has('mcretro-bird-return-url'),false);
 });
 

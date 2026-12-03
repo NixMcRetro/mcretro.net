@@ -8,13 +8,10 @@ pagefind: false
 <section class="chirp-home-panel" aria-labelledby="chirp-welcome">
   <h1 id="chirp-welcome">Welcome to the Nest</h1>
   <figure class="chirp-home-figure">
-    <img
-      src="/assets/images/2019/01/channel-chirp-nest/frontpage.jxl"
-      width="1024"
-      height="768"
-      decoding="async"
-      fetchpriority="high"
-      alt="The original Channel Chirp welcome photo: Tillie and Chip perched on a patterned hanging curtain by a doorway, with their names written beside them.">
+    <div class="box chirp-home-flock" tabindex="0" role="img" aria-label="Pudge, Tillie and Chip together in a colourful rope swing, shown as a watercolour and the original photograph.">
+      <img src="/assets/images/2019/01/channel-chirp-nest/borbs1.jxl" width="1124" height="1399" decoding="async" fetchpriority="high" alt="Watercolour of Pudge, Tillie and Chip together.">
+      <img class="chirp-home-flock-photo" src="/assets/images/2019/01/channel-chirp-nest/borbs2.jxl" width="1124" height="1399" decoding="async" alt="" aria-hidden="true">
+    </div>
     <figcaption class="media-caption">Chirp, chirp, <strong>quack!</strong></figcaption>
   </figure>
   <div class="chirp-home-copy">

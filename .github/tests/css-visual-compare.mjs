@@ -30,6 +30,7 @@ const originals = new Map(sheets.map(p=>{
 // A pre-fix footer template rendered no Chirp footer on shared articles.
 // Reconstruct just that old markup contract when comparing with such a base.
 const legacySearchArrows = !execFileSync('git',['show',base+':assets/css/overrides.css']).toString().includes('.pagefind-ui__result-nested .pagefind-ui__result-link::before');
+const nestSplashMigration = !execFileSync('git',['show',base+':assets/css/channel-chirp.css']).toString().includes('chirp-home-crossfade');
 const returnAlignmentMigration = !execFileSync('git',['show',base+':assets/css/channel-chirp.css']).toString().includes('Centre the Return link between the two green dividers');
 const sharedChromeMigration = !execFileSync('git',['show',base+':assets/css/channel-chirp.css']).toString().includes('Shared sidebar geometry comes from McRetro');
 const compactSearchMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Compact count spacing:');
@@ -267,6 +268,25 @@ try{
         });
         assert.ok(centered,'Return link is vertically centred between dividers');
       }
+      if (variant==='after' && scenario.name==='bird-home') {
+        const flock=page.locator('.chirp-home-flock');
+        const photo=flock.locator('.chirp-home-flock-photo');
+        const measure=()=>flock.evaluate(el=>{
+          const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+          return [r.x,r.y,r.width,r.height,s.borderTopWidth,s.paddingTop];
+        });
+        await page.mouse.move(0,0);
+        const rest=await measure();
+        assert.equal(rest[4],'1px'); assert.equal(rest[5],'1px');
+        assert.equal(await photo.evaluate(el=>getComputedStyle(el).opacity),'0');
+        await flock.hover();
+        assert.equal(await photo.evaluate(el=>getComputedStyle(el).opacity),'1');
+        assert.deepEqual(await measure(),rest,'crossfade does not shift frame');
+        await page.mouse.move(0,0);
+        await flock.focus();
+        assert.equal(await photo.evaluate(el=>getComputedStyle(el).opacity),'1');
+        await flock.blur();
+      }
       const screenshot=await page.screenshot({path:path.join(output,label+suffix+'-'+variant+'.png'),animations:'disabled',fullPage:false});
       captures[variant]={styles,screenshot};
       // Verify the real candidate's visible footer, including switching the
@@ -473,6 +493,9 @@ try{
         } else {
           assert.deepEqual(chrome(after),chrome(before),label+' unchanged masthead/navigation');
         }
+      }else if(nestSplashMigration&&scenario.name==='bird-home'){
+        const stable=styles=>styles.filter(e=>!['.site-content','.content-area','.sidebar','.site-footer'].includes(e.selector));
+        assert.deepEqual(stable(after),stable(before),label+' unchanged shared components');
       }else if(returnAlignmentMigration&&scenario.theme==='bird'&&scenario.name!=='bird-article'&&!sharedChromeMigration){
         // Only the sidebar's final row and any downstream footer position may change.
         const stable=styles=>styles.filter(e=>!['.site-content','.sidebar','.site-footer'].includes(e.selector));
@@ -512,6 +535,11 @@ try{
     if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
       matched=true;
       console.log('PASS '+label+': intentional shared-search changes; candidate search interactions and geometry verified, paired screenshots retained');
+      break;
+    }
+    if(nestSplashMigration&&scenario.name==='bird-home'){
+      matched=true;
+      console.log('PASS '+label+': intentional Nest artwork change, frame and crossfade verified');
       break;
     }
     if(returnAlignmentMigration&&scenario.theme==='bird'&&scenario.name!=='bird-article'){

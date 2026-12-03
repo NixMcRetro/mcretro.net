@@ -291,8 +291,13 @@ assert.doesNotMatch(pages.nest, /class="chirp-home-links"/);
 
 
 assert.match(pages.nest, /<figure class="chirp-home-figure">/);
-assert.match(pages.nest, /src="\/assets\/images\/2019\/01\/channel-chirp-nest\/frontpage\.jxl"/);
-assert.match(pages.nest, /width="1024"\s+height="768"/);
+assert.match(pages.nest, /class="box chirp-home-flock"/);
+for (const name of ['borbs1','borbs2']) {
+  assert.ok(pages.nest.includes('src="/assets/images/2019/01/channel-chirp-nest/'+name+'.jxl"'));
+  const asset=fs.readFileSync(path.join(site,'assets/images/2019/01/channel-chirp-nest/'+name+'.jxl'));
+  assert.ok(asset.length > 10000 && asset.subarray(0,2).toString('hex')==='ff0a','original JPEG XL codestream '+name);
+}
+assert.equal((pages.nest.match(/width="1124" height="1399"/g)||[]).length,2);
 assert.doesNotMatch(pages.nest, /chirp-home-photo-crop/,
   'the full-resolution JXL image must no longer have a cropping wrapper');
 assert.match(pages.nest, /<figcaption class="media-caption">Chirp, chirp, <strong>quack!<\/strong><\/figcaption>/,
@@ -311,7 +316,7 @@ assert.equal(frontpageJxl.subarray(0, 12).toString('hex'),
 assert.doesNotMatch(birdLayout, /\.chirp-home-photo-crop\s*\{/,
   'the Nest crop stylesheet rule must be removed');
 assert.match(birdLayout, /\.chirp-home-figure img\s*\{[^}]*width: 100%;[^}]*height: auto;/,
-  'Nest photo must display at its full original 4:3 aspect ratio');
+  'Nest images must display at their full original portrait ratio');
 assert.doesNotMatch(birdLayout, /\.chirp-home-figure img\s*\{[^}]*object-fit:\s*cover;/,
   'Nest photo must not be cropped via object-fit');
 assert.match(birdLayout, /\.chirp-home-figure figcaption\.media-caption\s*\{[^}]*color: #000000;/,
@@ -477,7 +482,7 @@ assert.ok(birdLayout.includes('background: #F7FBF5;'), 'result hover card is dis
 assert.ok(birdLayout.includes('.chirp-search-result mark {'), 'Bird search matches are highlighted');
 assert.ok(birdLayout.includes('.chirp-search-result[hidden],'),
   'hidden search results stay hidden regardless of CSS rules');
-assert.ok(pages.search.includes('channel-chirp.css?v=20261203-return-alignment'),
+assert.ok(pages.search.includes('channel-chirp.css?v=20261203-nest-splash'),
   'search loads the newest Bird search stylesheet');
 
 
@@ -744,9 +749,9 @@ assert.ok(birdLayout.includes('.chirp-archive-index > .archive-index-intro,'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs [aria-current="page"] {'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs a {'));
 assert.ok(birdLayout.includes('color: #BDF7B0;'));
-assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-return-alignment"'),
+assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash"'),
   'Bird archive loads fresh stylesheet to avoid a stale dark-on-charcoal heading');
-assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-return-alignment"'),
+assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash"'),
   'Shared template loads the same current Bird stylesheet');
 
 const birdByMonth = new Map();
@@ -856,7 +861,7 @@ assert.ok(birdLayout.includes('.chirp-archive-month .archive-blog-list .post-ent
 for (const month of birdByMonth.keys()) {
   const [year, number] = month.split('-');
   assert.ok(read('chirp/archive/' + year + '/' + number + '/index.html')
-    .includes('href="/assets/css/channel-chirp.css?v=20261203-return-alignment"'),
+    .includes('href="/assets/css/channel-chirp.css?v=20261203-nest-splash"'),
     'all Bird month pages receive the updated stylesheet: ' + month);
 }
 assert.deepEqual(fs.readdirSync(path.join(site, 'chirp/archive')).sort(),

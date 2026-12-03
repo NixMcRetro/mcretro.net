@@ -41,7 +41,7 @@ jobs:
         with:
           ruby-version: '3.2'
           bundler-cache: true
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
       - name: Build real pages and search index
@@ -77,7 +77,7 @@ jobs:
         run: node .github/tests/css-visual-compare.mjs _site "$BASE"
       - name: Upload browser screenshots and computed style measurements
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: css-comparison
           path: css-comparison/

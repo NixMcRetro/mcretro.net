@@ -34,7 +34,7 @@ test('HTML loads the new scripts without changing random-post wiring', () => {
   assert.ok(layout.includes("'/assets/js/random-post.js' | relative_url"));
   assert.ok(!layout.includes('random-post-urls.html'));
   assert.ok(!layout.includes("document.querySelector('.nav-toggle')"));
-  assert.ok(searchHTML.includes('<script src="/assets/js/search-page.js"></script>'));
+  assert.ok(searchHTML.includes('<script src="/assets/js/search-page.js?v=20261203-shared-search"></script>'));
   assert.ok(searchHTML.indexOf('/pagefind/pagefind-ui.js') < searchHTML.indexOf('/assets/js/search-page.js'));
   assert.ok(!searchHTML.includes('new PagefindUI('));
 });
@@ -64,38 +64,43 @@ test('navigation script ignores pages lacking navigation', () => {
 });
 
 function searchFixture(query) {
-  const win = element(), input = element();
-  win.location = { search: query };
-  input.value = '';
-  input.dispatchEvent = event => { input.event = event; };
-  let config, timerCount = 0;
+  const win = element(), root = {};
+  win.location = {search:query, href:'https://mcretro.net/search/'+query};
+  let config, triggered, observer, rendered;
+  const link = {href:'https://mcretro.net/bird/',parentElement:{after(node){rendered=node;}}};
+  const excerpt = {after(node){rendered=node;}};
+  const inner = {querySelector(selector) {
+    if (selector.includes('result-link')) return link;
+    if (selector.includes('result-excerpt')) return excerpt;
+    return rendered;
+  }};
+  root.querySelectorAll = () => [inner];
   runInNewContext(searchJS, {
     window: win,
-    document: { querySelector: () => input },
-    URLSearchParams,
-    PagefindUI: class { constructor(arg) { config = arg; } },
-    Event: class { constructor(type, opts) { this.type = type; this.bubbles = opts.bubbles; } },
-    setTimeout(fn, delay) { assert.equal(delay, 300); timerCount++; fn(); }
+    document: {getElementById:()=>root,createElement:()=>({})},
+    URL, URLSearchParams,
+    MutationObserver: class {constructor(fn){observer=fn;} observe(){}},
+    PagefindUI: class {constructor(arg){config=arg;} triggerSearch(q){triggered=q;}}
   });
   win.fire('DOMContentLoaded');
-  return { config, input, timerCount };
+  return {config,triggered,observer,date:()=>rendered};
 }
-
-test('search applies URL query and dispatches input event', () => {
-  const { config, input, timerCount } = searchFixture('?q=potato');
-  assert.equal(config.element, '#search');
-  assert.equal(config.showSubResults, true);
-  assert.equal(config.excerptLength, 60);
-  assert.equal(config.showImages, false);
-  assert.equal(timerCount, 1);
-  assert.equal(input.value, 'potato');
-  assert.equal(input.focused, true);
-  assert.equal(input.event.type, 'input');
-  assert.equal(input.event.bubbles, true);
+test('AltaVista applies URL query, retains global scope and renders article dates', () => {
+  const {config,triggered,observer,date}=searchFixture('?q=potato');
+  assert.equal(config.element,'#search');
+  assert.equal(config.showSubResults,true);
+  assert.equal(config.excerptLength,60);
+  assert.equal(config.showImages,false);
+  assert.equal(config.filters,undefined);
+  assert.equal(triggered,'potato');
+  const result={url:'/bird/',meta:{date:'2019-03-20'}};
+  assert.equal(config.processResult(result),result);
+  observer();
+  assert.equal(date().dateTime,'2019-03-20');
+  assert.equal(date().textContent,'20th March 2019');
+  observer();
+  assert.equal(date().textContent,'20th March 2019');
 });
-
 test('search without a query leaves the input unchanged', () => {
-  const { input, timerCount } = searchFixture('');
-  assert.equal(timerCount, 0);
-  assert.equal(input.value, '');
+  assert.equal(searchFixture('').triggered,undefined);
 });

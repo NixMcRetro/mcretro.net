@@ -95,10 +95,10 @@ assert.match(birdLayout, /:root\[data-chirp-article="true"\]:not\(\[data-chirp-l
 assert.match(birdLayout, /:root\[data-theme="bird"\]\[data-chirp-article="true"\] \.site-footer--chirp,\s*:root\[data-chirp-landing="true"\] \.site-footer--chirp\s*\{[^}]*display: block;/,
   'Bird article and landing footer share the active presentation');
 
-assert.match(pages.search, /href="\/sprinkles-and-pudding\/" data-nest-highlight/,
-  'Find-a-Squawk links directly to the canonical Sprinkles article');
+assert.match(conure, /data-pagefind-filter="chirp:released"/, 'released conure is in Bird filter');
+assert.doesNotMatch(corella, /data-pagefind-filter="chirp:released"/, 'unrelated bird is excluded');
 assert.match(pages.search, /\/assets\/js\/channel-chirp-filter\.js/,
-  'the static Find-a-Squawk list still uses its dynamic filter script');
+  'Find-a-Squawk retains its search controller');
 assert.doesNotMatch(pages.search, /data-chirp-view-post/,
   'Bird search results should not show an invitation to enter the Nest');
 assert.match(conure, /post-navigation--bird/);
@@ -434,7 +434,7 @@ assert.doesNotMatch(pages.about, /redirect_from:|http-equiv="refresh"/i,
 assert.match(pages.search, /id="nest-search-input"/);
 
 // Bird search matches McRetro's compact result hierarchy while staying
-// completely separate from the global Pagefind and unreleased article index.
+// scoped to released articles in the shared Pagefind index.
 const chirpSearch = pages.search.split('<main class="content-area">')[1]?.split('</main>')[0];
 assert.ok(chirpSearch, 'Bird search must have its own main content');
 assert.ok(chirpSearch.includes('class="chirp-search-page"'));
@@ -459,16 +459,12 @@ assert.ok(!chirpSearch.includes('class="nest-post-card"'));
 assert.ok(!chirpSearch.includes('class="nest-adventures"'));
 assert.ok(!chirpSearch.includes('/pagefind/pagefind-ui.js'));
 assert.ok(!chirpSearch.includes('little-corella-at-the-local-nursery'));
-const searchLinks = [...chirpSearch.matchAll(/<h2 class="chirp-search-result-title">\s*<a href="([^"]+)" data-nest-highlight(?:="")?>/g)]
-  .map(match => match[1]);
-assert.equal(searchLinks.length, randomPosts.length,
-  'search results must include every released Bird article, exactly once');
-assert.deepEqual(searchLinks.slice().sort(), randomPosts.map(post => post.url).sort(),
-  'search must exclude unrelated and unreleased McRetro posts');
-assert.equal((chirpSearch.match(/class="chirp-search-result-excerpt" data-nest-highlight/g) || []).length,
-  randomPosts.length, 'every result has a searchable excerpt');
-assert.equal((chirpSearch.match(/class="chirp-search-result-date"/g) || []).length,
-  randomPosts.length, 'every result has its own date');
+assert.doesNotMatch(chirpSearch, /class="chirp-search-result-title"/, 'results come from Pagefind, not a static catalogue');
+for (const post of randomPosts) {
+  const html = read(post.url.slice(1) + 'index.html');
+  assert.match(html, /data-pagefind-filter="chirp:released"/, post.url);
+  assert.match(html, /data-pagefind-meta="date:\d{4}-\d{2}-\d{2}"/, post.url);
+}
 assert.ok(birdLayout.includes(':root[data-theme="bird"] .chirp-search-page {'));
 const iconStyleStart = birdLayout.indexOf(':root[data-theme="bird"] .chirp-search-icon {');
 assert.ok(iconStyleStart >= 0, 'Bird magnifier has scoped styling');
@@ -479,7 +475,7 @@ assert.ok(birdLayout.includes('background: #F7FBF5;'), 'result hover card is dis
 assert.ok(birdLayout.includes('.chirp-search-result mark {'), 'Bird search matches are highlighted');
 assert.ok(birdLayout.includes('.chirp-search-result[hidden],'),
   'hidden search results stay hidden regardless of CSS rules');
-assert.ok(pages.search.includes('channel-chirp.css?v=20261201-chirp-context-search'),
+assert.ok(pages.search.includes('channel-chirp.css?v=20261203-shared-search'),
   'search loads the newest Bird search stylesheet');
 
 
@@ -745,9 +741,9 @@ assert.ok(birdLayout.includes('.chirp-archive-index > .archive-index-intro,'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs [aria-current="page"] {'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs a {'));
 assert.ok(birdLayout.includes('color: #BDF7B0;'));
-assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261201-chirp-context-search"'),
+assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261203-shared-search"'),
   'Bird archive loads fresh stylesheet to avoid a stale dark-on-charcoal heading');
-assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261201-chirp-context-search"'),
+assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261203-shared-search"'),
   'Shared template loads the same current Bird stylesheet');
 
 const birdByMonth = new Map();
@@ -857,7 +853,7 @@ assert.ok(birdLayout.includes('.chirp-archive-month .archive-blog-list .post-ent
 for (const month of birdByMonth.keys()) {
   const [year, number] = month.split('-');
   assert.ok(read('chirp/archive/' + year + '/' + number + '/index.html')
-    .includes('href="/assets/css/channel-chirp.css?v=20261201-chirp-context-search"'),
+    .includes('href="/assets/css/channel-chirp.css?v=20261203-shared-search"'),
     'all Bird month pages receive the updated stylesheet: ' + month);
 }
 assert.deepEqual(fs.readdirSync(path.join(site, 'chirp/archive')).sort(),

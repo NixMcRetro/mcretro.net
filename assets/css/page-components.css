@@ -367,3 +367,12 @@ a.goodies-archive-button:focus-visible {
 @media (max-width: 500px) {
   .mcretro-search-heading { gap: .65rem; }
 }
+
+/* The released-only filter is internal to Find-a-Squawk; AltaVista stays global. */
+.mcretro-search-page #search .pagefind-ui__filter-panel { display: none; }
+.mcretro-search-page #search .mcretro-search-result-date {
+  display: block;
+  margin: .15rem 0 .45rem;
+  color: var(--muted);
+  font: 500 .8rem/1.45 Montserrat, sans-serif;
+}

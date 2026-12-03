@@ -21,6 +21,8 @@ on:
       - 'search/index.html'
       - 'assets/js/mobile-navigation.js'
       - 'assets/js/search-page.js'
+      - 'assets/js/sidebar-search.js'
+      - '.github/tests/sidebar-search.test.mjs'
       - 'assets/js/random-post.js'
       - 'assets/data/random-post-urls.json'
       - '.github/tests/random-post.mjs'
@@ -209,6 +211,8 @@ jobs:
           node --check .github/tests/theme.mjs
           node --check assets/js/mobile-navigation.js
           node --check assets/js/search-page.js
+          node --check assets/js/sidebar-search.js
+          node --test .github/tests/sidebar-search.test.mjs
           node --check assets/js/random-post.js
           node --check assets/js/mcretro-dialup.js
           node --check assets/js/archive-calendar.js

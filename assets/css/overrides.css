@@ -614,7 +614,7 @@
 .archive-index-month-name { font-size: 1rem; font-weight: 700; }
 .archive-index-month.has-posts { background: var(--archive-filled); color: var(--archive-filled-text); border-color: var(--archive-accent); }
 a.archive-index-month.has-posts:hover { background: var(--archive-filled-hover); color: var(--archive-filled-text); text-decoration: none; }
-a.archive-index-month.has-posts:hover .archive-index-month-name { text-decoration: underline; text-underline-offset: 0.12em; }
+a.archive-index-month.has-posts:hover .archive-index-month-name { text-decoration: none; }
 a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .archive-index-month.is-empty { background: var(--archive-empty); color: var(--muted); }
 
@@ -1004,8 +1004,7 @@ del, s {
 }
 .sidebar a.archive-calendar-month.has-posts:hover .archive-calendar-month-name,
 .sidebar a.archive-calendar-month.has-posts:focus-visible .archive-calendar-month-name {
-  text-decoration: underline;
-  text-underline-offset: .12em;
+  text-decoration: none;
 }
 .sidebar a.archive-calendar-month.has-posts:focus-visible {
   position: relative;
@@ -1272,12 +1271,11 @@ del, s {
   font: inherit;
   font-weight: 500;
   text-decoration: none;
-  text-underline-offset: 0.15em;
 }
 .post-full .post-content .mcretro-code-copy:hover {
-  background: none;
+  background: rgba(255, 255, 255, .14);
   color: #fff;
-  text-decoration: underline;
+  text-decoration: none;
 }
 .post-full .post-content .mcretro-code-copy:focus-visible {
   outline: 2px solid #fff;

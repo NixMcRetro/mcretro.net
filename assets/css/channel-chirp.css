@@ -184,7 +184,7 @@
   text-decoration: none;
 }
 :root[data-theme="bird"] .chirp-flock-jump a:hover {
-  text-decoration: underline;
+  text-decoration: none;
   background: #E7F5E4;
 }
 :root[data-theme="bird"] .chirp-profile h2 {
@@ -772,7 +772,7 @@
   box-shadow: none;
   outline: none;
   color: #000000;
-  font: 600 1rem/1.35 Montserrat, sans-serif;
+  font: 400 1rem/1.35 Montserrat, sans-serif;
 }
 :root[data-theme="bird"] .chirp-search-field input[type="search"]::placeholder {
   color: #000000;
@@ -790,7 +790,13 @@
 :root[data-theme="bird"] .chirp-search-clear:hover,
 :root[data-theme="bird"] .chirp-search-clear:focus-visible {
   color: #17660D;
-  text-decoration: underline;
+  background: #E7F5E4;
+  border-radius: 4px;
+  text-decoration: none;
+}
+:root[data-theme="bird"] .chirp-search-clear:focus-visible {
+  outline: 2px solid #17660D;
+  outline-offset: 1px;
 }
 :root[data-theme="bird"] .chirp-search-status {
   margin: .75rem 0 .75rem;
@@ -922,14 +928,13 @@
 }
 :root[data-theme="bird"] .chirp-flock-jump button:hover {
   background: #E7F5E4;
-  text-decoration: underline;
+  text-decoration: none;
 }
 :root[data-theme="bird"] .chirp-flock-jump button[aria-selected="true"] {
   background: #D6EFD0;
   border-left-color: #17660D;
   color: #104F08;
-  text-decoration: underline;
-  text-underline-offset: .2em;
+  text-decoration: none;
 }
 :root[data-theme="bird"] .chirp-flock-jump button:focus-visible {
   outline: 3px solid #17660D;

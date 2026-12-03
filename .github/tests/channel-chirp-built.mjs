@@ -513,7 +513,7 @@ assert.ok(chirpSearch.includes('id="nest-search-input" name="q" type="search"'))
 assert.ok(chirpSearch.includes('id="nest-search-clear"'));
 assert.match(chirpSearch, /id="nest-search-more" hidden(?:="")?>Load More Results<\/button>/);
 const searchControlCss = read('assets/css/page-components.css');
-assert.match(searchControlCss, /\.mcretro-search-page #search \.pagefind-ui__button,\s*\.chirp-search-page \.chirp-search-more\s*\{[^}]*margin:\s*1\.25rem auto 0;[^}]*background:\s*var\(--archive-filled\);[^}]*font:\s*700 \.9rem\/1\.4 Montserrat/);
+assert.match(searchControlCss, /\.mcretro-search-page #search \.pagefind-ui__button,\s*\.chirp-search-page \.chirp-search-more\s*\{[^}]*margin:\s*1\.25rem auto 0 0;[^}]*background:\s*var\(--archive-filled\);[^}]*font:\s*700 \.9rem\/1\.4 Montserrat/);
 assert.match(searchControlCss, /\.chirp-search-more:hover:not\(:disabled\)\s*\{[^}]*background:\s*var\(--archive-filled-hover\);[^}]*transform:\s*none;/);
 assert.match(searchControlCss, /\.chirp-search-more:focus-visible\s*\{[^}]*outline:\s*2px solid/);
 assert.ok(chirpSearch.includes('id="nest-search-status"'));

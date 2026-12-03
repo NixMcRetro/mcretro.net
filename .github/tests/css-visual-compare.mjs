@@ -101,14 +101,14 @@ async function verifyLoadMore(page, button) {
     const parent=el.parentElement.getBoundingClientRect();
     return {
       rect:[r.x+window.scrollX,r.y+window.scrollY,r.width,r.height],
-      center:Math.abs(r.x+r.width/2-parent.x-parent.width/2),
+      leftOffset:Math.abs(r.x-parent.x),
       fontWeight:s.fontWeight, fontSize:s.fontSize, radius:s.borderRadius,
       outline:s.outlineStyle, transform:s.transform, shadow:s.boxShadow,
       decoration:s.textDecorationLine, background:s.backgroundColor
     };
   });
   const normal=await measure();
-  assert.ok(normal.center<1,'Load More Results centred within results column');
+  assert.ok(normal.leftOffset<1,'Load More Results left-aligned within results column');
   assert.equal(normal.fontWeight,'700');
   assert.equal(normal.radius,'4px');
   assert.ok(normal.rect[3]>=44);

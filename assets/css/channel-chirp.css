@@ -144,6 +144,7 @@
 :root[data-theme="bird"] .chirp-home-panel h1,
 :root[data-theme="bird"] .chirp-home-panel h2,
 :root[data-theme="bird"] .chirp-page-intro h1,
+:root[data-theme="bird"] .chirp-flock-help h2,
 :root[data-theme="bird"] .chirp-profile h2 {
   color: #000000;
   margin: 0 0 .85rem;
@@ -187,6 +188,7 @@
   text-decoration: none;
   background: #E7F5E4;
 }
+:root[data-theme="bird"] .chirp-flock-help h2,
 :root[data-theme="bird"] .chirp-profile h2 {
   padding-bottom: .45rem;
   border-bottom: 4px solid #29A518;
@@ -936,11 +938,6 @@
   box-shadow: 0 1px 3px rgba(0,0,0,.18);
   padding: clamp(1.15rem, 3.2vw, 2rem);
   margin-bottom: 1.35rem;
-}
-:root[data-theme="bird"] .chirp-flock-help h2 {
-  color: #000000;
-  margin: 0 0 .65rem;
-  font-size: 1.25rem;
 }
 :root[data-theme="bird"] .chirp-flock-help p:last-child { margin-bottom: 0; }
 :root[data-theme="bird"] .chirp-flock-panel {

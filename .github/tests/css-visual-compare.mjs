@@ -542,10 +542,20 @@ try{
       }
       if(variant==='after' && scenario.name==='bird-about'){
         const tab=page.locator('[data-flock-tab="pudge"]');
+        const headingStyle=locator=>locator.evaluate(el=>{
+          const s=getComputedStyle(el);
+          return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.color,s.textAlign,s.marginBottom,s.paddingBottom,s.borderBottomWidth,s.borderBottomStyle,s.borderBottomColor];
+        });
+        const helpHeading=page.locator('#chirp-flock-help h2');
+        await helpHeading.waitFor({state:'visible'});
+        const helpStyle=await headingStyle(helpHeading);
         await tab.hover();
         assert.equal(await tab.evaluate(el=>getComputedStyle(el).textDecorationLine),'none');
         await tab.click();
         assert.equal(await tab.getAttribute('aria-selected'),'true');
+        const profileHeading=page.locator('#pudge > h2');
+        await profileHeading.waitFor({state:'visible'});
+        assert.deepEqual(await headingStyle(profileHeading),helpStyle,'Help heading matches Pudge profile heading');
         assert.equal(await tab.evaluate(el=>getComputedStyle(el).textDecorationLine),'none');
         await tab.click();
         assert.equal(await tab.getAttribute('aria-selected'),'false');

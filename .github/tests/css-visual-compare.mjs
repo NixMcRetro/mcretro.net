@@ -398,6 +398,19 @@ try{
             assert.ok(Math.abs(gap-16)<1,'even retro footer gap: '+gap);
           }
           assert.ok(gaps.sizes.every(([w,h])=>Math.abs(w-88)<1&&Math.abs(h-31)<1),'retain original badge dimensions');
+          const dividers=await page.locator('.sidebar-mode-mcretro').evaluate(el=>{
+            const last=el.querySelector('.widget:last-of-type');
+            const rule=document.querySelector('.site-footer:not(.site-footer--chirp) .footer-rule');
+            return {stacked:matchMedia('(max-width: 860px)').matches,
+              lastWidth:parseFloat(getComputedStyle(last).borderBottomWidth),
+              precedingWidth:parseFloat(getComputedStyle(el.querySelector('.archive-widget')).borderBottomWidth),
+              footerWidth:parseFloat(getComputedStyle(rule).borderTopWidth),
+              lastMargin:parseFloat(getComputedStyle(last).marginBottom)};
+          });
+          assert.equal(dividers.lastWidth,dividers.stacked?0:4,'remove redundant divider only when sidebar stacks');
+          assert.equal(dividers.precedingWidth,4,'keep other sidebar dividers');
+          assert.ok(dividers.footerWidth>0,'keep thin footer rule');
+          if(dividers.stacked) assert.equal(dividers.lastMargin,0,'remove redundant final widget margin');
         }
         assert.equal(bounds.align,'center');
         assert.equal(bounds.borderTop,0,'no extra divider');

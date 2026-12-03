@@ -298,3 +298,9 @@ test('acknowledgement uses compact regular text and Chirp copyright styles canno
   assert.doesNotMatch(bird, /\.site-footer--chirp p\s*[,\{]/);
   assert.match(bird, /\.site-footer--chirp > p\s*\{/);
 });
+
+test('stacked McRetro sidebar retains just the thin footer divider', () => {
+  const overrides = read('assets/css/overrides.css');
+  assert.match(overrides, /@media screen and \(max-width: 860px\) \{\s*\.sidebar-mode-mcretro > \.widget:last-of-type \{\s*border-bottom: 0;\s*padding-bottom: 0;\s*margin-bottom: 0;/);
+  assert.doesNotMatch(overrides, /\.sidebar > \.widget:last-of-type/);
+});

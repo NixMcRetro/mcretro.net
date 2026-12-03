@@ -14,18 +14,44 @@ test('shared footer has no inline styles', () => {
   }
 });
 
-test('eight footer badges retain their source images', () => {
+test('McRetro retains eight footer badges with the new animated toggle', () => {
+  const strip = footer.match(/<div class="footer-badges">([\s\S]*?)<\/div>/)?.[1] || '';
   const names = [
     'cc-by-nc-nd.svg', 'nsnow3.gif', 'ie4get.gif', 'icqdl.gif',
-    'debian.gif', 'tor.gif', 'mircnow.gif', 'dogecoin.gif'
+    'gaaaay.gif', 'tor.gif', 'mircnow.gif', 'dogecoin.gif'
   ];
-  const badges = [...footer.matchAll(/<img\b[^>]*class="footer-badge"[^>]*>/g)];
+  const badges = [...strip.matchAll(/<img\b[^>]*class="footer-badge"[^>]*>/g)];
   assert.equal(badges.length, names.length);
-  for (const name of names) {
-    assert.ok(footer.includes('src="/assets/images/footer/' + name + '"'));
+  assert.deepEqual(badges.map(([tag]) => tag.match(/src="\/assets\/images\/footer\/([^"]+)"/)?.[1]), names);
+  for (const [tag] of badges) {
+    assert.match(tag, /\bheight="31"/);
+    assert.match(tag, /\bwidth="88"/);
+    assert.match(tag, /\balt="[^"]+"/);
   }
+  assert.match(strip, /<button\b[^>]*data-no-straight-toggle[^>]*aria-pressed="false"/);
+  assert.match(strip, /title="Best viewed with absolutely no straight lines\."/);
+  assert.doesNotMatch(footer, /src="\/assets\/images\/footer\/debian\.gif"/);
+  const original = readFileSync(new URL('../../assets/images/footer/debian.gif', import.meta.url));
+  assert.match(original.subarray(0, 6).toString('ascii'), /^GIF8[79]a$/);
+  const replacement = readFileSync(new URL('../../assets/images/footer/gaaaay.gif', import.meta.url));
+  assert.match(replacement.subarray(0, 6).toString('ascii'), /^GIF8[79]a$/);
+  assert.equal(replacement.readUInt16LE(6), 88);
+  assert.equal(replacement.readUInt16LE(8), 31);
   assert.match(footer, /biggayroll\.gif/);
   assert.match(footer, /counter\.gif/);
+});
+
+test('Channel Chirp provides a hidden exit toggle outside the main badge strip', () => {
+  const chirp = footer.match(/<footer class="site-footer site-footer--chirp"[^>]*>([\s\S]*?)<\/footer>/)?.[1] || '';
+  assert.match(chirp, /<button\b[^>]*data-no-straight-toggle[^>]*data-no-straight-exit-only\s+hidden\b[^>]*aria-pressed="false"/);
+  assert.match(chirp, /src="\/assets\/images\/footer\/gaaaay\.gif"/);
+  const overrides = read('assets/css/no-straight-lines.css');
+  assert.match(overrides, /\.no-straight-toggle\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+});
+
+test('visitor counter alignment targets its actual nested markup', () => {
+  assert.match(footer, /<span class="footer-detail-line">You are visitor number <img\b/);
+  assert.match(read('assets/css/overrides.css'), /\.site-footer \.footer-detail-line > img\s*\{\s*vertical-align: middle;/);
 });
 
 test('CSS preserves original footer spacing and theme-aware divider', () => {
@@ -68,4 +94,27 @@ test('RSS feed uses a themed inline SVG in the footer, not the sidebar', () => {
   assert.match(overrides, /\.site-footer \.footer-rss-link:focus-visible \.footer-rss-text/);
   assert.match(overrides, /text-underline-offset: 0\.12em;/);
   assert.match(overrides, /:root\[data-theme="dark"\] \.site-footer \.footer-rss-icon \{/);
+});
+
+test('Gay Mode cursor effects remain opt-in and use an external rainbow cursor', () => {
+  const source = read('assets/js/no-straight-lines.js');
+  const styles = read('assets/css/no-straight-lines.css');
+  assert.match(styles, /:root\[data-no-straight-lines\]\s*\{\s*cursor: url\("\/assets\/images\/footer\/rainbow-cursor\.svg"\) 1 1, auto;/);
+  assert.match(read('assets/images/footer/rainbow-cursor.svg'), /<svg\b/);
+  assert.match(styles, /pointer-events: none;/);
+  assert.match(source, /if \(!enabled \|\| reducedMotion\.matches/);
+  assert.match(source, /document\.addEventListener\("pointermove"/);
+  assert.match(source, /document\.addEventListener\("click"/);
+  assert.match(source, /target\.closest\("\[data-no-straight-toggle\]"\)/);
+  assert.match(source, /event\.pointerType !== "mouse" && event\.pointerType !== "pen"/);
+  assert.doesNotMatch(source, /preventDefault\(|stopPropagation\(/);
+});
+
+test('sunset lesbian and gay men glitter palettes each preserve seven stripes', () => {
+  const source = read('assets/js/no-straight-lines.js');
+  const raw = source.match(/const palettes = (\[[\s\S]*?\n  \]);/)?.[1];
+  assert.ok(raw);
+  const palettes = JSON.parse(raw);
+  assert.deepEqual(palettes.map(palette => palette.length), [6, 5, 7, 3, 4, 7, 3, 4]);
+  assert.deepEqual(palettes[2], ["#d52d00", "#ef7627", "#ff9a56", "#ffffff", "#d162a4", "#b55690", "#a30262"]);
 });

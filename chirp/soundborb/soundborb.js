@@ -36,7 +36,7 @@
     top.append(number, duration);
     const label = document.createElement('span'); label.className = 'sb-pad-category'; label.textContent = clip.categories.join(' / ');
     const playIcon = document.createElement('span'); playIcon.className = 'sb-play-icon'; playIcon.setAttribute('aria-hidden', 'true'); playIcon.textContent = icon(false);
-    play.append(top, label, playIcon);
+    play.append(top, playIcon, label);
     const actions = document.createElement('div'); actions.className = 'sb-card-actions';
     const fav = actionButton(clip, 'favourite', 'Favourite', 'sb-card-fav', state.favourites.has(clip.id) ? '♥' : '♡');
     fav.setAttribute('aria-pressed', String(state.favourites.has(clip.id)));

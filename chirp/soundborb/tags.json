@@ -1,0 +1,3509 @@
+{
+  "version": 1,
+  "status": "review-candidate",
+  "source_dispositions_sha256": "5b4f16da3bf985079a584c0cb8baa66654913e110d67ea27d71ef4553d17e686",
+  "manifest_sha256": "033c6dd9ef4724b8b5d15e5c0db44e4d0c62c4074ddb6db88930c605e9b226d3",
+  "categories": [
+    "Chirps",
+    "Squawks & Squeals",
+    "Kissy Noises",
+    "Imitations",
+    "Humans",
+    "Clicks",
+    "Crunch Noises",
+    "Purrs",
+    "Other Sounds"
+  ],
+  "clips": {
+    "beep-boop-001": {
+      "number": 1,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-002": {
+      "number": 2,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-003": {
+      "number": 3,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-004": {
+      "number": 4,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-005": {
+      "number": 5,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-006": {
+      "number": 6,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-007": {
+      "number": 7,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-008": {
+      "number": 8,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-009": {
+      "number": 9,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-010": {
+      "number": 10,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-011": {
+      "number": 11,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-012": {
+      "number": 12,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-013": {
+      "number": 13,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-014": {
+      "number": 14,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-015": {
+      "number": 15,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-016": {
+      "number": 16,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "beep-boop-017": {
+      "number": 17,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "beep-boop-018": {
+      "number": 18,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-019": {
+      "number": 19,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-020": {
+      "number": 20,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-021": {
+      "number": 21,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-022": {
+      "number": 22,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-023": {
+      "number": 23,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "beep-boop-024": {
+      "number": 24,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "beep-boop-025": {
+      "number": 25,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "beep-boop-026": {
+      "number": 26,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-001": {
+      "number": 27,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "blerckerz-002": {
+      "number": 28,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-003": {
+      "number": 29,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-004": {
+      "number": 30,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-005": {
+      "number": 31,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-006": {
+      "number": 32,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-007": {
+      "number": 33,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-008": {
+      "number": 34,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "blerckerz-009": {
+      "number": 35,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-010": {
+      "number": 36,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-011": {
+      "number": 37,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-012": {
+      "number": 38,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "blerckerz-013": {
+      "number": 39,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "blerckerz-014": {
+      "number": 40,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "blerckerz-015": {
+      "number": 41,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-016": {
+      "number": 42,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-017": {
+      "number": 43,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "blerckerz-018": {
+      "number": 44,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "blerckerz-019": {
+      "number": 45,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-020": {
+      "number": 46,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-021": {
+      "number": 47,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "blerckerz-022": {
+      "number": 48,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "kissy-001": {
+      "number": 49,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "kissy-002": {
+      "number": 50,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "kissy-003": {
+      "number": 51,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "kissy-004": {
+      "number": 52,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "kissy-005": {
+      "number": 53,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "kissy-006": {
+      "number": 54,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "kissy-007": {
+      "number": 55,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "kissy-008": {
+      "number": 56,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "kissy-009": {
+      "number": 57,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "kissy-010": {
+      "number": 58,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "kissy-011": {
+      "number": 59,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "kissy-012": {
+      "number": 60,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "noiezes-001": {
+      "number": 61,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "noiezes-002": {
+      "number": 62,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "noiezes-003": {
+      "number": 63,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "noiezes-004": {
+      "number": 64,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "noiezes-005": {
+      "number": 65,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "noiezes-006": {
+      "number": 66,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "noiezes-007": {
+      "number": 67,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "noiezes-008": {
+      "number": 68,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "noiezes-009": {
+      "number": 69,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "noiezes-010": {
+      "number": 70,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "car-alarm-001": {
+      "number": 71,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "car-alarm-002": {
+      "number": 72,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "car-alarm-003": {
+      "number": 73,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "car-alarm-004": {
+      "number": 74,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "car-alarm-005": {
+      "number": 75,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "hello-chip-001": {
+      "number": 76,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "hello-chip-002": {
+      "number": 77,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "hello-chip-003": {
+      "number": 78,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "hello-chip-004": {
+      "number": 79,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "noisez-001": {
+      "number": 80,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "noisez-002": {
+      "number": 81,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "noisez-003": {
+      "number": 82,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "noisez-004": {
+      "number": 83,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "pew-pew-001": {
+      "number": 84,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "clicks-001": {
+      "number": 85,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "hello-001": {
+      "number": 86,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "squeal-001": {
+      "number": 87,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-001": {
+      "number": 88,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-002": {
+      "number": 89,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-003": {
+      "number": 90,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-004": {
+      "number": 91,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-005": {
+      "number": 92,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-006": {
+      "number": 93,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-007": {
+      "number": 94,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-008": {
+      "number": 95,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-009": {
+      "number": 96,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-010": {
+      "number": 97,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-011": {
+      "number": 98,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-012": {
+      "number": 99,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-013": {
+      "number": 100,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-014": {
+      "number": 101,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-015": {
+      "number": 102,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-016": {
+      "number": 103,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-017": {
+      "number": 104,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-018": {
+      "number": 105,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-019": {
+      "number": 106,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-020": {
+      "number": 107,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-021": {
+      "number": 108,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-022": {
+      "number": 109,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-023": {
+      "number": 110,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-024": {
+      "number": 111,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-025": {
+      "number": 112,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-026": {
+      "number": 113,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-027": {
+      "number": 114,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-028": {
+      "number": 115,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-029": {
+      "number": 116,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-030": {
+      "number": 117,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-031": {
+      "number": 118,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-032": {
+      "number": 119,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-033": {
+      "number": 120,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-034": {
+      "number": 121,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-035": {
+      "number": 122,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirperzz-036": {
+      "number": 123,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-037": {
+      "number": 124,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-038": {
+      "number": 125,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-039": {
+      "number": 126,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-040": {
+      "number": 127,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-041": {
+      "number": 128,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-042": {
+      "number": 129,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-043": {
+      "number": 130,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-044": {
+      "number": 131,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-045": {
+      "number": 132,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-046": {
+      "number": 133,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-047": {
+      "number": 134,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperzz-048": {
+      "number": 135,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-001": {
+      "number": 136,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-002": {
+      "number": 137,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "churpy-003": {
+      "number": 138,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-004": {
+      "number": 139,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-005": {
+      "number": 140,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-006": {
+      "number": 141,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-007": {
+      "number": 142,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-008": {
+      "number": 143,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-009": {
+      "number": 144,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-010": {
+      "number": 145,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-011": {
+      "number": 146,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-012": {
+      "number": 147,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-013": {
+      "number": 148,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-014": {
+      "number": 149,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-015": {
+      "number": 150,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-016": {
+      "number": 151,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-017": {
+      "number": 152,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-018": {
+      "number": 153,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "churpy-019": {
+      "number": 154,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-020": {
+      "number": 155,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "churpy-021": {
+      "number": 156,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "churpy-022": {
+      "number": 157,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "churpy-023": {
+      "number": 158,
+      "categories": [
+        "Other Sounds"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-024": {
+      "number": 159,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-025": {
+      "number": 160,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "churpy-026": {
+      "number": 161,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-027": {
+      "number": 162,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-028": {
+      "number": 163,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "churpy-029": {
+      "number": 164,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-030": {
+      "number": 165,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-031": {
+      "number": 166,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "churpy-032": {
+      "number": 167,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-001": {
+      "number": 168,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-002": {
+      "number": 169,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-003": {
+      "number": 170,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-004": {
+      "number": 171,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-005": {
+      "number": 172,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-006": {
+      "number": 173,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-007": {
+      "number": 174,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-008": {
+      "number": 175,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-009": {
+      "number": 176,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-010": {
+      "number": 177,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-011": {
+      "number": 178,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chips-here-012": {
+      "number": 179,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-013": {
+      "number": 180,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-014": {
+      "number": 181,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-015": {
+      "number": 182,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-016": {
+      "number": 183,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-017": {
+      "number": 184,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-018": {
+      "number": 185,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-019": {
+      "number": 186,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-020": {
+      "number": 187,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-021": {
+      "number": 188,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-022": {
+      "number": 189,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-023": {
+      "number": 190,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-024": {
+      "number": 191,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-025": {
+      "number": 192,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-026": {
+      "number": 193,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-027": {
+      "number": 194,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-028": {
+      "number": 195,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-029": {
+      "number": 196,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-030": {
+      "number": 197,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-031": {
+      "number": 198,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-032": {
+      "number": 199,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-033": {
+      "number": 200,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-034": {
+      "number": 201,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-035": {
+      "number": 202,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-036": {
+      "number": 203,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-037": {
+      "number": 204,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-038": {
+      "number": 205,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-039": {
+      "number": 206,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-040": {
+      "number": 207,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-042": {
+      "number": 208,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-043": {
+      "number": 209,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-044": {
+      "number": 210,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-045": {
+      "number": 211,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-046": {
+      "number": 212,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-047": {
+      "number": 213,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-048": {
+      "number": 214,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-049": {
+      "number": 215,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-050": {
+      "number": 216,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-051": {
+      "number": 217,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-052": {
+      "number": 218,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-053": {
+      "number": 219,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-054": {
+      "number": 220,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-055": {
+      "number": 221,
+      "categories": [
+        "Squawks & Squeals",
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-056": {
+      "number": 222,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-057": {
+      "number": 223,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-058": {
+      "number": 224,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-059": {
+      "number": 225,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-060": {
+      "number": 226,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-061": {
+      "number": 227,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-062": {
+      "number": 228,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-063": {
+      "number": 229,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-064": {
+      "number": 230,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chips-here-065": {
+      "number": 231,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-001": {
+      "number": 232,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-002": {
+      "number": 233,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-003": {
+      "number": 234,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-004": {
+      "number": 235,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-005": {
+      "number": 236,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-006": {
+      "number": 237,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-007": {
+      "number": 238,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-008": {
+      "number": 239,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-009": {
+      "number": 240,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-010": {
+      "number": 241,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-011": {
+      "number": 242,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-012": {
+      "number": 243,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-013": {
+      "number": 244,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-014": {
+      "number": 245,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-015": {
+      "number": 246,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-016": {
+      "number": 247,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-017": {
+      "number": 248,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-018": {
+      "number": 249,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-019": {
+      "number": 250,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-020": {
+      "number": 251,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-021": {
+      "number": 252,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-022": {
+      "number": 253,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirperz-023": {
+      "number": 254,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-024": {
+      "number": 255,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-025": {
+      "number": 256,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-026": {
+      "number": 257,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-027": {
+      "number": 258,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-028": {
+      "number": 259,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-029": {
+      "number": 260,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-030": {
+      "number": 261,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-031": {
+      "number": 262,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-032": {
+      "number": 263,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-033": {
+      "number": 264,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-034": {
+      "number": 265,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-035": {
+      "number": 266,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-036": {
+      "number": 267,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-037": {
+      "number": 268,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-038": {
+      "number": 269,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-039": {
+      "number": 270,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-040": {
+      "number": 271,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-041": {
+      "number": 272,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-042": {
+      "number": 273,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-043": {
+      "number": 274,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-044": {
+      "number": 275,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-045": {
+      "number": 276,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-046": {
+      "number": 277,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-047": {
+      "number": 278,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-048": {
+      "number": 279,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-049": {
+      "number": 280,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-050": {
+      "number": 281,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-051": {
+      "number": 282,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-052": {
+      "number": 283,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-053": {
+      "number": 284,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-054": {
+      "number": 285,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-055": {
+      "number": 286,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-056": {
+      "number": 287,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-057": {
+      "number": 288,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-058": {
+      "number": 289,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-059": {
+      "number": 290,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-060": {
+      "number": 291,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-061": {
+      "number": 292,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-062": {
+      "number": 293,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-063": {
+      "number": 294,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-064": {
+      "number": 295,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-065": {
+      "number": 296,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-066": {
+      "number": 297,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-067": {
+      "number": 298,
+      "categories": [
+        "Humans"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-068": {
+      "number": 299,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-069": {
+      "number": 300,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-070": {
+      "number": 301,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-071": {
+      "number": 302,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-072": {
+      "number": 303,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-073": {
+      "number": 304,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-074": {
+      "number": 305,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-075": {
+      "number": 306,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-076": {
+      "number": 307,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-077": {
+      "number": 308,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-078": {
+      "number": 309,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-079": {
+      "number": 310,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-080": {
+      "number": 311,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-081": {
+      "number": 312,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-082": {
+      "number": 313,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirperz-083": {
+      "number": 314,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-084": {
+      "number": 315,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-085": {
+      "number": 316,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-086": {
+      "number": 317,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-087": {
+      "number": 318,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-088": {
+      "number": 319,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-089": {
+      "number": 320,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-090": {
+      "number": 321,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-091": {
+      "number": 322,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-092": {
+      "number": 323,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-093": {
+      "number": 324,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-094": {
+      "number": 325,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-095": {
+      "number": 326,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-096": {
+      "number": 327,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-097": {
+      "number": 328,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-098": {
+      "number": 329,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-099": {
+      "number": 330,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-100": {
+      "number": 331,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-101": {
+      "number": 332,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-102": {
+      "number": 333,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-103": {
+      "number": 334,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirperz-104": {
+      "number": 335,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirperz-105": {
+      "number": 336,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-001": {
+      "number": 337,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-002": {
+      "number": 338,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-003": {
+      "number": 339,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirps-sleep-004": {
+      "number": 340,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirps-sleep-005": {
+      "number": 341,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-006": {
+      "number": 342,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-007": {
+      "number": 343,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-008": {
+      "number": 344,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-009": {
+      "number": 345,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirps-sleep-010": {
+      "number": 346,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-011": {
+      "number": 347,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-012": {
+      "number": 348,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-013": {
+      "number": 349,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-014": {
+      "number": 350,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirps-sleep-015": {
+      "number": 351,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-016": {
+      "number": 352,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-017": {
+      "number": 353,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-018": {
+      "number": 354,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-019": {
+      "number": 355,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-020": {
+      "number": 356,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-021": {
+      "number": 357,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-022": {
+      "number": 358,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-023": {
+      "number": 359,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-024": {
+      "number": 360,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-025": {
+      "number": 361,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-026": {
+      "number": 362,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-027": {
+      "number": 363,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-028": {
+      "number": 364,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirps-sleep-029": {
+      "number": 365,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-030": {
+      "number": 366,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-031": {
+      "number": 367,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirps-sleep-032": {
+      "number": 368,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirps-sleep-034": {
+      "number": 369,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-035": {
+      "number": 370,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-036": {
+      "number": 371,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-037": {
+      "number": 372,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-040": {
+      "number": 373,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-043": {
+      "number": 374,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-044": {
+      "number": 375,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-045": {
+      "number": 376,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-048": {
+      "number": 377,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-049": {
+      "number": 378,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-052": {
+      "number": 379,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-053": {
+      "number": 380,
+      "categories": [
+        "Clicks"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-054": {
+      "number": 381,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirps-sleep-055": {
+      "number": 382,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-056": {
+      "number": 383,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-058": {
+      "number": 384,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-059": {
+      "number": 385,
+      "categories": [
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-060": {
+      "number": 386,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-061": {
+      "number": 387,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-062": {
+      "number": 388,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-063": {
+      "number": 389,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-064": {
+      "number": 390,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirps-sleep-065": {
+      "number": 391,
+      "categories": [
+        "Kissy Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-066": {
+      "number": 392,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-068": {
+      "number": 393,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-069": {
+      "number": 394,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-071": {
+      "number": 395,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-072": {
+      "number": 396,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirps-sleep-073": {
+      "number": 397,
+      "categories": [
+        "Chirps",
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-074": {
+      "number": 398,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-075": {
+      "number": 399,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-076": {
+      "number": 400,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-077": {
+      "number": 401,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-078": {
+      "number": 402,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-079": {
+      "number": 403,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-080": {
+      "number": 404,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-081": {
+      "number": 405,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-083": {
+      "number": 406,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-084": {
+      "number": 407,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-085": {
+      "number": 408,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-086": {
+      "number": 409,
+      "categories": [
+        "Squawks & Squeals",
+        "Imitations"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-087": {
+      "number": 410,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-088": {
+      "number": 411,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-089": {
+      "number": 412,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-090": {
+      "number": 413,
+      "categories": [
+        "Purrs"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-091": {
+      "number": 414,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-092": {
+      "number": 415,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-094": {
+      "number": 416,
+      "categories": [
+        "Squawks & Squeals"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-095": {
+      "number": 417,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-096": {
+      "number": 418,
+      "categories": [
+        "Chirps"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-103": {
+      "number": 419,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-104": {
+      "number": 420,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-105": {
+      "number": 421,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-106": {
+      "number": 422,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-107": {
+      "number": 423,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-108": {
+      "number": 424,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-109": {
+      "number": 425,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-110": {
+      "number": 426,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-111": {
+      "number": 427,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-112": {
+      "number": 428,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-113": {
+      "number": 429,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-114": {
+      "number": 430,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-116": {
+      "number": 431,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-117": {
+      "number": 432,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-118": {
+      "number": 433,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-120": {
+      "number": 434,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-121": {
+      "number": 435,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-122": {
+      "number": 436,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-123": {
+      "number": 437,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-124": {
+      "number": 438,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-125": {
+      "number": 439,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-126": {
+      "number": 440,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-127": {
+      "number": 441,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-128": {
+      "number": 442,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-130": {
+      "number": 443,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-131": {
+      "number": 444,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-132": {
+      "number": 445,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-133": {
+      "number": 446,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-134": {
+      "number": 447,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-135": {
+      "number": 448,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-137": {
+      "number": 449,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-138": {
+      "number": 450,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-140": {
+      "number": 451,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-141": {
+      "number": 452,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-142": {
+      "number": 453,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-143": {
+      "number": 454,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-144": {
+      "number": 455,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-145": {
+      "number": 456,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-146": {
+      "number": 457,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-147": {
+      "number": 458,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-148": {
+      "number": 459,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-149": {
+      "number": 460,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-150": {
+      "number": 461,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-151": {
+      "number": 462,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-152": {
+      "number": 463,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-155": {
+      "number": 464,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-156": {
+      "number": 465,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-157": {
+      "number": 466,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-166": {
+      "number": 467,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-167": {
+      "number": 468,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-168": {
+      "number": 469,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-169": {
+      "number": 470,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-170": {
+      "number": 471,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-171": {
+      "number": 472,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-172": {
+      "number": 473,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-173": {
+      "number": 474,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-175": {
+      "number": 475,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-192": {
+      "number": 476,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-193": {
+      "number": 477,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-194": {
+      "number": 478,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-196": {
+      "number": 479,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-197": {
+      "number": 480,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-198": {
+      "number": 481,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-199": {
+      "number": 482,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-200": {
+      "number": 483,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-201": {
+      "number": 484,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirps-sleep-202": {
+      "number": 485,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-203": {
+      "number": 486,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-204": {
+      "number": 487,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-205": {
+      "number": 488,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-206": {
+      "number": 489,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-207": {
+      "number": 490,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-208": {
+      "number": 491,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-209": {
+      "number": 492,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-210": {
+      "number": 493,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-211": {
+      "number": 494,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirps-sleep-213": {
+      "number": 495,
+      "categories": [],
+      "disposition": "exclude"
+    },
+    "chirps-sleep-214": {
+      "number": 496,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-215": {
+      "number": 497,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-216": {
+      "number": 498,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-217": {
+      "number": 499,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-218": {
+      "number": 500,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-219": {
+      "number": 501,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-220": {
+      "number": 502,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-221": {
+      "number": 503,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-222": {
+      "number": 504,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-223": {
+      "number": 505,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-226": {
+      "number": 506,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-227": {
+      "number": 507,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-228": {
+      "number": 508,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    },
+    "chirps-sleep-229": {
+      "number": 509,
+      "categories": [
+        "Crunch Noises"
+      ],
+      "disposition": "keep"
+    }
+  }
+}

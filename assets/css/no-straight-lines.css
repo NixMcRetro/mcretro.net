@@ -74,12 +74,73 @@
    Native link hands, editing carets and other explicit cursors remain available. */
 @media (any-pointer: fine) {
   :root[data-no-straight-lines] {
-    cursor: url("/assets/images/footer/rainbow-cursor.svg") 1 1, auto;
+    cursor: url("/assets/images/footer/rainbow-cursor.svg") 2 2, auto;
   }
   :root[data-no-straight-lines] :is(a[href], button, summary, [role="button"], label[for], select) {
     cursor: pointer;
   }
   :root[data-no-straight-lines] :is(input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="password"], textarea, [contenteditable="true"]) {
     cursor: text;
+  }
+}
+
+/* No Straight Lines means the entire visible composition is slightly askew.
+   Rotate leaf blocks rather than the body or scroll/sticky containers, which
+   would otherwise trap fixed overlays and create horizontal page overflow.
+   Individual rotate/translate preserve existing transforms and layout flow. */
+:root[data-no-straight-lines] {
+  --wonky-angle: .65deg;
+  --wonky-counter-angle: -.8deg;
+  --wonky-shift: 2px;
+}
+:root[data-no-straight-lines] :is(
+  .logo-area > .site-logo, .logo-area > .textcycle, .logo-area > button,
+  .nav-list > li > a, .widgettitle, .widget > ul > li,
+  .sidebar-action-link, .archive-calendar-month, .archive-calendar-year,
+  .post-title, .post-entry > h2, .post-meta-row, .post-content-preview,
+  .content-area > :is(h1, h2, h3, p, ul, ol, figure),
+  .post-content :is(h1, h2, h3, h4, p, li, blockquote, figure, table, pre),
+  .post-thumbnail-link > img, .post-content :is(img, video, iframe),
+  .post-navigation > a, .pagination-controls > *, .archive-month-header,
+  .about-panel > summary, .about-panel > :is(p, ul, ol, figure),
+  .pagefind-ui__result, .chirp-profile, .chirp-page-intro,
+  .nest-year-title, .chirp-flock-more, .footer-details .footer-detail-line,
+  .site-footer--chirp > p
+) {
+  rotate: var(--wonky-angle);
+  translate: 0 var(--wonky-shift);
+}
+:root[data-no-straight-lines] :is(
+  .nav-list > li:nth-child(even) > a, .widget:nth-child(even) .widgettitle,
+  .widget > ul > li:nth-child(even), .archive-calendar-month:nth-child(even),
+  .post-entry:nth-child(even) > :is(h2, .post-meta-row, .post-content-preview),
+  .content-area > :nth-child(even):is(h1, h2, h3, p, ul, ol, figure),
+  .post-content :nth-child(even):is(h1, h2, h3, h4, p, li, blockquote, figure, table, pre, img, video, iframe),
+  .post-entry:nth-child(even) .post-thumbnail-link > img,
+  .post-navigation > a:nth-child(even), .pagination-controls > :nth-child(even),
+  .pagefind-ui__result:nth-child(even), .footer-detail-line:nth-child(even)
+) {
+  rotate: var(--wonky-counter-angle);
+  translate: 0 calc(-1 * var(--wonky-shift));
+}
+/* Wide horizontal rules and cards get a gentler tilt. */
+:root[data-no-straight-lines] :is(hr, .archive-month-header, .chirp-profile, .chirp-page-intro) {
+  rotate: -.35deg;
+}
+:root[data-no-straight-lines] :is(.site-footer .footer-details p, .post-content > ul, .post-content > ol) {
+  rotate: -.35deg;
+}
+:root[data-no-straight-lines] :is(.content-area, .sidebar) :is(input, textarea, select, button:not(.no-straight-toggle)) {
+  rotate: -.45deg;
+  border-radius: 5px 2px 6px 3px;
+}
+:root[data-no-straight-lines] .post-content :is(img, video, iframe) {
+  border-radius: 2% 1% 3% 1% / 1% 3% 1% 2%;
+}
+@media (max-width: 750px) {
+  :root[data-no-straight-lines] {
+    --wonky-angle: .4deg;
+    --wonky-counter-angle: -.5deg;
+    --wonky-shift: 1px;
   }
 }

@@ -18,7 +18,7 @@ pagefind: false
 
 <section class="chirp-flock-help" id="chirp-flock-help" aria-label="How to meet the flock">
   <h2>Who's that bird?</h2>
-  <p>Pick <strong>Pudge</strong>, <strong>Tillie</strong>, or <strong>Chip</strong> above to open their own photo, little facts, and original Channel Chirp story. Choose <strong>Diet</strong> to see what went into the food bowls. Nothing is open until you choose, and you can swap between them whenever you like.</p>
+  <p>Pick <strong>Pudge</strong>, <strong>Tillie</strong>, or <strong>Chip</strong> above to open their own photo, little facts, and original Channel Chirp story. Choose <strong>Diet</strong> to see what went into the food bowls. Nothing is open until you choose, and you can swap between them whenever you like. Click the selected name again to close its card.</p>
 </section>
 
 <section id="pudge" class="chirp-profile chirp-flock-panel" role="tabpanel" aria-labelledby="chirp-tab-pudge" tabindex="0" hidden>

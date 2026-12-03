@@ -267,3 +267,14 @@ test('pride cursors retain the original arrow shape and use the exact glitter co
   const embedded=svg.match(/data:image\/png;base64,([^"]+)/)[1];
   assert.deepEqual(Buffer.from(embedded,'base64'),original);
 });
+
+
+test('both footer variants share a plain, location-private Acknowledgement of Country', () => {
+  const statement = read('_includes/acknowledgement-of-country.html');
+  assert.equal(statement.trim(), '<div class="acknowledgement-of-country">\n  <p>I acknowledge the Traditional Custodians of Country throughout Australia and pay my respects to Elders past and present.</p>\n</div>');
+  const variants = [...footer.matchAll(/<footer\b[^>]*>([\s\S]*?)<\/footer>/g)];
+  assert.equal(variants.length, 2);
+  for (const [, body] of variants) assert.ok(body.trim().endsWith('{% include acknowledgement-of-country.html %}'));
+  assert.match(css, /\.site-footer \.acknowledgement-of-country \{/);
+  assert.doesNotMatch(statement, /<a\b|<img\b|<script\b|data-no-straight|style=/);
+});

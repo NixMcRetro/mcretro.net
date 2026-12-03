@@ -10,4 +10,5 @@ for (const name of ['footer-rule', 'footer-badges', 'footer-badge', 'footer-deta
   if (!match[0].includes('class="' + name + '"')) throw new Error('Missing class: ' + name);
 }
 if (/biggayroll\.gif|footer-pride/.test(match[0])) throw new Error('Standalone hamster must not render');
+if (!match[0].includes('<p>I acknowledge the Traditional Custodians of Country throughout Australia and pay my respects to Elders past and present.</p>')) throw new Error('Acknowledgement of Country missing');
 console.log('Generated footer contains no inline style attributes');

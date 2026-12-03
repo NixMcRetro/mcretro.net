@@ -38,6 +38,7 @@ for (const [name, html] of Object.entries(pages)) {
   assert.doesNotMatch(html, /<nav class="nest-subnav"/);
   const simpleFooter = html.match(/<footer class="site-footer site-footer--chirp"[^>]*>[\s\S]*?<\/footer>/)?.[0];
   assert.ok(simpleFooter, name + ' must use the original Channel Chirp footer');
+  assert.ok(simpleFooter.includes('<p>I acknowledge the Traditional Custodians of Country throughout Australia and pay my respects to Elders past and present.</p>'), name + ' must include the shared Acknowledgement of Country');
   assert.match(simpleFooter, /<p>&copy; <a href="https:\/\/github\.com\/NixMcRetro\/mcretro\.net">\d{4} Channel Chirp<\/a><\/p>/,
     name + ' must link to the McRetro repository, keeping the copyright symbol outside the year/name link');
   assert.doesNotMatch(simpleFooter, /<a[^>]*>&copy;/, 'copyright symbol must not be part of the link');

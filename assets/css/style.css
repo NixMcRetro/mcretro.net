@@ -753,6 +753,16 @@ pre code {
   font-size: 1rem;
 }
 
+/* Shared, understated acknowledgement, independent of theme and Easter eggs. */
+.site-footer .acknowledgement-of-country {
+  max-width: 70ch;
+  margin: 1rem auto 0;
+  font-size: inherit;
+  line-height: 1.5;
+  text-align: center;
+}
+.site-footer .acknowledgement-of-country > p { margin: 0; }
+
 /* Preserve footer spacing and historical image styling without inline CSS. */
 .site-footer .footer-rule {
   border: 0.5px solid var(--border);

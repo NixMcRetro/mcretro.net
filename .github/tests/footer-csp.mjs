@@ -60,7 +60,7 @@ test('visitor counter alignment targets its actual nested markup', () => {
 
 test('McRetro footer uses one consistent gap and retains its theme-aware divider', () => {
   assert.doesNotMatch(footer, /<br\s*\/?\s*>/);
-  assert.match(css, /\.site-footer:not\(\.site-footer--chirp\) \{[^}]*--footer-gap: 16px;[^}]*gap: var\(--footer-gap\);[^}]*padding-bottom: var\(--footer-gap\);/);
+  assert.match(css, /\.site-footer:not\(\.site-footer--chirp\) \{[^}]*--footer-gap: 16px;[^}]*gap: var\(--footer-gap\);[^}]*padding-block: var\(--footer-gap\);/);
   const expected = new Map([
     ['footer-rule', ['border: 0.5px solid var(--border);', 'text-align: center;', 'margin: 0 auto;', 'width: 100%;']],
     ['footer-badges', ['display: flex;', 'flex-wrap: wrap;', 'justify-content: center;', 'gap: 4px 6px;']],

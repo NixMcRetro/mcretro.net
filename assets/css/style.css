@@ -532,7 +532,8 @@ pre code {
   font-weight: bold;
 }
 
-.nav-toggle {
+.nav-toggle,
+.nav-list .nav-item--mobile-only {
   display: none; /* Hidden on desktop */
 }
 
@@ -792,7 +793,7 @@ pre code {
   display: flex;
   flex-direction: column;
   gap: var(--footer-gap);
-  padding-bottom: var(--footer-gap);
+  padding-block: var(--footer-gap);
 }
 .site-footer .footer-rule {
   border: 0.5px solid var(--border);
@@ -1460,6 +1461,9 @@ a.page-number:hover,
     visibility: hidden;
     transition: max-height 0.6s ease, opacity 0.5s ease;
   }
+  .nav-list .nav-item--mobile-only {
+    display: list-item;
+  }
   .nav-list li {
     margin: 0;
     border-bottom: 1px solid var(--border);
@@ -1609,8 +1613,6 @@ a.page-number:hover,
   }
   .site-footer {
     font-size: 0.95rem;
-    padding-top: 10px;
-    padding-bottom: 10px;
   }
 }
 /* Light/Dark toggle is in the branding row, outside the mobile menu. */

@@ -477,6 +477,11 @@ try{
           assert.equal(page.url(),url);
         }
       }
+      if(variant==='after' && (scenario.search || scenario.name==='bird-search' || ['light-home','dark-home','bird-home'].includes(scenario.name))){
+        const sidebarSearch=page.locator((scenario.theme==='bird'?'.sidebar-mode-bird':'.sidebar-mode-mcretro')+' .search-widget');
+        const onSearchPage=scenario.search || scenario.name==='bird-search';
+        assert.equal(await sidebarSearch.isVisible(),!(onSearchPage && viewport.width<=860),'sidebar search is hidden only on stacked search pages');
+      }
       if(variant==='after'&&scenario.search){
         const heading=page.locator('.mcretro-search-heading');
         const input=page.locator('#search input.pagefind-ui__search-input');

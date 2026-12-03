@@ -752,17 +752,14 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
 /* In the single-column layout, the last sidebar widget no longer needs a
    heavy divider before the footer. The footer's thin rule is retained. */
 @media screen and (max-width: 860px) {
-  .sidebar > .widget:last-of-type {
+  .sidebar-mode-mcretro > .widget:last-of-type {
     border-bottom: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
   }
 
-  /* Replace the extra spacer line beneath the 88x31 badges with a small gap. */
-  .site-footer .footer-badges + br {
-    display: none;
-  }
-
+  /* Keep the common footer gap when badges and text wrap on small screens. */
   .site-footer .footer-details {
-    margin: 0.6rem auto 0;
     max-width: 100%;
     min-width: 0;
   }

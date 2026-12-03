@@ -58,12 +58,14 @@ test('visitor counter alignment targets its actual nested markup', () => {
   assert.match(read('assets/css/overrides.css'), /\.site-footer \.footer-detail-line > img\s*\{\s*vertical-align: middle;/);
 });
 
-test('CSS preserves original footer spacing and theme-aware divider', () => {
+test('McRetro footer uses one consistent gap and retains its theme-aware divider', () => {
+  assert.doesNotMatch(footer, /<br\s*\/?\s*>/);
+  assert.match(css, /\.site-footer:not\(\.site-footer--chirp\) \{[^}]*--footer-gap: 16px;[^}]*gap: var\(--footer-gap\);[^}]*padding-bottom: var\(--footer-gap\);/);
   const expected = new Map([
-    ['footer-rule', ['border: 0.5px solid var(--border);', 'text-align: center;', 'margin: 0 auto 30px;', 'width: 100%;']],
-    ['footer-badges', ['text-align: center;']],
-    ['footer-badge', ['margin: 2px 1px;']],
-    ['footer-details', ['max-width: 80%;', 'min-width: 50%;', 'margin: auto;', 'text-align: center;']]
+    ['footer-rule', ['border: 0.5px solid var(--border);', 'text-align: center;', 'margin: 0 auto;', 'width: 100%;']],
+    ['footer-badges', ['display: flex;', 'flex-wrap: wrap;', 'justify-content: center;', 'gap: 4px 6px;']],
+    ['footer-badge', ['margin: 0;']],
+    ['footer-details', ['max-width: 80%;', 'min-width: 50%;', 'margin: 0 auto;', 'text-align: center;']]
   ]);
   for (const [name, declarations] of expected) {
     const start = css.indexOf('.site-footer .' + name + ' {');
@@ -295,4 +297,10 @@ test('acknowledgement uses compact regular text and Chirp copyright styles canno
   const bird = read('assets/css/channel-chirp.css');
   assert.doesNotMatch(bird, /\.site-footer--chirp p\s*[,\{]/);
   assert.match(bird, /\.site-footer--chirp > p\s*\{/);
+});
+
+test('stacked McRetro sidebar retains just the thin footer divider', () => {
+  const overrides = read('assets/css/overrides.css');
+  assert.match(overrides, /@media screen and \(max-width: 860px\) \{\s*\.sidebar-mode-mcretro > \.widget:last-of-type \{\s*border-bottom: 0;\s*padding-bottom: 0;\s*margin-bottom: 0;/);
+  assert.doesNotMatch(overrides, /\.sidebar > \.widget:last-of-type/);
 });

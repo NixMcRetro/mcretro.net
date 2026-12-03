@@ -724,6 +724,12 @@ pre code {
   .sidebar .sidebar-action-link { transition: none; }
 }
 
+/* Compact desktop actions, with larger touch targets on stacked layouts
+   and devices using a coarse primary pointer. */
+@media screen and (max-width: 860px), (pointer: coarse) {
+  .sidebar .sidebar-action-link { min-height: 44px; }
+}
+
 /* Give different platform emoji the same space and text alignment. */
 .sidebar-action-link__icon {
   display: inline-flex;

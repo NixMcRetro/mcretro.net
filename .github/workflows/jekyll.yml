@@ -40,6 +40,9 @@ jobs:
         run: bash .github/tests/vrampage-release-asset.sh
 
   build:
+    permissions:
+      contents: read
+      pages: read # Configure Pages reads the existing site configuration.
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

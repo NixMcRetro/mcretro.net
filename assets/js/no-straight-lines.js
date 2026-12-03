@@ -65,10 +65,31 @@
       if (button.hasAttribute("data-no-straight-exit-only")) button.hidden = !enabled;
     }
     try { sessionStorage.setItem(key, enabled ? "1" : "0"); } catch (_) {}
-    if (enabled) scheduleRules(); else clearRules();
+    if (enabled) scheduleRules(); else { clearRules(); finishGlitter(); resetTrail(); }
   }
   let canvas, ctx, particles = [], animation = 0;
-  const colours = ["#ff3658", "#ff9d24", "#ffe74a", "#36db76", "#29b9ff", "#b668ff", "#ff77d9"];
+  // Choose a pride palette at random, independently of the visitor.
+  const palettes = [
+    ["#ff3658", "#ff9d24", "#ffe74a", "#36db76", "#29b9ff", "#b668ff"],
+    ["#5bcefa", "#f5a9b8", "#ffffff", "#f5a9b8", "#5bcefa"],
+    ["#d52d00", "#ff9a56", "#ffffff", "#d162a4", "#a30262"],
+    ["#d60270", "#9b4f96", "#0038a8"],
+    ["#fff430", "#ffffff", "#9c59d1", "#2d2d2d"],
+    ["#078d70", "#26ceaa", "#98e8c1", "#ffffff", "#7bade3", "#5049d6", "#3d1a78"],
+    ["#ff218c", "#ffd800", "#21b1ff"],
+    ["#000000", "#a3a3a3", "#ffffff", "#800080"]
+  ];
+  const rainbow = palettes[0];
+  let trailPalette = rainbow;
+  let trailIndex = 0;
+  let lastTrail = 0, lastX = null, lastY = null;
+  function resetTrail() {
+    lastTrail = 0;
+    lastX = lastY = null;
+    trailIndex = 0;
+    trailPalette = rainbow;
+  }
+  function pickPalette() { return palettes[Math.floor(Math.random() * palettes.length)]; }
   function finishGlitter() {
     if (animation) cancelAnimationFrame(animation);
     animation = 0;
@@ -93,12 +114,16 @@
       const progress = (now - p.start) / p.life;
       const drag = (1 - Math.exp(-2.3 * seconds)) / 2.3;
       const x = p.x + p.vx * drag;
-      const y = p.y + p.vy * drag + 210 * seconds * seconds;
+      const y = p.y + p.vy * drag + (p.trail ? 40 : 210) * seconds * seconds;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(p.spin * seconds);
       ctx.globalAlpha = Math.max(0, 1 - progress * progress);
       ctx.fillStyle = p.colour;
+      // A small contrasting shadow keeps both light and dark flag colours visible.
+      ctx.shadowColor = p.colour === "#000000" || p.colour === "#2d2d2d" || p.colour === "#0038a8"
+        ? "rgba(255,255,255,.8)" : "rgba(0,0,0,.6)";
+      ctx.shadowBlur = p.star ? 2 : 1;
       const size = p.size * (1 - progress * .45);
       if (p.star) {
         ctx.beginPath();
@@ -118,38 +143,85 @@
     if (particles.length) animation = requestAnimationFrame(drawGlitter);
     else finishGlitter();
   }
-  function burst(rect) {
-    if (reducedMotion.matches) return;
+  function ensureCanvas() {
+    if (reducedMotion.matches) return false;
     if (!canvas) {
       canvas = document.createElement("canvas");
       canvas.className = "no-straight-glitter";
       canvas.setAttribute("aria-hidden", "true");
       ctx = canvas.getContext("2d");
-      if (!ctx) { canvas = null; return; }
+      if (!ctx) { canvas = null; return false; }
       document.body.appendChild(canvas);
       fitCanvas();
     }
-    const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
-    const start = performance.now();
-    for (let i = 0; i < 120; i++) {
-      // Bias the burst upwards so glitter is visible when the footer is at the bottom.
-      const angle = -Math.PI + Math.random() * Math.PI;
-      const speed = 170 + Math.random() * 620;
-      particles.push({x, y, start, vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 60, size: 2 + Math.random() * 5,
-        spin: (Math.random() - .5) * 13, life: 850 + Math.random() * 650,
-        colour: colours[i % colours.length], star: i % 3 === 0});
-    }
+    return true;
+  }
+  function queueGlitter() {
     if (particles.length > 360) particles.splice(0, particles.length - 360);
     if (!animation) animation = requestAnimationFrame(drawGlitter);
   }
+  function burst(x, y, {count = 80, palette = pickPalette(), upward = false} = {}) {
+    if (!ensureCanvas()) return;
+    const start = performance.now();
+    for (let i = 0; i < count; i++) {
+      const angle = upward ? -Math.PI + Math.random() * Math.PI : Math.random() * Math.PI * 2;
+      const speed = 150 + Math.random() * 620;
+      particles.push({x, y, start, vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - (upward ? 60 : 0), size: 2 + Math.random() * 5,
+        spin: (Math.random() - .5) * 13, life: 850 + Math.random() * 650,
+        colour: palette[i % palette.length], star: i % 3 === 0});
+    }
+    queueGlitter();
+  }
+  function clickOrigin(event, element) {
+    // Keyboard activation has no reliable cursor coordinates.
+    if (event.detail > 0 && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
+      return {x: event.clientX, y: event.clientY};
+    }
+    const rect = element.getBoundingClientRect();
+    return {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2};
+  }
   for (const button of buttons) {
-    button.addEventListener("click", () => {
-      const rect = button.getBoundingClientRect();
+    button.addEventListener("click", event => {
+      const {x, y} = clickOrigin(event, button);
+      const leaving = enabled;
       setMode(!enabled);
-      burst(rect);
+      burst(x, y, {count: leaving ? 240 : 120, palette: rainbow, upward: true});
     });
   }
+  document.addEventListener("click", event => {
+    if (!enabled || reducedMotion.matches || event.button !== 0) return;
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    if (!target || target.closest("[data-no-straight-toggle]")) return;
+    const {x, y} = clickOrigin(event, target);
+    const palette = pickPalette();
+    trailPalette = palette;
+    trailIndex = 0;
+    burst(x, y, {palette});
+  }, {capture: true, passive: true});
+  document.addEventListener("pointermove", event => {
+    if (!enabled || reducedMotion.matches || !event.isPrimary ||
+        (event.pointerType !== "mouse" && event.pointerType !== "pen")) return;
+    const now = performance.now();
+    const x = event.clientX, y = event.clientY;
+    if (lastX !== null && (now - lastTrail < 32 || Math.hypot(x - lastX, y - lastY) < 5)) return;
+    if (!ensureCanvas()) return;
+    lastTrail = now;
+    lastX = x;
+    lastY = y;
+    for (let i = 0; i < 2; i++) {
+      particles.push({x: x + (Math.random() - .5) * 7, y: y + (Math.random() - .5) * 7,
+        start: now, vx: (Math.random() - .5) * 30, vy: -10 - Math.random() * 15,
+        size: 2 + Math.random() * 2.5, spin: (Math.random() - .5) * 5,
+        life: 350 + Math.random() * 260, colour: trailPalette[trailIndex++ % trailPalette.length],
+        star: i === 0, trail: true});
+    }
+    queueGlitter();
+  }, {passive: true});
+  window.addEventListener("pagehide", finishGlitter);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) finishGlitter();
+  });
   window.addEventListener("resize", () => {
     if (enabled) scheduleRules();
     if (canvas) fitCanvas();
@@ -157,7 +229,7 @@
   new MutationObserver(() => { if (enabled) scheduleRules(); })
     .observe(root, {attributes: true, attributeFilter: ["data-theme"]});
   if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", () => {
-    if (reducedMotion.matches) finishGlitter();
+    if (reducedMotion.matches) { finishGlitter(); resetTrail(); }
   });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && enabled && !event.defaultPrevented &&

@@ -69,3 +69,17 @@
   pointer-events: none;
   z-index: 2147483647;
 }
+
+/* Use the retro rainbow arrow only where the ordinary arrow would be inherited.
+   Native link hands, editing carets and other explicit cursors remain available. */
+@media (any-pointer: fine) {
+  :root[data-no-straight-lines] {
+    cursor: url("/assets/images/footer/rainbow-cursor.svg") 1 1, auto;
+  }
+  :root[data-no-straight-lines] :is(a[href], button, summary, [role="button"], label[for], select) {
+    cursor: pointer;
+  }
+  :root[data-no-straight-lines] :is(input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="password"], textarea, [contenteditable="true"]) {
+    cursor: text;
+  }
+}

@@ -95,3 +95,17 @@ test('RSS feed uses a themed inline SVG in the footer, not the sidebar', () => {
   assert.match(overrides, /text-underline-offset: 0\.12em;/);
   assert.match(overrides, /:root\[data-theme="dark"\] \.site-footer \.footer-rss-icon \{/);
 });
+
+test('Gay Mode cursor effects remain opt-in and use an external rainbow cursor', () => {
+  const source = read('assets/js/no-straight-lines.js');
+  const styles = read('assets/css/no-straight-lines.css');
+  assert.match(styles, /:root\[data-no-straight-lines\]\s*\{\s*cursor: url\("\/assets\/images\/footer\/rainbow-cursor\.svg"\) 1 1, auto;/);
+  assert.match(read('assets/images/footer/rainbow-cursor.svg'), /<svg\b/);
+  assert.match(styles, /pointer-events: none;/);
+  assert.match(source, /if \(!enabled \|\| reducedMotion\.matches/);
+  assert.match(source, /document\.addEventListener\("pointermove"/);
+  assert.match(source, /document\.addEventListener\("click"/);
+  assert.match(source, /target\.closest\("\[data-no-straight-toggle\]"\)/);
+  assert.match(source, /event\.pointerType !== "mouse" && event\.pointerType !== "pen"/);
+  assert.doesNotMatch(source, /preventDefault\(|stopPropagation\(/);
+});

@@ -107,6 +107,50 @@ try {
     assert.ok(gap.gap >= 39 && gap.gap <= 42,label+' visual footer gap: '+JSON.stringify(gap));
     console.log(label+' footer gap: '+gap.gap+'px');
   };
+  // Exercise the actual content-width breakpoints, not just device names.
+  const columnCounts = new Set();
+  const verifyPadGeometry = async () => {
+    const layout = await page.locator('#sb-pads').evaluate(grid => {
+      const rect = el => { const r = el.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}; };
+      return {width:grid.getBoundingClientRect().width, columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+        overflow:grid.scrollWidth > grid.clientWidth + 1,
+        pads:[...grid.querySelectorAll('.sb-pad')].map(p => {
+          const play=p.querySelector('.sb-play'), top=p.querySelector('.sb-pad-top'), number=p.querySelector('.sb-pad-number'), duration=p.querySelector('.sb-pad-duration'), icon=p.querySelector('.sb-play-icon'), category=p.querySelector('.sb-pad-category');
+          return {pad:rect(p),play:rect(play),top:rect(top),number:rect(number),duration:rect(duration),icon:rect(icon),category:rect(category),actions:[...p.querySelectorAll('.sb-card-actions button')].map(rect),
+            radius:parseFloat(getComputedStyle(p).borderTopLeftRadius), iconSize:parseFloat(getComputedStyle(icon).fontSize), categorySize:parseFloat(getComputedStyle(category).fontSize),
+            overflow:[play,top,category].some(el=>el.scrollWidth>el.clientWidth+1 || el.scrollHeight>el.clientHeight+1)};
+        })};
+    });
+    assert.equal(layout.columns,layout.width>=580?4:layout.width>=310?3:2);
+    columnCounts.add(layout.columns);
+    assert.equal(layout.overflow,false);
+    assert.equal(layout.pads.length,12);
+    for (const p of layout.pads) {
+      assert.ok(p.radius>=8 && p.play.h>=112 && p.iconSize>p.categorySize,'Rounded tactile play face with prominent icon');
+      assert.ok(!p.overflow,'Pad text fits: '+JSON.stringify(p));
+      assert.ok(p.number.right<=p.duration.x+1 && p.number.x<p.duration.x,'ID and duration occupy opposite top corners');
+      assert.ok(p.top.bottom<=p.icon.y+1 && p.icon.bottom<=p.category.y+1,'Metadata, play icon, and category are stacked');
+      assert.ok(Math.abs(p.icon.x+p.icon.w/2-(p.play.x+p.play.w/2))<1,'Icon centred horizontally');
+      assert.ok(Math.abs(p.category.x+p.category.w/2-(p.play.x+p.play.w/2))<1,'Category centred horizontally');
+      assert.equal(p.actions.length,2);
+      assert.ok(p.actions.every(a=>a.h>=44 && a.w>=44 && a.y>=p.play.bottom-1),'Separate 44px action targets');
+      assert.ok(Math.abs(p.actions[0].w-p.actions[1].w)<1 && Math.abs(p.actions[0].h-p.actions[1].h)<1,'Equal action targets');
+    }
+  };
+  for (const width of [320,390,520,768,1100]) {
+    await page.setViewportSize({width,height:850});
+    await verifyPadGeometry();
+  }
+  assert.deepEqual([...columnCounts].sort(),[2,3,4],'All three responsive pad layouts exercised');
+  const padFace = page.locator('#sb-pads .sb-play').first();
+  assert.equal(await padFace.evaluate(el=>getComputedStyle(el).backgroundColor),sidebarPalette[0]);
+  await padFace.hover();
+  assert.equal(await padFace.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(214, 236, 205)');
+  await page.mouse.move(0,0);
+  await page.locator('.sb-sampler').screenshot({path:path.join(screenshotDir,'sampler-desktop.png'),animations:'disabled'});
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('.sb-sampler').screenshot({path:path.join(screenshotDir,'sampler-mobile.png'),animations:'disabled'});
+  await page.setViewportSize({width:1100,height:850});
   await checkFooterGap('Desktop');
   await page.screenshot({path:path.join(screenshotDir,'desktop.png'),animations:'disabled',fullPage:true});
   await page.setViewportSize({width:390,height:844});
@@ -114,9 +158,20 @@ try {
   await page.screenshot({path:path.join(screenshotDir,'mobile.png'),animations:'disabled',fullPage:true});
   await page.setViewportSize({width:1100,height:850});
   const tags = JSON.parse(await fs.readFile(path.join(root,'chirp/soundborb/tags.json'),'utf8'));
+  const manifest = JSON.parse(await fs.readFile(path.join(root,'chirp/soundborb/clips.json'),'utf8'));
+  const byId = new Map(manifest.clips.map(c=>[c.id,c]));
+  const verifyPadLabels = async () => {
+    const cards = await page.locator('#sb-pads .sb-pad').evaluateAll(pads=>pads.map(p=>({id:p.dataset.clipId,number:p.querySelector('.sb-pad-number').textContent,duration:p.querySelector('.sb-pad-duration').textContent,category:p.querySelector('.sb-pad-category').textContent})));
+    for (const p of cards) {
+      assert.equal(p.number,'#'+String(tags.clips[p.id].number).padStart(3,'0'));
+      assert.equal(p.category,tags.clips[p.id].categories.join(' / '));
+      assert.equal(p.duration,byId.get(p.id).duration.toFixed(1)+'s');
+    }
+  };
   const bankIds = async () => page.locator('#sb-pads .sb-pad').evaluateAll(els => els.map(el => el.dataset.clipId));
   const verifyMix = async () => {
     const ids = await bankIds();
+    await verifyPadLabels();
     assert.equal(ids.length,12);
     assert.equal(new Set(ids).size,12);
     assert.ok(ids.every(id => tags.clips[id].disposition === 'keep'));
@@ -204,7 +259,60 @@ try {
   await page.locator('#sb-random').click();
   await played(n+1);
   await stop();
+  // Check keyboard activation, independent actions, partial banks and export.
+  await page.setViewportSize({width:1100,height:850});
+  await page.locator('#sb-bank-mode').selectOption('mix');
+  const id = (await bankIds()).sort((a,b)=>byId.get(b).duration-byId.get(a).duration)[0];
+  const pad = page.locator('#sb-pads .sb-pad').filter({has:page.locator('button[data-action="play"][data-id="'+id+'"]')});
+  const play = pad.locator('.sb-play');
+  const fav = pad.locator('.sb-card-fav');
+  const add = pad.locator('.sb-queue-add');
+  await play.focus();
+  await page.keyboard.press('Tab');
+  assert.ok(await fav.evaluate(el=>el===document.activeElement && el.matches(':focus-visible')),'Keyboard focus moves from pad to favourite');
+  const wasFavourite = await fav.getAttribute('aria-pressed');
+  await page.keyboard.press('Space');
+  assert.notEqual(await fav.getAttribute('aria-pressed'),wasFavourite);
+  await page.keyboard.press('Space');
+  assert.equal(await fav.getAttribute('aria-pressed'),wasFavourite);
+  await page.keyboard.press('Tab');
+  assert.ok(await add.evaluate(el=>el===document.activeElement));
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#sb-queue-count').textContent(),'1 sound');
+  assert.equal(await play.getAttribute('aria-pressed'),'false','Queue action does not play the pad');
+  await page.locator('#sb-view-queue').click();
+  await page.locator('#sb-clear').click();
+  n = await page.evaluate(()=>window.__sbPlayed.length);
+  await play.press('Enter');
+  await played(n+1);
+  assert.ok(await play.evaluate(el=>el.getAttribute('aria-pressed')==='true' && el.closest('.sb-pad').classList.contains('is-playing') && getComputedStyle(el).backgroundColor==='rgb(24, 119, 12)'),'Active pad uses darker playback colour');
+  await stop();
+  await page.locator('#sb-bank-mode').selectOption('favourites');
+  assert.equal(await page.locator('#sb-pads > *').count(),12);
+  assert.equal(await page.locator('#sb-pads .sb-pad-empty').count(),11);
+  await verifyPadLabels();
+  const exported = page.waitForEvent('download');
+  await page.locator('#sb-save-bank').click();
+  const download = await exported;
+  assert.equal(download.suggestedFilename(),'soundborb-bank.json');
+  const bank = JSON.parse(await fs.readFile(await download.path(),'utf8'));
+  assert.equal(bank.format,'soundborb-sample-bank');
+  assert.equal(bank.version,1);
+  assert.equal(bank.slots.length,12);
+  assert.deepEqual(bank.slots,[...(await bankIds()),...Array(11).fill(null)]);
+  // A separate touch-enabled context starts with independent favourites.
+  const touch = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  try {
+    await touch.goto(origin+'/chirp/soundborb/');
+    await touch.waitForFunction(()=>document.querySelectorAll('#sb-pads .sb-pad').length===12);
+    await touch.locator('#sb-pads .sb-card-fav').first().tap();
+    assert.equal(await touch.locator('#sb-pads .sb-card-fav').first().getAttribute('aria-pressed'),'true');
+    await touch.locator('#sb-pads .sb-queue-add').first().tap();
+    assert.equal(await touch.locator('#sb-queue-count').textContent(),'1 sound');
+    assert.equal(await touch.locator('#sb-pads .sb-play').first().getAttribute('aria-pressed'),'false');
+  } finally { await touch.close(); }
   await page.setViewportSize({width:375,height:812});
+
   assert.ok(await page.evaluate(() => document.querySelector('#soundborb').scrollWidth <= document.querySelector('#soundborb').clientWidth + 1), 'Soundborb must fit narrow screens');
   assert.deepEqual(externalSoundRequests,[]);
   assert.deepEqual(errors,[]);

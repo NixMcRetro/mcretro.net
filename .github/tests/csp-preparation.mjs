@@ -34,7 +34,7 @@ test('HTML loads the new scripts without changing random-post wiring', () => {
   assert.ok(layout.includes("'/assets/js/random-post.js' | relative_url"));
   assert.ok(!layout.includes('random-post-urls.html'));
   assert.ok(!layout.includes("document.querySelector('.nav-toggle')"));
-  assert.ok(searchHTML.includes('<script src="/assets/js/search-page.js?v=20261203-ten-results"></script>'));
+  assert.ok(searchHTML.includes('<script src="/assets/js/search-page.js?v=20261203-search-alignment"></script>'));
   assert.ok(searchHTML.indexOf('/pagefind/pagefind-ui.js') < searchHTML.indexOf('/assets/js/search-page.js'));
   assert.ok(!searchHTML.includes('new PagefindUI('));
 });
@@ -95,7 +95,9 @@ test('AltaVista applies URL query, retains global scope and renders article date
   assert.equal(config.filters,undefined);
   assert.equal(triggered,'potato');
   const result={url:'/bird/',meta:{date:'2019-03-20'}};
-  assert.equal(config.processResult(result),result);
+  const display = config.processResult(result);
+  assert.equal(display.meta.date,undefined,'no duplicate date metadata tag');
+  assert.equal(result.meta.date,'2019-03-20','indexed metadata stays intact');
   observer();
   assert.equal(date().dateTime,'2019-03-20');
   assert.equal(date().textContent,'20th March 2019');

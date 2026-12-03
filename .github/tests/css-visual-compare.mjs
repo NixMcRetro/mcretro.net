@@ -34,6 +34,7 @@ const nestSplashMigration = !execFileSync('git',['show',base+':assets/css/channe
 const returnAlignmentMigration = !execFileSync('git',['show',base+':assets/css/channel-chirp.css']).toString().includes('Centre the Return link between the two green dividers');
 const sharedChromeMigration = !execFileSync('git',['show',base+':assets/css/channel-chirp.css']).toString().includes('Shared sidebar geometry comes from McRetro');
 const compactSearchMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Compact count spacing:');
+const loadMoreMigration = !originals.get('/assets/css/page-components.css').toString().includes('Shared Load More Results control:');
 const birdSearchBorderMigration = !originals.get('/assets/css/channel-chirp.css').toString().includes('The wrapper owns the border and fill');
 const controlsSearchMigration = !originals.get('/assets/css/page-components.css').toString().includes('Search inputs use the locally available regular Montserrat weight.');
 const searchPolishMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Keep the button entirely inside the input border');
@@ -89,6 +90,39 @@ const cases=[
 const widths=[{name:'desktop',width:1100,height:850},{name:'mobile',width:390,height:844}];
 const properties=['display','position','visibility','color','background-color','font-family','font-size','font-weight','line-height','text-transform','width','height','min-width','max-width','margin-top','margin-bottom','padding-top','padding-bottom','padding-left','padding-right','border-top-width','border-left-width','border-top-color','border-left-color','grid-template-columns','column-gap','row-gap','align-items','justify-content','overflow-x','overflow-y','opacity'];
 const targets=['.site-header','.main-nav','.site-content','.content-area','.sidebar','.site-footer','.site-logo','.post-entry','.post-title','.post-meta','.pagefind-ui__button','#soundborb','.sb-panel','.sb-flock','.sb-flock a','.sb-heading-row','.sb-machine .sb-note','.sb-toolbar button','.sb-card','.sb-queue-item','.mcretro-modem-page','.mcretro-modem-explorer','.mcretro-modem-explorer-titlebar','.mcretro-modem-shortcut','.mcretro-modem-dialog','.mcretro-modem-card','.mcretro-modem-titlebar','.mcretro-modem-fields input','.mcretro-modem-controls button','.mcretro-modem-progress-message','.mcretro-modem-connected-layout','.mcretro-modem-connected-buttons button','.mcretro-modem-create-form','.mcretro-modem-taskbar','.theme-toggle','.nav-toggle','.main-nav a','.site-logo--bird','.bird-tagline','.nest-year-title','.nest-post-card','.nest-widget','.sidebar-mode-bird .widget','.post-full','.post-date','.chirp-profile','.chirp-flock-jump','.chirp-search-form','.archive-index-month','.about-running-cat','.channels-tv-art','.goodies-floppy-art','.goodies-floppy-frame','.channels-art','.about-panel[open]','.goodies-archive-button','.goodies-archive-actions','body[data-recipe-page="true"] .content-area > h2','body[data-recipe-page="true"] .media-caption','.chirp-view-invitation','.chirp-view-invitation a'];
+async function verifyLoadMore(page, button) {
+  await button.waitFor({state:'visible',timeout:25000});
+  await button.scrollIntoViewIfNeeded();
+  await page.mouse.move(0,0);
+  await button.evaluate(el=>el.blur());
+  const measure = () => button.evaluate(el=>{
+    const s=getComputedStyle(el), r=el.getBoundingClientRect();
+    const parent=el.parentElement.getBoundingClientRect();
+    return {
+      rect:[r.x,r.y,r.width,r.height],
+      center:Math.abs(r.x+r.width/2-parent.x-parent.width/2),
+      fontWeight:s.fontWeight, fontSize:s.fontSize, radius:s.borderRadius,
+      outline:s.outlineStyle, transform:s.transform, shadow:s.boxShadow,
+      decoration:s.textDecorationLine, background:s.backgroundColor
+    };
+  });
+  const normal=await measure();
+  assert.ok(normal.center<1,'Load More Results centred within results column');
+  assert.equal(normal.fontWeight,'700');
+  assert.equal(normal.radius,'4px');
+  assert.ok(normal.rect[3]>=44);
+  assert.equal(normal.outline,'none');
+  await button.hover();
+  const hovered=await measure();
+  assert.deepEqual(hovered.rect,normal.rect,'hover must not move or resize control');
+  assert.notEqual(hovered.background,normal.background);
+  assert.equal(hovered.outline,'none','pointer hover must not show a keyboard focus ring');
+  assert.equal(hovered.transform,'none');
+  assert.equal(hovered.shadow,'none');
+  assert.equal(hovered.decoration,'none');
+  await page.mouse.move(0,0);
+}
+
 let browser;
 let count=0;
 const differences=[];
@@ -351,6 +385,8 @@ try{
             button.left>=field.left+1 && button.right<=field.right-1;
         });
         assert.ok(bounds,'Clear button fits inside search input border');
+        await verifyLoadMore(page,page.locator('#search .pagefind-ui__button').first());
+        await page.evaluate(()=>window.scrollTo(0,0));
         assert.equal(await input.evaluate(el=>getComputedStyle(el).fontWeight),'400');
         await clearButton.hover();
         assert.equal(await clearButton.evaluate(el=>getComputedStyle(el).textDecorationLine),'none');
@@ -494,6 +530,8 @@ try{
         assert.deepEqual(await birdGeometry(),birdRest,'Bird title does not move on focus');
         await birdLink.blur();
         const populated=await geometry();
+        await search.fill('car');
+        await verifyLoadMore(page,page.locator('#nest-search-more'));
         await search.fill('zzzz-no-adventures-zzzz');
         await page.locator('#nest-no-results').waitFor({state:'visible',timeout:25000});
         assert.equal(await page.locator('.chirp-search-result').count(),0);
@@ -527,7 +565,7 @@ try{
     }
     try{
       const before=captures.before.styles, after=captures.after.styles;
-      if((birdSearchBorderMigration&&scenario.name==='bird-search')||(legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration||controlsSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
+      if((loadMoreMigration&&(scenario.search||scenario.name==='bird-search'))||(birdSearchBorderMigration&&scenario.name==='bird-search')||(legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration||controlsSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
         // Requested redesign: capture both renders, verify the new heading,
         // full-width field and result hover/focus colors above, and retain exact shared
         // masthead/navigation styling. Only this page's search area changes.
@@ -578,7 +616,7 @@ try{
       }
     }
     catch(error){differences.push(label+' computed styles/geometry');console.error(error.message.slice(0,3500));break;}
-    if((birdSearchBorderMigration&&scenario.name==='bird-search')||(legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration||controlsSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
+    if((loadMoreMigration&&(scenario.search||scenario.name==='bird-search'))||(birdSearchBorderMigration&&scenario.name==='bird-search')||(legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration||controlsSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
       matched=true;
       console.log('PASS '+label+': intentional shared-search changes; candidate search interactions and geometry verified, paired screenshots retained');
       break;

@@ -34,6 +34,7 @@ const nestSplashMigration = !execFileSync('git',['show',base+':assets/css/channe
 const returnAlignmentMigration = !execFileSync('git',['show',base+':assets/css/channel-chirp.css']).toString().includes('Centre the Return link between the two green dividers');
 const sharedChromeMigration = !execFileSync('git',['show',base+':assets/css/channel-chirp.css']).toString().includes('Shared sidebar geometry comes from McRetro');
 const compactSearchMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Compact count spacing:');
+const birdSearchBorderMigration = !originals.get('/assets/css/channel-chirp.css').toString().includes('The wrapper owns the border and fill');
 const controlsSearchMigration = !originals.get('/assets/css/page-components.css').toString().includes('Search inputs use the locally available regular Montserrat weight.');
 const searchPolishMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Keep the button entirely inside the input border');
 const searchAlignmentMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Shared search geometry:');
@@ -451,6 +452,20 @@ try{
           return [el.getBoundingClientRect().width,main.x,main.width,side.x,side.width];
         });
         assert.equal(await search.evaluate(el=>getComputedStyle(el).fontWeight),'400');
+        const fieldBorder = await search.evaluate(el=>{
+          const field=el.closest('.chirp-search-field');
+          const r=field.getBoundingClientRect(), input=el.getBoundingClientRect();
+          const style=getComputedStyle(field);
+          return {
+            top:input.top-r.top-parseFloat(style.borderTopWidth),
+            bottom:r.bottom-input.bottom-parseFloat(style.borderBottomWidth),
+            background:getComputedStyle(el).backgroundColor,
+            widths:[style.borderTopWidth,style.borderRightWidth,style.borderBottomWidth,style.borderLeftWidth]
+          };
+        });
+        assert.ok(fieldBorder.top>=-.1 && fieldBorder.bottom>=-.1,'Bird input must not overlap the wrapper border');
+        assert.equal(fieldBorder.background,'rgba(0, 0, 0, 0)');
+        assert.deepEqual(fieldBorder.widths,['2px','2px','2px','2px']);
         await search.fill('birds');
         const clear=page.locator('#nest-search-clear');
         await clear.hover();
@@ -512,7 +527,7 @@ try{
     }
     try{
       const before=captures.before.styles, after=captures.after.styles;
-      if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration||controlsSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
+      if((birdSearchBorderMigration&&scenario.name==='bird-search')||(legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration||controlsSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
         // Requested redesign: capture both renders, verify the new heading,
         // full-width field and result hover/focus colors above, and retain exact shared
         // masthead/navigation styling. Only this page's search area changes.
@@ -563,7 +578,7 @@ try{
       }
     }
     catch(error){differences.push(label+' computed styles/geometry');console.error(error.message.slice(0,3500));break;}
-    if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration||controlsSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
+    if((birdSearchBorderMigration&&scenario.name==='bird-search')||(legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration||controlsSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
       matched=true;
       console.log('PASS '+label+': intentional shared-search changes; candidate search interactions and geometry verified, paired screenshots retained');
       break;

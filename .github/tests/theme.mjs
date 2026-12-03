@@ -1079,17 +1079,18 @@ test('advisory: Recent Posts has four entries and paired More Posts / random-blo
   assert.match(style, /\.sidebar-action-link\s*\{[^}]*border-radius:\s*0;/);
 });
 
-test('advisory: Bird sidebar dividers use normal widget spacing without shifting panels down', () => {
+test('advisory: Bird inherits McRetro sidebar geometry and heading typography', () => {
   const bird = read('assets/css/channel-chirp.css');
   const widget = bird.match(/:root\[data-theme="bird"\] \.sidebar-mode-bird \.widget\s*\{([^}]*)\}/)?.[1];
-  assert.ok(widget, 'Bird sidebar widget layout exists');
-  assert.match(widget, /margin:\s*0 0 1rem;/);
-  assert.match(widget, /padding:\s*0 0 1\.3rem;/);
-  assert.doesNotMatch(widget, /padding:\s*\.8rem 0/);
-  const search = bird.match(/:root\[data-theme="bird"\] \.sidebar-mode-bird \.search-widget\s*\{([^}]*)\}/)?.[1];
-  assert.match(search || '', /padding-top:\s*\.8rem;/, 'only the search widget needs top padding');
-  assert.match(style, /\.search-widget\s*\{[^}]*padding-top:\s*0\.8rem;/,
-    'Light/Dark search keeps its existing top spacing');
+  const heading = bird.match(/:root\[data-theme="bird"\] \.sidebar-mode-bird \.widgettitle\s*\{([^}]*)\}/)?.[1];
+  assert.ok(widget && heading);
+  assert.match(widget, /border-bottom-color:\s*#29A518;/);
+  assert.doesNotMatch(widget, /(?:margin|padding|border-bottom-width):/);
+  assert.match(heading, /color:\s*#FFFFFF;/);
+  assert.doesNotMatch(heading, /(?:font(?:-size|-weight|-family)?|margin|padding|letter-spacing|line-height):/);
+  assert.match(style, /\.widgettitle\s*\{[^}]*font-size:\s*1rem;[^}]*letter-spacing:\s*0\.05em;/);
+  assert.match(style, /\.search-widget\s*\{[^}]*padding-top:\s*0\.8rem;/);
+  assert.doesNotMatch(bird, /\.sidebar-mode-bird \.search-widget\s*\{/);
 });
 
 test('advisory: sidebar sections retain divider breathing room without obsolete dial widget', () => {

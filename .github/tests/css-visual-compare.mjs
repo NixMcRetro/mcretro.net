@@ -30,6 +30,7 @@ const originals = new Map(sheets.map(p=>{
 // A pre-fix footer template rendered no Chirp footer on shared articles.
 // Reconstruct just that old markup contract when comparing with such a base.
 const legacySearchArrows = !execFileSync('git',['show',base+':assets/css/overrides.css']).toString().includes('.pagefind-ui__result-nested .pagefind-ui__result-link::before');
+const sharedChromeMigration = !execFileSync('git',['show',base+':assets/css/channel-chirp.css']).toString().includes('Shared sidebar geometry comes from McRetro');
 const compactSearchMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Compact count spacing:');
 const searchPolishMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Keep the button entirely inside the input border');
 const searchAlignmentMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Shared search geometry:');
@@ -220,6 +221,40 @@ try{
         const style=getComputedStyle(e),r=e.getBoundingClientRect();
         return {selector,i,rect:[r.x,r.y,r.width,r.height].map(n=>Math.round(n*100)/100),properties:Object.fromEntries(properties.map(p=>[p,style.getPropertyValue(p)]))};
       })),{targets,properties});
+      if (variant==='after' && scenario.theme==='bird') {
+        // Compare common metrics against the reference sidebar on the same
+        // page, without changing the stored theme or navigating.
+        const parity = await page.evaluate(() => {
+          const html=document.documentElement;
+          const measure=mode=>{
+            html.setAttribute('data-theme',mode);
+            const sidebar=document.querySelector(mode==='bird'?'.sidebar-mode-bird':'.sidebar-mode-mcretro');
+            const specs=[
+              ['.widgettitle',['font-family','font-size','font-weight','line-height','letter-spacing','margin-bottom']],
+              ['.search-widget',['margin-bottom','padding-top','padding-bottom','border-bottom-width']],
+              ['.archive-widget',['margin-bottom','padding-top','padding-bottom','border-bottom-width']],
+              ['.archive-calendar-nav',['min-height','grid-template-columns']],
+              ['.archive-calendar-month',['min-height','padding-top','padding-bottom','line-height']],
+              ['.inline-search-form input',['font-family','font-size','line-height','padding-top','padding-bottom']],
+              ['.archive-all-link',['min-height','font-size','padding-top','padding-bottom']]
+            ];
+            const values=specs.map(([selector,props])=>{
+              const style=getComputedStyle(sidebar.querySelector(selector));
+              return [selector,props.map(p=>style.getPropertyValue(p))];
+            });
+            if(innerWidth>750) {
+              const nav=getComputedStyle(document.querySelector('.main-nav'));
+              values.push(['nav',[nav.paddingTop,nav.paddingBottom,nav.borderTopWidth,nav.borderBottomWidth]]);
+            }
+            return values;
+          };
+          const original=html.getAttribute('data-theme');
+          try { return [measure('bird'),measure('light'),measure('dark')]; }
+          finally { html.setAttribute('data-theme',original); }
+        });
+        assert.deepEqual(parity[0],parity[1],'Bird shared metrics match Light');
+        assert.deepEqual(parity[0],parity[2],'Bird shared metrics match Dark');
+      }
       const screenshot=await page.screenshot({path:path.join(output,label+suffix+'-'+variant+'.png'),animations:'disabled',fullPage:false});
       captures[variant]={styles,screenshot};
       // Verify the real candidate's visible footer, including switching the
@@ -419,13 +454,20 @@ try{
         // full-width field and result hover/focus colors above, and retain exact shared
         // masthead/navigation styling. Only this page's search area changes.
         const chrome=styles=>styles.filter(e=>['.site-header','.main-nav','.site-logo','.theme-toggle','.nav-toggle','.main-nav a'].includes(e.selector));
-        if (searchAlignmentMigration && scenario.name==='bird-search') {
+        if ((searchAlignmentMigration||sharedChromeMigration) && scenario.name==='bird-search') {
           // The Bird search masthead intentionally loses its extra nav padding.
           const controls=styles=>chrome(styles).filter(e=>['.site-logo','.theme-toggle','.nav-toggle'].includes(e.selector));
           assert.deepEqual(controls(after),controls(before),label+' unchanged wordmark and controls');
         } else {
           assert.deepEqual(chrome(after),chrome(before),label+' unchanged masthead/navigation');
         }
+      }else if(sharedChromeMigration&&scenario.theme==='bird'){
+        // Header height and sidebar heading height intentionally change;
+        // shared metrics were directly checked above. Preserve horizontal
+        // geometry of the content, sidebar and controls.
+        const shell=styles=>styles.filter(e=>['.content-area','.sidebar','.site-logo','.theme-toggle','.nav-toggle'].includes(e.selector))
+          .map(e=>({selector:e.selector,i:e.i,x:e.rect[0],width:e.rect[2]}));
+        assert.deepEqual(shell(after),shell(before),label+' unchanged horizontal shell');
       }else if(legacySharedFooter&&scenario.name==='bird-article'){
         // The new copyright footer is intentionally different. Require all
         // other geometry and styles to match, allowing only the exact 40px
@@ -454,6 +496,11 @@ try{
     if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration||searchPolishMigration||compactSearchMigration)&&(scenario.search||scenario.name==='bird-search'))){
       matched=true;
       console.log('PASS '+label+': intentional shared-search changes; candidate search interactions and geometry verified, paired screenshots retained');
+      break;
+    }
+    if(sharedChromeMigration&&scenario.theme==='bird'){
+      matched=true;
+      console.log('PASS '+label+': intentional shared chrome alignment; paired screenshots retained');
       break;
     }
     if(captures.before.screenshot.equals(captures.after.screenshot)){

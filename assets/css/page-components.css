@@ -530,20 +530,23 @@ a.goodies-archive-button:focus-visible {
   .mcretro-search-page #search .pagefind-ui__result { transition: none; }
 }
 
-/* Resting outlines distinguish tappable search cards without hover.
- * Keep at least 3:1 contrast against each page background, and preserve
- * the reserved hover accent, card geometry, and keyboard focus. */
+/* Resting outlines and tints distinguish tappable cards without hover.
+ * Keep at least 3:1 outline contrast against both adjacent backgrounds,
+ * preserving the hover accent, card geometry, and keyboard focus. */
 .mcretro-search-page {
   --search-result-outline: #858F85;
+  --search-result-fill: var(--panel);
 }
 :root[data-theme="dark"] .mcretro-search-page {
   --search-result-outline: #657680;
 }
 :root[data-theme="bird"] .chirp-search-page {
-  --search-result-outline: #82957A;
+  --search-result-outline: #8D9F85;
+  --search-result-fill: #494E46;
 }
 .mcretro-search-page #search .pagefind-ui__result:not(:hover):not(:focus-within),
 :root[data-theme="bird"] .chirp-search-page .chirp-search-result:not(:hover):not(:focus-within) {
+  background: var(--search-result-fill);
   outline: 1px solid var(--search-result-outline);
   outline-offset: -1px;
 }

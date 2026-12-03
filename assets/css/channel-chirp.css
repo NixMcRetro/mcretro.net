@@ -827,6 +827,7 @@
   min-width: 0;
   padding: 1.05rem 1.2rem;
   border: 1px solid transparent;
+  border-left: 3px solid transparent;
   border-radius: 8px;
   background: transparent;
   color: #F5F5F5;

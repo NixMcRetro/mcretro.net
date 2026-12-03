@@ -1,18 +1,13 @@
 name: Soundborb browser checks
 on:
   pull_request:
-    paths:
-      - 'chirp/soundborb/**'
-      - 'assets/css/bird-theme.css'
-      - 'assets/css/channel-chirp.css'
-      - 'assets/js/theme.js'
-      - '_layouts/default.html'
-      - '.github/tests/soundborb-browser.mjs'
-      - '.github/workflows/soundborb-browser.yml'
-  push:
     branches: [main]
     paths:
       - 'chirp/soundborb/**'
+      - 'assets/css/style.css'
+      - 'assets/css/overrides.css'
+      - 'assets/css/page-components.css'
+      - 'assets/css/sticky-navigation.css'
       - 'assets/css/bird-theme.css'
       - 'assets/css/channel-chirp.css'
       - 'assets/js/theme.js'
@@ -22,6 +17,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: soundborb-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 jobs:
   soundborb:
     runs-on: ubuntu-24.04

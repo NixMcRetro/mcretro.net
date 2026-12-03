@@ -1,20 +1,34 @@
-name: CSS visual comparison
+name: Website browser checks
 on:
   pull_request:
+    branches: [main]
     paths:
       - 'assets/css/**'
-      - 'chirp/soundborb/*.css'
+      - 'assets/js/**'
+      - '_includes/**'
+      - '_layouts/**'
+      - 'chirp/**'
+      - 'search/**'
+      - 'about.md'
+      - 'channels.md'
+      - 'goodies.md'
+      - 'homepages/modem/**'
+      - '_config.yml'
+      - 'Gemfile*'
+      - 'package*.json'
       - '.github/tests/css-visual-compare.mjs'
       - '.github/tests/css-inventory.mjs'
       - '.github/workflows/css-visual-compare.yml'
   workflow_dispatch:
     inputs:
       baseline:
-        description: 'Baseline commit SHA'
-        required: true
-        default: 'cff734c6e689d21d5262611500d1c31f0766e763'
+        description: 'Optional baseline commit SHA for an exact historical CSS comparison; blank runs current browser checks only'
+        required: false
 permissions:
   contents: read
+concurrency:
+  group: website-browser-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 jobs:
   compare:
     runs-on: ubuntu-24.04
@@ -42,16 +56,18 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Install JPEG XL decoder for comparison only
         run: sudo apt-get update && sudo apt-get install -y libjxl-tools
-      - name: Generate advisory CSS inventory and literal usage evidence
+      - name: Check current website in desktop and mobile browsers
+        if: github.event_name == 'pull_request' || inputs.baseline == ''
+        run: node .github/tests/css-visual-compare.mjs _site --current
+      - name: Generate CSS inventory (manual)
+        if: github.event_name == 'workflow_dispatch'
         run: node .github/tests/css-inventory.mjs _site css-comparison
-      - name: Compare baseline CSS and candidate CSS
+      - name: Compare with explicitly requested historical baseline (manual)
+        if: github.event_name == 'workflow_dispatch' && inputs.baseline != ''
         env:
-          BASE: ${{ github.event.pull_request.base.sha || inputs.baseline }}
+          BASE: ${{ inputs.baseline }}
         run: node .github/tests/css-visual-compare.mjs _site "$BASE"
-      - name: Compare cumulative CSS changes against pre-consolidation baseline
-        if: github.event_name == 'pull_request'
-        run: node .github/tests/css-visual-compare.mjs _site f6ec72ca2ac08d040026e27d3ccc14202219b403 css-comparison/cumulative
-      - name: Upload paired screenshots and computed style measurements
+      - name: Upload browser screenshots and computed style measurements
         if: always()
         uses: actions/upload-artifact@v4
         with:

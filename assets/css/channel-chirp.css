@@ -851,6 +851,9 @@
   color: #D8D8D8;
   font: 500 .8rem/1.45 Montserrat, sans-serif;
 }
+:root[data-theme="bird"] .chirp-search-result-title:has(+ .chirp-search-result-date) {
+  margin-bottom: .15rem;
+}
 :root[data-theme="bird"] .chirp-search-result-date + .chirp-search-result-excerpt {
   margin-bottom: 0;
 }

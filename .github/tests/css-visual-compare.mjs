@@ -99,7 +99,7 @@ async function verifySearchDateOrder(page, selector, titleSelector, excerptSelec
     if(!title?.matches(titleSelector)||!excerpt?.matches(excerptSelector))return false;
     const a=title.getBoundingClientRect(), b=date.getBoundingClientRect(), c=excerpt.getBoundingClientRect();
     const root=parseFloat(getComputedStyle(document.documentElement).fontSize);
-    return Math.abs(b.top-a.bottom-.4*root)<1&&Math.abs(c.top-b.bottom-.45*root)<1;
+    return Math.abs(b.top-a.bottom-.15*root)<1&&Math.abs(c.top-b.bottom-.45*root)<1;
   }),{titleSelector,excerptSelector});
   assert.ok(checks.length>0&&checks.every(Boolean),'dated results render title, date, excerpt with consistent gaps');
 }

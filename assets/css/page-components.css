@@ -511,6 +511,10 @@ a.goodies-archive-button:focus-visible {
   font: 400 1rem/1.6 Arial, Helvetica, sans-serif;
   color: var(--search-ink);
 }
+/* Keep dates visually attached to their titles without changing undated results. */
+.mcretro-search-page #search .pagefind-ui__result-title:has(+ .mcretro-search-result-date) {
+  margin-bottom: .15rem;
+}
 /* Move the existing excerpt-to-date gap above the excerpt instead. */
 .mcretro-search-page #search .mcretro-search-result-date + .pagefind-ui__result-excerpt {
   margin-bottom: 0;

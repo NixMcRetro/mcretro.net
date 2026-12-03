@@ -33,7 +33,7 @@ jobs:
         run: |
           python3 .github/tests/restore-fishtank-gallery.py
           bundle exec jekyll build --destination _site
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
       - name: Install pinned browser test tools
@@ -46,7 +46,7 @@ jobs:
         run: node .github/tests/soundborb-browser.mjs _site
       - name: Upload pre-merge desktop and mobile screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: soundborb-preview
           path: soundborb-preview/

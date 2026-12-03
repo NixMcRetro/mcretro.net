@@ -98,6 +98,58 @@
   // Bird pagination, archives and shared articles cannot overwrite it.
   // A normal McRetro arrival or an explicit return ends the visit.
   var birdReturnKey = 'mcretro-bird-return-url';
+  var chirpResumeKey = 'mcretro-chirp-resume-url';
+
+  // Capture the current input as well as the URL, even before the search
+  // debounce updates the address bar. Leave unrelated parameters and anchors.
+  function currentLocation() {
+    var path = window.location.pathname || '/';
+    var url = new URL(path + (window.location.search || '') + (window.location.hash || ''), window.location.origin);
+    var field = /^\/search(?:\/index\.html|\/)?$/.test(path)
+      ? document.querySelector('#search input.pagefind-ui__search-input')
+      : /^\/chirp\/search(?:\/index\.html|\/)?$/.test(path)
+        ? document.querySelector('#nest-search-input') : null;
+    if (field) {
+      var query = field.value.trim();
+      if (query !== (url.searchParams.get('q') || '')) {
+        if (query) url.searchParams.set('q', query);
+        else url.searchParams.delete('q');
+        url.search = url.searchParams.toString().replace(/\+/g, '%20');
+      }
+    }
+    return url.pathname + url.search + url.hash;
+  }
+
+  function rememberChirpResume() {
+    // A shared canonical article is also a valid Bird destination.
+    if (!landing && !conureArticle) return;
+    try {
+      window.sessionStorage.setItem(chirpResumeKey, JSON.stringify({
+        url: currentLocation(), version: 1, article: !landing && conureArticle
+      }));
+    } catch (error) { /* Keep the usual paired routes if storage is blocked. */ }
+  }
+
+  function consumeChirpResume() {
+    var raw;
+    try {
+      raw = window.sessionStorage.getItem(chirpResumeKey);
+      window.sessionStorage.removeItem(chirpResumeKey);
+      var value = JSON.parse(raw);
+      if (!value || value.version !== 1 || typeof value.url !== 'string' ||
+          value.url.charAt(0) !== '/' || value.url.slice(0, 2) === '//') return null;
+      var target = new URL(value.url, window.location.origin);
+      if (target.origin !== window.location.origin) return null;
+      var chirpPath = /^\/chirp(?:\/|$)/.test(target.pathname);
+      if (!chirpPath && value.article !== true) return null;
+      // Explicitly carry Bird into a shared article, even if that browser
+      // history entry previously had a standard-mode override.
+      if (!chirpPath) window.sessionStorage.setItem(navigationThemeKey, JSON.stringify({
+        path: target.pathname, theme: 'bird', at: Date.now()
+      }));
+      return target.pathname + target.search + target.hash;
+    } catch (error) { return null; }
+  }
   function clearBirdReturn() {
     try { window.sessionStorage.removeItem(birdReturnKey); }
     catch (error) { /* Theme switching must still work without storage. */ }
@@ -108,7 +160,7 @@
         /^\/chirp(?:\/|$)/.test(path)) return;
     try {
       window.sessionStorage.setItem(birdReturnKey, JSON.stringify({
-        url: path + (window.location.search || '') + (window.location.hash || ''),
+        url: currentLocation(),
         version: 2
       }));
     } catch (error) { /* With storage blocked, keep the normal Nest fallback. */ }
@@ -216,8 +268,15 @@
     if (!isUserChange || !window.location) return null;
     var path = window.location.pathname || '';
     if (theme === 'bird') {
-      if (!landing && previousTheme !== 'bird') rememberBirdReturn();
-      // Navigate to the matching Channel Chirp section when available.
+      if (!landing && previousTheme !== 'bird') {
+        rememberBirdReturn();
+        var resume = consumeChirpResume();
+        if (resume) {
+          if (resume === path + (window.location.search || '') + (window.location.hash || '')) return null;
+          return resume;
+        }
+      }
+      // On the first visit, navigate to the matching section when available.
       if (path === '/' || path === '/index.html') return '/chirp/';
       if (/^\/about\/?$/.test(path)) return '/chirp/about/';
       if (/^\/blog(?:\/page\d+)?\/?$/.test(path)) return '/chirp/adventures/';
@@ -237,13 +296,9 @@
       }
     }
     if (theme !== 'bird' && previousTheme === 'bird') {
+      rememberChirpResume();
       var remembered = consumeBirdReturn();
       if (remembered) {
-        // Keep the live query when switching between the paired search forms.
-        if (/^\/chirp\/search(?:\/index\.html|\/)?$/.test(path) &&
-            /^\/search(?:\/index\.html|\/)?$/.test(new URL(remembered, window.location.origin).pathname)) {
-          return pairedSearchTarget('/search/', '#nest-search-input');
-        }
         if (remembered === path + (window.location.search || '') + (window.location.hash || '')) return null;
         return remembered;
       }

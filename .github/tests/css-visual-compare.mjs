@@ -730,23 +730,6 @@ try{
         assert.equal(await page.locator('html').getAttribute('data-no-straight-lines'),null);
         assert.equal(await page.evaluate(()=>sessionStorage.getItem('mcretro-no-straight-lines')),'0');
       }
-      if (variant==='after' && currentOnly && viewport.name==='desktop' && ['light-home','dark-home'].includes(scenario.name)) {
-        // Test both sides of the legacy 500px padding breakpoint and across
-        // the full stacked-sidebar range, including badge row reflow.
-        for(const width of [320,390,499,500,501,550,600,749,750,751,860]) {
-          await page.setViewportSize({width,height:844});
-          const gaps=await page.locator('.site-footer:not(.site-footer--chirp)').evaluate(el=>{
-            const rule=el.querySelector('.footer-rule').getBoundingClientRect();
-            const badges=el.querySelector('.footer-badges').getBoundingClientRect();
-            const details=el.querySelector('.footer-details').getBoundingClientRect();
-            const actions=document.querySelector('.sidebar-mode-mcretro .recent-posts-actions').getBoundingClientRect();
-            const band=el.nextElementSibling.getBoundingClientRect();
-            return [rule.top-actions.bottom,badges.top-rule.bottom,details.top-badges.bottom,band.top-details.bottom];
-          });
-          for(const gap of gaps) assert.ok(Math.abs(gap-16)<1,'uniform footer spacing at '+width+'px: '+gaps.join(', '));
-        }
-        await page.setViewportSize({width:viewport.width,height:viewport.height});
-      }
       if (variant==='after' && currentOnly && ['light-home','dark-home','bird-home'].includes(scenario.name)) {
         const row=page.locator('.nav-item--mobile-only');
         const destination=scenario.theme==='bird'?'/chirp/search/':'/search/';

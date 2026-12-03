@@ -1019,14 +1019,14 @@
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 1.2rem 5%;
+  padding: .8rem 5%;
   border: 0;
   background: #000000;
   color: #FFFFFF;
   text-align: center;
 }
-:root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp p,
-:root[data-chirp-landing="true"] .site-footer--chirp p { margin: 0; color: #FFFFFF; }
+:root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp > p,
+:root[data-chirp-landing="true"] .site-footer--chirp > p { margin: 0; color: #FFFFFF; font-size: .9rem; }
 :root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp a,
 :root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp a:visited,
 :root[data-chirp-landing="true"] .site-footer--chirp a,

@@ -773,7 +773,7 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
 .site-footer .footer-details > p {
   margin: 0;
 }
-.site-footer .footer-details > p > img {
+.site-footer .footer-detail-line > img {
   vertical-align: middle;
 }
 

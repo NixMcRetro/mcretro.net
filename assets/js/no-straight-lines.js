@@ -206,12 +206,22 @@
     const x = event.clientX, y = event.clientY;
     if (lastX !== null && (now - lastTrail < 32 || Math.hypot(x - lastX, y - lastY) < 5)) return;
     if (!ensureCanvas()) return;
+    // The cursor's hotspot is its tip at (2,2); its stem ends near (13,22).
+    // Emit behind the stem, never over the active pixel used for clicking.
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const arrow = !target || getComputedStyle(target).cursor.includes("rainbow-cursor.svg");
+    const tailX = x + (arrow ? 11 : 4);
+    const tailY = y + (arrow ? 20 : 15);
+    const dx = lastX === null ? 0 : x - lastX;
+    const dy = lastY === null ? 0 : y - lastY;
+    const distance = Math.hypot(dx, dy) || 1;
     lastTrail = now;
     lastX = x;
     lastY = y;
     for (let i = 0; i < 2; i++) {
-      particles.push({x: x + (Math.random() - .5) * 7, y: y + (Math.random() - .5) * 7,
-        start: now, vx: (Math.random() - .5) * 30, vy: -10 - Math.random() * 15,
+      particles.push({x: tailX + (Math.random() - .5) * 4, y: tailY + (Math.random() - .5) * 4,
+        start: now, vx: -dx / distance * 26 + (Math.random() - .5) * 12,
+        vy: -dy / distance * 26 + 8 + Math.random() * 12,
         size: 2 + Math.random() * 2.5, spin: (Math.random() - .5) * 5,
         life: 350 + Math.random() * 260, colour: trailPalette[trailIndex++ % trailPalette.length],
         star: i === 0, trail: true});

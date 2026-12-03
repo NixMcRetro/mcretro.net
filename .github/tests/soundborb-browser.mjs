@@ -54,6 +54,12 @@ try {
   await fs.mkdir(screenshotDir, {recursive:true});
   await page.evaluate(async () => { await document.fonts.ready; });
   assert.equal(await page.locator('#soundborb img').count(),0,'No flock portraits on Soundborb');
+  const randomBorb = page.locator('#sb-random');
+  assert.equal(await randomBorb.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(231, 245, 228)', 'Random Borb uses a pale green background for parrot visibility');
+  assert.equal(await randomBorb.evaluate(el => getComputedStyle(el).color), 'rgb(23, 102, 13)');
+  await randomBorb.hover();
+  assert.equal(await randomBorb.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(214, 236, 205)', 'Random Borb retains pale green hover');
+  await page.mouse.move(0, 0);
   assert.equal(await page.locator('#sb-pads .sb-waveform').count(),0);
   assert.doesNotMatch(await page.locator('#soundborb').innerText(), /categories represented/);
   assert.equal(await page.locator('footer').count(),1);

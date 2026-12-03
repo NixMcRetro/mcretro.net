@@ -724,6 +724,25 @@ try{
         assert.equal(await page.locator('html').getAttribute('data-no-straight-lines'),null);
         assert.equal(await page.evaluate(()=>sessionStorage.getItem('mcretro-no-straight-lines')),'0');
       }
+      if (variant==='after' && currentOnly && ['light-home','dark-home','bird-home'].includes(scenario.name)) {
+        const row=page.locator('.nav-item--mobile-only');
+        const destination=scenario.theme==='bird'?'/chirp/search/':'/search/';
+        assert.equal(await row.count(),1);
+        assert.equal(await row.isVisible(),false,'search shortcut hidden on desktop or collapsed menu');
+        if(viewport.name==='mobile') {
+          await page.evaluate(()=>window.scrollTo(0,0));
+          const toggle=page.locator('.nav-toggle');
+          await toggle.click();
+          const search=row.getByRole('link',{name:'Search',exact:true});
+          assert.equal(await search.count(),1,'only current theme search link is accessible');
+          assert.equal(await search.getAttribute('href'),destination);
+          await search.click();
+          await page.waitForURL(url=>url.pathname===destination);
+          assert.equal(await page.locator('html').getAttribute('data-theme'),scenario.theme);
+          await page.locator('.nav-toggle').click();
+          assert.equal(await page.locator('.nav-item--mobile-only').getByRole('link',{name:'Search',exact:true}).getAttribute('aria-current'),'page');
+        }
+      }
       await fs.writeFile(path.join(output,label+suffix+'-'+variant+'.json'),JSON.stringify(styles,null,2));
       await context.close();
     }

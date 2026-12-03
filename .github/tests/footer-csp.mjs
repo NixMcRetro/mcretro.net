@@ -282,3 +282,14 @@ test('acknowledgement is shared by both footer presentations without location de
   assert.match(band, /text-align: center;/);
   assert.doesNotMatch(statement, /<a\b|<img\b|<script\b|data-no-straight|style=/);
 });
+
+test('acknowledgement uses compact regular text and Chirp copyright styles cannot reset its centring', () => {
+  const band = css.match(/(?:^|\n)\.acknowledgement-of-country \{([^}]+)\}/)?.[1] || '';
+  assert.match(band, /font-size: \.8125rem;/);
+  assert.match(band, /font-weight: 400;/);
+  assert.match(band, /padding: \.65rem 5%;/);
+  assert.match(css, /\.acknowledgement-of-country > p \{[^}]*margin: 0 auto;/);
+  const bird = read('assets/css/channel-chirp.css');
+  assert.doesNotMatch(bird, /\.site-footer--chirp p\s*[,\{]/);
+  assert.match(bird, /\.site-footer--chirp > p\s*\{/);
+});

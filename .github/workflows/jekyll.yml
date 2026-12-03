@@ -7,7 +7,6 @@ on:
       - 'README.md'
       - '.github/*.md'
       - '.github/workflows/link-audit.yml'
-      - '.github/workflows/op1-browser-tests.yml'
   # Always emit the same build check for pull requests, including docs-only
   # changes, so it can be required by branch protection without pending checks.
   pull_request:

@@ -8,7 +8,6 @@ The site is a personal archive. Use pull requests to change main; do not merge b
 | Website browser checks | Relevant PRs, manual | Current desktop/mobile functionality, screenshots and computed styles; optional historical comparison via manual baseline |
 | CodeQL (targeted) | Relevant PRs, monthly, manual | Security |
 | Preserve Blog Article Media | Relevant PRs | Detect unintended article media removal |
-| BleepGarden Browser Regression | Relevant PRs, manual | Preserve current and older compatibility tests; manually archive source |
 | Soundborb browser checks | Relevant PRs, manual | Real audio playback and controls |
 | Validate R2 Photo Gallery source | Relevant PRs, manual | Gallery catalogue and utility tests |
 | McRetro Link Audit | Manual | Offline link and asset audit |

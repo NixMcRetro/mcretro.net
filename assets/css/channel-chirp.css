@@ -496,19 +496,46 @@
 }
 
 /* CSS-DOC: Nest photograph: display the original aspect ratio; do not crop the historical asset. */
-/* Display the original Nest welcome photograph at its full 4:3 height.
- * The JPEG XL asset is preserved without a CSS crop. */
+/* The original Channel Chirp splash artwork and photograph share McRetro's
+ * .box image frame. Preserve both JPEG XL files and their full portrait ratio. */
 :root[data-theme="bird"] .chirp-home-figure {
   width: 100%;
-  max-width: 740px;
+  max-width: 26rem;
   margin: 1.5rem auto 1.6rem;
   text-align: center;
 }
+:root[data-theme="bird"] .chirp-home-flock {
+  display: grid;
+  width: 100%;
+  background: #FFFFFF;
+}
 :root[data-theme="bird"] .chirp-home-figure img {
+  grid-area: 1 / 1;
+  transition: opacity 600ms ease-in-out;
   display: block;
   width: 100%;
   height: auto;
   margin: 0 auto;
+}
+:root[data-theme="bird"] .chirp-home-flock-photo { opacity: 0; }
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="bird"] .chirp-home-flock:hover .chirp-home-flock-photo { opacity: 1; }
+}
+:root[data-theme="bird"] .chirp-home-flock:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+:root[data-theme="bird"] .chirp-home-flock:focus-visible .chirp-home-flock-photo { opacity: 1; animation: none; }
+@media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  :root[data-theme="bird"] .chirp-home-flock-photo {
+    transition: none;
+    animation: chirp-home-crossfade 10s ease-in-out infinite;
+  }
+}
+@keyframes chirp-home-crossfade {
+  0%, 44% { opacity: 0; }
+  50%, 94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="bird"] .chirp-home-figure img { transition: none; }
 }
 :root[data-theme="bird"] .chirp-home-figure figcaption.media-caption {
   max-width: 100%;

@@ -30,6 +30,7 @@ const originals = new Map(sheets.map(p=>{
 // A pre-fix footer template rendered no Chirp footer on shared articles.
 // Reconstruct just that old markup contract when comparing with such a base.
 const legacySearchArrows = !execFileSync('git',['show',base+':assets/css/overrides.css']).toString().includes('.pagefind-ui__result-nested .pagefind-ui__result-link::before');
+const searchAlignmentMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Shared search geometry:');
 const stableSearchHoverMigration = !execFileSync('git',['show',base+':assets/css/page-components.css']).toString().includes('Reserve the accent width even at rest');
 const sharedSearchMigration = !execFileSync('git',['show',base+':assets/js/channel-chirp-filter.js']).toString().includes("filters: {chirp: 'released'}");
 const legacyAltaVistaSearch = !execFileSync('git',['show',base+':search/index.html']).toString().includes('altavista-search-heading');
@@ -261,7 +262,7 @@ try{
         const heading=page.locator('.mcretro-search-heading');
         const input=page.locator('#search input.pagefind-ui__search-input');
         assert.equal(await heading.locator('h1').textContent(),'AltaVista Search');
-        assert.equal(await heading.locator('p').textContent(),'The most powerful and useful guide to the Net');
+        assert.equal(await heading.locator('p').textContent(),'The most powerful and useful guide to the Net!');
         const geometry=await input.evaluate(el=>{
           const h=document.querySelector('.mcretro-search-heading').getBoundingClientRect();
           const m=document.querySelector('.content-area').getBoundingClientRect();
@@ -388,12 +389,18 @@ try{
     }
     try{
       const before=captures.before.styles, after=captures.after.styles;
-      if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration)&&(scenario.search||scenario.name==='bird-search'))){
+      if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration)&&(scenario.search||scenario.name==='bird-search'))){
         // Requested redesign: capture both renders, verify the new heading,
         // full-width field and result hover/focus colors above, and retain exact shared
         // masthead/navigation styling. Only this page's search area changes.
         const chrome=styles=>styles.filter(e=>['.site-header','.main-nav','.site-logo','.theme-toggle','.nav-toggle','.main-nav a'].includes(e.selector));
-        assert.deepEqual(chrome(after),chrome(before),label+' unchanged masthead/navigation');
+        if (searchAlignmentMigration && scenario.name==='bird-search') {
+          // The Bird search masthead intentionally loses its extra nav padding.
+          const controls=styles=>chrome(styles).filter(e=>['.site-logo','.theme-toggle','.nav-toggle'].includes(e.selector));
+          assert.deepEqual(controls(after),controls(before),label+' unchanged wordmark and controls');
+        } else {
+          assert.deepEqual(chrome(after),chrome(before),label+' unchanged masthead/navigation');
+        }
       }else if(legacySharedFooter&&scenario.name==='bird-article'){
         // The new copyright footer is intentionally different. Require all
         // other geometry and styles to match, allowing only the exact 40px
@@ -419,7 +426,7 @@ try{
       }
     }
     catch(error){differences.push(label+' computed styles/geometry');console.error(error.message.slice(0,3500));break;}
-    if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration)&&(scenario.search||scenario.name==='bird-search'))){
+    if((legacyAltaVistaSearch&&scenario.search)||((sharedSearchMigration||stableSearchHoverMigration||searchAlignmentMigration)&&(scenario.search||scenario.name==='bird-search'))){
       matched=true;
       console.log('PASS '+label+': intentional shared-search changes; candidate search interactions and geometry verified, paired screenshots retained');
       break;

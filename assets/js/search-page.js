@@ -41,8 +41,11 @@ window.addEventListener('DOMContentLoaded', () => {
     pageSize: 10,
     showImages: false,
     processResult(result) {
-      if (result.meta?.date) dates.set(key(result.meta.url || result.url), result.meta.date);
-      return result;
+      if (!result.meta?.date) return result;
+      dates.set(key(result.meta.url || result.url), result.meta.date);
+      // Keep the indexed metadata intact; omit the default UI's duplicate tag.
+      const {date, ...meta} = result.meta;
+      return {...result, meta};
     }
   });
   const query = new URLSearchParams(window.location.search).get('q');

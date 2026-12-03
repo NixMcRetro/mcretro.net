@@ -1,5 +1,5 @@
 /* The footer's secret No Straight Lines Mode. Nothing here changes normal-mode layout. */
-.site-footer .no-straight-toggle {
+.no-straight-toggle {
   appearance: none;
   background: transparent;
   border: 0;
@@ -11,13 +11,17 @@
   line-height: 0;
   cursor: pointer;
 }
-.site-footer .no-straight-toggle[hidden] { display: none !important; }
-.site-footer .no-straight-toggle > .footer-badge { display: block; }
-.site-footer .no-straight-toggle:focus-visible {
+.no-straight-toggle[hidden] { display: none !important; }
+.no-straight-toggle > .footer-badge { display: block; }
+.no-straight-toggle:focus-visible {
   outline: 2px solid var(--focus, currentColor);
   outline-offset: 2px;
 }
-.site-footer--chirp .no-straight-toggle { margin-top: .5rem; }
+.sidebar-mode-bird .chirp-gay-exit {
+  display: block;
+  margin: .85rem auto 0;
+}
+.sidebar-mode-bird .chirp-gay-exit > img { width: 88px; height: 31px; }
 
 /* Keep the original border widths and spacing. Only replace their visible ink. */
 :root[data-no-straight-lines] .no-straight-position { position: relative; }

@@ -503,7 +503,7 @@ try{
         await form.locator('input').fill('');
         const destination=scenario.theme==='bird'?'/chirp/search/':'/search/';
         await Promise.all([
-          page.waitForURL(url=>url.pathname===destination&&url.searchParams.get('q')==='search'),
+          page.waitForURL(url=>url.pathname===destination&&url.search===''&&url.hash===''),
           form.locator('button').click()
         ]);
       }

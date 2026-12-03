@@ -109,3 +109,12 @@ test('Gay Mode cursor effects remain opt-in and use an external rainbow cursor',
   assert.match(source, /event\.pointerType !== "mouse" && event\.pointerType !== "pen"/);
   assert.doesNotMatch(source, /preventDefault\(|stopPropagation\(/);
 });
+
+test('sunset lesbian and gay men glitter palettes each preserve seven stripes', () => {
+  const source = read('assets/js/no-straight-lines.js');
+  const raw = source.match(/const palettes = (\[[\s\S]*?\n  \]);/)?.[1];
+  assert.ok(raw);
+  const palettes = JSON.parse(raw);
+  assert.deepEqual(palettes.map(palette => palette.length), [6, 5, 7, 3, 4, 7, 3, 4]);
+  assert.deepEqual(palettes[2], ["#d52d00", "#ef7627", "#ff9a56", "#ffffff", "#d162a4", "#b55690", "#a30262"]);
+});

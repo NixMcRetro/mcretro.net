@@ -12,9 +12,9 @@ soundborb: true
   <h1 id="sb-title">Soundborb</h1>
   <p>Play sounds from the flock, randomise a sample bank, or put together your own little concert.</p>
   <div class="sb-toolbar sb-random-toolbar" role="group" aria-label="Random playback">
-    <button type="button" class="sb-primary" id="sb-random">Random Borb</button>
-    <button type="button" id="sb-surprise">Surprise Me (10)</button>
-    <button type="button" id="sb-party" aria-pressed="false">🦜 Party Parrot</button>
+    <button type="button" class="sb-primary" id="sb-random">🦜 Random Borb</button>
+    <button type="button" id="sb-surprise">🎁 Surprise Me (10)</button>
+    <button type="button" id="sb-party" aria-pressed="false">🎉 Party Parrot</button>
   </div>
   </section>
   <section class="chirp-page-intro sb-panel sb-sampler" aria-labelledby="sb-sampler-heading">
@@ -80,4 +80,4 @@ soundborb: true
   <p class="sb-status visually-hidden" id="sb-status" role="status" aria-live="polite"></p>
   <noscript><p>Soundborb needs JavaScript to play and organise the recordings.</p></noscript>
 </section>
-<script src="/chirp/soundborb/soundborb.js?v=20261204-v2" defer></script>
+<script src="/chirp/soundborb/soundborb.js?v=20261204-v3" defer></script>

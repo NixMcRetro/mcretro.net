@@ -550,7 +550,7 @@ assert.doesNotMatch(pages.soundborb, /Migration in progress/);
 assert.match(pages.soundborb, /data-manifest="\/chirp\/soundborb\/clips\.json"/);
 assert.match(pages.soundborb, /data-audio-root="\/chirp\/soundborb\/"/);
 assert.match(pages.soundborb, /data-tags="\/chirp\/soundborb\/tags\.json"/);
-assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=20261204-v2"/);
+assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=20261204-v3"/);
 assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=20261204-v2"/);
 for (const id of ['random','surprise','party','stop','volume','now-title','progress','queue','queue-count','queue-thirty','play-queue','shuffle','clear','search','clips','empty','count','fav-count','status','bank-mode','randomise','queue-bank','save-bank','view-queue','pads','pad-count','library-category','library-count','queue-details','player','hide-player','show-player','selected-play','selected-fav','selected-add']) {
   assert.ok(pages.soundborb.includes('id="sb-' + id + '"'), 'Missing Soundborb control: ' + id);
@@ -558,7 +558,9 @@ for (const id of ['random','surprise','party','stop','volume','now-title','progr
 assert.doesNotMatch(pages.soundborb, /class="sb-flock"|\/assets\/images\/2018\/01\/chirp-flock\/(?:pudge|tillie|chip)\.jxl/);
 assert.match(pages.soundborb, /<h2 id="sb-sampler-heading">Borb Sampler<\/h2>/);
 assert.match(pages.soundborb, /id="sb-queue-thirty"[^>]*>Fill Queue to 30<\/button>/);
-assert.match(pages.soundborb, /id="sb-surprise"[^>]*>Surprise Me \(10\)<\/button>/);
+assert.match(pages.soundborb, /id="sb-random"[^>]*>🦜 Random Borb<\/button>/);
+assert.match(pages.soundborb, /id="sb-surprise"[^>]*>🎁 Surprise Me \(10\)<\/button>/);
+assert.match(pages.soundborb, /id="sb-party"[^>]*>🎉 Party Parrot<\/button>/);
 assert.equal([...pages.soundborb.matchAll(/<footer\b/g)].length, 1, 'One actual site footer');
 assert.doesNotMatch(pages.soundborb, /sb-credit|Original Channel Chirp recordings|Soundborb v0\.8/);
 assert.match(pages.soundborb, /<h2 id="sb-machine-heading">Play Queue<\/h2>/);

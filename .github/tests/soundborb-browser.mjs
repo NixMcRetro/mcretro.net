@@ -54,6 +54,17 @@ try {
   await fs.mkdir(screenshotDir, {recursive:true});
   await page.evaluate(async () => { await document.fonts.ready; });
   assert.equal(await page.locator('#soundborb img').count(),0,'No flock portraits on Soundborb');
+  const sidebarPalette = await page.locator('.sidebar-mode-bird [data-chirp-random-shuffle]').evaluate(el => {
+    const s = getComputedStyle(el);
+    return [s.backgroundColor, s.color, s.borderTopColor];
+  });
+  for (const id of ['random','surprise','party','randomise','queue-bank','save-bank','view-queue']) {
+    const palette = await page.locator('#sb-' + id).evaluate(el => {
+      const s = getComputedStyle(el);
+      return [s.backgroundColor, s.color, s.borderTopColor];
+    });
+    assert.deepEqual(palette, sidebarPalette, id + ' shares the sidebar button palette');
+  }
   const randomBorb = page.locator('#sb-random');
   assert.equal(await randomBorb.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(231, 245, 228)', 'Random Borb uses a pale green background for parrot visibility');
   assert.equal(await randomBorb.evaluate(el => getComputedStyle(el).color), 'rgb(23, 102, 13)');

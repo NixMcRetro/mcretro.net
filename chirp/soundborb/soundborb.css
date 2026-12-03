@@ -95,9 +95,14 @@
 /* Align control rows. */
 #soundborb .sb-random-toolbar, #soundborb .sb-queue-toolbar { display: grid; gap: .6rem; }
 #soundborb .sb-random-toolbar { grid-template-columns: repeat(3, minmax(0,1fr)); }
-/* Keep the green parrot emoji distinct from its primary button background in Bird mode. */
-:root[data-theme="bird"] #soundborb #sb-random { background: var(--archive-filled); color: var(--archive-filled-text); border-color: var(--archive-accent); }
-:root[data-theme="bird"] #soundborb #sb-random:hover:not(:disabled) { background: var(--archive-filled-hover); }
+/* Match the shared sidebar action palette in Bird mode, without changing control geometry.
+ * Playback pads, library numbers and pressed toggles retain their own state styling. */
+:root[data-theme="bird"] #soundborb button:not(.sb-play, .sb-library-number, [aria-pressed="true"]),
+:root[data-theme="bird"] #soundborb #sb-show-player { background: var(--archive-filled); color: var(--archive-filled-text); border-color: var(--archive-accent); }
+:root[data-theme="bird"] #soundborb button:not(.sb-play, .sb-library-number, [aria-pressed="true"]):hover:not(:disabled),
+:root[data-theme="bird"] #soundborb #sb-show-player:hover:not(:disabled) { background: var(--archive-filled-hover); border-color: var(--archive-accent); }
+:root[data-theme="bird"] #soundborb :is(.sb-card-fav, #sb-selected-fav)[aria-pressed="true"] { background: var(--button-bg); color: var(--button-text); }
+:root[data-theme="bird"] #soundborb :is(.sb-card-fav, #sb-selected-fav)[aria-pressed="true"]:hover { background: var(--button-hover); }
 #soundborb .sb-queue-toolbar { grid-template-columns: repeat(4, minmax(0,1fr)); }
 #soundborb .sb-random-toolbar button, #soundborb .sb-queue-toolbar button { width: 100%; min-width: 0; min-height: 44px; padding: .5rem .35rem; font-weight: 700; border-radius: 4px; }
 @media (max-width: 520px) {

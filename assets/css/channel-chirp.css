@@ -480,12 +480,19 @@
   opacity: .65;
   cursor: not-allowed;
 }
-/* Keep the final green divider close to the Return link.
- * The shared content wrapper owns the footer gap. */
+/* Centre the Return link between the two green dividers.
+ * Remove the preceding widget's margin only where this final row exists. */
+:root[data-theme="bird"][data-chirp-landing="true"] .sidebar-mode-bird .nest-random-widget:has(+ .chirp-return) {
+  margin-bottom: 0;
+}
 :root[data-chirp-landing="true"] .sidebar-mode-bird .chirp-return {
-  margin: .3rem 0 0;
-  padding: 0 0 .75rem;
+  margin: 0;
+  padding: .85rem 0;
+  line-height: 1.4;
   border-bottom: 4px solid #29A518;
+}
+:root[data-chirp-landing="true"] .sidebar-mode-bird .chirp-return a {
+  display: block;
 }
 
 /* CSS-DOC: Nest photograph: display the original aspect ratio; do not crop the historical asset. */

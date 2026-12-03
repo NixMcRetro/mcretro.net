@@ -130,14 +130,14 @@
   }
 
   const taglines = [
-    "Straight lines are a known issue.",
-    "Successfully failed heterosexual compatibility testing.",
-    "Best viewed with absolutely no straight lines.",
-    "404: Straight line not found.",
-    "Now with 256 fabulous colours.",
-    "Plug and Slay compatible.",
-    "Rainbow DMA enabled.",
-    "You have performed a fabulous operation."
+    "🌈 Straight lines are a known issue",
+    "🧪 Successfully failed heterosexual compatibility testing!",
+    "🏳️‍🌈 Best viewed with absolutely no straight lines",
+    "🔎 404: Straight line not found!",
+    "🎨 Now with 256 fabulous colours!",
+    "🔌 Plug and Slay compatible!",
+    "💾 Rainbow DMA enabled",
+    "💅 You have performed a fabulous operation!"
   ];
   let tagline, taglineTimer = 0, taglineIndex = 0;
   function stopTaglines() {

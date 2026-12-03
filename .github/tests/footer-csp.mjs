@@ -210,7 +210,7 @@ test('Gay Mode restores original favicons, taglines and exit state; all palettes
   assert.equal(app.root.getAttribute('data-pride-palette'),'0');
   assert.equal(app.png.getAttribute('href'),'/assets/favicon/favicon-pride.svg');
   assert.equal(app.ico.getAttribute('type'),'image/svg+xml');
-  assert.equal(app.cycle.children[0].textContent,'Straight lines are a known issue.');
+  assert.equal(app.cycle.children[0].textContent,'🌈 Straight lines are a known issue');
   assert.equal(app.timers.size,0);
   assert.equal(app.status.hasAttribute('data-no-straight-loading'),true);
   app.searchChanged('12 adventures found');
@@ -224,7 +224,7 @@ test('Gay Mode restores original favicons, taglines and exit state; all palettes
   app.motion(false);
   assert.equal(app.timers.size,1);
   [...app.timers.values()][0]();
-  assert.equal(app.cycle.children[0].textContent,'Successfully failed heterosexual compatibility testing.');
+  assert.equal(app.cycle.children[0].textContent,'🧪 Successfully failed heterosexual compatibility testing!');
   app.escape();
   assert.equal(app.storage,'0');
   assert.equal(app.root.hasAttribute('data-pride-palette'),false);

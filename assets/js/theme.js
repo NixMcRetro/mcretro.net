@@ -144,7 +144,7 @@
       if (!chirpPath && value.article !== true) return null;
       // Explicitly carry Bird into a shared article, even if that browser
       // history entry previously had a standard-mode override.
-      if (!chirpPath) window.sessionStorage.setItem(navigationThemeKey, JSON.stringify({
+      if (!chirpPath && target.pathname !== window.location.pathname) window.sessionStorage.setItem(navigationThemeKey, JSON.stringify({
         path: target.pathname, theme: 'bird', at: Date.now()
       }));
       return target.pathname + target.search + target.hash;

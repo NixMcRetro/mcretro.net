@@ -255,6 +255,49 @@ test('core: return from Bird browsing restores the exact standard blog page in b
   }
 });
 
+test('core: cycling all three modes resumes both independent locations, including sidebar exit', () => {
+  for (const exit of ['toggle','sidebar']) {
+    const navigationStore=new Map();
+    const src=fixture(false,'dark',false,false,{unrelated:true,path:'/blog/page23/',search:'?ref=bird',hash:'#post',navigationStore});
+    src.handlers.click();
+    const bird=fixture(false,'bird',false,true,{path:'/chirp/adventures/page3/',search:'?ref=nest',hash:'#story',navigationStore,standard:'dark',exitLink:true});
+    if (exit==='toggle') bird.handlers.click();
+    else bird.handlers.exitClick({button:0,preventDefault(){}});
+    assert.deepEqual(bird.navigations.at(-1),{method:'assign',url:'/blog/page23/?ref=bird#post'});
+    const standard=fixture(false,exit==='toggle'?'light':'dark',false,false,{unrelated:true,path:'/goodies/',navigationStore});
+    if(exit==='toggle') standard.handlers.click();
+    standard.handlers.click();
+    assert.deepEqual(standard.navigations.at(-1),{method:'assign',url:'/chirp/adventures/page3/?ref=nest#story'});
+    const back=fixture(false,'bird',false,true,{path:'/chirp/soundborb/',navigationStore});
+    back.handlers.click();
+    assert.deepEqual(back.navigations.at(-1),{method:'assign',url:'/goodies/'});
+    const other=fixture(false,'dark',false,false,{unrelated:true,path:'/channels/',navigationStore});
+    other.handlers.click();
+    assert.deepEqual(other.navigations.at(-1),{method:'assign',url:'/chirp/soundborb/'});
+  }
+});
+
+test('core: shared Bird articles resume on their canonical URL and invalid resume tickets fall back', () => {
+  const navigationStore=new Map();
+  const standard=fixture(false,'dark',false,false,{unrelated:true,path:'/channels/',navigationStore});
+  standard.handlers.click();
+  const article=fixture(false,'bird',false,false,{article:true,path:'/the-first-day/',hash:'#notes',navigationStore,exitLink:true});
+  article.handlers.exitClick({button:0,preventDefault(){}});
+  assert.deepEqual(article.navigations.at(-1),{method:'assign',url:'/channels/'});
+  const again=fixture(false,'dark',false,false,{unrelated:true,path:'/channels/',navigationStore});
+  again.handlers.click();
+  assert.deepEqual(again.navigations.at(-1),{method:'assign',url:'/the-first-day/#notes'});
+  const resumed=fixture(false,'dark',false,false,{article:true,path:'/the-first-day/',navigationStore,
+    historyState:{'mcretro-conure-standard-view':{path:'/the-first-day/',theme:'dark'}}});
+  assert.equal(resumed.attrs['data-theme'],'bird');
+  for(const url of ['//example.com/','https://example.com/','/channels/','/\\example.com/']) {
+    const store=new Map([['mcretro-chirp-resume-url',JSON.stringify({url,version:1,article:false})]]);
+    const f=fixture(false,'dark',false,false,{unrelated:true,path:'/goodies/',navigationStore:store});
+    f.handlers.click();
+    assert.deepEqual(f.navigations.at(-1),{method:'assign',url:'/chirp/soundborb/'});
+  }
+});
+
 test('core: Bird articles retain the standard return page, direct standard arrivals clear it', () => {
   const navigationStore=new Map();
   const src=fixture(false,'dark',false,false,{unrelated:true,path:'/blog/page3/',navigationStore});
@@ -270,13 +313,24 @@ test('core: Bird articles retain the standard return page, direct standard arriv
   assert.equal(navigationStore.has('mcretro-bird-return-url'),false);
 });
 
-test('core: paired search retains the live query when returning directly', () => {
+test('core: each experience resumes its own live search query after the initial pairing', () => {
   const navigationStore=new Map();
-  const src=fixture(false,'dark',false,false,{unrelated:true,path:'/search/',search:'?q=old',query:'old',navigationStore});
+  const src=fixture(false,'dark',false,false,{unrelated:true,path:'/search/',search:'?q=old',query:'Sega',navigationStore});
   src.handlers.click();
+  assert.deepEqual(src.navigations.at(-1),{method:'assign',url:'/chirp/search/?q=Sega'});
   const bird=fixture(false,'bird',false,true,{path:'/chirp/search/',query:'new birds',navigationStore});
   bird.handlers.click();
-  assert.deepEqual(bird.navigations.at(-1),{method:'assign',url:'/search/?q=new%20birds'});
+  assert.deepEqual(bird.navigations.at(-1),{method:'assign',url:'/search/?q=Sega'});
+  const standard=fixture(false,'light',false,false,{unrelated:true,path:'/search/',search:'?q=Sega',query:'Dreamcast',navigationStore});
+  standard.handlers.click();
+  standard.handlers.click();
+  assert.deepEqual(standard.navigations.at(-1),{method:'assign',url:'/chirp/search/?q=new%20birds'});
+  const resumed=fixture(false,'bird',false,true,{path:'/chirp/search/',query:'',navigationStore});
+  resumed.handlers.click();
+  assert.deepEqual(resumed.navigations.at(-1),{method:'assign',url:'/search/?q=Dreamcast'});
+  const again=fixture(false,'dark',false,false,{unrelated:true,path:'/search/',search:'?q=Dreamcast',navigationStore});
+  again.handlers.click();
+  assert.deepEqual(again.navigations.at(-1),{method:'assign',url:'/chirp/search/'});
 });
 
 test('core: About and Channel Chirp About remain paired across modes', () => {

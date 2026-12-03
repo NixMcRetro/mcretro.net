@@ -580,11 +580,17 @@ try{
         const edited='another bird';
         await page.locator('#nest-search-input').fill(edited);
         await Promise.all([
-          page.waitForURL(url=>url.pathname==='/search/'&&url.searchParams.get('q')===edited),
+          page.waitForURL(url=>url.pathname==='/search/'&&url.searchParams.get('q')===query),
           page.locator('[data-theme-toggle]').click()
         ]);
         assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
-        await page.waitForFunction(value=>document.querySelector('#search input.pagefind-ui__search-input')?.value===value,edited);
+        await page.waitForFunction(value=>document.querySelector('#search input.pagefind-ui__search-input')?.value===value,query);
+        await page.locator('[data-theme-toggle]').click();
+        await Promise.all([
+          page.waitForURL(url=>url.pathname==='/chirp/search/'&&url.searchParams.get('q')===edited),
+          page.locator('[data-theme-toggle]').click()
+        ]);
+        assert.equal(await page.locator('#nest-search-input').inputValue(),edited);
       }
       if(variant==='after'&&scenario.name==='bird-month'){
         const month='/archive/2018/02/';

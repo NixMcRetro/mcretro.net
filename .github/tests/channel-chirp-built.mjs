@@ -317,7 +317,7 @@ for (const name of ['borbs1','borbs2']) {
 assert.equal((pages.nest.match(/width="1124" height="1399"/g)||[]).length,2);
 assert.doesNotMatch(pages.nest, /chirp-home-photo-crop/,
   'the full-resolution JXL image must no longer have a cropping wrapper');
-assert.match(pages.nest, /<figcaption class="media-caption">Pudge, Tillie and Chip - chirp, chirp, <strong>quack!<\/strong><\/figcaption>/,
+assert.match(pages.nest, /<figcaption class="media-caption">Pudge, Tillie, and Chip - chirp, chirp, <strong>quack!<\/strong><\/figcaption>/,
   'Nest should use the McRetro caption class and preserve the quack text');
 assert.ok(pages.nest.indexOf('<h1 id="chirp-welcome">') <
   pages.nest.indexOf('<figure class="chirp-home-figure">'));

@@ -793,7 +793,7 @@ pre code {
   display: flex;
   flex-direction: column;
   gap: var(--footer-gap);
-  padding-bottom: var(--footer-gap);
+  padding-block: var(--footer-gap);
 }
 .site-footer .footer-rule {
   border: 0.5px solid var(--border);
@@ -1613,8 +1613,6 @@ a.page-number:hover,
   }
   .site-footer {
     font-size: 0.95rem;
-    padding-top: 10px;
-    padding-bottom: 10px;
   }
 }
 /* Light/Dark toggle is in the branding row, outside the mobile menu. */

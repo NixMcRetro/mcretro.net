@@ -549,15 +549,14 @@ assert.ok(pages.search.includes('channel-chirp.css?v=20261204-green-search-hover
 assert.doesNotMatch(pages.soundborb, /Migration in progress/);
 assert.match(pages.soundborb, /data-manifest="\/chirp\/soundborb\/clips\.json"/);
 assert.match(pages.soundborb, /data-audio-root="\/chirp\/soundborb\/"/);
-assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js"/);
-assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=20261203-unified-actions"/);
-for (const id of ['random','surprise','party','stop','volume','now-title','progress','queue','queue-count','queue-thirty','play-queue','shuffle','clear','search','clips','empty','count','fav-count','status']) {
+assert.match(pages.soundborb, /data-tags="\/chirp\/soundborb\/tags\.json"/);
+assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=20261204-v2"/);
+assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=20261204-v2"/);
+for (const id of ['random','surprise','party','stop','volume','now-title','progress','queue','queue-count','queue-thirty','play-queue','shuffle','clear','search','clips','empty','count','fav-count','status','bank-mode','randomise','queue-bank','save-bank','view-queue','pads','pad-count','library-category','library-count','queue-details','player','hide-player','show-player','selected-play','selected-fav','selected-add']) {
   assert.ok(pages.soundborb.includes('id="sb-' + id + '"'), 'Missing Soundborb control: ' + id);
 }
-for (const bird of ['pudge','tillie','chip']) {
-  assert.ok(pages.soundborb.includes('/assets/images/2018/01/chirp-flock/' + bird + '.jxl'));
-  assert.ok(pages.soundborb.includes('/chirp/about/#' + bird));
-}
+assert.doesNotMatch(pages.soundborb, /class="sb-flock"|\/assets\/images\/2018\/01\/chirp-flock\/(?:pudge|tillie|chip)\.jxl/);
+assert.match(pages.soundborb, /<h2 id="sb-sampler-heading">Borb Sampler<\/h2>/);
 assert.match(pages.soundborb, /id="sb-queue-thirty"[^>]*>Fill Queue to 30<\/button>/);
 assert.match(pages.soundborb, /id="sb-surprise"[^>]*>Surprise Me \(10\)<\/button>/);
 assert.equal([...pages.soundborb.matchAll(/<footer\b/g)].length, 1, 'One actual site footer');
@@ -568,6 +567,24 @@ const sb = 'chirp/soundborb/';
 const sbManifest = JSON.parse(read(sb + 'clips.json'));
 const sbIntegrity = JSON.parse(fs.readFileSync(new URL('./soundborb-integrity.json', import.meta.url), 'utf8'));
 assert.equal(sbManifest.clips.length, 509);
+const tags = JSON.parse(read(sb + 'tags.json'));
+assert.equal(tags.version, 1);
+assert.equal(tags.manifest_sha256, createHash('sha256').update(fs.readFileSync(path.join(site, sb, 'clips.json'))).digest('hex'));
+assert.deepEqual(tags.categories, ['Chirps','Squawks & Squeals','Kissy Noises','Imitations','Humans','Clicks','Crunch Noises','Purrs','Other Sounds']);
+assert.deepEqual(Object.keys(tags.clips).sort(), sbManifest.clips.map(c => c.id).sort());
+const kept = sbManifest.clips.filter(c => tags.clips[c.id].disposition === 'keep');
+assert.equal(kept.length, 471);
+assert.equal(sbManifest.clips.filter(c => tags.clips[c.id].disposition === 'exclude').length, 38);
+for (const [i, c] of sbManifest.clips.entries()) {
+  const tag = tags.clips[c.id];
+  assert.equal(tag.number, i + 1, c.id + ' stable recording number');
+  assert.ok(['keep','exclude'].includes(tag.disposition));
+  assert.ok(Array.isArray(tag.categories));
+  assert.equal(new Set(tag.categories).size, tag.categories.length);
+  assert.ok(tag.categories.every(cat => tags.categories.includes(cat)));
+  assert.equal(tag.categories.length > 0, tag.disposition === 'keep');
+}
+assert.deepEqual(tags.categories.map(cat => kept.filter(c => tags.clips[c.id].categories.includes(cat)).length), [106,44,36,134,27,21,88,17,1]);
 assert.equal(new Set(sbManifest.clips.map(c => c.id)).size, 509);
 assert.equal(new Set(sbManifest.clips.map(c => c.src)).size, 509);
 assert.equal(sbIntegrity.files.length, 510);
@@ -579,7 +596,9 @@ for (const file of sbIntegrity.files) {
   assert.equal(hash, file.sha, file.path + ' original Git blob hash');
 }
 assert.deepEqual(fs.readdirSync(path.join(site, sb, 'audio')).sort(), sbManifest.clips.map(c => path.basename(c.src)).sort());
-assert.doesNotMatch(read(sb + 'soundborb.js'), /https?:\/\/|font-awesome|class="fa[rs] /);
+// The two public catalogue URLs are exported as JSON references, not fetched by the player.
+const sbScript = read(sb + 'soundborb.js');
+assert.doesNotMatch(sbScript.replaceAll('https://mcretro.net/chirp/soundborb/tags.json','').replaceAll('https://mcretro.net/chirp/soundborb/clips.json',''), /https?:\/\/|font-awesome|class="fa[rs] /);
 execFileSync(process.execPath, ['--check', path.join(site, sb, 'soundborb.js')], {stdio:'inherit'});
 
 assert.match(pages.diet, /Our Diet/);

@@ -27,6 +27,13 @@ const channels = read('channels/index.html');
 const birdCss = read('assets/css/bird-theme.css');
 const birdLayout = read('assets/css/channel-chirp.css');
 const randomPosts = JSON.parse(read('assets/data/chirp-random.json'));
+for (const html of [...Object.values(pages), conure, corella, blog, root, channels]) {
+  const bands = [...html.matchAll(/<div class="acknowledgement-of-country"[^>]*>[\s\S]*?<\/div>/g)];
+  assert.equal(bands.length, 1, 'one acknowledgement per page');
+  assert.ok(bands[0].index > html.lastIndexOf('</footer>'), 'acknowledgement follows both footer variants');
+  assert.ok(bands[0][0].includes("I pay my respects to the Traditional Custodians of the Country I call home, and to Elders past and present."));
+  assert.ok(bands[0][0].includes("Always was, always will be Aboriginal land."));
+}
 
 for (const [name, html] of Object.entries(pages)) {
   assert.match(html, /<html[^>]*data-chirp-landing="true"/, name + ' must activate Bird');
@@ -38,7 +45,6 @@ for (const [name, html] of Object.entries(pages)) {
   assert.doesNotMatch(html, /<nav class="nest-subnav"/);
   const simpleFooter = html.match(/<footer class="site-footer site-footer--chirp"[^>]*>[\s\S]*?<\/footer>/)?.[0];
   assert.ok(simpleFooter, name + ' must use the original Channel Chirp footer');
-  assert.ok(simpleFooter.includes('<p>I acknowledge the Traditional Custodians of Country throughout Australia and pay my respects to Elders past and present.</p>'), name + ' must include the shared Acknowledgement of Country');
   assert.match(simpleFooter, /<p>&copy; <a href="https:\/\/github\.com\/NixMcRetro\/mcretro\.net">\d{4} Channel Chirp<\/a><\/p>/,
     name + ' must link to the McRetro repository, keeping the copyright symbol outside the year/name link');
   assert.doesNotMatch(simpleFooter, /<a[^>]*>&copy;/, 'copyright symbol must not be part of the link');

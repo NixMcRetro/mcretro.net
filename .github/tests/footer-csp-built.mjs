@@ -10,5 +10,7 @@ for (const name of ['footer-rule', 'footer-badges', 'footer-badge', 'footer-deta
   if (!match[0].includes('class="' + name + '"')) throw new Error('Missing class: ' + name);
 }
 if (/biggayroll\.gif|footer-pride/.test(match[0])) throw new Error('Standalone hamster must not render');
-if (!match[0].includes('<p>I acknowledge the Traditional Custodians of Country throughout Australia and pay my respects to Elders past and present.</p>')) throw new Error('Acknowledgement of Country missing');
 console.log('Generated footer contains no inline style attributes');
+
+const bands = [...html.matchAll(/<div class="acknowledgement-of-country"[^>]*>[\s\S]*?<\/div>/g)];
+if (bands.length !== 1 || !bands[0][0].includes("I pay my respects to the Traditional Custodians of the Country I call home, and to Elders past and present.") || !bands[0][0].includes("Always was, always will be Aboriginal land.") || bands[0].index < html.lastIndexOf('</footer>')) throw new Error('Expected one complete acknowledgement after the site footer');

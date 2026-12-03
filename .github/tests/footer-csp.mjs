@@ -269,12 +269,14 @@ test('pride cursors retain the original arrow shape and use the exact glitter co
 });
 
 
-test('both footer variants share a plain, location-private Acknowledgement of Country', () => {
+test('one full-width acknowledgement follows both footer variants without theme or location dependence', () => {
   const statement = read('_includes/acknowledgement-of-country.html');
-  assert.equal(statement.trim(), '<div class="acknowledgement-of-country">\n  <p>I acknowledge the Traditional Custodians of Country throughout Australia and pay my respects to Elders past and present.</p>\n</div>');
-  const variants = [...footer.matchAll(/<footer\b[^>]*>([\s\S]*?)<\/footer>/g)];
-  assert.equal(variants.length, 2);
-  for (const [, body] of variants) assert.ok(body.trim().endsWith('{% include acknowledgement-of-country.html %}'));
-  assert.match(css, /\.site-footer \.acknowledgement-of-country \{/);
+  assert.equal(statement.trim(), "<div class=\"acknowledgement-of-country\" data-pagefind-ignore=\"all\">\n  <p>I pay my respects to the Traditional Custodians of the Country I call home, and to Elders past and present.</p>\n  <p class=\"acknowledgement-closing\">Always was, always will be Aboriginal land.</p>\n</div>");
+  assert.equal(footer.split('{% include acknowledgement-of-country.html %}').length, 2);
+  assert.ok(footer.trim().endsWith('{% endunless %}\n{% include acknowledgement-of-country.html %}'));
+  const band = css.match(/(?:^|\n)\.acknowledgement-of-country \{([^}]+)\}/)?.[1] || '';
+  assert.match(band, /width: 100%;/);
+  assert.match(band, /flex-shrink: 0;/);
+  assert.match(band, /text-align: center;/);
   assert.doesNotMatch(statement, /<a\b|<img\b|<script\b|data-no-straight|style=/);
 });

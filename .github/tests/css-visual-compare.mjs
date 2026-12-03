@@ -349,6 +349,30 @@ try{
       }
       const screenshot=await page.screenshot({path:path.join(output,label+suffix+'-'+variant+'.png'),animations:'disabled',fullPage:false});
       captures[variant]={styles,screenshot};
+      if (variant==='after' && await page.locator('.site-footer').count()) {
+        const band=page.locator('.acknowledgement-of-country');
+        assert.equal(await band.count(),1,'one acknowledgement on the page');
+        assert.ok(await band.isVisible());
+        const bounds=await band.evaluate(el=>{
+          const r=el.getBoundingClientRect(), s=getComputedStyle(el);
+          const paragraphs=[...el.querySelectorAll('p')];
+          const footers=[...document.querySelectorAll('.site-footer')].filter(f=>getComputedStyle(f).display!=='none');
+          return {x:r.x,width:r.width,viewport:document.documentElement.clientWidth,
+            top:r.top,footerBottom:Math.max(...footers.map(f=>f.getBoundingClientRect().bottom)),
+            align:s.textAlign,background:s.backgroundColor,color:s.color,
+            fits:paragraphs.every(p=>p.scrollWidth<=p.clientWidth+1),
+            lines:paragraphs.map(p=>p.textContent)};
+        });
+        assert.ok(Math.abs(bounds.x)<1&&Math.abs(bounds.width-bounds.viewport)<1,'acknowledgement spans viewport');
+        assert.ok(bounds.top>=bounds.footerBottom-1,'acknowledgement follows visible footer');
+        assert.equal(bounds.align,'center');
+        assert.ok(bounds.fits,'no text overflow');
+        assert.deepEqual(bounds.lines,["I pay my respects to the Traditional Custodians of the Country I call home, and to Elders past and present.","Always was, always will be Aboriginal land."]);
+        if(scenario.theme==='bird') {
+          assert.equal(bounds.background,'rgb(23, 23, 23)');
+          assert.equal(bounds.color,'rgb(245, 245, 245)');
+        }
+      }
       // Verify the real candidate's visible footer, including switching the
       // same canonical article into Bird Mode and back without navigation.
       if(variant==='after'&&['bird-article','light-released-article','dark-released-article'].includes(scenario.name)){

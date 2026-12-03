@@ -167,9 +167,8 @@
  * navigation text. The old accent #29A518 is retained for narrow green bars. */
 :root[data-theme="bird"] .main-nav {
   background: #18770C;
-  border: 0;
+  border-color: #29A518;
   border-radius: 2px;
-  padding: 10px 0;
 }
 :root[data-theme="bird"] .main-nav a { color: #FFFFFF; }
 :root[data-theme="bird"] .main-nav a:hover,

@@ -708,6 +708,16 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
   margin-top: 1rem;
 }
 .recent-posts-actions .sidebar-action-link { margin-top: 0; }
+/* A native button and a link share the same action geometry, even inside
+ * a widget whose generic button styles would otherwise win the cascade. */
+.sidebar .recent-posts-actions button.sidebar-action-link {
+  padding: .3rem .7rem;
+  margin: 0;
+  border: 1px solid var(--link);
+}
+:root[data-theme="bird"] .sidebar .recent-posts-actions button.sidebar-action-link {
+  border-color: var(--archive-accent);
+}
 
 /* Compact the space around blog-post dividers on mobile only.
    Leave monthly archives, individual posts and desktop spacing unchanged. */

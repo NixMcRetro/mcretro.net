@@ -38,6 +38,8 @@ Use semantic palette variables such as `--text`, `--link`, `--panel`, `--muted`,
 
 The main theme hosts Merriweather and Montserrat locally, with multiple weights and Unicode subsets. Korataki is used for branding. Preserve the font-face declarations, their subsets and the OFL notices. Keep heading, body, control and wordmark styling distinct.
 
+**McRetro is the reference layout for all three modes.** Shared sidebar headings, calendar controls, navigation spacing, action buttons and responsive geometry must inherit the McRetro rules in `style.css` and `overrides.css`. Bird-specific rules should set colours and visibility, not duplicate those measurements. Keep intentional exceptions for the longer mobile wordmark, historic article presentation, unique content, and the copyright footer. Search has two front ends on one Pagefind index; maintain matching field, status and result-card geometry.
+
 ### Responsive layout
 
 These are the principal shared breakpoints, not the only breakpoints in the repository:
@@ -59,7 +61,7 @@ Other component-local thresholds exist. Avoid globally changing a breakpoint to 
 | A scoped correction to existing shared content | overrides.css, then review whether it belongs in the base |
 | About, Channels, Goodies, recipe and released-article invitation presentation | page-components.css |
 | Parrot palette or theme-specific visibility | bird-theme.css |
-| Channel Chirp page cards, search, profiles, sidebar or footer geometry | channel-chirp.css |
+| Channel Chirp-specific cards, search presentation, profiles, sidebar palette or footer | channel-chirp.css; shared geometry belongs in style.css or overrides.css |
 | Dial-up Explorer, connection windows and taskbar | dialup.css and mcretro-dialup.js |
 | Sticky positioning | sticky-navigation.css and sticky-navigation.js |
 | Soundborb controls, queue and library | chirp/soundborb/soundborb.css and soundborb.js |

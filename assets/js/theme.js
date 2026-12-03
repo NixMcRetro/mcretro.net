@@ -247,11 +247,8 @@
       clearBirdReturn();
       if (/^\/chirp\/about\/?$/.test(path)) return '/about/';
       if (/^\/chirp\/soundborb\/?$/.test(path)) return '/goodies/';
-      // Adventures returns to the month of the first post on this page.
-      if (/^\/chirp\/adventures(?:\/page\d+)?\/?$/.test(path)) {
-        var exit = document.querySelector('.chirp-return a[data-theme-exit]');
-        return (exit && exit.getAttribute('href')) || '/blog/';
-      }
+      // Adventures and Blog are paired sections with independent pagination.
+      if (/^\/chirp\/adventures(?:\/page\d+)?(?:\/index\.html|\/)?$/.test(path)) return '/blog/';
       if (/^\/chirp\/archive(?:\/\d{4}\/\d{2})?(?:\/index\.html|\/)?$/.test(path)) {
         return path.replace(/^\/chirp/, '').replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
       }

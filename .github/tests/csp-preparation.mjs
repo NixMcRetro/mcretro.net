@@ -34,7 +34,7 @@ test('HTML loads the new scripts without changing random-post wiring', () => {
   assert.ok(layout.includes("'/assets/js/random-post.js' | relative_url"));
   assert.ok(!layout.includes('random-post-urls.html'));
   assert.ok(!layout.includes("document.querySelector('.nav-toggle')"));
-  assert.ok(searchHTML.includes('<script src="/assets/js/search-page.js?v=20261203-shared-search"></script>'));
+  assert.ok(searchHTML.includes('<script src="/assets/js/search-page.js?v=20261203-ten-results"></script>'));
   assert.ok(searchHTML.indexOf('/pagefind/pagefind-ui.js') < searchHTML.indexOf('/assets/js/search-page.js'));
   assert.ok(!searchHTML.includes('new PagefindUI('));
 });
@@ -90,6 +90,7 @@ test('AltaVista applies URL query, retains global scope and renders article date
   assert.equal(config.element,'#search');
   assert.equal(config.showSubResults,true);
   assert.equal(config.excerptLength,60);
+  assert.equal(config.pageSize,10);
   assert.equal(config.showImages,false);
   assert.equal(config.filters,undefined);
   assert.equal(triggered,'potato');

@@ -58,12 +58,14 @@ test('visitor counter alignment targets its actual nested markup', () => {
   assert.match(read('assets/css/overrides.css'), /\.site-footer \.footer-detail-line > img\s*\{\s*vertical-align: middle;/);
 });
 
-test('CSS preserves original footer spacing and theme-aware divider', () => {
+test('McRetro footer uses one consistent gap and retains its theme-aware divider', () => {
+  assert.doesNotMatch(footer, /<br\s*\/?\s*>/);
+  assert.match(css, /\.site-footer:not\(\.site-footer--chirp\) \{[^}]*--footer-gap: 16px;[^}]*gap: var\(--footer-gap\);[^}]*padding-bottom: var\(--footer-gap\);/);
   const expected = new Map([
-    ['footer-rule', ['border: 0.5px solid var(--border);', 'text-align: center;', 'margin: 0 auto 30px;', 'width: 100%;']],
-    ['footer-badges', ['text-align: center;']],
-    ['footer-badge', ['margin: 2px 1px;']],
-    ['footer-details', ['max-width: 80%;', 'min-width: 50%;', 'margin: auto;', 'text-align: center;']]
+    ['footer-rule', ['border: 0.5px solid var(--border);', 'text-align: center;', 'margin: 0 auto;', 'width: 100%;']],
+    ['footer-badges', ['display: flex;', 'flex-wrap: wrap;', 'justify-content: center;', 'gap: 4px 6px;']],
+    ['footer-badge', ['margin: 0;']],
+    ['footer-details', ['max-width: 80%;', 'min-width: 50%;', 'margin: 0 auto;', 'text-align: center;']]
   ]);
   for (const [name, declarations] of expected) {
     const start = css.indexOf('.site-footer .' + name + ' {');

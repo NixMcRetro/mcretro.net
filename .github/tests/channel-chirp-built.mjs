@@ -219,17 +219,24 @@ for (const [slug, label] of [
   assert.match(pages.nest, new RegExp('href="/chirp/' + slug + '/"'), slug + ' is an independent Bird page');
 }
 
-// Exactly five Bird links appear in this order, with the text-only Korataki title.
+// Five desktop Bird links plus the mobile-only Search shortcut.
 const birdNavigation = [...pages.nest.matchAll(/<a class="nav-mode-bird"[^>]*>([\s\S]*?)<\/a>/g)];
 assert.deepEqual(birdNavigation.map(item => item[1].match(/class="nav-text">([^<]+)</)?.[1]),
-  ['Home', 'Adventures', 'Soundborb', 'Random', 'About']);
+  ['Home', 'Adventures', 'Soundborb', 'Random', 'Search', 'About']);
 assert.deepEqual(birdNavigation.map(item => item[1].match(/class="nav-emoji" aria-hidden="true">([^<]+)</)?.[1]),
-  ['🪺', '🪶', '🔊', '🌏', '🦜'], 'only the Soundborb emoji should change');
+  ['🪺', '🪶', '🔊', '🌏', '🔎', '🦜']);
+for (const html of [root, standardSearch, pages.nest, pages.search, conure]) {
+  const mobileSearch = html.match(/<li class="nav-item--mobile-only">([\s\S]*?)<\/li>/)?.[1] || '';
+  assert.match(mobileSearch, /class="nav-mode-mcretro" href="\/search\/"[^>]*>/);
+  assert.match(mobileSearch, /class="nav-mode-bird" href="\/chirp\/search\/"[^>]*>/);
+}
+assert.match(standardSearch, /class="nav-mode-mcretro" href="\/search\/"\s+aria-current="page"/);
+assert.match(pages.search, /class="nav-mode-bird" href="\/chirp\/search\/"\s+aria-current="page"/);
 assert.match(pages.nest, /class="bird-brand-name">Channel Chirp<\/span>/);
 assert.doesNotMatch(pages.nest, /bird-brand-mark/);
 assert.match(pages.nest, /href="\/chirp\/random\/" data-chirp-random-link(?:="")?/);
 // Correct About destination is checked against the rendered nav, independent of active state.
-assert.match(birdNavigation[4][0], /href="\/chirp\/about\/"/);
+assert.match(birdNavigation[5][0], /href="\/chirp\/about\/"/);
 assert.match(birdNavigation[3][0], /href="\/chirp\/random\/" data-chirp-random-link/);
 assert.match(birdNavigation[2][0], /href="\/chirp\/soundborb\/"/);
 assert.doesNotMatch(birdNavigation.map(item => item[0]).join(' '), /href="\/chirp\/timeline\/"/);

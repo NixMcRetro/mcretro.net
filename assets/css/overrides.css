@@ -707,8 +707,8 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
    Monthly archives, individual posts and Channel Chirp cards stay separate. */
 @media screen and (min-width: 751px) {
   .blog-list:not(.archive-blog-list):not(.chirp-blog-list) .post-entry:not(:last-child) {
-    padding-bottom: 1.25rem;
-    margin-bottom: 1.25rem;
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
   }
 }
 

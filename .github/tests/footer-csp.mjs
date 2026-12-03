@@ -288,6 +288,9 @@ test('acknowledgement uses compact regular text and Chirp copyright styles canno
   assert.match(band, /font-size: \.8125rem;/);
   assert.match(band, /font-weight: 400;/);
   assert.match(band, /padding: \.65rem 5%;/);
+  assert.match(band, /background: #000000;/);
+  assert.match(band, /color: #FFFFFF;/);
+  assert.match(band, /border: 0;/);
   assert.match(css, /\.acknowledgement-of-country > p \{[^}]*margin: 0 auto;/);
   const bird = read('assets/css/channel-chirp.css');
   assert.doesNotMatch(bird, /\.site-footer--chirp p\s*[,\{]/);

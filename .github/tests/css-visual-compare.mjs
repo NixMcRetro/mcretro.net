@@ -360,7 +360,7 @@ try{
             top:r.top,bottom:r.bottom,footerBottom:Math.max(...footers.map(f=>f.getBoundingClientRect().bottom)),
             footerX:footers[0]?.getBoundingClientRect().x,footerWidth:footers[0]?.getBoundingClientRect().width,
             insideChirp:!!el.closest('.site-footer--chirp'),
-            align:s.textAlign,background:s.backgroundColor,color:s.color,
+            align:s.textAlign,background:s.backgroundColor,color:s.color,borderTop:parseFloat(s.borderTopWidth),
             parentBackground:getComputedStyle(el.parentElement).backgroundColor,
             fits:paragraphs.every(p=>p.scrollWidth<=p.clientWidth+1),
             typography:paragraphs.map(p=>{
@@ -381,8 +381,11 @@ try{
         } else {
           assert.ok(Math.abs(bounds.x)<1&&Math.abs(bounds.width-bounds.viewport)<1,'acknowledgement spans viewport');
           assert.ok(bounds.top>=bounds.footerBottom-1,'acknowledgement follows visible footer');
+          assert.equal(bounds.background,'rgb(0, 0, 0)','black closing strip in Light and Dark');
+          assert.equal(bounds.color,'rgb(255, 255, 255)');
         }
         assert.equal(bounds.align,'center');
+        assert.equal(bounds.borderTop,0,'no extra divider');
         assert.ok(bounds.fits,'no text overflow');
         for(const type of bounds.typography) {
           assert.equal(type.weight,'400','acknowledgement is regular weight');

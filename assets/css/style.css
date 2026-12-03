@@ -760,9 +760,9 @@ pre code {
   flex-shrink: 0;
   margin: 0;
   padding: .65rem 5%;
-  border-top: 1px solid var(--border-soft);
-  background: var(--panel-subtle);
-  color: var(--text);
+  border: 0;
+  background: #000000;
+  color: #FFFFFF;
   text-align: center;
   font-size: .8125rem;
   font-weight: 400;

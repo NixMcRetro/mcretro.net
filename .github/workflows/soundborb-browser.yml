@@ -46,7 +46,7 @@ jobs:
         run: node .github/tests/soundborb-browser.mjs _site
       - name: Upload pre-merge desktop and mobile screenshots
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: soundborb-preview
           path: soundborb-preview/

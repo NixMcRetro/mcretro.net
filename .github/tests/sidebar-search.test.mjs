@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const code = readFileSync(new URL('../../assets/js/sidebar-search.js', import.meta.url), 'utf8');
 
-test('both sidebar searches default to search when blank, preserving entered queries', () => {
+test('blank sidebar searches open the bare search URL, preserving entered queries', () => {
   const forms = ['/search/', '/chirp/search/'].map(action => {
     const input = {value: ''};
     return {
@@ -14,18 +14,24 @@ test('both sidebar searches default to search when blank, preserving entered que
       addEventListener(event, handler) { assert.equal(event, 'submit'); this.submit = handler; }
     };
   });
-  runInNewContext(code, {document: {
+  const navigations = [];
+  runInNewContext(code, {window: {location: {assign(url) { navigations.push(url); }}}, document: {
     querySelectorAll(selector) { assert.equal(selector, '.sidebar .inline-search-form'); return forms; }
   }});
   for (const form of forms) {
-    for (const [before, after] of [['', 'search'], ['  ', 'search'], ['Pudge', 'Pudge'], ['Sega Mega Drive', 'Sega Mega Drive']]) {
-      form.input.value = before;
-      form.submit();
-      assert.equal(form.input.value, after);
-      const url = new URL(form.action, 'https://mcretro.net');
-      url.searchParams.set('q', form.input.value);
-      assert.equal(url.pathname, form.action);
-      assert.equal(url.searchParams.get('q'), after);
+    for (const value of ['', '  ', 'Pudge', 'Sega Mega Drive', 'search']) {
+      form.input.value = value;
+      let prevented = false;
+      navigations.length = 0;
+      form.submit({preventDefault() { prevented = true; }});
+      assert.equal(form.input.value, value);
+      if (!value.trim()) {
+        assert.equal(prevented, true);
+        assert.deepEqual(navigations, [form.action]);
+      } else {
+        assert.equal(prevented, false);
+        assert.deepEqual(navigations, []);
+      }
     }
   }
 });

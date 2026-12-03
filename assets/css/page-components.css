@@ -355,6 +355,11 @@ a.goodies-archive-button:focus-visible {
   width: 100%;
   margin: 0;
 }
+/* Reserve the accent width even at rest so hover/focus never shifts text. */
+.mcretro-search-page #search .pagefind-ui__result {
+  border-left: 3px solid transparent;
+  transition: background-color .15s ease, border-color .15s ease;
+}
 /* Result hover and keyboard focus use the same blue fill and edge. */
 .mcretro-search-page #search .pagefind-ui__result:hover,
 .mcretro-search-page #search .pagefind-ui__result:focus-within {

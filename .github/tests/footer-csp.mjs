@@ -8,7 +8,7 @@ const css = read('assets/css/style.css');
 
 test('shared footer has no inline styles', () => {
   assert.doesNotMatch(footer, /\bstyle\s*=/i);
-  for (const name of ['footer-rule', 'footer-badges', 'footer-badge', 'footer-details', 'footer-pride']) {
+  for (const name of ['footer-rule', 'footer-badges', 'footer-badge', 'footer-details']) {
     assert.ok(footer.includes('class="' + name + '"'));
     assert.ok(css.includes('.site-footer .' + name + ' {'));
   }
@@ -37,7 +37,9 @@ test('McRetro retains eight footer badges with the new animated toggle', () => {
   assert.match(replacement.subarray(0, 6).toString('ascii'), /^GIF8[79]a$/);
   assert.equal(replacement.readUInt16LE(6), 88);
   assert.equal(replacement.readUInt16LE(8), 31);
-  assert.match(footer, /biggayroll\.gif/);
+  assert.doesNotMatch(footer, /biggayroll\.gif|footer-pride/);
+  const hamster = readFileSync(new URL('../../assets/images/footer/biggayroll.gif', import.meta.url));
+  assert.match(hamster.subarray(0, 6).toString('ascii'), /^GIF8[79]a$/);
   assert.match(footer, /counter\.gif/);
 });
 
@@ -59,8 +61,7 @@ test('CSS preserves original footer spacing and theme-aware divider', () => {
     ['footer-rule', ['border: 0.5px solid var(--border);', 'text-align: center;', 'margin: 0 auto 30px;', 'width: 100%;']],
     ['footer-badges', ['text-align: center;']],
     ['footer-badge', ['margin: 2px 1px;']],
-    ['footer-details', ['max-width: 80%;', 'min-width: 50%;', 'margin: auto;', 'text-align: center;']],
-    ['footer-pride', ['text-align: center;', 'margin: 6px;']]
+    ['footer-details', ['max-width: 80%;', 'min-width: 50%;', 'margin: auto;', 'text-align: center;']]
   ]);
   for (const [name, declarations] of expected) {
     const start = css.indexOf('.site-footer .' + name + ' {');
@@ -99,7 +100,7 @@ test('RSS feed uses a themed inline SVG in the footer, not the sidebar', () => {
 test('Gay Mode cursor effects remain opt-in and use an external rainbow cursor', () => {
   const source = read('assets/js/no-straight-lines.js');
   const styles = read('assets/css/no-straight-lines.css');
-  assert.match(styles, /:root\[data-no-straight-lines\]\s*\{\s*cursor: url\("\/assets\/images\/footer\/rainbow-cursor\.svg"\) 1 1, auto;/);
+  assert.match(styles, /:root\[data-no-straight-lines\]\s*\{\s*cursor: url\("\/assets\/images\/footer\/rainbow-cursor\.svg"\) 2 2, auto;/);
   assert.match(read('assets/images/footer/rainbow-cursor.svg'), /<svg\b/);
   assert.match(styles, /pointer-events: none;/);
   assert.match(source, /if \(!enabled \|\| reducedMotion\.matches/);
@@ -117,4 +118,19 @@ test('sunset lesbian and gay men glitter palettes each preserve seven stripes', 
   const palettes = JSON.parse(raw);
   assert.deepEqual(palettes.map(palette => palette.length), [6, 5, 7, 3, 4, 7, 3, 4]);
   assert.deepEqual(palettes[2], ["#d52d00", "#ef7627", "#ff9a56", "#ffffff", "#d162a4", "#b55690", "#a30262"]);
+});
+
+test('rainbow trail starts behind a conventional pointer and wonkiness spans all page regions', () => {
+  const source = read('assets/js/no-straight-lines.js');
+  const styles = read('assets/css/no-straight-lines.css');
+  assert.match(source, /const tailX = x \+ \(arrow \? 11 : 4\)/);
+  assert.match(source, /const tailY = y \+ \(arrow \? 20 : 15\)/);
+  assert.match(source, /x: tailX \+/);
+  assert.match(source, /y: tailY \+/);
+  for (const selector of ['.logo-area > .site-logo', '.nav-list > li > a', '.widgettitle', '.post-content :is(', '.footer-details .footer-detail-line']) {
+    assert.ok(styles.includes(selector), selector);
+  }
+  assert.match(styles, /rotate: var\(--wonky-angle\)/);
+  assert.match(styles, /rotate: var\(--wonky-counter-angle\)/);
+  assert.doesNotMatch(styles, /(?:^|\n)\s*:root\[data-no-straight-lines\] body\s*\{/);
 });

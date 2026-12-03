@@ -382,20 +382,21 @@ try{
           assert.ok(Math.abs(bounds.x)<1&&Math.abs(bounds.width-bounds.viewport)<1,'acknowledgement spans viewport');
           assert.ok(bounds.top>=bounds.footerBottom-1,'acknowledgement follows visible footer');
           assert.equal(bounds.background,'rgb(0, 0, 0)','black closing strip in Light and Dark');
-          assert.equal(bounds.color,'rgb(255, 255, 255)');
+          assert.equal(bounds.color,'rgb(191, 191, 191)');
           const gaps=await page.locator('.site-footer:not(.site-footer--chirp):visible').evaluate(el=>{
             const rule=el.querySelector('.footer-rule').getBoundingClientRect();
             const badges=el.querySelector('.footer-badges').getBoundingClientRect();
             const details=el.querySelector('.footer-details').getBoundingClientRect();
             const band=el.nextElementSibling.getBoundingClientRect();
             const images=[...el.querySelectorAll('.footer-badge')].map(img=>img.getBoundingClientRect());
-            return {gaps:[badges.top-rule.bottom,details.top-badges.bottom,band.top-details.bottom],
+            return {expected:parseFloat(getComputedStyle(document.querySelector('.sidebar-mode-mcretro .archive-widget')).paddingBottom),
+              gaps:[badges.top-rule.bottom,details.top-badges.bottom,band.top-details.bottom],
               imageTop:Math.min(...images.map(r=>r.top))-rule.bottom,
               imageBottom:details.top-Math.max(...images.map(r=>r.bottom)),
               sizes:images.map(r=>[r.width,r.height])};
           });
           for(const gap of [...gaps.gaps,gaps.imageTop,gaps.imageBottom]) {
-            assert.ok(Math.abs(gap-16)<1,'even retro footer gap: '+gap);
+            assert.ok(Math.abs(gap-gaps.expected)<1,'retro footer gap matches sidebar divider spacing: '+gap);
           }
           assert.ok(gaps.sizes.every(([w,h])=>Math.abs(w-88)<1&&Math.abs(h-31)<1),'retain original badge dimensions');
           const dividers=await page.locator('.sidebar-mode-mcretro').evaluate(el=>{
@@ -415,7 +416,7 @@ try{
             const above=await page.locator('.site-footer:not(.site-footer--chirp):visible').evaluate(el=>
               el.querySelector('.footer-rule').getBoundingClientRect().top-
               document.querySelector('.sidebar-mode-mcretro .recent-posts-actions').getBoundingClientRect().bottom);
-            assert.ok(Math.abs(above-16)<1,'equal gap above footer divider: '+above);
+            assert.ok(Math.abs(above-gaps.expected)<1,'equal sidebar-sized gap above footer divider: '+above);
           }
         }
         assert.equal(bounds.align,'center');
@@ -433,7 +434,7 @@ try{
           assert.ok(bounds.insideChirp);
           assert.equal(bounds.background,'rgba(0, 0, 0, 0)');
           assert.equal(bounds.parentBackground,'rgb(0, 0, 0)');
-          assert.equal(bounds.color,'rgb(255, 255, 255)');
+          assert.equal(bounds.color,'rgb(191, 191, 191)');
           assert.equal(await page.locator('.sidebar-mode-bird .chirp-gay-exit').isVisible(),false);
         }
       }

@@ -24,23 +24,23 @@
 /* CSS-DOC: Transport: JavaScript updates the current title and progress width; the range input changes volume. */
 #soundborb .sb-player { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; padding: .8rem; margin: .7rem 0 0; background: var(--panel-subtle); border-left: 3px solid var(--border); }
 #soundborb .sb-now { min-width: 120px; flex: 1 1 140px; }
-#soundborb .sb-now > span { display: block; font-size: .78rem; color: var(--muted); }
+#soundborb .sb-now > span { display: block; font-size: .78rem; color: var(--text); }
 #soundborb .sb-now strong { display: block; overflow-wrap: anywhere; }
 #soundborb .sb-playing-progress { height: 4px; background: var(--border-soft); margin-top: .35rem; }
 #soundborb #sb-progress { display: block; height: 100%; width: 0; background: var(--link); }
 #soundborb .sb-volume { display: flex; align-items: center; gap: .4rem; font-size: .85rem; }
 #soundborb .sb-volume input { width: 90px; accent-color: var(--link); }
 #soundborb .sb-heading-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline; justify-content: space-between; flex-wrap: wrap; column-gap: .5rem; row-gap: 0; margin-bottom: .15rem; }
-#soundborb .sb-heading-row > span, #soundborb .sb-note { color: var(--muted); font-size: .85rem; }
+#soundborb .sb-heading-row > span, #soundborb .sb-note { color: var(--text); font-size: .85rem; }
 
 /* CSS-DOC: Queue: scroll internally to accommodate 30 or more entries without displacing the library indefinitely. */
 #soundborb #sb-queue { list-style: none; padding: 0; margin: .2rem 0 .4rem; max-height: 300px; overflow-y: auto; }
 #soundborb #sb-queue li { margin: 0; }
 #soundborb .sb-queue-item { display: flex; align-items: center; gap: .6rem; padding: .25rem .4rem; border-bottom: 1px solid var(--border-soft); }
 #soundborb .sb-queue-item.is-current { background: var(--panel-subtle); border-left: 3px solid var(--link); }
-#soundborb .sb-queue-index { color: var(--muted); font-variant-numeric: tabular-nums; }
+#soundborb .sb-queue-index { color: var(--text); font-variant-numeric: tabular-nums; }
 #soundborb .sb-queue-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-#soundborb .sb-queue-placeholder { color: var(--muted); padding: .1rem 0; }
+#soundborb .sb-queue-placeholder { color: var(--text); padding: .1rem 0; }
 /* CSS-DOC: Library filters: search and favourites are rendered by soundborb.js; keep the search field flexible. */
 #soundborb .sb-filters { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: .45rem 0; }
 #soundborb .sb-search { display: flex; align-items: center; flex: 1 1 150px; gap: .4rem; font-size: .85rem; }
@@ -74,7 +74,7 @@
 #soundborb .sb-card-actions button { min-width: 0; min-height: 44px; font-size: 1.05rem; padding: .2rem; border: 0; border-radius: 0; }
 #soundborb .sb-card-actions button + button { border-left: 1px solid var(--border-soft); }
 #soundborb .sb-card-fav[aria-pressed="true"] { background: var(--archive-filled, var(--panel-subtle)); color: var(--link); }
-#soundborb .sb-pad-empty { display: grid; place-items: center; min-height: 107px; border: 1px dashed var(--border-soft); color: var(--muted); font-size: .8rem; }
+#soundborb .sb-pad-empty { display: grid; place-items: center; min-height: 107px; border: 1px dashed var(--border-soft); color: var(--text); font-size: .8rem; }
 #soundborb #sb-queue-details summary { cursor: pointer; color: var(--link); padding: .4rem 0; min-height: 44px; }
 #soundborb .sb-machine { scroll-margin-top: 6rem; }
 @container (max-width: 340px) {

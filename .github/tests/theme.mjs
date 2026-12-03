@@ -1120,10 +1120,10 @@ test('advisory: navigation hover underlines words without bolding or shifting ad
   for(const [emoji, word] of [['🏡','Home'],['✏️','Blog'],['📺','Channels'],['💾','Goodies'],['🌏','Random'],['📡','About']]) {
     assert.ok(header.includes('<span class="nav-emoji" aria-hidden="true">' + emoji + '</span> <span class="nav-text">' + word + '</span>'), word);
   }
-  assert.equal((header.match(/class="nav-text"/g) || []).length, 11,
-    'Six original McRetro links and five Bird links');
-  assert.equal((header.match(/<li(?:\s[^>]*)?>/g) || []).length, 6);
-  assert.equal((header.match(/class="nav-mode-bird/g) || []).length, 5);
+  assert.equal((header.match(/class="nav-text"/g) || []).length, 13,
+    'Six original McRetro links and five Bird links, plus one mobile Search link for each');
+  assert.equal((header.match(/<li(?:\s[^>]*)?>/g) || []).length, 7);
+  assert.equal((header.match(/class="nav-mode-bird/g) || []).length, 6);
   assert.match(header, /<li class="nav-item--mcretro-only">/);
 
   assert.match(header, /class="nav-mode-mcretro" href="\/" \{% if page\.url == "\/" or page\.url == "\/index\.html" %\}aria-current="page"\{% endif %\}/,

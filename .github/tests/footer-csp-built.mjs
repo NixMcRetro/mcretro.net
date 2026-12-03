@@ -14,4 +14,4 @@ console.log('Generated footer contains no inline style attributes');
 
 const bands = [...html.matchAll(/<div class="acknowledgement-of-country"[^>]*>[\s\S]*?<\/div>/g)];
 const standardBand = bands.find(band => band.index > html.lastIndexOf('</footer>'));
-if (!standardBand || !standardBand[0].includes("I pay my respects to the Traditional Custodians of the Country I call home, and to Elders past and present.") || !standardBand[0].includes("Always was, always will be Aboriginal land.")) throw new Error('Expected complete acknowledgement after the standard footer');
+if (!standardBand || !standardBand[0].includes("I acknowledge the Traditional Custodians of the Country on which I live, and pay my respects to Elders past and present.") || !standardBand[0].includes("Always was, always will be Aboriginal land.")) throw new Error('Expected complete acknowledgement after the standard footer');

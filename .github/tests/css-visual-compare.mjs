@@ -382,7 +382,7 @@ try{
           assert.ok(Math.abs(bounds.x)<1&&Math.abs(bounds.width-bounds.viewport)<1,'acknowledgement spans viewport');
           assert.ok(bounds.top>=bounds.footerBottom-1,'acknowledgement follows visible footer');
           assert.equal(bounds.background,'rgb(0, 0, 0)','black closing strip in Light and Dark');
-          assert.equal(bounds.color,'rgb(191, 191, 191)');
+          assert.equal(bounds.color,'rgb(230, 230, 230)');
           const gaps=await page.locator('.site-footer:not(.site-footer--chirp):visible').evaluate(el=>{
             const rule=el.querySelector('.footer-rule').getBoundingClientRect();
             const badges=el.querySelector('.footer-badges').getBoundingClientRect();
@@ -429,12 +429,12 @@ try{
           assert.ok(type.lineOffsets.length>0&&type.lineOffsets.every(offset=>offset<2),'actual text lines centred, including wrapped lines');
         }
         assert.ok(bounds.paddingTop<=bounds.rootFont*.66&&bounds.paddingBottom<=bounds.rootFont*.66,'compact vertical padding');
-        assert.deepEqual(bounds.lines,["I pay my respects to the Traditional Custodians of the Country I call home, and to Elders past and present.","Always was, always will be Aboriginal land."]);
+        assert.deepEqual(bounds.lines,["I acknowledge the Traditional Custodians of the Country on which I live, and pay my respects to Elders past and present.","Always was, always will be Aboriginal land."]);
         if(scenario.theme==='bird') {
           assert.ok(bounds.insideChirp);
           assert.equal(bounds.background,'rgba(0, 0, 0, 0)');
           assert.equal(bounds.parentBackground,'rgb(0, 0, 0)');
-          assert.equal(bounds.color,'rgb(191, 191, 191)');
+          assert.equal(bounds.color,'rgb(230, 230, 230)');
           assert.equal(await page.locator('.sidebar-mode-bird .chirp-gay-exit').isVisible(),false);
         }
       }

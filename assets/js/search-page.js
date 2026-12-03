@@ -33,8 +33,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (!date) {
         date = document.createElement('time');
         date.className = 'mcretro-search-result-date';
-        const excerpt = inner.querySelector('.pagefind-ui__result-excerpt');
-        (excerpt || link.parentElement).after(date);
+        link.parentElement.after(date);
       }
       date.dateTime = iso;
       date.textContent = label;

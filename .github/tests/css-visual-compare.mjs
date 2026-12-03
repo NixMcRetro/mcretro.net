@@ -91,6 +91,18 @@ const cases=[
 const widths=[{name:'desktop',width:1100,height:850},{name:'mobile',width:390,height:844}];
 const properties=['display','position','visibility','color','background-color','font-family','font-size','font-weight','line-height','text-transform','width','height','min-width','max-width','margin-top','margin-bottom','padding-top','padding-bottom','padding-left','padding-right','border-top-width','border-left-width','border-top-color','border-left-color','grid-template-columns','column-gap','row-gap','align-items','justify-content','overflow-x','overflow-y','opacity'];
 const targets=['.site-header','.main-nav','.site-content','.content-area','.sidebar','.site-footer','.site-logo','.post-entry','.post-title','.post-meta','.pagefind-ui__button','#soundborb','.sb-panel','.sb-flock','.sb-flock a','.sb-heading-row','.sb-machine .sb-note','.sb-toolbar button','.sb-card','.sb-queue-item','.mcretro-modem-page','.mcretro-modem-explorer','.mcretro-modem-explorer-titlebar','.mcretro-modem-shortcut','.mcretro-modem-dialog','.mcretro-modem-card','.mcretro-modem-titlebar','.mcretro-modem-fields input','.mcretro-modem-controls button','.mcretro-modem-progress-message','.mcretro-modem-connected-layout','.mcretro-modem-connected-buttons button','.mcretro-modem-create-form','.mcretro-modem-taskbar','.theme-toggle','.nav-toggle','.main-nav a','.site-logo--bird','.bird-tagline','.nest-year-title','.nest-post-card','.nest-widget','.sidebar-mode-bird .widget','.post-full','.post-date','.chirp-profile','.chirp-flock-jump','.chirp-search-form','.archive-index-month','.about-running-cat','.channels-tv-art','.goodies-floppy-art','.goodies-floppy-frame','.channels-art','.about-panel[open]','.goodies-archive-button','.goodies-archive-actions','body[data-recipe-page="true"] .content-area > h2','body[data-recipe-page="true"] .media-caption','.chirp-view-invitation','.chirp-view-invitation a'];
+async function verifySearchDateOrder(page, selector, titleSelector, excerptSelector) {
+  const dates=page.locator(selector);
+  await dates.first().waitFor({state:'visible'});
+  const checks=await dates.evaluateAll((elements,{titleSelector,excerptSelector})=>elements.map(date=>{
+    const title=date.previousElementSibling, excerpt=date.nextElementSibling;
+    if(!title?.matches(titleSelector)||!excerpt?.matches(excerptSelector))return false;
+    const a=title.getBoundingClientRect(), b=date.getBoundingClientRect(), c=excerpt.getBoundingClientRect();
+    const root=parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return Math.abs(b.top-a.bottom-.15*root)<1&&Math.abs(c.top-b.bottom-.45*root)<1;
+  }),{titleSelector,excerptSelector});
+  assert.ok(checks.length>0&&checks.every(Boolean),'dated results render title, date, excerpt with consistent gaps');
+}
 async function verifyLoadMore(page, button) {
   await button.waitFor({state:'visible',timeout:25000});
   await button.scrollIntoViewIfNeeded();
@@ -513,6 +525,7 @@ try{
           return [s.borderRadius,s.borderTopWidth,s.borderTopColor===sidebar.borderTopColor,s.height,clear.borderRadius,clear.backgroundColor===go.backgroundColor,clear.color===go.color,clear.fontWeight];
         });
         assert.deepEqual(boxStyle,['0px','1px',true,'44px','0px',true,true,'700'],'AltaVista matches boxy sidebar search');
+        await verifySearchDateOrder(page,'#search .mcretro-search-result-date','.pagefind-ui__result-title','.pagefind-ui__result-excerpt');
         await verifyLoadMore(page,page.locator('#search .pagefind-ui__button').first());
         await page.evaluate(()=>window.scrollTo(0,0));
         assert.equal(await input.evaluate(el=>getComputedStyle(el).fontWeight),'400');
@@ -659,6 +672,7 @@ try{
         assert.equal(await clear.evaluate(el=>getComputedStyle(el).textDecorationLine),'none');
         await page.locator('.chirp-search-result').first().waitFor({timeout:25000});
         assert.ok(await page.locator('.chirp-search-result-date time').first().isVisible());
+        await verifySearchDateOrder(page,'.chirp-search-result-date','.chirp-search-result-title','.chirp-search-result-excerpt');
         assert.match(await page.locator('.chirp-search-result-excerpt').first().textContent(),/(?:\.{3}|…)$/);
         const birdResult = page.locator('.chirp-search-result').first();
         const birdLink = birdResult.locator('.chirp-search-result-title a');

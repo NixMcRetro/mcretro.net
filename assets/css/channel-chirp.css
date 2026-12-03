@@ -847,9 +847,15 @@
   font: 400 1rem/1.6 Arial, Helvetica, sans-serif;
 }
 :root[data-theme="bird"] .chirp-search-result-date {
-  margin: 0;
+  margin: 0 0 .45rem;
   color: #D8D8D8;
   font: 500 .8rem/1.45 Montserrat, sans-serif;
+}
+:root[data-theme="bird"] .chirp-search-result-title:has(+ .chirp-search-result-date) {
+  margin-bottom: .15rem;
+}
+:root[data-theme="bird"] .chirp-search-result-date + .chirp-search-result-excerpt {
+  margin-bottom: 0;
 }
 :root[data-theme="bird"] .chirp-search-result:hover .chirp-search-result-date,
 :root[data-theme="bird"] .chirp-search-result:focus-within .chirp-search-result-date {

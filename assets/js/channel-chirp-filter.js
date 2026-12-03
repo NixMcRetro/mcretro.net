@@ -57,7 +57,7 @@
       title.append(link);
       const excerpt = element('p', 'chirp-search-result-excerpt');
       appendExcerpt(excerpt, data.excerpt);
-      article.append(title, excerpt);
+      article.append(title);
       const iso = data.meta?.date, label = formatDate(iso);
       if (label) {
         const date = element('p', 'chirp-search-result-date');
@@ -66,6 +66,7 @@
         date.append(time);
         article.append(date);
       }
+      article.append(excerpt);
       return article;
     }
     function fail(id) {

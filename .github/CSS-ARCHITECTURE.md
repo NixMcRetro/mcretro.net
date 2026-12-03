@@ -118,25 +118,6 @@ The hosted v0.5.1 stylesheet includes a narrowly approved CSS-DOC comment overla
 - Disabled contact actions: avoid false pressed feedback when a contact is held.
 - Short landscape and narrow-screen refinements: preserve the region/cartridge controls within the existing height budget.
 
-### BleepGarden / OP-1 Browser Lab
-
-The OP-1 entry point contains its own base styles and links these ten external sheets in this order:
-
-| Order | File | Responsibility |
-| --- | --- | --- |
-| 1 | [workspace.css](../homepages/op-1/workspace.css) | Clip timeline, lanes and workspace actions. |
-| 2 | [comfort.css](../homepages/op-1/comfort.css) | Tabs, theme chrome, dialogs and desktop keyboard dock. |
-| 3 | [simplified.css](../homepages/op-1/simplified.css) | Simple/Advanced/Focus visibility and task-based home screens. |
-| 4 | [tracker.css](../homepages/op-1/tracker.css) | Four-channel tracker, mixer, arrangement and finish actions. |
-| 5 | [music-maker.css](../homepages/op-1/music-maker.css) | Beginner song interface and audition controls. |
-| 6 | [casio-keyboard.css](../homepages/op-1/casio-keyboard.css) | Keyboard, tabs and touch sizing. |
-| 7 | [riff-recorder.css](../homepages/op-1/riff-recorder.css) | Riff capture and musical-change actions. |
-| 8 | [song-sections.css](../homepages/op-1/song-sections.css) | Arrangement cards and editing tools. |
-| 9 | [beginner-polish.css](../homepages/op-1/beginner-polish.css) | Branding, finish flow and late dark-mode refinements. |
-| 10 | [tracker-corner.css](../homepages/op-1/tracker-corner.css) | Beginner-facing tracker access and final palette refinements. |
-
-The later files deliberately refine earlier layers. OP-1 uses its own `data-op1-theme` state and studio mode classes; it is not controlled by the main McRetro theme. Preserve the existing physical instrument, editor state, audio engine and original tracker.
-
 ## 5. Maintenance workflow
 
 1. Identify the affected page, theme, selector and state in browser developer tools.

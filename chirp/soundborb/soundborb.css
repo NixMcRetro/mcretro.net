@@ -138,7 +138,8 @@
 #soundborb .sb-number-grid .sb-library-number:hover { background: var(--archive-filled-hover); }
 #soundborb .sb-number-grid .sb-library-number.is-selected { border-color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
 #soundborb .sb-number-grid .sb-library-number.is-playing { background: var(--button-bg); color: var(--button-text); border-color: var(--button-bg); }
-#soundborb .sb-library-number.is-favourite::after { content: "♥"; position: absolute; right: 2px; top: 0; font-size: .65rem; line-height: 1; }
+#soundborb .sb-library-number > .sb-icon { display: none; position: absolute; right: 2px; top: 2px; width: 11px; height: 11px; }
+#soundborb .sb-library-number.is-favourite > .sb-icon { display: block; }
 #soundborb .sb-player-actions { display: flex; gap: .25rem; flex-wrap: wrap; }
 #soundborb .sb-player-actions button { min-width: 44px; min-height: 44px; padding: .3rem .45rem; }
 #soundborb #sb-selected-fav[aria-pressed="true"] { background: var(--archive-filled); color: var(--link); }
@@ -180,3 +181,36 @@
 
 /* Visible, retryable audio errors remain available when the transport is collapsed. */
 #soundborb #sb-audio-error { position: sticky; bottom: .5rem; z-index: 3; margin: 0; padding: .65rem; background: var(--panel); color: var(--text); border: 2px solid var(--link); border-radius: 4px; font: 600 .85rem/1.4 Montserrat, sans-serif; }
+
+/* Cross-browser instrument controls: fixed-size vectors, consistent touch
+ * targets, and explicit stacking before bank labels can be truncated. */
+#soundborb .sb-icon { display: inline-block; width: 22px; height: 22px; flex: 0 0 auto; vertical-align: middle; pointer-events: none; }
+#soundborb .sb-pad .sb-play-icon { display: flex; justify-content: center; align-items: center; }
+#soundborb .sb-pad .sb-play-icon .sb-icon { width: 28px; height: 28px; }
+#soundborb .sb-pad-grid { grid-auto-rows: 1fr; }
+#soundborb .sb-card-actions button { display: grid; place-items: center; }
+#soundborb .sb-card-actions .sb-icon, #soundborb .sb-player-actions .sb-icon { width: 22px; height: 22px; }
+#soundborb :is(.sb-player-actions button, #sb-hide-player, .sb-queue-remove, #sb-play-queue, .sb-tab, #sb-party) { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
+#soundborb :is(.sb-tab, #sb-play-queue) .sb-icon { width: 18px; height: 18px; }
+#soundborb .sb-bank-controls { grid-template-columns: minmax(0,1fr) auto; align-items: stretch; gap: .5rem; margin-bottom: .5rem; }
+#soundborb .sb-bank-controls > :is(select,button) { min-width: 0; height: 44px; min-height: 44px; margin: 0; font: 600 .85rem/1.35 Montserrat, sans-serif; border-radius: 4px; }
+#soundborb select { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23687568' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .45rem center; background-size: 18px; padding-right: 1.8rem; }
+#soundborb :is(#sb-bank-mode,#sb-library-category) { padding-right: 1.8rem; }
+#soundborb #sb-randomise { display: flex; align-items: center; justify-content: center; gap: .35rem; white-space: nowrap; padding: 0 .65rem; }
+#soundborb .sb-bank-actions { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .5rem; }
+#soundborb .sb-bank-actions button { display: flex; align-items: center; justify-content: center; gap: .35rem; padding: .4rem .25rem; min-width: 0; min-height: 48px; border-radius: 4px; font: 600 .8rem/1.25 Montserrat, sans-serif; text-align: center; }
+#soundborb .sb-button-emoji { flex: 0 0 auto; font-size: 1.1rem; line-height: 1; }
+#soundborb .sb-button-label { min-width: 0; }
+#soundborb #sb-view-queue { grid-column: auto; }
+#soundborb .sb-heading-row > span, #soundborb .sb-volume, #soundborb #sb-device-volume { font: 600 .85rem/1.35 Montserrat, sans-serif; }
+#soundborb .sb-heading-row > span { font-variant-numeric: tabular-nums; }
+@container (max-width: 500px) {
+  #soundborb .sb-bank-controls { grid-template-columns: minmax(0,1fr); }
+  #soundborb .sb-bank-actions button { flex-direction: column; gap: .3rem; min-height: 66px; }
+  #soundborb .sb-bank-actions .sb-button-label { display: grid; place-items: center; min-height: 2.5em; }
+}
+@container (max-width: 265px) {
+  #soundborb .sb-bank-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #soundborb #sb-view-queue { grid-column: 1 / -1; }
+  #soundborb .sb-bank-actions #sb-view-queue { flex-direction: row; min-height: 44px; }
+}

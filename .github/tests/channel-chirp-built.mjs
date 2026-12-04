@@ -550,16 +550,17 @@ assert.doesNotMatch(pages.soundborb, /Migration in progress/);
 assert.match(pages.soundborb, /data-manifest="\/chirp\/soundborb\/clips\.json"/);
 assert.match(pages.soundborb, /data-audio-root="\/chirp\/soundborb\/"/);
 assert.match(pages.soundborb, /data-tags="\/chirp\/soundborb\/tags\.json"/);
-assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=20261205-v6"/);
-assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=20261205-v7"/);
+assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=20261205-v7"/);
+assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=20261205-v8"/);
 for (const id of ['random','surprise','party','stop','volume','now-title','progress','queue','queue-count','queue-thirty','play-queue','shuffle','clear','search','clips','empty','count','fav-count','status','bank-mode','randomise','queue-bank','save-bank','view-queue','pads','pad-count','library-category','queue-details','player','hide-player','show-player','selected-play','selected-fav','selected-add','audio-error','device-volume']) {
   assert.ok(pages.soundborb.includes('id="sb-' + id + '"'), 'Missing Soundborb control: ' + id);
 }
 assert.doesNotMatch(pages.soundborb, /class="sb-flock"|\/assets\/images\/2018\/01\/chirp-flock\/(?:pudge|tillie|chip)\.jxl/);
 assert.match(pages.soundborb, /<h2 id="sb-sampler-heading">Borb Sampler<\/h2>/);
-for (const [id,label] of [['randomise','🎲 Randomise Pads'],['queue-bank','📥 Queue Bank'],['save-bank','💾 Save Bank (Export)'],['view-queue','📋 View Queue (0)']]) {
+for (const [id,label] of [['randomise','🎲 Randomise Pads'],['queue-bank','📥 Queue Bank'],['save-bank','💾 Export Bank'],['view-queue','📋 View Queue (0)']]) {
   assert.ok(pages.soundborb.includes('id="sb-'+id+'"'));
-  assert.ok(pages.soundborb.includes('>'+label+'</button>'));
+  const [emoji, ...words] = label.split(' ');
+  assert.ok(pages.soundborb.includes('aria-hidden="true">'+emoji+'</span> <span class="sb-button-label">'+words.join(' ')+'</span></button>'));
 }
 assert.doesNotMatch(pages.soundborb, /Tap a pad to play a sound|Choose a category or search by recording number|id="sb-library-count"|>Sample Bank<\//);
 assert.match(pages.soundborb, /id="sb-bank-mode" aria-label="Sample Bank"/);

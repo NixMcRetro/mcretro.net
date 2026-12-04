@@ -117,7 +117,7 @@ jobs:
           AUDIO_SUITE: ${{ steps.suites.outputs.soundborb }}
         run: |
           if [ "$AUDIO_SUITE" = true ]; then
-            npx playwright install-deps chromium webkit
+            npx playwright install-deps chromium webkit firefox
           else
             npx playwright install-deps chromium
           fi
@@ -128,7 +128,7 @@ jobs:
           PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '60000'
         run: |
           if [ "$AUDIO_SUITE" = true ]; then
-            npx playwright install chromium webkit
+            npx playwright install chromium webkit firefox
           else
             npx playwright install chromium
           fi
@@ -159,7 +159,7 @@ jobs:
       - name: Exercise actual Soundborb audio playback and controls
         if: ${{ !cancelled() && steps.setup_jxl.outcome == 'success' && steps.suites.outputs.soundborb == 'true' }}
         run: node .github/tests/soundborb-browser.mjs _site
-      - name: Check Apple audio compatibility in real WebKit and Chromium
+      - name: Check Apple audio compatibility and cross-browser sampler layout
         if: ${{ !cancelled() && steps.setup_jxl.outcome == 'success' && steps.suites.outputs.soundborb == 'true' }}
         run: node .github/tests/apple-audio-browser.mjs _site
       - name: Upload Soundborb desktop and mobile screenshots

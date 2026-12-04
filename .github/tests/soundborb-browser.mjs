@@ -42,7 +42,7 @@ try {
   const load = async () => {
     await page.goto(origin + '/chirp/soundborb/');
     await page.waitForFunction(() => document.querySelector('#sb-queue-thirty') && !document.querySelector('#sb-queue-thirty').disabled);
-    assert.equal(await page.locator('#sb-count').textContent(), '471 sounds');
+    assert.equal(await page.locator('#sb-count').textContent(), '106 of 471 sounds');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'bird');
   };
   const stop = async () => { await page.locator('#sb-stop').click(); await page.waitForFunction(() => document.querySelector('#sb-now-label').textContent === 'Selected Sound' && !document.querySelector('#soundborb .is-playing')); };
@@ -143,7 +143,34 @@ try {
   }
   assert.deepEqual([...columnCounts].sort(),[2,3,4],'All three responsive pad layouts exercised');
   const padFace = page.locator('#sb-pads .sb-play').first();
-  assert.equal(await padFace.evaluate(el=>getComputedStyle(el).backgroundColor),sidebarPalette[0]);
+  assert.equal(await padFace.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(247, 248, 246)');
+  assert.equal(await padFace.locator('..').evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(104, 117, 104)');
+  assert.equal(await page.locator('#sb-pads .sb-card-fav').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+  assert.equal(await page.locator('#sb-clips .sb-library-number').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(247, 248, 246)');
+  assert.equal(await page.locator('[data-filter="favourites"]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(247, 248, 246)');
+  const verifyLibrary = async () => {
+    const layout = await page.locator('.sb-library-controls').evaluate(el => {
+      const fields=[...el.children].map(f=>{const r=f.getBoundingClientRect(),s=getComputedStyle(f);return {y:r.y,h:r.height,w:r.width,font:s.fontFamily,size:s.fontSize,border:s.borderTopColor};});
+      return {width:el.getBoundingClientRect().width, fields, overflow:el.scrollWidth>el.clientWidth+1};
+    });
+    assert.equal(layout.fields.length,2);
+    assert.equal(layout.overflow,false);
+    const [a,b]=layout.fields;
+    assert.ok(a.h>=44 && b.h>=44 && a.font===b.font && a.size===b.size && a.border===b.border);
+    assert.equal(a.border,'rgb(104, 117, 104)');
+    if(layout.width>=440) assert.ok(Math.abs(a.y-b.y)<1 && Math.abs(a.w-b.w)<1);
+    else assert.ok(b.y>a.y && Math.abs(a.w-b.w)<1);
+  };
+  await verifyLibrary();
+  await page.setViewportSize({width:390,height:844});
+  await verifyLibrary();
+  await page.setViewportSize({width:1100,height:850});
+  assert.equal(await page.locator('#sb-library-count').count(),0);
+  assert.equal(await page.locator('#sb-bank-mode').getAttribute('aria-label'),'Sample Bank');
+  assert.equal(await page.locator('#sb-search').getAttribute('aria-label'),'Search sounds');
+  assert.equal(await page.locator('#sb-library-category').getAttribute('aria-label'),'Category');
+  for(const [id,label] of [['randomise','🎲 Randomise Pads'],['queue-bank','📥 Queue Bank'],['save-bank','💾 Save Bank (Export)'],['view-queue','📋 View Queue (0)']]) assert.equal(await page.locator('#sb-'+id).textContent(),label);
+  await page.locator('.sb-library').screenshot({path:path.join(screenshotDir,'library-desktop.png'),animations:'disabled'});
   await padFace.hover();
   assert.equal(await padFace.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(214, 236, 205)');
   await page.mouse.move(0,0);
@@ -183,6 +210,7 @@ try {
   assert.ok((await bankIds()).every(id => tags.clips[id].categories.includes('Chirps')));
   await page.locator('#sb-queue-bank').click();
   assert.equal(await page.locator('#sb-queue-count').textContent(),'12 sounds');
+  assert.equal(await page.locator('#sb-view-queue').textContent(),'📋 View Queue (12)');
   await page.locator('#sb-randomise').click();
   assert.equal(await page.locator('#sb-queue-count').textContent(),'12 sounds','Randomisation preserves queue');
   await page.locator('#sb-view-queue').click();
@@ -190,11 +218,13 @@ try {
   assert.equal(await page.locator('#sb-clips .sb-library-number').count(),106);
   await page.locator('#sb-library-category').selectOption('all');
   assert.equal(await page.locator('#sb-clips .sb-library-number').count(),471);
+  assert.equal(await page.locator('#sb-count').textContent(),'471 sounds');
   const excluded = Object.values(tags.clips).find(tag => tag.disposition === 'exclude');
   await page.locator('#sb-search').fill('#' + excluded.number);
   assert.equal(await page.locator('#sb-clips .sb-library-number').count(),0);
   await page.locator('#sb-search').fill('beep-boop-001');
   await page.waitForFunction(() => document.querySelectorAll('#sb-clips .sb-library-number').length === 1);
+  assert.equal(await page.locator('#sb-count').textContent(),'1 of 471 sounds');
   await page.evaluate(() => { document.activeElement.blur(); window.scrollTo(0,0); });
   await page.waitForFunction(() => window.scrollY === 0);
   await page.screenshot({path:path.join(screenshotDir,'desktop-search.png'),animations:'disabled',fullPage:true});

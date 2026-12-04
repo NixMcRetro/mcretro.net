@@ -19,35 +19,30 @@ soundborb: true
   </section>
   <section class="chirp-page-intro sb-panel sb-sampler" aria-labelledby="sb-sampler-heading">
     <div class="sb-heading-row"><h2 id="sb-sampler-heading">Borb Sampler</h2><span id="sb-pad-count" aria-live="polite">Loading…</span></div>
-    <p>Tap a pad to play a sound, or randomise the bank to discover more borbs.</p>
     <div class="sb-bank-controls">
-      <label for="sb-bank-mode">Sample Bank</label>
-      <select id="sb-bank-mode" disabled><option value="mix">Random Mix (All Categories)</option><option value="favourites">Favourites</option></select>
-      <button type="button" class="sb-primary" id="sb-randomise" disabled>↻ Randomise Pads</button>
+      <select id="sb-bank-mode" aria-label="Sample Bank" disabled><option value="mix">Random Mix (All Categories)</option><option value="favourites">Favourites</option></select>
+      <button type="button" class="sb-primary" id="sb-randomise" disabled>🎲 Randomise Pads</button>
     </div>
     <div class="sb-bank-actions">
-      <button type="button" id="sb-queue-bank" disabled>+ Queue Bank</button>
-      <button type="button" id="sb-save-bank" disabled>Save Bank (Export)</button>
-      <button type="button" id="sb-view-queue">View Queue (0)</button>
+      <button type="button" id="sb-queue-bank" disabled>📥 Queue Bank</button>
+      <button type="button" id="sb-save-bank" disabled>💾 Save Bank (Export)</button>
+      <button type="button" id="sb-view-queue">📋 View Queue (0)</button>
     </div>
     <div id="sb-pads" class="sb-pad-grid" aria-label="Sampler pads"></div>
     <p id="sb-bank-note" class="sb-note" aria-live="polite" hidden></p>
   </section>
   <section class="chirp-page-intro sb-panel sb-library" aria-labelledby="sb-library-heading">
     <div class="sb-heading-row"><h2 id="sb-library-heading">Sound Library</h2><span id="sb-count" aria-live="polite">Loading sounds…</span></div>
-    <p>Choose a category or search by recording number. Tap a number to play; favourite or queue it in the player.</p>
     <div class="sb-filters">
       <div class="sb-tabs" role="group" aria-label="Filter sounds">
         <button type="button" class="sb-tab is-active" data-filter="all" aria-pressed="true">All Sounds</button>
         <button type="button" class="sb-tab" data-filter="favourites" aria-pressed="false">♡ Favourites (<span id="sb-fav-count">0</span>)</button>
       </div>
-      <label class="sb-search">Search <input id="sb-search" type="search" placeholder="Find a borb…" autocomplete="off"></label>
+      <div class="sb-library-controls">
+        <input id="sb-search" type="search" aria-label="Search sounds" placeholder="Find a borb…" autocomplete="off">
+        <select id="sb-library-category" aria-label="Category" disabled><option value="all">All Categories</option></select>
+      </div>
     </div>
-    <div class="sb-library-controls">
-      <label for="sb-library-category">Category</label>
-      <select id="sb-library-category" disabled><option value="all">All Categories</option></select>
-    </div>
-    <p id="sb-library-count" class="sb-note" aria-live="polite"></p>
     <div id="sb-clips" class="sb-number-grid"><p>Loading sounds…</p></div>
     <p id="sb-empty" hidden>No matching sounds. Try a different search or filter.</p>
   </section>
@@ -80,4 +75,4 @@ soundborb: true
   <p class="sb-status visually-hidden" id="sb-status" role="status" aria-live="polite"></p>
   <noscript><p>Soundborb needs JavaScript to play and organise the recordings.</p></noscript>
 </section>
-<script src="/chirp/soundborb/soundborb.js?v=20261204-v4" defer></script>
+<script src="/chirp/soundborb/soundborb.js?v=20261205-v5" defer></script>

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {chromium, webkit} from 'playwright';
+import {chromium, webkit, firefox} from 'playwright';
 
 const root=path.resolve(process.argv[2]||'_site');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.mp3':'audio/mpeg','.opus':'audio/ogg','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
@@ -29,7 +29,7 @@ const server=http.createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
 try{
-  for(const [name,type] of Object.entries({chromium,webkit})){
+  for(const [name,type] of Object.entries({chromium,webkit,firefox})){
     const browser=await type.launch();
     try{
       const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:name==='webkit'});
@@ -60,12 +60,19 @@ try{
       assert.ok(controls.actions.every(a=>Math.abs(a.h-controls.actions[0].h)<1&&Math.abs(a.w-controls.actions[0].w)<1),'Equal mobile bank buttons');
       assert.equal(controls.icons.length,36);
       assert.ok(controls.icons.every(i=>i.w>=22&&i.h>=22),'Readable vector icons');
-      await page.locator('.sb-card-fav').first().tap();
-      assert.equal(await page.locator('.sb-card-fav').first().locator('svg').getAttribute('data-icon'),'hearted');
-      await page.locator('.sb-card-fav').first().tap();
+      const favourite=page.locator('.sb-card-fav').first();
+      const activate=()=>name==='firefox'?favourite.click():favourite.tap();
+      await activate();
+      assert.equal(await favourite.locator('svg').getAttribute('data-icon'),'hearted');
+      await activate();
       assert.equal(await page.locator('.sb-card-fav').first().locator('svg').getAttribute('data-icon'),'heart');
       await fs.mkdir('soundborb-preview',{recursive:true});
       await page.locator('.sb-sampler').screenshot({path:'soundborb-preview/sampler-'+name+'-touch.png',animations:'disabled'});
+      if(name==='firefox'){
+        console.log('firefox: responsive sampler controls and vector favourite states passed');
+        await page.close();
+        continue;
+      }
       await page.evaluate(()=>{window.__block=true;});
       await page.locator('#sb-pads .sb-play').first().tap();
       await page.locator('#sb-audio-error').waitFor({state:'visible'});

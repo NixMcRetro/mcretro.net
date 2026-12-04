@@ -8,6 +8,8 @@ on:
       - '_includes/**'
       - '_layouts/**'
       - 'chirp/**'
+      - 'homepages/goatpad/**'
+      - '.github/tests/apple-audio-browser.mjs'
       - 'search/**'
       - 'about.md'
       - 'channels.md'
@@ -60,7 +62,7 @@ jobs:
               # Checkout is the PR merge commit. Include both sides of renames.
               paths = subprocess.check_output(['git', 'diff', '--name-only', '--no-renames', '-z', 'HEAD^1', 'HEAD']).decode('utf-8', 'surrogateescape').split('\0')
               sound_patterns = [
-                  'chirp/soundborb/**', 'assets/css/style.css', 'assets/css/overrides.css',
+                  'chirp/soundborb/**', 'homepages/goatpad/**', '.github/tests/apple-audio-browser.mjs', 'assets/css/style.css', 'assets/css/overrides.css',
                   'assets/css/page-components.css', 'assets/css/sticky-navigation.css',
                   'assets/css/bird-theme.css', 'assets/css/channel-chirp.css',
                   'assets/js/theme.js', '_layouts/default.html',
@@ -109,14 +111,14 @@ jobs:
       - name: Install pinned browser test tools
         timeout-minutes: 5
         run: npm install --no-save --package-lock=false --no-audit --no-fund --fetch-retries=2 --fetch-timeout=60000 playwright@1.57.0 postcss@8.5.6 postcss-selector-parser@7.1.0
-      - name: Install Chromium system dependencies
+      - name: Install Chromium and WebKit system dependencies
         timeout-minutes: 6
-        run: npx playwright install-deps chromium
-      - name: Download Chromium
+        run: npx playwright install-deps chromium webkit
+      - name: Download Chromium and WebKit
         timeout-minutes: 5
         env:
           PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '60000'
-        run: npx playwright install chromium
+        run: npx playwright install chromium webkit
       - name: Install JPEG XL decoder for screenshots
         id: setup_jxl
         timeout-minutes: 5
@@ -144,6 +146,9 @@ jobs:
       - name: Exercise actual Soundborb audio playback and controls
         if: ${{ !cancelled() && steps.setup_jxl.outcome == 'success' && steps.suites.outputs.soundborb == 'true' }}
         run: node .github/tests/soundborb-browser.mjs _site
+      - name: Check Apple audio compatibility in real WebKit and Chromium
+        if: ${{ !cancelled() && steps.setup_jxl.outcome == 'success' && steps.suites.outputs.soundborb == 'true' }}
+        run: node .github/tests/apple-audio-browser.mjs _site
       - name: Upload Soundborb desktop and mobile screenshots
         if: always() && steps.suites.outputs.soundborb == 'true'
         uses: actions/upload-artifact@v7

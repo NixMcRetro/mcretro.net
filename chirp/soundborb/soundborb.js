@@ -6,7 +6,7 @@
   const $ = (id) => document.getElementById(id);
   const audio = new Audio();
   audio.preload = 'none';
-  audio.volume = 0.8;
+  try { audio.volume = 0.8; } catch (_) { /* Hardware-controlled volume. */ }
   const volumeInput = $('sb-volume');
   if (Math.abs(audio.volume - 0.8) > 0.01) {
     volumeInput.closest('label').hidden = true;
@@ -213,7 +213,7 @@
   function togglePlay(id) {
     // Manually selecting a chirp leaves Party Parrot mode, even if it is the currently playing sound.
     if (state.party) { void playClip(id); return; }
-    if (state.playing === id) { if (!audio.paused) { audio.pause(); state.machine = false; status('Paused ' + state.byId.get(id).title); updatePlayingUI(); return; } audio.play().then(() => { playbackNotice(); updatePlayingUI(); }).catch(error => handlePlaybackError(state.requestedToken, error)); return; }
+    if (state.playing === id) { if (!audio.paused) { audio.pause(); state.machine = false; status('Paused ' + state.byId.get(id).title); updatePlayingUI(); return; } const token = state.requestedToken; audio.play().then(() => { if (token === state.requestedToken) { playbackNotice(); updatePlayingUI(); } }).catch(error => handlePlaybackError(token, error)); return; }
     void playClip(id);
   }
   function playNextParty() {
@@ -320,12 +320,19 @@
   $('sb-play-queue').addEventListener('click', () => {
     if (!state.queue.length) return;
     if (state.machine && !audio.paused) { audio.pause(); updatePlayingUI(); status('Queue paused'); return; }
-    if (state.machine && audio.paused && state.playing) { audio.play().then(() => { playbackNotice(); updatePlayingUI(); status('Queue resumed'); }).catch(error => handlePlaybackError(state.requestedToken, error)); return; }
+    if (state.machine && audio.paused && state.playing) { const token = state.requestedToken; audio.play().then(() => { if (token === state.requestedToken) { playbackNotice(); updatePlayingUI(); status('Queue resumed'); } }).catch(error => handlePlaybackError(token, error)); return; }
     playQueueFrom(0);
   });
   $('sb-shuffle').addEventListener('click', () => { stopPlayback('Queue shuffled'); state.queue = shuffle(state.queue); renderQueue(); });
   $('sb-clear').addEventListener('click', () => { stopPlayback('Queue cleared'); state.queue = []; renderQueue(); });
-  volumeInput.addEventListener('input', (event) => { audio.volume = Number(event.target.value) / 100; });
+  volumeInput.addEventListener('input', (event) => {
+    const requested = Number(event.target.value) / 100;
+    try { audio.volume = requested; } catch (_) {}
+    if (Math.abs(audio.volume - requested) > 0.01) {
+      volumeInput.closest('label').hidden = true;
+      $('sb-device-volume').hidden = false;
+    }
+  });
   $('sb-library-category').addEventListener('change', renderCards);
   $('sb-search').addEventListener('input', (event) => { state.query = event.target.value.trim().toLowerCase(); renderCards(); });
   root.querySelectorAll('[data-filter]').forEach((button) => button.addEventListener('click', () => { state.filter = button.dataset.filter; $('sb-library-category').value = 'all'; root.querySelectorAll('[data-filter]').forEach((b) => { const on = b === button; b.classList.toggle('is-active',on); b.setAttribute('aria-pressed',String(on)); }); renderCards(); }));

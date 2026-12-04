@@ -22,3 +22,5 @@ To validate a local site build:
     node --test .github/tests/goatpad-audio.test.mjs
 
 Browsers without Ogg Opus decoding are intentionally unsupported, per the owner's no-fallback instruction. Test the timing, appearance and sounds in a real browser before publication.
+
+Apple compatibility: Ogg Opus requires a browser with the relevant decoder (Apple support from iOS/iPadOS 18.4 and macOS 15.4). Startup and pad selection report decoder or interruption failures; a fresh tap can retry a non-running AudioContext. No fallback encodings are added.

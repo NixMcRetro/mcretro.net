@@ -69,10 +69,12 @@ soundborb: true
       <button type="button" id="sb-stop">■ Stop</button>
     </div>
     <label class="sb-volume">Volume <input id="sb-volume" type="range" min="0" max="100" value="80"></label>
+    <span id="sb-device-volume" class="sb-note" hidden>Use device volume</span>
     <button type="button" id="sb-hide-player" aria-label="Hide player" title="Hide player" aria-controls="sb-player">×</button>
   </section>
   <button type="button" id="sb-show-player" aria-controls="sb-player" hidden>Show Player</button>
+  <p id="sb-audio-error" role="alert" hidden></p>
   <p class="sb-status visually-hidden" id="sb-status" role="status" aria-live="polite"></p>
   <noscript><p>Soundborb needs JavaScript to play and organise the recordings.</p></noscript>
 </section>
-<script src="/chirp/soundborb/soundborb.js?v=20261205-v5" defer></script>
+<script src="/chirp/soundborb/soundborb.js?v=20261205-v6" defer></script>

@@ -177,3 +177,6 @@
 :root[data-theme="bird"] #soundborb .sb-pad .sb-card-actions button:not([aria-pressed="true"]):hover:not(:disabled),
 :root[data-theme="bird"] #soundborb .sb-tabs button:not([aria-pressed="true"]):hover:not(:disabled),
 :root[data-theme="bird"] #soundborb .sb-number-grid .sb-library-number:not(.is-playing):hover { background: var(--archive-filled-hover); color: var(--archive-filled-text); }
+
+/* Visible, retryable audio errors remain available when the transport is collapsed. */
+#soundborb #sb-audio-error { position: sticky; bottom: .5rem; z-index: 3; margin: 0; padding: .65rem; background: var(--panel); color: var(--text); border: 2px solid var(--link); border-radius: 4px; font: 600 .85rem/1.4 Montserrat, sans-serif; }

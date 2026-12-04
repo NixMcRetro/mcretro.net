@@ -96,8 +96,9 @@ function fixture({ failOnce = null } = {}) {
   const timers = new Map();
   let nextTimerId = 0, audioContexts = 0, resumes = 0, failed = false;
   let clock = 0;
+  let context;
   class AudioContext {
-    constructor() { audioContexts++; this.state = 'suspended'; this.destination = {}; }
+    constructor() { context = this; audioContexts++; this.state = 'suspended'; this.destination = {}; }
     get currentTime() { return clock; }
     async resume() { resumes++; this.state = 'running'; }
     async decodeAudioData(data) {
@@ -168,6 +169,7 @@ function fixture({ failOnce = null } = {}) {
     { timeout: 4000 });
   return {
     start: () => startAudio.listeners.click(),
+    interrupt: () => { context.state = 'interrupted'; },
     click: index => buttonArea.querySelectorAll('button')[index].listeners.click(),
     toggleGoat: () => autoGoat.listeners.click(),
     async goatStep() {
@@ -514,3 +516,12 @@ test('core: upstream 69 BPM scheduler corrects drift after tab throttling', asyn
   assert.equal(app.timers.size, 0, 'Deselected pads stop the clock entirely');
 });
 
+
+test('core: a pad gesture resumes an interrupted audio context', async () => {
+  const app = fixture();
+  await app.start();
+  app.interrupt();
+  await app.click(0);
+  assert.equal(app.resumes, 2);
+  assert.equal(app.audioStatus.textContent, '');
+});

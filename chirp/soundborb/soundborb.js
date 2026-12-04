@@ -6,7 +6,12 @@
   const $ = (id) => document.getElementById(id);
   const audio = new Audio();
   audio.preload = 'none';
-  audio.volume = 0.8;
+  try { audio.volume = 0.8; } catch (_) { /* Hardware-controlled volume. */ }
+  const volumeInput = $('sb-volume');
+  if (Math.abs(audio.volume - 0.8) > 0.01) {
+    volumeInput.closest('label').hidden = true;
+    $('sb-device-volume').hidden = false;
+  }
   const state = { clips: [], byId: new Map(), favourites: new Set(), filter: 'all', query: '', selected: null, queue: [], playing: null, machine: false, machineIndex: -1, requestedToken: 0, party: false, partyDeck: [], partyRound: 0, partyLast: null, partyFailures: 0 };
   const categories = [];
   const padCount = 12;
@@ -14,6 +19,11 @@
   const storageKey = 'channelchirp-soundborb-favourites-v1';
   try { const saved = JSON.parse(localStorage.getItem(storageKey) || '[]'); if (Array.isArray(saved)) state.favourites = new Set(saved.filter((s) => typeof s === 'string')); } catch (_) { /* Private browsing may block local storage. */ }
   const status = (message) => { $('sb-status').textContent = message; };
+  function playbackNotice(message = '') {
+    const notice = $('sb-audio-error');
+    notice.textContent = message;
+    notice.hidden = !message;
+  }
   const fullUrl = (relative) => new URL(relative, root.dataset.audioRoot.endsWith('/') ? new URL(root.dataset.audioRoot, location.href) : new URL(root.dataset.audioRoot + '/', location.href)).href;
   const humanCount = (n) => n + (n === 1 ? ' sound' : ' sounds');
   function saveFavourites() { try { localStorage.setItem(storageKey, JSON.stringify([...state.favourites])); } catch (_) {} }
@@ -159,20 +169,27 @@
     $('sb-queue').querySelectorAll('.sb-queue-item').forEach((li) => li.classList.toggle('is-current', state.machine && Number(li.dataset.index) === state.machineIndex));
   }
   let handledErrorToken = -1;
-  function handlePlaybackError(token) {
+  function handlePlaybackError(token, error) {
     if (token !== state.requestedToken || handledErrorToken === token) return;
     handledErrorToken = token;
+    if (error?.name === 'NotAllowedError') {
+      stopPlayback('Playback blocked');
+      playbackNotice('Playback was blocked. Tap a pad or Play Queue to try again.');
+      return;
+    }
     if (state.party) {
       state.partyFailures++;
-      if (state.partyFailures >= state.clips.length) stopPlayback('Party Parrot stopped because the sounds could not be loaded.');
+      if (state.partyFailures >= state.clips.length) { stopPlayback('Party Parrot stopped because the sounds could not be loaded.'); playbackNotice('Could not load the recordings. Check your connection and try again.'); }
       else playNextParty();
     } else {
       stopPlayback('Could not play this sound. Please try another.');
+      playbackNotice('Could not play this sound. Check your connection or try another recording.');
     }
   }
   async function playClip(id, asMachine = false, asParty = false) {
     const clip = state.byId.get(id); if (!clip) return;
     const token = ++state.requestedToken;
+    playbackNotice();
     audio.pause(); state.playing = id; state.selected = id;
     if (!asMachine) { state.machine = false; state.machineIndex = -1; }
     if (!asParty) { state.party = false; state.partyDeck = []; state.partyRound = 0; }
@@ -183,10 +200,11 @@
       if (token !== state.requestedToken) return;
       state.partyFailures = 0;
       status((state.party ? 'Party Parrot: ' : 'Playing ') + clip.title);
-    } catch (_) { handlePlaybackError(token); return; }
+    } catch (error) { handlePlaybackError(token, error); return; }
     updatePlayingUI(); renderQueue();
   }
   function stopPlayback(message = 'Playback stopped') {
+    playbackNotice();
     state.requestedToken++; audio.pause(); audio.removeAttribute('src'); audio.load();
     state.playing = null; state.machine = false; state.machineIndex = -1;
     state.party = false; state.partyDeck = []; state.partyRound = 0; state.partyLast = null; state.partyFailures = 0;
@@ -195,7 +213,7 @@
   function togglePlay(id) {
     // Manually selecting a chirp leaves Party Parrot mode, even if it is the currently playing sound.
     if (state.party) { void playClip(id); return; }
-    if (state.playing === id) { if (!audio.paused) { audio.pause(); state.machine = false; status('Paused ' + state.byId.get(id).title); updatePlayingUI(); return; } audio.play().then(updatePlayingUI).catch(() => status('Audio could not resume.')); return; }
+    if (state.playing === id) { if (!audio.paused) { audio.pause(); state.machine = false; status('Paused ' + state.byId.get(id).title); updatePlayingUI(); return; } const token = state.requestedToken; audio.play().then(() => { if (token === state.requestedToken) { playbackNotice(); updatePlayingUI(); } }).catch(error => handlePlaybackError(token, error)); return; }
     void playClip(id);
   }
   function playNextParty() {
@@ -302,12 +320,19 @@
   $('sb-play-queue').addEventListener('click', () => {
     if (!state.queue.length) return;
     if (state.machine && !audio.paused) { audio.pause(); updatePlayingUI(); status('Queue paused'); return; }
-    if (state.machine && audio.paused && state.playing) { audio.play().then(() => { updatePlayingUI(); status('Queue resumed'); }).catch(() => playQueueFrom(0)); return; }
+    if (state.machine && audio.paused && state.playing) { const token = state.requestedToken; audio.play().then(() => { if (token === state.requestedToken) { playbackNotice(); updatePlayingUI(); status('Queue resumed'); } }).catch(error => handlePlaybackError(token, error)); return; }
     playQueueFrom(0);
   });
   $('sb-shuffle').addEventListener('click', () => { stopPlayback('Queue shuffled'); state.queue = shuffle(state.queue); renderQueue(); });
   $('sb-clear').addEventListener('click', () => { stopPlayback('Queue cleared'); state.queue = []; renderQueue(); });
-  $('sb-volume').addEventListener('input', (event) => { audio.volume = Number(event.target.value) / 100; });
+  volumeInput.addEventListener('input', (event) => {
+    const requested = Number(event.target.value) / 100;
+    try { audio.volume = requested; } catch (_) {}
+    if (Math.abs(audio.volume - requested) > 0.01) {
+      volumeInput.closest('label').hidden = true;
+      $('sb-device-volume').hidden = false;
+    }
+  });
   $('sb-library-category').addEventListener('change', renderCards);
   $('sb-search').addEventListener('input', (event) => { state.query = event.target.value.trim().toLowerCase(); renderCards(); });
   root.querySelectorAll('[data-filter]').forEach((button) => button.addEventListener('click', () => { state.filter = button.dataset.filter; $('sb-library-category').value = 'all'; root.querySelectorAll('[data-filter]').forEach((b) => { const on = b === button; b.classList.toggle('is-active',on); b.setAttribute('aria-pressed',String(on)); }); renderCards(); }));
@@ -329,7 +354,7 @@
       if (Object.keys(tags.clips).length !== data.clips.length || new Set(data.clips.map(c => c.id)).size !== data.clips.length) throw Error('Catalogue mismatch');
       const numbers = new Set(); const approved = [];
       for (const clip of data.clips) {
-        const tag = Object.hasOwn(tags.clips, clip.id) && tags.clips[clip.id];
+        const tag = Object.prototype.hasOwnProperty.call(tags.clips, clip.id) && tags.clips[clip.id];
         if (!tag || !Number.isInteger(tag.number) || tag.number < 1 || numbers.has(tag.number) || !['keep','exclude'].includes(tag.disposition) || !Array.isArray(tag.categories) || new Set(tag.categories).size !== tag.categories.length || tag.categories.some(c => !tags.categories.includes(c))) throw Error('Invalid clip classification');
         numbers.add(tag.number);
         if (tag.disposition === 'exclude') { if (tag.categories.length) throw Error('Excluded sound has tags'); continue; }

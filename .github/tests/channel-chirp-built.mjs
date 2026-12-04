@@ -550,9 +550,9 @@ assert.doesNotMatch(pages.soundborb, /Migration in progress/);
 assert.match(pages.soundborb, /data-manifest="\/chirp\/soundborb\/clips\.json"/);
 assert.match(pages.soundborb, /data-audio-root="\/chirp\/soundborb\/"/);
 assert.match(pages.soundborb, /data-tags="\/chirp\/soundborb\/tags\.json"/);
-assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=20261205-v5"/);
-assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=20261205-v6"/);
-for (const id of ['random','surprise','party','stop','volume','now-title','progress','queue','queue-count','queue-thirty','play-queue','shuffle','clear','search','clips','empty','count','fav-count','status','bank-mode','randomise','queue-bank','save-bank','view-queue','pads','pad-count','library-category','queue-details','player','hide-player','show-player','selected-play','selected-fav','selected-add']) {
+assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=20261205-v6"/);
+assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=20261205-v7"/);
+for (const id of ['random','surprise','party','stop','volume','now-title','progress','queue','queue-count','queue-thirty','play-queue','shuffle','clear','search','clips','empty','count','fav-count','status','bank-mode','randomise','queue-bank','save-bank','view-queue','pads','pad-count','library-category','queue-details','player','hide-player','show-player','selected-play','selected-fav','selected-add','audio-error','device-volume']) {
   assert.ok(pages.soundborb.includes('id="sb-' + id + '"'), 'Missing Soundborb control: ' + id);
 }
 assert.doesNotMatch(pages.soundborb, /class="sb-flock"|\/assets\/images\/2018\/01\/chirp-flock\/(?:pudge|tillie|chip)\.jxl/);

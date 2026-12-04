@@ -21,12 +21,12 @@ soundborb: true
     <div class="sb-heading-row"><h2 id="sb-sampler-heading">Borb Sampler</h2><span id="sb-pad-count" aria-live="polite">Loading…</span></div>
     <div class="sb-bank-controls">
       <select id="sb-bank-mode" aria-label="Sample Bank" disabled><option value="mix">Random Mix (All Categories)</option><option value="favourites">Favourites</option></select>
-      <button type="button" class="sb-primary" id="sb-randomise" disabled>🎲 Randomise Pads</button>
+      <button type="button" class="sb-primary" id="sb-randomise" disabled><span class="sb-button-emoji" aria-hidden="true">🎲</span> <span class="sb-button-label">Randomise Pads</span></button>
     </div>
     <div class="sb-bank-actions">
-      <button type="button" id="sb-queue-bank" disabled>📥 Queue Bank</button>
-      <button type="button" id="sb-save-bank" disabled>💾 Save Bank (Export)</button>
-      <button type="button" id="sb-view-queue">📋 View Queue (0)</button>
+      <button type="button" id="sb-queue-bank" disabled><span class="sb-button-emoji" aria-hidden="true">📥</span> <span class="sb-button-label">Queue Bank</span></button>
+      <button type="button" id="sb-save-bank" disabled><span class="sb-button-emoji" aria-hidden="true">💾</span> <span class="sb-button-label">Export Bank</span></button>
+      <button type="button" id="sb-view-queue"><span class="sb-button-emoji" aria-hidden="true">📋</span> <span class="sb-button-label">View Queue (0)</span></button>
     </div>
     <div id="sb-pads" class="sb-pad-grid" aria-label="Sampler pads"></div>
     <p id="sb-bank-note" class="sb-note" aria-live="polite" hidden></p>
@@ -36,7 +36,7 @@ soundborb: true
     <div class="sb-filters">
       <div class="sb-tabs" role="group" aria-label="Filter sounds">
         <button type="button" class="sb-tab is-active" data-filter="all" aria-pressed="true">All Sounds</button>
-        <button type="button" class="sb-tab" data-filter="favourites" aria-pressed="false">♡ Favourites (<span id="sb-fav-count">0</span>)</button>
+        <button type="button" class="sb-tab" data-filter="favourites" aria-pressed="false"><svg class="sb-icon" data-icon="heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5 4.1 12.8C-1 7.7 6.2 1.4 12 7c5.8-5.6 13 0.7 7.9 5.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> <span>Favourites (<span id="sb-fav-count">0</span>)</span></button>
       </div>
       <div class="sb-library-controls">
         <input id="sb-search" type="search" aria-label="Search sounds" placeholder="Find a borb…" autocomplete="off">
@@ -52,7 +52,7 @@ soundborb: true
       <summary><span class="sb-queue-show">Show Queue</span><span class="sb-queue-hide">Hide Queue</span></summary>
     <ol id="sb-queue" aria-label="Queued sounds"><li class="sb-queue-placeholder">Add sounds using the + buttons.</li></ol>
     <div class="sb-toolbar sb-queue-toolbar">
-      <button class="sb-primary" type="button" id="sb-play-queue" disabled>▶ Play Queue</button>
+      <button class="sb-primary" type="button" id="sb-play-queue" disabled><svg class="sb-icon" data-icon="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 3.5 21 12 6 20.5Z"/></svg> <span>Play Queue</span></button>
       <button type="button" id="sb-queue-thirty" disabled>Fill Queue to 30</button>
       <button type="button" id="sb-shuffle" disabled>Shuffle</button>
       <button type="button" id="sb-clear" disabled>Clear</button>
@@ -63,18 +63,18 @@ soundborb: true
   <section class="sb-player" id="sb-player" aria-label="Playback controls">
     <div class="sb-now"><span id="sb-now-label">Now Playing</span><strong id="sb-now-title">Choose a sound</strong><div class="sb-playing-progress" aria-hidden="true"><span id="sb-progress"></span></div></div>
     <div class="sb-player-actions" role="group" aria-label="Selected sound controls">
-      <button type="button" id="sb-selected-play" data-action="play" disabled aria-label="Play selected sound">▶</button>
-      <button type="button" id="sb-selected-fav" data-action="favourite" disabled aria-label="Favourite selected sound" aria-pressed="false">♡</button>
-      <button type="button" id="sb-selected-add" data-action="add" disabled aria-label="Add selected sound to queue">+</button>
-      <button type="button" id="sb-stop">■ Stop</button>
+      <button type="button" id="sb-selected-play" data-action="play" disabled aria-label="Play selected sound"><svg class="sb-icon" data-icon="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 3.5 21 12 6 20.5Z"/></svg></button>
+      <button type="button" id="sb-selected-fav" data-action="favourite" disabled aria-label="Favourite selected sound" aria-pressed="false"><svg class="sb-icon" data-icon="heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5 4.1 12.8C-1 7.7 6.2 1.4 12 7c5.8-5.6 13 0.7 7.9 5.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="sb-selected-add" data-action="add" disabled aria-label="Add selected sound to queue"><svg class="sb-icon" data-icon="plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <button type="button" id="sb-stop"><svg class="sb-icon" data-icon="stop" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/></svg> <span>Stop</span></button>
     </div>
     <label class="sb-volume">Volume <input id="sb-volume" type="range" min="0" max="100" value="80"></label>
     <span id="sb-device-volume" class="sb-note" hidden>Use device volume</span>
-    <button type="button" id="sb-hide-player" aria-label="Hide player" title="Hide player" aria-controls="sb-player">×</button>
+    <button type="button" id="sb-hide-player" aria-label="Hide player" title="Hide player" aria-controls="sb-player"><svg class="sb-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   </section>
   <button type="button" id="sb-show-player" aria-controls="sb-player" hidden>Show Player</button>
   <p id="sb-audio-error" role="alert" hidden></p>
   <p class="sb-status visually-hidden" id="sb-status" role="status" aria-live="polite"></p>
   <noscript><p>Soundborb needs JavaScript to play and organise the recordings.</p></noscript>
 </section>
-<script src="/chirp/soundborb/soundborb.js?v=20261205-v6" defer></script>
+<script src="/chirp/soundborb/soundborb.js?v=20261205-v7" defer></script>

@@ -51,6 +51,21 @@ try{
       await page.goto(origin+'/chirp/soundborb/');
       await page.waitForFunction(()=>document.querySelectorAll('#sb-pads .sb-pad').length===12);
       await page.evaluate(()=>window.__restoreHasOwn());
+      // Real WebKit and Chromium use SVG, not platform-dependent glyphs.
+      const controls=await page.locator('.sb-sampler').evaluate(el=>{
+        const rect=e=>{const r=e.getBoundingClientRect();return {y:r.y,w:r.width,h:r.height};};
+        return {bank:[...el.querySelector('.sb-bank-controls').children].map(rect),actions:[...el.querySelector('.sb-bank-actions').children].map(rect),icons:[...el.querySelectorAll('.sb-pad .sb-play-icon svg,.sb-card-actions svg')].map(rect)};
+      });
+      assert.ok(controls.bank[1].y>controls.bank[0].y&&Math.abs(controls.bank[0].h-controls.bank[1].h)<1&&Math.abs(controls.bank[0].w-controls.bank[1].w)<1,'Mobile bank controls stack evenly');
+      assert.ok(controls.actions.every(a=>Math.abs(a.h-controls.actions[0].h)<1&&Math.abs(a.w-controls.actions[0].w)<1),'Equal mobile bank buttons');
+      assert.equal(controls.icons.length,36);
+      assert.ok(controls.icons.every(i=>i.w>=22&&i.h>=22),'Readable vector icons');
+      await page.locator('.sb-card-fav').first().tap();
+      assert.equal(await page.locator('.sb-card-fav').first().locator('svg').getAttribute('data-icon'),'hearted');
+      await page.locator('.sb-card-fav').first().tap();
+      assert.equal(await page.locator('.sb-card-fav').first().locator('svg').getAttribute('data-icon'),'heart');
+      await fs.mkdir('soundborb-preview',{recursive:true});
+      await page.locator('.sb-sampler').screenshot({path:'soundborb-preview/sampler-'+name+'-touch.png',animations:'disabled'});
       await page.evaluate(()=>{window.__block=true;});
       await page.locator('#sb-pads .sb-play').first().tap();
       await page.locator('#sb-audio-error').waitFor({state:'visible'});

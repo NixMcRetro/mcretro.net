@@ -161,15 +161,32 @@ try {
     if(layout.width>=440) assert.ok(Math.abs(a.y-b.y)<1 && Math.abs(a.w-b.w)<1);
     else assert.ok(b.y>a.y && Math.abs(a.w-b.w)<1);
   };
+  const verifyBankControls = async () => {
+    const geometry=await page.locator('.sb-sampler').evaluate(el=>{
+      const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};};
+      return {width:el.querySelector('.sb-bank-controls').getBoundingClientRect().width,bank:[...el.querySelector('.sb-bank-controls').children].map(rect),actions:[...el.querySelector('.sb-bank-actions').children].map(rect),overflow:el.querySelector('.sb-bank-controls').scrollWidth>el.querySelector('.sb-bank-controls').clientWidth+1,
+        icons:[...el.querySelectorAll('.sb-pad .sb-play-icon svg,.sb-card-actions svg')].map(rect)};
+    });
+    const [select,random]=geometry.bank;
+    assert.ok(select.h>=44 && Math.abs(select.h-random.h)<1,'Bank field and randomise match heights');
+    assert.equal(geometry.overflow,false);
+    if(geometry.width<=500)assert.ok(random.y>select.y&&Math.abs(select.w-random.w)<1,'Stack full-width bank controls before clipping');
+    else assert.ok(Math.abs(select.y-random.y)<1);
+    if(geometry.width>265)assert.ok(geometry.actions.every(a=>Math.abs(a.h-geometry.actions[0].h)<1&&Math.abs(a.w-geometry.actions[0].w)<1&&Math.abs(a.y-geometry.actions[0].y)<1),'Equal bank actions');
+    assert.equal(geometry.icons.length,36);
+    assert.ok(geometry.icons.every(i=>i.w>=22&&i.h>=22),'Consistent readable vector icons');
+  };
   await verifyLibrary();
+  await verifyBankControls();
   await page.setViewportSize({width:390,height:844});
+  await verifyBankControls();
   await verifyLibrary();
   await page.setViewportSize({width:1100,height:850});
   assert.equal(await page.locator('#sb-library-count').count(),0);
   assert.equal(await page.locator('#sb-bank-mode').getAttribute('aria-label'),'Sample Bank');
   assert.equal(await page.locator('#sb-search').getAttribute('aria-label'),'Search sounds');
   assert.equal(await page.locator('#sb-library-category').getAttribute('aria-label'),'Category');
-  for(const [id,label] of [['randomise','🎲 Randomise Pads'],['queue-bank','📥 Queue Bank'],['save-bank','💾 Save Bank (Export)'],['view-queue','📋 View Queue (0)']]) assert.equal(await page.locator('#sb-'+id).textContent(),label);
+  for(const [id,label] of [['randomise','🎲 Randomise Pads'],['queue-bank','📥 Queue Bank'],['save-bank','💾 Export Bank'],['view-queue','📋 View Queue (0)']]) assert.equal(await page.locator('#sb-'+id).textContent(),label);
   await page.locator('.sb-library').screenshot({path:path.join(screenshotDir,'library-desktop.png'),animations:'disabled'});
   await padFace.hover();
   assert.equal(await padFace.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(214, 236, 205)');

@@ -28,7 +28,15 @@
   const humanCount = (n) => n + (n === 1 ? ' sound' : ' sounds');
   function saveFavourites() { try { localStorage.setItem(storageKey, JSON.stringify([...state.favourites])); } catch (_) {} }
   function shuffle(array) { const copy = [...array]; for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; } return copy; }
-  function icon(isPlaying) { return isPlaying ? '⏸' : '▶'; }
+  // Inline vector geometry avoids platform-specific emoji and font glyphs.
+  const iconPaths = {"play":"<path fill=\"currentColor\" d=\"M6 3.5 21 12 6 20.5Z\"/>","pause":"<path fill=\"currentColor\" d=\"M5 4h5v16H5zm9 0h5v16h-5z\"/>","heart":"<path d=\"M12 20.5 4.1 12.8C-1 7.7 6.2 1.4 12 7c5.8-5.6 13 0.7 7.9 5.8Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>","hearted":"<path d=\"M12 20.5 4.1 12.8C-1 7.7 6.2 1.4 12 7c5.8-5.6 13 0.7 7.9 5.8Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>","plus":"<path d=\"M12 5v14M5 12h14\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>","stop":"<rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"1\" fill=\"currentColor\"/>","close":"<path d=\"m6 6 12 12M18 6 6 18\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"};
+  function icon(name) {
+    return '<svg class="sb-icon" data-icon="' + name + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + iconPaths[name] + '</svg>';
+  }
+  function setIcon(element, name) {
+    if (element.querySelector('svg[data-icon="' + name + '"]')) return;
+    element.innerHTML = icon(name);
+  }
   const numberLabel = (clip) => '#' + String(clip.number).padStart(3, '0');
   function actionButton(clip, action, label, className, content) {
     const button = document.createElement('button');
@@ -45,12 +53,14 @@
     const duration = document.createElement('span'); duration.className = 'sb-pad-duration'; duration.textContent = clip.duration.toFixed(1) + 's';
     top.append(number, duration);
     const label = document.createElement('span'); label.className = 'sb-pad-category'; label.textContent = clip.categories.join(' / ');
-    const playIcon = document.createElement('span'); playIcon.className = 'sb-play-icon'; playIcon.setAttribute('aria-hidden', 'true'); playIcon.textContent = icon(false);
+    const playIcon = document.createElement('span'); playIcon.className = 'sb-play-icon'; playIcon.setAttribute('aria-hidden', 'true'); setIcon(playIcon, "play");
     play.append(top, playIcon, label);
     const actions = document.createElement('div'); actions.className = 'sb-card-actions';
-    const fav = actionButton(clip, 'favourite', 'Favourite', 'sb-card-fav', state.favourites.has(clip.id) ? '♥' : '♡');
+    const fav = actionButton(clip, 'favourite', 'Favourite', 'sb-card-fav', '');
+    setIcon(fav, state.favourites.has(clip.id) ? 'hearted' : 'heart');
     fav.setAttribute('aria-pressed', String(state.favourites.has(clip.id)));
-    const add = actionButton(clip, 'add', 'Add to queue', 'sb-queue-add', '+');
+    const add = actionButton(clip, 'add', 'Add to queue', 'sb-queue-add', '');
+    setIcon(add, 'plus');
     actions.append(fav, add); card.append(play, actions); return card;
   }
   /* A balanced bank uses distinct representatives, even if a recording has multiple tags. */
@@ -115,6 +125,7 @@
     for (const clip of clips) {
       const button = actionButton(clip, 'play', 'Play', 'sb-library-number', numberLabel(clip));
       button.title = clip.title + ' (' + clip.duration.toFixed(1) + 's)';
+      button.insertAdjacentHTML('beforeend', icon('hearted'));
       frag.append(button);
     }
     $('sb-clips').replaceChildren(frag);
@@ -128,7 +139,7 @@
       const active = state.playing === card.dataset.clipId && !audio.paused;
       card.classList.toggle('is-playing', active);
       const play = card.querySelector('.sb-play');
-      play.querySelector('.sb-play-icon').textContent = icon(active);
+      setIcon(play.querySelector('.sb-play-icon'), active ? 'pause' : 'play');
       play.setAttribute('aria-pressed', String(active));
       play.setAttribute('aria-label', (active ? 'Pause ' : 'Play ') + state.byId.get(card.dataset.clipId).title);
     });
@@ -143,10 +154,10 @@
       b.setAttribute('aria-label', label + ' ' + (selected ? selected.title : 'selected sound'));
       b.title = b.getAttribute('aria-label');
     }
-    $('sb-selected-play').textContent = icon(active);
+    setIcon($('sb-selected-play'), active ? 'pause' : 'play');
     $('sb-selected-play').setAttribute('aria-pressed', String(active));
     const favourite = Boolean(selected && state.favourites.has(selected.id));
-    $('sb-selected-fav').textContent = favourite ? '♥' : '♡';
+    setIcon($('sb-selected-fav'), favourite ? 'hearted' : 'heart');
     $('sb-selected-fav').setAttribute('aria-pressed', String(favourite));
     $('sb-clips').querySelectorAll('.sb-library-number').forEach(button => {
       const id = button.dataset.id;
@@ -158,12 +169,13 @@
       const clip = state.byId.get(id);
       button.setAttribute('aria-label', (playing ? 'Pause ' : 'Play ') + clip.title + (state.favourites.has(id) ? ', favourite' : ''));
     });
-    $('sb-play-queue').innerHTML = (state.machine && !audio.paused ? '⏸ Pause Queue' : '▶ Play Queue');
+    const queuePlaying = state.machine && !audio.paused;
+    $('sb-play-queue').innerHTML = icon(queuePlaying ? 'pause' : 'play') + ' <span>' + (queuePlaying ? 'Pause Queue' : 'Play Queue') + '</span>';
     const partyButton = $('sb-party');
     partyButton.setAttribute('aria-pressed', String(state.party));
     partyButton.classList.toggle('is-active', state.party);
     partyButton.innerHTML = state.party
-      ? '■ Stop Party Parrot'
+      ? icon('stop') + ' <span>Stop Party Parrot</span>'
       : '🎉 Party Parrot';
     $('sb-queue-thirty').disabled = !state.clips.length;
     $('sb-queue').querySelectorAll('.sb-queue-item').forEach((li) => li.classList.toggle('is-current', state.machine && Number(li.dataset.index) === state.machineIndex));
@@ -262,11 +274,11 @@
       const li = document.createElement('li'); li.className = 'sb-queue-item'; li.dataset.index = String(index); if (state.machine && index === state.machineIndex) li.classList.add('is-current');
       const number = document.createElement('span'); number.className = 'sb-queue-index'; number.textContent = String(index + 1).padStart(2, '0');
       const label = document.createElement('span'); label.className = 'sb-queue-text'; label.textContent = clip.title;
-      const remove = document.createElement('button'); remove.className = 'sb-queue-remove'; remove.dataset.removeIndex = String(index); remove.title = 'Remove ' + clip.title; remove.setAttribute('aria-label', 'Remove ' + clip.title + ' from queue'); remove.type = 'button'; remove.innerHTML = '×';
+      const remove = document.createElement('button'); remove.className = 'sb-queue-remove'; remove.dataset.removeIndex = String(index); remove.title = 'Remove ' + clip.title; remove.setAttribute('aria-label', 'Remove ' + clip.title + ' from queue'); remove.type = 'button'; setIcon(remove, 'close');
       li.append(number,label,remove); list.append(li);
     });
     $('sb-queue-count').textContent = humanCount(state.queue.length);
-    $('sb-view-queue').textContent = '📋 View Queue (' + state.queue.length + ')';
+    $('sb-view-queue').querySelector('.sb-button-label').textContent = 'View Queue (' + state.queue.length + ')';
     for (const id of ['sb-play-queue', 'sb-shuffle', 'sb-clear']) $(id).disabled = state.queue.length === 0;
     $('sb-queue-thirty').disabled = state.clips.length === 0;
     updatePlayingUI();
@@ -281,7 +293,7 @@
       state.favourites.has(id) ? state.favourites.delete(id) : state.favourites.add(id); saveFavourites();
       // Keep bank positions and focus intact when favouriting a clip.
       root.querySelectorAll('button[data-action="favourite"]').forEach(b => {
-        if (b.dataset.id === id) { b.setAttribute('aria-pressed', String(state.favourites.has(id))); b.textContent = state.favourites.has(id) ? '♥' : '♡'; }
+        if (b.dataset.id === id) { b.setAttribute('aria-pressed', String(state.favourites.has(id))); setIcon(b, state.favourites.has(id) ? 'hearted' : 'heart'); }
       });
       if (state.filter === 'favourites') { const libraryFocus = $('sb-clips').contains(document.activeElement); renderCards(); if (libraryFocus) $('sb-search').focus(); }
       else $('sb-fav-count').textContent = String(state.favourites.size);

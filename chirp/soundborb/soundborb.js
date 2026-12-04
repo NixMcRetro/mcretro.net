@@ -109,8 +109,7 @@
     }
     $('sb-clips').replaceChildren(frag);
     $('sb-empty').hidden = clips.length !== 0;
-    $('sb-count').textContent = humanCount(matches.length);
-    $('sb-library-count').textContent = humanCount(clips.length) + (state.query ? ' matching across all categories' : ' in this selection');
+    $('sb-count').textContent = clips.length === state.clips.length ? humanCount(clips.length) : clips.length + ' of ' + state.clips.length + ' sounds';
     $('sb-fav-count').textContent = String(state.favourites.size);
     updatePlayingUI();
   }
@@ -249,7 +248,7 @@
       li.append(number,label,remove); list.append(li);
     });
     $('sb-queue-count').textContent = humanCount(state.queue.length);
-    $('sb-view-queue').textContent = 'View Queue (' + state.queue.length + ')';
+    $('sb-view-queue').textContent = '📋 View Queue (' + state.queue.length + ')';
     for (const id of ['sb-play-queue', 'sb-shuffle', 'sb-clear']) $(id).disabled = state.queue.length === 0;
     $('sb-queue-thirty').disabled = state.clips.length === 0;
     updatePlayingUI();

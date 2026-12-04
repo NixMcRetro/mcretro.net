@@ -41,7 +41,7 @@ concurrency:
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with:
@@ -111,14 +111,27 @@ jobs:
       - name: Install pinned browser test tools
         timeout-minutes: 5
         run: npm install --no-save --package-lock=false --no-audit --no-fund --fetch-retries=2 --fetch-timeout=60000 playwright@1.57.0 postcss@8.5.6 postcss-selector-parser@7.1.0
-      - name: Install Chromium and WebKit system dependencies
-        timeout-minutes: 6
-        run: npx playwright install-deps chromium webkit
-      - name: Download Chromium and WebKit
-        timeout-minutes: 5
+      - name: Install browser system dependencies
+        timeout-minutes: 18
         env:
+          AUDIO_SUITE: ${{ steps.suites.outputs.soundborb }}
+        run: |
+          if [ "$AUDIO_SUITE" = true ]; then
+            npx playwright install-deps chromium webkit
+          else
+            npx playwright install-deps chromium
+          fi
+      - name: Download required browsers
+        timeout-minutes: 10
+        env:
+          AUDIO_SUITE: ${{ steps.suites.outputs.soundborb }}
           PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '60000'
-        run: npx playwright install chromium webkit
+        run: |
+          if [ "$AUDIO_SUITE" = true ]; then
+            npx playwright install chromium webkit
+          else
+            npx playwright install chromium
+          fi
       - name: Install JPEG XL decoder for screenshots
         id: setup_jxl
         timeout-minutes: 5

@@ -74,6 +74,29 @@ async function loadSound(key) {
     }
 }
 
+// Safari can report "interrupted" after a call, lock, or app switch.
+async function ensureAudioRunning() {
+    if (audioContext.state === "running") return;
+    let timer;
+    try {
+        await Promise.race([
+            audioContext.resume(),
+            new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("Audio did not resume")), 4000); })
+        ]);
+        if (audioContext.state !== "running") throw new Error("Audio is interrupted");
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+function audioFailure(error, fallback) {
+    if (error && (error.name === "EncodingError" || error.name === "NotSupportedError")) {
+        return "This browser could not decode Ogg Opus. On Apple devices, update to iOS/iPadOS 18.4 or macOS 15.4 or newer.";
+    }
+    if (audioContext && audioContext.state !== "running") return "Audio is paused or interrupted. Tap again to resume.";
+    return fallback;
+}
+
 async function startAudio() {
     // The start curtain covers only the pad grid until this click unlocks audio.
     startButton.disabled = true;
@@ -86,7 +109,7 @@ async function startAudio() {
             audioContext = new AudioContextClass();
         }
         // Web Audio only starts after the visitor explicitly presses Music Non Stop.
-        if (audioContext.state === "suspended") await audioContext.resume();
+        await ensureAudioRunning();
         await Promise.all(Array.from({ length: 8 }, (_, i) => loadSound(i + 11)));
         document.querySelectorAll(".buttonArea button").forEach(button => {
             button.disabled = false;
@@ -102,7 +125,7 @@ async function startAudio() {
         toggleAutoGoat();
     } catch (error) {
         console.error("GOATPAD start failed:", error);
-        audioStatus.textContent = "Couldn't start the sounds. Check your connection and try again.";
+        audioStatus.textContent = audioFailure(error, "Couldn't start the sounds. Check your connection and try again.");
         startButton.disabled = false;
         startButton.setAttribute("aria-busy", "false");
     }
@@ -132,6 +155,12 @@ function refreshTimer() {
 
 function tick() {
     if (!buttonsLoaded || sequencerTimer === null) return;
+    if (audioContext.state !== "running") {
+        audioStatus.textContent = "Audio is paused or interrupted. Tap a pad to resume.";
+        nextBeatTime = audioContext.currentTime + BEAT_SECONDS;
+        sequencerTimer = setTimeout(tick, BEAT_INTERVAL);
+        return;
+    }
     const activeCounters = document.querySelectorAll(".counter.active");
     if (activeCounters.length < 8) {
         activeCounters[activeCounters.length - 1].nextElementSibling.classList.add("active");
@@ -179,14 +208,16 @@ async function selectPad(button, stillWanted = () => true) {
     const column = button.parentElement;
     const token = Symbol();
     columnSelection.set(column, token);
-    if (button.classList.contains("active")) {
-        togglePad(button);
-        return;
-    }
     const key = Number(button.dataset.sample);
     try {
         // Resume within the pad click, before awaiting a new network request.
-        if (audioContext.state === "suspended") await audioContext.resume();
+        await ensureAudioRunning();
+        if (columnSelection.get(column) !== token || !stillWanted()) return;
+        if (button.classList.contains("active")) {
+            togglePad(button);
+            audioStatus.textContent = "";
+            return;
+        }
         if (!buffers.has(canonical(key))) {
             button.disabled = true;
             // No progress text: it used to shift the entire instrument layout.
@@ -198,7 +229,7 @@ async function selectPad(button, stillWanted = () => true) {
         audioStatus.textContent = "";
     } catch (error) {
         console.error("GOATPAD sound loading failed:", error);
-        audioStatus.textContent = "Couldn't load sound " + key + ". Click its pad to retry.";
+        audioStatus.textContent = audioFailure(error, "Couldn't load sound " + key + ". Click its pad to retry.");
     } finally {
         button.disabled = false;
     }

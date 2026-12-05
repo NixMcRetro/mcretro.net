@@ -1,15 +1,15 @@
 ---
 layout: default
-title: Soundborb - Channel Chirp
+title: SoundBorb SB-1 - Channel Chirp
 permalink: /chirp/soundborb/
 channel_chirp: true
-chirp_tab_title: Soundborb
+chirp_tab_title: SoundBorb SB-1
 pagefind: false
 soundborb: true
 ---
 <section class="sb" id="soundborb" aria-labelledby="sb-title" data-manifest="/chirp/soundborb/clips.json" data-tags="/chirp/soundborb/tags.json" data-loudness="/chirp/soundborb/loudness.json" data-audio-root="/chirp/soundborb/">
   <section class="chirp-page-intro sb-panel sb-intro" aria-labelledby="sb-title">
-  <h1 id="sb-title">Soundborb</h1>
+  <h1 id="sb-title">SoundBorb SB-1</h1>
   <p>Play sounds from the flock, randomise a sample bank, or put together your own little concert.</p>
   <div class="sb-toolbar sb-random-toolbar" role="group" aria-label="Random playback">
     <button type="button" class="sb-primary" id="sb-random">🦜 Random Borb</button>
@@ -76,6 +76,6 @@ soundborb: true
   <button type="button" id="sb-show-player" aria-controls="sb-player" hidden>Show Player</button>
   <p id="sb-audio-error" role="alert" hidden></p>
   <p class="sb-status visually-hidden" id="sb-status" role="status" aria-live="polite"></p>
-  <noscript><p>Soundborb needs JavaScript to play and organise the recordings.</p></noscript>
+  <noscript><p>SoundBorb SB-1 needs JavaScript to play and organise the recordings.</p></noscript>
 </section>
 <script src="/chirp/soundborb/soundborb.js?v=20261205-v8" defer></script>

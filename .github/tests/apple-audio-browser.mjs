@@ -38,7 +38,7 @@ try{
         window.__starts=[];window.__block=false;
         const original=HTMLMediaElement.prototype.play;
         HTMLMediaElement.prototype.play=function(...args){
-          if(this.src.includes('/soundborb/audio/')){
+          if(/\/soundborb\/audio(?:-balanced-v1)?\//.test(this.src)){
             if(window.__block){window.__block=false;return Promise.reject(new DOMException('Blocked','NotAllowedError'));}
             this.addEventListener('playing',()=>window.__starts.push(this.currentSrc),{once:true});
           }
@@ -80,7 +80,15 @@ try{
       await page.locator('#sb-pads .sb-play').first().tap();
       await page.waitForFunction(()=>window.__starts.length>=1);
       assert.equal(await page.locator('#sb-audio-error').isVisible(),false);
+      assert.match(await page.evaluate(()=>window.__starts.at(-1)), /audio-balanced-v1\//);
       await page.locator('#sb-stop').tap();
+      await page.locator('#sb-normalise').uncheck();
+      let previous=await page.evaluate(()=>window.__starts.length);
+      await page.locator('#sb-pads .sb-play').first().tap();
+      await page.waitForFunction(n=>window.__starts.length>n,previous);
+      assert.match(await page.evaluate(()=>window.__starts.at(-1)), /audio\//);
+      await page.locator('#sb-stop').tap();
+      await page.locator('#sb-normalise').check();
       let n=await page.evaluate(()=>window.__starts.length);
       await page.locator('#sb-surprise').tap();
       await page.waitForFunction(n=>window.__starts.length>=n+2,n,{timeout:30000});

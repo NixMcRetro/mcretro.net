@@ -550,8 +550,8 @@ assert.doesNotMatch(pages.soundborb, /Migration in progress/);
 assert.match(pages.soundborb, /data-manifest="\/chirp\/soundborb\/clips\.json"/);
 assert.match(pages.soundborb, /data-audio-root="\/chirp\/soundborb\/"/);
 assert.match(pages.soundborb, /data-tags="\/chirp\/soundborb\/tags\.json"/);
-assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=20261205-v7"/);
-assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=20261205-v8"/);
+assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=20261205-v8"/);
+assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=20261205-v9"/);
 for (const id of ['random','surprise','party','stop','volume','now-title','progress','queue','queue-count','queue-thirty','play-queue','shuffle','clear','search','clips','empty','count','fav-count','status','bank-mode','randomise','queue-bank','save-bank','view-queue','pads','pad-count','library-category','queue-details','player','hide-player','show-player','selected-play','selected-fav','selected-add','audio-error','device-volume']) {
   assert.ok(pages.soundborb.includes('id="sb-' + id + '"'), 'Missing Soundborb control: ' + id);
 }
@@ -607,6 +607,19 @@ for (const file of sbIntegrity.files) {
   assert.equal(hash, file.sha, file.path + ' original Git blob hash');
 }
 assert.deepEqual(fs.readdirSync(path.join(site, sb, 'audio')).sort(), sbManifest.clips.map(c => path.basename(c.src)).sort());
+const loudness = JSON.parse(read(sb + 'loudness.json'));
+assert.equal(loudness.version, 1);
+assert.equal(loudness.profile, 'balanced');
+assert.equal(loudness.manifest_sha256, tags.manifest_sha256);
+assert.deepEqual(Object.keys(loudness.clips).sort(), kept.map(c => c.id).sort());
+assert.deepEqual(fs.readdirSync(path.join(site, sb, 'audio-balanced-v1')).sort(), kept.map(c => path.basename(c.src)).sort());
+assert.match(pages.soundborb, /id="sb-normalise"/);
+for (const clip of kept) {
+  const measured = loudness.clips[clip.id];
+  assert.ok(Number.isFinite(measured.gain_db) && measured.gain_db <= 12);
+  assert.ok(Number.isFinite(measured.true_peak_dbtp) && measured.true_peak_dbtp <= -2);
+  assert.ok(Math.abs(measured.output_lufs - (measured.input_lufs + measured.gain_db)) <= 1.0);
+}
 // The two public catalogue URLs are exported as JSON references, not fetched by the player.
 const sbScript = read(sb + 'soundborb.js');
 assert.doesNotMatch(sbScript.replaceAll('https://mcretro.net/chirp/soundborb/tags.json','').replaceAll('https://mcretro.net/chirp/soundborb/clips.json',''), /https?:\/\/|font-awesome|class="fa[rs] /);

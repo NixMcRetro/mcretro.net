@@ -105,10 +105,40 @@ jobs:
           print(json.dumps(report,indent=2,allow_nan=False))
           print('PASS: 471 approved clips measured, original bytes unchanged; no audio output written.')
           PY
-      - name: Upload measurements only
+
+      - name: Render listening-only comparison WAVs
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, subprocess, hashlib, wave, math
+          root=pathlib.Path('chirp/soundborb')
+          out=pathlib.Path('soundborb-audit-results')
+          rows={r['number']:r for r in json.loads((out/'measurements.json').read_text())}
+          # Alternating strong and quiet samples, covering all nine categories.
+          numbers=[398,394,84,506,52,417,116,318,158,70,144,504]
+          profiles=[('original',None,0),('initial',-20,6),('balanced',-30,12),('strong',-30,18)]
+          notes=[]
+          for name,target,cap in profiles:
+              dest=out/f'listening-{name}.wav'
+              with wave.open(str(dest),'wb') as w:
+                  w.setparams((2,2,48000,0,'NONE','not compressed'))
+                  w.writeframes(b'\0'*(48000*4//2))
+                  for n in numbers:
+                      r=rows[n]
+                      gain=0 if target is None else min(target-r['integrated_lufs'],cap,-2-r['true_peak_dbtp'])
+                      p=root/r['src']
+                      assert hashlib.sha256(p.read_bytes()).hexdigest()==r['sha256']
+                      pcm=subprocess.check_output(['ffmpeg','-nostdin','-v','error','-i',str(p),'-map','0:a:0','-af',f'volume={gain:.6f}dB','-ar','48000','-ac','2','-c:a','pcm_s16le','-f','s16le','pipe:1'])
+                      w.writeframes(pcm)
+                      w.writeframes(b'\0'*(48000*4//2))
+                      notes.append({'profile':name,'number':n,'categories':r['categories'],'gain_db':round(gain,2),'predicted_lufs':round(r['integrated_lufs']+gain,2)})
+          (out/'listening-order.json').write_text(json.dumps(notes,indent=2)+'\n')
+          print('Created four listening comparisons; originals verified, no repository audio modified.')
+          PY
+
+      - name: Upload measurements and listening comparisons
         uses: actions/upload-artifact@v7
         with:
-          name: soundborb-loudness-audit
+          name: soundborb-loudness-listening
           path: soundborb-audit-results/
           if-no-files-found: error
           retention-days: 14

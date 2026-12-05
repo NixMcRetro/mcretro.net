@@ -214,3 +214,8 @@
   #soundborb #sb-view-queue { grid-column: 1 / -1; }
   #soundborb .sb-bank-actions #sb-view-queue { flex-direction: row; min-height: 44px; }
 }
+
+/* Balanced audio preference, kept outside the sticky transport. */
+#soundborb .sb-loudness { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .65rem; margin-top: .4rem; }
+#soundborb .sb-loudness label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-size: .85rem; font-weight: 600; cursor: pointer; }
+#soundborb .sb-loudness input { accent-color: var(--link); width: 1.15rem; height: 1.15rem; margin: 0; }

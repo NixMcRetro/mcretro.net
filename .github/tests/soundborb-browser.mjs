@@ -32,7 +32,7 @@ try {
     window.__sbPlayed = [];
     const original = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function (...args) {
-      if (this.src.includes('/chirp/soundborb/audio/')) {
+      if (/\/soundborb\/audio(?:-balanced-v1)?\//.test(this.src)) {
         const media = this;
         this.addEventListener('playing', () => window.__sbPlayed.push({src:media.currentSrc || media.src, duration:media.duration}), {once:true});
       }
@@ -247,17 +247,32 @@ try {
   await page.screenshot({path:path.join(screenshotDir,'desktop-search.png'),animations:'disabled',fullPage:true});
   await page.locator('#sb-clips .sb-library-number').click();
   await played(1);
-  assert.match(await page.evaluate(() => window.__sbPlayed[0].src), /beep-boop-001\.mp3$/);
+  assert.equal(await page.locator('#sb-normalise').isChecked(),true);
+  assert.match(await page.evaluate(() => window.__sbPlayed[0].src), /audio-balanced-v1\/beep-boop-001\.mp3$/);
+  await stop();
+  await page.locator('#sb-normalise').uncheck();
+  await page.locator('#sb-clips .sb-library-number').click();
+  await played(2);
+  assert.match(await page.evaluate(() => window.__sbPlayed.at(-1).src), /audio\/beep-boop-001\.mp3$/);
   await stop();
   await page.locator('#sb-selected-fav').click();
   assert.equal(await page.locator('#sb-fav-count').textContent(),'1');
   await load();
+  assert.equal(await page.locator('#sb-normalise').isChecked(),false,'Original loudness preference persists');
   await page.locator('[data-filter="favourites"]').click();
   assert.equal(await page.locator('#sb-clips .sb-library-number').count(),1);
   await page.locator('#sb-clips .sb-library-number').click();
   await played(1);
   assert.match(await page.evaluate(() => window.__sbPlayed[0].src), /beep-boop-001\.mp3$/);
   await stop();
+  await page.locator('#sb-normalise').check();
+  await page.route('**/audio-balanced-v1/beep-boop-001.mp3',route => route.abort());
+  await page.locator('#sb-clips .sb-library-number').click();
+  await played(2);
+  assert.match(await page.evaluate(() => window.__sbPlayed.at(-1).src), /audio\/beep-boop-001\.mp3$/);
+  assert.match(await page.locator('#sb-audio-error').textContent(), /Playing the original recording/);
+  await stop();
+  await page.unroute('**/audio-balanced-v1/beep-boop-001.mp3');
   await page.locator('#sb-hide-player').click();
   assert.equal(await page.locator('#sb-player').isVisible(),false);
   assert.equal(await page.locator('#sb-show-player').isVisible(),true);

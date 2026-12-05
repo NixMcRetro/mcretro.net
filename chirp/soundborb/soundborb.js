@@ -13,6 +13,18 @@
     $('sb-device-volume').hidden = false;
   }
   const state = { clips: [], byId: new Map(), favourites: new Set(), filter: 'all', query: '', selected: null, queue: [], playing: null, machine: false, machineIndex: -1, requestedToken: 0, party: false, partyDeck: [], partyRound: 0, partyLast: null, partyFailures: 0 };
+  const normaliseInput = $('sb-normalise');
+  const loudnessKey = 'channelchirp-soundborb-loudness-v1';
+  let normalise = true;
+  let balancedAvailable = false;
+  let balancedSource = false;
+  try { normalise = localStorage.getItem(loudnessKey) !== 'off'; } catch (_) {}
+  normaliseInput.checked = normalise;
+  normaliseInput.addEventListener('change', () => {
+    normalise = normaliseInput.checked;
+    try { localStorage.setItem(loudnessKey, normalise ? 'on' : 'off'); } catch (_) {}
+    status(normalise ? 'Balanced loudness enabled for the next recording' : 'Original loudness enabled for the next recording');
+  });
   const categories = [];
   const padCount = 12;
   let bank = [];
@@ -189,6 +201,11 @@
       playbackNotice('Playback was blocked. Tap a pad or Play Queue to try again.');
       return;
     }
+    if (balancedSource && state.playing) {
+      // If a derived asset is missing or cannot decode, retry the untouched MP3 once.
+      void playClip(state.playing, state.machine, state.party, true);
+      return;
+    }
     if (state.party) {
       state.partyFailures++;
       if (state.partyFailures >= state.clips.length) { stopPlayback('Party Parrot stopped because the sounds could not be loaded.'); playbackNotice('Could not load the recordings. Check your connection and try again.'); }
@@ -198,26 +215,28 @@
       playbackNotice('Could not play this sound. Check your connection or try another recording.');
     }
   }
-  async function playClip(id, asMachine = false, asParty = false) {
+  async function playClip(id, asMachine = false, asParty = false, originalFallback = false) {
     const clip = state.byId.get(id); if (!clip) return;
     const token = ++state.requestedToken;
     playbackNotice();
     audio.pause(); state.playing = id; state.selected = id;
     if (!asMachine) { state.machine = false; state.machineIndex = -1; }
     if (!asParty) { state.party = false; state.partyDeck = []; state.partyRound = 0; }
-    audio.src = fullUrl(clip.src); audio.load();
+    balancedSource = balancedAvailable && normalise && !originalFallback;
+    audio.src = fullUrl(balancedSource ? 'audio-balanced-v1/' + clip.id + '.mp3' : clip.src); audio.load();
     $('sb-now-title').textContent = clip.title; $('sb-progress').style.width = '0%';
     try {
       await audio.play();
       if (token !== state.requestedToken) return;
       state.partyFailures = 0;
+      if (originalFallback) playbackNotice('Balanced audio could not load. Playing the original recording.');
       status((state.party ? 'Party Parrot: ' : 'Playing ') + clip.title);
     } catch (error) { handlePlaybackError(token, error); return; }
     updatePlayingUI(); renderQueue();
   }
   function stopPlayback(message = 'Playback stopped') {
     playbackNotice();
-    state.requestedToken++; audio.pause(); audio.removeAttribute('src'); audio.load();
+    state.requestedToken++; balancedSource = false; audio.pause(); audio.removeAttribute('src'); audio.load();
     state.playing = null; state.machine = false; state.machineIndex = -1;
     state.party = false; state.partyDeck = []; state.partyRound = 0; state.partyLast = null; state.partyFailures = 0;
     $('sb-progress').style.width = '0%'; status(message); updatePlayingUI(); renderQueue();
@@ -355,9 +374,10 @@
     else if (state.machine && state.machineIndex + 1 < state.queue.length) playQueueFrom(state.machineIndex + 1);
     else stopPlayback(state.machine ? 'Queue finished' : 'Chirp finished');
   });
-  audio.addEventListener('error', () => { if (audio.src) handlePlaybackError(state.requestedToken); });
+  audio.addEventListener('error', () => { if (audio.src && audio.error) handlePlaybackError(state.requestedToken, audio.error); });
   async function init() {
     try {
+      const optionalLoudness = fetch(root.dataset.loudness, {cache:'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null);
       const responses = await Promise.all([root.dataset.manifest, root.dataset.tags].map(url => fetch(url, {cache:'no-cache'})));
       if (responses.some(r => !r.ok)) throw Error('Catalogue or classifications unavailable');
       const [data, tags] = await Promise.all(responses.map(r => r.json()));
@@ -376,6 +396,15 @@
       if (!approved.length) throw Error('No playable clips');
       categories.push(...tags.categories); state.clips = approved.sort((a,b) => a.number - b.number);
       state.byId = new Map(state.clips.map((c) => [c.id,c]));
+      const loudness = await optionalLoudness;
+      balancedAvailable = Boolean(loudness && loudness.version === 1 && loudness.profile === 'balanced' &&
+        loudness.manifest_sha256 === tags.manifest_sha256 && loudness.clips &&
+        Object.keys(loudness.clips).length === approved.length &&
+        approved.every(c => Object.prototype.hasOwnProperty.call(loudness.clips, c.id) &&
+          Number.isFinite(loudness.clips[c.id].gain_db)));
+      normaliseInput.disabled = !balancedAvailable;
+      normaliseInput.checked = balancedAvailable && normalise;
+      $('sb-normalise-note').textContent = balancedAvailable ? 'Applies to the next recording.' : 'Balanced audio unavailable. Original recordings will play.';
       state.favourites = new Set([...state.favourites].filter(id => state.byId.has(id)));
       for (const cat of categories) { const opt = document.createElement('option'); opt.value = cat; opt.textContent = cat; $('sb-bank-mode').append(opt); const libraryOpt = opt.cloneNode(); libraryOpt.textContent = cat + ' (' + state.clips.filter(c => c.categories.includes(cat)).length + ')'; $('sb-library-category').append(libraryOpt); }
       $('sb-library-category').options[0].textContent = 'All Categories (' + state.clips.length + ')';

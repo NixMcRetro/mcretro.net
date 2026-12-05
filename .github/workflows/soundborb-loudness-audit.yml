@@ -19,6 +19,10 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             chirp/soundborb
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Measure approved MP3s without rewriting them
         run: |
           python3 - <<'PY'

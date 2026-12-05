@@ -214,7 +214,7 @@ assert.match(preening, /<span class="nav-label">PREVIOUS<\/span>/,
 
 for (const [slug, label] of [
   ['adventures', 'Adventures'], ['about', 'About'],
-  ['soundborb', 'Soundborb']
+  ['soundborb', 'SoundBorb SB-1']
 ]) {
   assert.match(pages.nest, new RegExp('href="/chirp/' + slug + '/"'), slug + ' is an independent Bird page');
 }
@@ -222,7 +222,7 @@ for (const [slug, label] of [
 // Five desktop Bird links plus the mobile-only Search shortcut.
 const birdNavigation = [...pages.nest.matchAll(/<a class="nav-mode-bird"[^>]*>([\s\S]*?)<\/a>/g)];
 assert.deepEqual(birdNavigation.map(item => item[1].match(/class="nav-text">([^<]+)</)?.[1]),
-  ['Home', 'Adventures', 'Soundborb', 'Random', 'Search', 'About']);
+  ['Home', 'Adventures', 'SoundBorb SB-1', 'Random', 'Search', 'About']);
 assert.deepEqual(birdNavigation.map(item => item[1].match(/class="nav-emoji" aria-hidden="true">([^<]+)</)?.[1]),
   ['🪺', '🪶', '🔊', '🌏', '🔎', '🦜']);
 for (const html of [root, standardSearch, pages.nest, pages.search, conure]) {
@@ -283,7 +283,7 @@ const tabTitles = {
   random: 'Random Adventure',
   about: 'About the Flock',
   search: 'Find-a-Squawk',
-  soundborb: 'Soundborb',
+  soundborb: 'SoundBorb SB-1',
   diet: 'Our Diet',
 };
 const readTabTitles = html => [...html.matchAll(/<title>([^<]*)<\/title>/g)].map(m => m[1]);

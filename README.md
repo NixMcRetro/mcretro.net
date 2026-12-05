@@ -48,7 +48,7 @@ Powered by [Jekyll](https://jekyllrb.com/), GitHub Pages, GitHub Actions, [Pagef
 | `_includes/` | Reusable components |
 | `assets/` | Images, styles, and scripts |
 | `homepages/` | Restored personal websites and interactive projects |
-| `chirp/` | Channel Chirp, including the Soundborb soundboard |
+| `chirp/` | Channel Chirp, including SoundBorb SB-1 |
 | `files/` | File and preservation resources |
 | `photos/` | Photo archive |
 | `.github/` | Build and deployment workflows |

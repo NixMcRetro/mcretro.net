@@ -22,6 +22,7 @@ on:
       - '.github/tests/css-inventory.mjs'
       - '.github/workflows/css-visual-compare.yml'
       - '.github/tests/soundborb-browser.mjs'
+      - '.github/tests/soundborb-loudness.py'
       - '.github/workflows/soundborb-browser.yml'
   workflow_dispatch:
     inputs:
@@ -66,7 +67,7 @@ jobs:
                   'assets/css/page-components.css', 'assets/css/sticky-navigation.css',
                   'assets/css/bird-theme.css', 'assets/css/channel-chirp.css',
                   'assets/js/theme.js', '_layouts/default.html',
-                  '.github/tests/soundborb-browser.mjs',
+                  '.github/tests/soundborb-browser.mjs', '.github/tests/soundborb-loudness.py',
                   '.github/workflows/soundborb-browser.yml',
                   '.github/workflows/css-visual-compare.yml',
               ]
@@ -103,6 +104,15 @@ jobs:
         run: |
           python3 .github/tests/restore-fishtank-gallery.py
           bundle exec jekyll build --destination _site
+      - name: Generate and verify balanced Soundborb playback copies
+        if: steps.suites.outputs.soundborb == 'true'
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python3 .github/tests/soundborb-loudness.py _site
+
       - name: Generate search index
         if: steps.suites.outputs.website == 'true'
         run: |

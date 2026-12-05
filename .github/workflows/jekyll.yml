@@ -68,6 +68,14 @@ jobs:
       - name: Build site with Jekyll
         run: bundle exec jekyll build --destination _site
 
+      - name: Generate and verify balanced Soundborb playback copies
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python3 .github/tests/soundborb-loudness.py _site
+
       - name: Install only the approved EK-1 release into generated site
         run: python3 .github/tests/ek1-package.py install _site
 

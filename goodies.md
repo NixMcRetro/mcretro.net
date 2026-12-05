@@ -107,7 +107,7 @@ I've photographed a ridiculous amount of retro computing gear over the years, fr
 Hear the old-school modem connection, then dial into either a randomly selected McRetro article or one of the restored historical homepages.
 
 **🎹 [Electronic Keyboard (Model EK-1)](/homepages/ek-1/)**<br>
-A little electronic keyboard inspired by the home keyboards of the 1990s. Play 49 keys, experiment with FM and SoundFont instruments, jam along with the demos, or make your own songs. [Download the offline edition and source code](/homepages/ek-1/EK-1-v1.0.1-offline.zip).
+A little electronic keyboard inspired by the home keyboards of the 1990s. Play 49 keys, experiment with FM and SoundFont instruments, jam along with the demos, or make your own songs. [Download the offline edition and source code](/homepages/ek-1/EK-1-v1.0.2-offline.zip).
 
 **🌐 [GeoCities Rebuild Project](/homepages/geocities/)**<br>
 The story of my GeoCities archive rebuild, with original artwork, dial-up adventures, links to the worklogs, and a gateway to my private local archive.

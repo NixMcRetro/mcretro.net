@@ -67,6 +67,7 @@ const cases=[
   {name:'dark-home',theme:'dark',route:'/'},
   {name:'light-blog',theme:'light',route:'/blog/'},
   {name:'dark-blog',theme:'dark',route:'/blog/'},
+  ...(currentOnly ? ['light','dark'].map(theme=>({name:theme+'-month',theme,route:'/archive/2018/12/',standardMonth:true})) : []),
   {name:'light-search',theme:'light',route:'/search/',search:true},
   {name:'dark-search',theme:'dark',route:'/search/',search:true},
   {name:'bird-home',theme:'bird',route:'/chirp/'},
@@ -457,6 +458,21 @@ try{
           assert.equal(await page.locator('.sidebar-mode-bird .chirp-gay-exit').isVisible(),false);
         }
       }
+      // A tall viewport must not leave page background below the standard closing band.
+      if(currentOnly && variant==='after' && viewport.name==='desktop' && ['light-home','dark-home'].includes(scenario.name)){
+        await page.setViewportSize({width:1440,height:1800});
+        await page.evaluate(()=>window.scrollTo(0,0));
+        const geometry=await page.locator('body > .acknowledgement-of-country').evaluate(el=>({
+          bottom:el.getBoundingClientRect().bottom,
+          height:innerHeight,
+          documentHeight:document.documentElement.scrollHeight,
+          footerBottom:el.previousElementSibling.getBoundingClientRect().bottom
+        }));
+        assert.ok(Math.abs(geometry.bottom-geometry.height)<1,'standard closing band reaches the viewport bottom');
+        assert.ok(Math.abs(geometry.bottom-geometry.documentHeight)<1,'short page has no extra vertical scroll');
+        assert.ok(Math.abs(geometry.footerBottom-(await page.locator('body > .acknowledgement-of-country').evaluate(el=>el.getBoundingClientRect().top)))<1,'standard footer and closing band remain adjacent');
+        await page.setViewportSize({width:viewport.width,height:viewport.height});
+      }
       // Verify the real candidate's visible footer, including switching the
       // same canonical article into Bird Mode and back without navigation.
       if(variant==='after'&&['bird-article','light-released-article','dark-released-article'].includes(scenario.name)){
@@ -620,6 +636,26 @@ try{
           page.locator('[data-theme-toggle]').click()
         ]);
         assert.equal(await page.locator('#nest-search-input').inputValue(),edited);
+      }
+      if(currentOnly&&variant==='after'&&(scenario.standardMonth||scenario.name==='bird-month')){
+        const header=page.locator('.archive-month .archive-month-header');
+        assert.equal(await header.locator('h1').textContent(),scenario.standardMonth?'December 2018':'February 2018');
+        assert.match(await header.locator('.archive-month-count').textContent(),/^\d+ articles?$/);
+        const geometry=await header.evaluate(el=>{
+          const nav=el.querySelector('.archive-breadcrumbs'), title=el.querySelector('.post-title'), count=el.querySelector('.archive-month-count');
+          const n=nav.getBoundingClientRect(), t=title.getBoundingClientRect(), c=count.getBoundingClientRect();
+          const s=getComputedStyle(count), rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
+          return {rem, breadcrumbGap:t.top-n.bottom,titleGap:c.top-t.bottom,countSize:parseFloat(s.fontSize),countWeight:s.fontWeight,padding:parseFloat(getComputedStyle(el).paddingBottom)};
+        });
+        assert.ok(Math.abs(geometry.breadcrumbGap-geometry.rem*.5)<1,'compact breadcrumb-to-month gap');
+        assert.ok(Math.abs(geometry.titleGap-geometry.rem*.1)<1,'compact month-to-count gap');
+        assert.ok(Math.abs(geometry.countSize-geometry.rem)<.1,'article count is secondary to month title');
+        assert.equal(geometry.countWeight,'600');
+        assert.ok(Math.abs(geometry.padding-geometry.rem*.75)<1,'compact spacing before divider');
+        if(scenario.name==='bird-month'){
+          assert.equal(await header.locator('.archive-month-count').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+          assert.equal(await header.evaluate(el=>getComputedStyle(el).borderBottomColor),'rgb(41, 165, 24)');
+        }
       }
       if(variant==='after'&&scenario.name==='bird-month'){
         const month='/archive/2018/02/';

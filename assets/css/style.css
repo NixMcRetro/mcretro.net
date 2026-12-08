@@ -760,6 +760,23 @@ pre code {
   font-size: 1rem;
 }
 
+/* Keep the entire standard footer at the viewport bottom on short pages.
+ * The auto margin absorbs spare height without stretching the content columns.
+ * Channel Chirp retains its own full-height shell. */
+:root:not([data-theme="bird"]) body:not(.channel-chirp-page) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+:root:not([data-theme="bird"]) body:not(.channel-chirp-page) > :is(.site-header, .site-content, .site-footer) {
+  flex-shrink: 0;
+  width: 100%;
+}
+:root:not([data-theme="bird"]) body:not(.channel-chirp-page) > .site-footer:not(.site-footer--chirp) {
+  margin-top: auto;
+}
+
 /* Full-width standard closing band; Bird integrates it into the copyright footer. */
 .acknowledgement-of-country {
   box-sizing: border-box;

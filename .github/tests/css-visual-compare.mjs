@@ -457,6 +457,21 @@ try{
           assert.equal(await page.locator('.sidebar-mode-bird .chirp-gay-exit').isVisible(),false);
         }
       }
+      // A tall viewport must not leave page background below the standard closing band.
+      if(currentOnly && variant==='after' && viewport.name==='desktop' && ['light-home','dark-home'].includes(scenario.name)){
+        await page.setViewportSize({width:1440,height:1800});
+        await page.evaluate(()=>window.scrollTo(0,0));
+        const geometry=await page.locator('body > .acknowledgement-of-country').evaluate(el=>({
+          bottom:el.getBoundingClientRect().bottom,
+          height:innerHeight,
+          documentHeight:document.documentElement.scrollHeight,
+          footerBottom:el.previousElementSibling.getBoundingClientRect().bottom
+        }));
+        assert.ok(Math.abs(geometry.bottom-geometry.height)<1,'standard closing band reaches the viewport bottom');
+        assert.ok(Math.abs(geometry.bottom-geometry.documentHeight)<1,'short page has no extra vertical scroll');
+        assert.ok(Math.abs(geometry.footerBottom-(await page.locator('body > .acknowledgement-of-country').evaluate(el=>el.getBoundingClientRect().top)))<1,'standard footer and closing band remain adjacent');
+        await page.setViewportSize({width:viewport.width,height:viewport.height});
+      }
       // Verify the real candidate's visible footer, including switching the
       // same canonical article into Bird Mode and back without navigation.
       if(variant==='after'&&['bird-article','light-released-article','dark-released-article'].includes(scenario.name)){

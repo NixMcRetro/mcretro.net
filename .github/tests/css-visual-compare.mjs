@@ -67,6 +67,7 @@ const cases=[
   {name:'dark-home',theme:'dark',route:'/'},
   {name:'light-blog',theme:'light',route:'/blog/'},
   {name:'dark-blog',theme:'dark',route:'/blog/'},
+  ...(currentOnly ? ['light','dark'].map(theme=>({name:theme+'-month',theme,route:'/archive/2018/12/',standardMonth:true})) : []),
   {name:'light-search',theme:'light',route:'/search/',search:true},
   {name:'dark-search',theme:'dark',route:'/search/',search:true},
   {name:'bird-home',theme:'bird',route:'/chirp/'},
@@ -635,6 +636,22 @@ try{
           page.locator('[data-theme-toggle]').click()
         ]);
         assert.equal(await page.locator('#nest-search-input').inputValue(),edited);
+      }
+      if(variant==='after'&&scenario.standardMonth){
+        const header=page.locator('.archive-month:not(.chirp-archive-month) .archive-month-header');
+        assert.equal(await header.locator('h1').textContent(),'December 2018');
+        assert.match(await header.locator('.archive-month-count').textContent(),/^\d+ articles?$/);
+        const geometry=await header.evaluate(el=>{
+          const nav=el.querySelector('.archive-breadcrumbs'), title=el.querySelector('.post-title'), count=el.querySelector('.archive-month-count');
+          const n=nav.getBoundingClientRect(), t=title.getBoundingClientRect(), c=count.getBoundingClientRect();
+          const s=getComputedStyle(count), rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
+          return {rem, breadcrumbGap:t.top-n.bottom,titleGap:c.top-t.bottom,countSize:parseFloat(s.fontSize),countWeight:s.fontWeight,padding:parseFloat(getComputedStyle(el).paddingBottom)};
+        });
+        assert.ok(Math.abs(geometry.breadcrumbGap-geometry.rem*.5)<1,'compact breadcrumb-to-month gap');
+        assert.ok(Math.abs(geometry.titleGap-geometry.rem*.1)<1,'compact month-to-count gap');
+        assert.ok(Math.abs(geometry.countSize-geometry.rem)<.1,'article count is secondary to month title');
+        assert.equal(geometry.countWeight,'600');
+        assert.ok(Math.abs(geometry.padding-geometry.rem*.75)<1,'compact spacing before divider');
       }
       if(variant==='after'&&scenario.name==='bird-month'){
         const month='/archive/2018/02/';

@@ -637,9 +637,9 @@ try{
         ]);
         assert.equal(await page.locator('#nest-search-input').inputValue(),edited);
       }
-      if(variant==='after'&&scenario.standardMonth){
-        const header=page.locator('.archive-month:not(.chirp-archive-month) .archive-month-header');
-        assert.equal(await header.locator('h1').textContent(),'December 2018');
+      if(currentOnly&&variant==='after'&&(scenario.standardMonth||scenario.name==='bird-month')){
+        const header=page.locator('.archive-month .archive-month-header');
+        assert.equal(await header.locator('h1').textContent(),scenario.standardMonth?'December 2018':'February 2018');
         assert.match(await header.locator('.archive-month-count').textContent(),/^\d+ articles?$/);
         const geometry=await header.evaluate(el=>{
           const nav=el.querySelector('.archive-breadcrumbs'), title=el.querySelector('.post-title'), count=el.querySelector('.archive-month-count');
@@ -652,6 +652,10 @@ try{
         assert.ok(Math.abs(geometry.countSize-geometry.rem)<.1,'article count is secondary to month title');
         assert.equal(geometry.countWeight,'600');
         assert.ok(Math.abs(geometry.padding-geometry.rem*.75)<1,'compact spacing before divider');
+        if(scenario.name==='bird-month'){
+          assert.equal(await header.locator('.archive-month-count').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+          assert.equal(await header.evaluate(el=>getComputedStyle(el).borderBottomColor),'rgb(41, 165, 24)');
+        }
       }
       if(variant==='after'&&scenario.name==='bird-month'){
         const month='/archive/2018/02/';

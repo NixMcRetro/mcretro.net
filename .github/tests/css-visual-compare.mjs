@@ -645,13 +645,16 @@ try{
           const nav=el.querySelector('.archive-breadcrumbs'), title=el.querySelector('.post-title'), count=el.querySelector('.archive-month-count');
           const n=nav.getBoundingClientRect(), t=title.getBoundingClientRect(), c=count.getBoundingClientRect();
           const s=getComputedStyle(count), rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
-          return {rem, breadcrumbGap:t.top-n.bottom,titleGap:c.top-t.bottom,countSize:parseFloat(s.fontSize),countWeight:s.fontWeight,padding:parseFloat(getComputedStyle(el).paddingBottom)};
+          const h=getComputedStyle(el), first=el.nextElementSibling.querySelector('.post-entry');
+          return {rem, breadcrumbGap:t.top-n.bottom,titleGap:c.top-t.bottom,countSize:parseFloat(s.fontSize),countWeight:s.fontWeight,padding:parseFloat(h.paddingBottom),topMargin:parseFloat(h.marginTop),firstGap:first.getBoundingClientRect().top-el.getBoundingClientRect().bottom,cardMargin:parseFloat(getComputedStyle(first).marginBottom)};
         });
-        assert.ok(Math.abs(geometry.breadcrumbGap-geometry.rem*.5)<1,'compact breadcrumb-to-month gap');
-        assert.ok(Math.abs(geometry.titleGap-geometry.rem*.1)<1,'compact month-to-count gap');
+        for(const gap of [geometry.breadcrumbGap,geometry.titleGap,geometry.padding]){
+          assert.ok(Math.abs(gap-geometry.rem*.625)<1,'equal monthly heading spacing');
+        }
+        assert.ok(Math.abs(geometry.topMargin-(viewport.width>860?-geometry.rem*.25:0))<1,'raise desktop breadcrumbs without affecting mobile');
+        assert.ok(Math.abs(geometry.firstGap-geometry.cardMargin)<1,'first article gap matches archive card spacing');
         assert.ok(Math.abs(geometry.countSize-geometry.rem)<.1,'article count is secondary to month title');
         assert.equal(geometry.countWeight,'600');
-        assert.ok(Math.abs(geometry.padding-geometry.rem*.75)<1,'compact spacing before divider');
         if(scenario.name==='bird-month'){
           assert.equal(await header.locator('.archive-month-count').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
           assert.equal(await header.evaluate(el=>getComputedStyle(el).borderBottomColor),'rgb(41, 165, 24)');

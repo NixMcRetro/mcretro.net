@@ -74,6 +74,7 @@ const cases=[
   {name:'bird-adventures',theme:'bird',route:'/chirp/adventures/'},
   {name:'bird-soundborb',theme:'bird',route:'/chirp/soundborb/',sound:true},
   {name:'bird-article',theme:'bird',route:'/apple-chips/'},
+  ...(currentOnly ? [{name:'bird-short-adventure',theme:'bird',route:'/the-very-last-goodnight-chirpies/'}] : []),
   {name:'bird-archive',theme:'bird',route:'/chirp/archive/'},
   {name:'bird-month',theme:'bird',route:'/chirp/archive/2018/02/'},
   {name:'bird-about',theme:'bird',route:'/chirp/about/'},
@@ -337,16 +338,35 @@ try{
         assert.deepEqual(parity[0],parity[1],'Bird shared metrics match Light');
         assert.deepEqual(parity[0],parity[2],'Bird shared metrics match Dark');
       }
-      if (variant==='after' && scenario.theme==='bird' && scenario.name!=='bird-article') {
+      if (variant==='after' && scenario.theme==='bird') {
         const row=page.locator('.sidebar-mode-bird .chirp-return');
-        const centered=await row.evaluate(el=>{
+        const geometry=await row.evaluate(el=>{
           const previous=el.previousElementSibling;
           const s=getComputedStyle(el);
           const r=el.getBoundingClientRect(), link=el.querySelector('a').getBoundingClientRect();
-          return Math.abs(r.top-previous.getBoundingClientRect().bottom)<1 &&
-            Math.abs((link.top-r.top)-(r.bottom-parseFloat(s.borderBottomWidth)-link.bottom))<1;
+          const root=document.documentElement;
+          return {landing:root.getAttribute('data-chirp-landing')==='true',
+            article:root.getAttribute('data-chirp-article')==='true',
+            rem:parseFloat(getComputedStyle(root).fontSize),
+            before:r.top-previous.getBoundingClientRect().bottom,
+            above:link.top-r.top,
+            below:r.bottom-parseFloat(s.borderBottomWidth)-link.bottom,
+            border:parseFloat(s.borderBottomWidth),
+            paddingTop:parseFloat(s.paddingTop),paddingBottom:parseFloat(s.paddingBottom),
+            rowWidth:r.width,linkWidth:link.width};
         });
-        assert.ok(centered,'Return link is vertically centred between dividers');
+        assert.ok(Math.abs(geometry.rowWidth-geometry.linkWidth)<1,label+' Return link fills its row');
+        if(geometry.landing){
+          assert.equal(geometry.border,4,label+' dedicated Chirp page retains lower divider');
+          assert.ok(Math.abs(geometry.before)<1&&Math.abs(geometry.above-geometry.below)<1,
+            label+' Return link is vertically centred between dividers: '+JSON.stringify(geometry));
+        }else{
+          assert.ok(geometry.article,label+' expected shared Adventure layout');
+          assert.equal(geometry.border,0,label+' shared Adventure has no added lower divider');
+          for(const padding of [geometry.paddingTop,geometry.paddingBottom]){
+            assert.ok(Math.abs(padding-geometry.rem*.2)<1,label+' retain compact Adventure return row');
+          }
+        }
       }
       if (variant==='after' && scenario.name==='bird-home') {
         const flock=page.locator('.chirp-home-flock');
@@ -458,6 +478,34 @@ try{
           assert.equal(await page.locator('.sidebar-mode-bird .chirp-gay-exit').isVisible(),false);
         }
       }
+      const verifyClosingEdge=async()=>{
+        const bar=page.locator('body > .site-footer--chirp:visible, body > .acknowledgement-of-country:visible');
+        assert.equal(await bar.count(),1,'exactly one visible closing bar');
+        const g=await bar.evaluate(el=>{
+          const r=el.getBoundingClientRect(), content=document.querySelector('.site-content').getBoundingClientRect();
+          const scroll=window.scrollY;
+          return {bottom:r.bottom+scroll,top:r.top+scroll,contentBottom:content.bottom+scroll,
+            pageHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight};
+        });
+        assert.ok(Math.abs(g.bottom-g.pageHeight)<1,'closing bar is the last visible page element: '+JSON.stringify(g));
+        assert.ok(g.bottom>=g.viewportHeight-1,'no page background below the closing bar: '+JSON.stringify(g));
+        assert.ok(g.top>=g.contentBottom-1,'closing bar does not overlap content or stacked sidebar');
+        return g;
+      };
+      // Test the shared closing-edge invariant on all representative routes,
+      // not just the page which exposed the missing full-height shell.
+      if(currentOnly && variant==='after' && await page.locator('body > .site-footer:visible').count()){
+        const natural=await verifyClosingEdge();
+        if(['light-home','dark-home','bird-home','bird-short-adventure'].includes(scenario.name)){
+          await page.setViewportSize({width:viewport.width,height:natural.pageHeight+200});
+          await page.evaluate(()=>window.scrollTo(0,0));
+          const tall=await verifyClosingEdge();
+          assert.ok(Math.abs(tall.bottom-tall.viewportHeight)<1,'short page closes at the viewport bottom');
+          assert.ok(Math.abs(tall.pageHeight-tall.viewportHeight)<1,'short page has no unnecessary scroll');
+          await page.setViewportSize({width:viewport.width,height:viewport.height});
+          await verifyClosingEdge();
+        }
+      }
       // A tall viewport must not leave page background below the standard closing band.
       if(currentOnly && variant==='after' && viewport.name==='desktop' && ['light-home','dark-home'].includes(scenario.name)){
         await page.setViewportSize({width:1440,height:1800});
@@ -475,7 +523,7 @@ try{
       }
       // Verify the real candidate's visible footer, including switching the
       // same canonical article into Bird Mode and back without navigation.
-      if(variant==='after'&&['bird-article','light-released-article','dark-released-article'].includes(scenario.name)){
+      if(variant==='after'&&['bird-article','bird-short-adventure','light-released-article','dark-released-article'].includes(scenario.name)){
         const standard=page.locator('.site-footer:not(.site-footer--chirp)');
         const chirp=page.locator('.site-footer--chirp');
         const verifyFooter=async theme=>{
@@ -507,9 +555,11 @@ try{
           const url=page.url();
           await page.locator('[data-chirp-view-post]').click();
           await verifyFooter('bird');
+          if(currentOnly) await verifyClosingEdge();
           assert.equal(page.url(),url);
           await page.locator('[data-theme-toggle]').click();
           await verifyFooter('light');
+          if(currentOnly) await verifyClosingEdge();
           assert.equal(page.url(),url);
         }
       }

@@ -1004,7 +1004,19 @@
 :root[data-chirp-landing="true"] body.channel-chirp-page > .site-content:has(.chirp-search-page) {
   width: 100%;
 }
-/* Shared articles retain their existing layout; only reserve the footer gap. */
+/* Canonical Adventure articles can enter Bird without a reload. Give them
+ * the same minimum viewport height as the Nest, but keep the existing
+ * content width, sidebar order and minimum gap above the copyright bar. */
+:root[data-theme="bird"][data-chirp-article="true"]:not([data-chirp-landing="true"]) body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+:root[data-theme="bird"][data-chirp-article="true"]:not([data-chirp-landing="true"]) body > :is(.site-header, .site-content) {
+  flex-shrink: 0;
+  width: 100%;
+}
 :root[data-theme="bird"][data-chirp-article="true"] body > .site-content {
   padding-bottom: 40px;
 }
@@ -1031,6 +1043,10 @@
   background: #000000;
   color: #FFFFFF;
   text-align: center;
+}
+/* Only spare viewport height is absorbed; long articles scroll normally. */
+:root[data-theme="bird"][data-chirp-article="true"]:not([data-chirp-landing="true"]) body > .site-footer--chirp {
+  margin-top: auto;
 }
 :root[data-theme="bird"][data-chirp-article="true"] .site-footer--chirp > p,
 :root[data-chirp-landing="true"] .site-footer--chirp > p { margin: 0; color: #FFFFFF; font-size: .9rem; }

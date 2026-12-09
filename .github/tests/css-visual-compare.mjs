@@ -338,16 +338,35 @@ try{
         assert.deepEqual(parity[0],parity[1],'Bird shared metrics match Light');
         assert.deepEqual(parity[0],parity[2],'Bird shared metrics match Dark');
       }
-      if (variant==='after' && scenario.theme==='bird' && scenario.name!=='bird-article') {
+      if (variant==='after' && scenario.theme==='bird') {
         const row=page.locator('.sidebar-mode-bird .chirp-return');
-        const centered=await row.evaluate(el=>{
+        const geometry=await row.evaluate(el=>{
           const previous=el.previousElementSibling;
           const s=getComputedStyle(el);
           const r=el.getBoundingClientRect(), link=el.querySelector('a').getBoundingClientRect();
-          return Math.abs(r.top-previous.getBoundingClientRect().bottom)<1 &&
-            Math.abs((link.top-r.top)-(r.bottom-parseFloat(s.borderBottomWidth)-link.bottom))<1;
+          const root=document.documentElement;
+          return {landing:root.getAttribute('data-chirp-landing')==='true',
+            article:root.getAttribute('data-chirp-article')==='true',
+            rem:parseFloat(getComputedStyle(root).fontSize),
+            before:r.top-previous.getBoundingClientRect().bottom,
+            above:link.top-r.top,
+            below:r.bottom-parseFloat(s.borderBottomWidth)-link.bottom,
+            border:parseFloat(s.borderBottomWidth),
+            paddingTop:parseFloat(s.paddingTop),paddingBottom:parseFloat(s.paddingBottom),
+            rowWidth:r.width,linkWidth:link.width};
         });
-        assert.ok(centered,'Return link is vertically centred between dividers');
+        assert.ok(Math.abs(geometry.rowWidth-geometry.linkWidth)<1,label+' Return link fills its row');
+        if(geometry.landing){
+          assert.equal(geometry.border,4,label+' dedicated Chirp page retains lower divider');
+          assert.ok(Math.abs(geometry.before)<1&&Math.abs(geometry.above-geometry.below)<1,
+            label+' Return link is vertically centred between dividers: '+JSON.stringify(geometry));
+        }else{
+          assert.ok(geometry.article,label+' expected shared Adventure layout');
+          assert.equal(geometry.border,0,label+' shared Adventure has no added lower divider');
+          for(const padding of [geometry.paddingTop,geometry.paddingBottom]){
+            assert.ok(Math.abs(padding-geometry.rem*.2)<1,label+' retain compact Adventure return row');
+          }
+        }
       }
       if (variant==='after' && scenario.name==='bird-home') {
         const flock=page.locator('.chirp-home-flock');

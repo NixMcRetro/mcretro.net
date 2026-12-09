@@ -18,7 +18,8 @@ function fixture(systemDark = false, stored = null, storageFails = false, defaul
   if (context.unrelated) attrs['data-chirp-unrelated'] = 'true';
   if (context.article) attrs['data-chirp-article'] = 'true';
   if (context.archiveTarget) attrs['data-chirp-archive-target'] = context.archiveTarget;
-  const navigations = [];
+  const navigations = [], rawNavigations = [];
+  const origin = context.origin || 'https://mcretro.net';
   const navigationStore = context.navigationStore || new Map();
   const pathname = context.path || (defaultBird ? '/chirp/' : '/');
   const btnAttrs = {}, metaAttrs = {};
@@ -55,11 +56,20 @@ function fixture(systemDark = false, stored = null, storageFails = false, defaul
   const window = {
     location: {
       pathname,
-      origin: 'https://mcretro.net',
-      href: 'https://mcretro.net' + pathname + (context.search || ''),
+      origin,
+      href: origin + pathname + (context.search || '') + (context.hash || ''),
       search: context.search || '',
       hash: context.hash || '',
-      assign(url) { navigations.push({ method: 'assign', url }); },
+      assign(url) {
+        // Assert the actual sink receives an explicit, same-origin web URL.
+        rawNavigations.push(url);
+        const target = new URL(url);
+        assert.equal(target.origin, origin);
+        assert.ok(['https:', 'http:'].includes(target.protocol));
+        assert.equal(target.username, '');
+        assert.equal(target.password, '');
+        navigations.push({method:'assign',url:target.pathname+target.search+target.hash});
+      },
       replace(url) { navigations.push({ method: 'replace', url }); }
     },
     history: {
@@ -80,7 +90,7 @@ function fixture(systemDark = false, stored = null, storageFails = false, defaul
   };
   runInNewContext(code,{ window, document, URL });
   docHandlers.DOMContentLoaded();
-  return {attrs, btnAttrs, metaAttrs, media, mediaHandlers, handlers, docHandlers, store, navigationStore, navigations, history: window.history};
+  return {attrs, btnAttrs, metaAttrs, media, mediaHandlers, handlers, docHandlers, store, navigationStore, navigations, rawNavigations, history: window.history};
 }
 test('core: early external script prevents incorrect-theme flash and preserves CSP', () => {
   assert.ok(layout.indexOf('assets/js/theme.js') < layout.indexOf('assets/css/style.css'));
@@ -403,6 +413,50 @@ test('core: archive switches keep matching months and use the archive index for 
     assert.equal(exit.attrs['data-theme'],'dark');
     assert.deepEqual(exit.navigations.at(-1),{method:'assign',url:returnPath});
   }
+});
+
+test('core: theme navigation never trusts an arbitrary archive attribute', () => {
+  for (const archiveTarget of [
+    'javascript:void(0)', 'data:text/plain,not-a-route', '//example.invalid/',
+    '/\\example.invalid/', '/chirp/archive/2019/04/', '/chirp/archive/2019/03/?q=other'
+  ]) {
+    const f=fixture(false,'dark',false,false,{path:'/archive/2019/03/',archiveTarget,unrelated:true});
+    f.handlers.click();
+    assert.deepEqual(f.rawNavigations,['https://mcretro.net/chirp/archive/']);
+  }
+  const exact=fixture(false,'dark',false,false,{path:'/archive/2019/03/index.html',archiveTarget:'/chirp/archive/2019/03/',unrelated:true});
+  exact.handlers.click();
+  assert.deepEqual(exact.rawNavigations,['https://mcretro.net/chirp/archive/2019/03/']);
+});
+
+test('core: both theme navigation handlers reject unsafe remembered destinations', () => {
+  const invalid = ['javascript:void(0)','data:text/plain,not-a-route','//example.invalid/',
+    '/\\example.invalid/','/\t/example.invalid/','/a/..//example.invalid/','https://example.invalid/'];
+  for (const url of invalid) {
+    for (const useExit of [false,true]) {
+      const navigationStore=new Map([['mcretro-bird-return-url',JSON.stringify({url,version:2})]]);
+      const f=fixture(false,'bird',false,true,{path:'/chirp/',navigationStore,exitLink:true});
+      if (useExit) f.handlers.exitClick({button:0,preventDefault(){}});
+      else f.handlers.click();
+      assert.deepEqual(f.rawNavigations,['https://mcretro.net/']);
+    }
+    const navigationStore=new Map([['mcretro-chirp-resume-url',JSON.stringify({url,version:1,article:true})]]);
+    const f=fixture(false,'dark',false,false,{path:'/goodies/',unrelated:true,navigationStore});
+    f.handlers.click();
+    assert.deepEqual(f.rawNavigations,['https://mcretro.net/chirp/soundborb/']);
+  }
+});
+
+test('core: same-origin navigation preserves search, fragments and local HTTP preview', () => {
+  const query='birds & <notes> #1';
+  const f=fixture(false,'dark',false,false,{path:'/search/',query,unrelated:true,origin:'http://127.0.0.1:8000'});
+  f.handlers.click();
+  assert.deepEqual(f.rawNavigations,['http://127.0.0.1:8000/chirp/search/?q='+encodeURIComponent(query)]);
+  const url='/search/?q='+encodeURIComponent(query)+'#results';
+  const navigationStore=new Map([['mcretro-bird-return-url',JSON.stringify({url,version:2})]]);
+  const bird=fixture(false,'bird',false,true,{path:'/chirp/',navigationStore,exitLink:true});
+  bird.handlers.exitClick({button:0,preventDefault(){}});
+  assert.deepEqual(bird.rawNavigations,['https://mcretro.net'+url]);
 });
 
 test('core: unmatched and paired pages both remember their source', () => {

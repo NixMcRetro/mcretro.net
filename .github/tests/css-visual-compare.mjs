@@ -459,6 +459,34 @@ try{
           assert.equal(await page.locator('.sidebar-mode-bird .chirp-gay-exit').isVisible(),false);
         }
       }
+      const verifyClosingEdge=async()=>{
+        const bar=page.locator('body > .site-footer--chirp:visible, body > .acknowledgement-of-country:visible');
+        assert.equal(await bar.count(),1,'exactly one visible closing bar');
+        const g=await bar.evaluate(el=>{
+          const r=el.getBoundingClientRect(), content=document.querySelector('.site-content').getBoundingClientRect();
+          const scroll=window.scrollY;
+          return {bottom:r.bottom+scroll,top:r.top+scroll,contentBottom:content.bottom+scroll,
+            pageHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight};
+        });
+        assert.ok(Math.abs(g.bottom-g.pageHeight)<1,'closing bar is the last visible page element: '+JSON.stringify(g));
+        assert.ok(g.bottom>=g.viewportHeight-1,'no page background below the closing bar: '+JSON.stringify(g));
+        assert.ok(g.top>=g.contentBottom-1,'closing bar does not overlap content or stacked sidebar');
+        return g;
+      };
+      // Test the shared closing-edge invariant on all representative routes,
+      // not just the page which exposed the missing full-height shell.
+      if(currentOnly && variant==='after' && await page.locator('body > .site-footer:visible').count()){
+        const natural=await verifyClosingEdge();
+        if(['light-home','dark-home','bird-home','bird-short-adventure'].includes(scenario.name)){
+          await page.setViewportSize({width:viewport.width,height:natural.pageHeight+200});
+          await page.evaluate(()=>window.scrollTo(0,0));
+          const tall=await verifyClosingEdge();
+          assert.ok(Math.abs(tall.bottom-tall.viewportHeight)<1,'short page closes at the viewport bottom');
+          assert.ok(Math.abs(tall.pageHeight-tall.viewportHeight)<1,'short page has no unnecessary scroll');
+          await page.setViewportSize({width:viewport.width,height:viewport.height});
+          await verifyClosingEdge();
+        }
+      }
       // A tall viewport must not leave page background below the standard closing band.
       if(currentOnly && variant==='after' && viewport.name==='desktop' && ['light-home','dark-home'].includes(scenario.name)){
         await page.setViewportSize({width:1440,height:1800});
@@ -504,36 +532,15 @@ try{
           }
         };
         await verifyFooter(scenario.theme);
-        if(currentOnly && scenario.theme==='bird'){
-          const assertClosingBar=async()=>{
-            const g=await chirp.evaluate(el=>{
-              const r=el.getBoundingClientRect(), content=document.querySelector('.site-content').getBoundingClientRect();
-              return {bottom:r.bottom+scrollY,top:r.top+scrollY,contentBottom:content.bottom+scrollY,
-                pageHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight};
-            });
-            assert.ok(Math.abs(g.bottom-g.pageHeight)<1,'Bird copyright bar is the last visible page element: '+JSON.stringify(g));
-            assert.ok(g.bottom>=g.viewportHeight-1,'no charcoal strip below Bird copyright bar');
-            assert.ok(g.top>=g.contentBottom-1,'footer does not overlap Adventure content or stacked sidebar');
-            return g;
-          };
-          const natural=await assertClosingBar();
-          if(scenario.name==='bird-short-adventure'){
-            await page.setViewportSize({width:viewport.width,height:natural.pageHeight+200});
-            await page.evaluate(()=>window.scrollTo(0,0));
-            const tall=await assertClosingBar();
-            assert.ok(Math.abs(tall.bottom-tall.viewportHeight)<1,'short Adventure copyright bar reaches the viewport bottom');
-            assert.ok(Math.abs(tall.pageHeight-tall.viewportHeight)<1,'short Adventure has no unnecessary scroll');
-            await page.setViewportSize({width:viewport.width,height:viewport.height});
-            await assertClosingBar();
-          }
-        }
         if(scenario.theme!=='bird'){
           const url=page.url();
           await page.locator('[data-chirp-view-post]').click();
           await verifyFooter('bird');
+          if(currentOnly) await verifyClosingEdge();
           assert.equal(page.url(),url);
           await page.locator('[data-theme-toggle]').click();
           await verifyFooter('light');
+          if(currentOnly) await verifyClosingEdge();
           assert.equal(page.url(),url);
         }
       }

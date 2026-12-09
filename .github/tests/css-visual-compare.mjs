@@ -648,10 +648,11 @@ try{
           const h=getComputedStyle(el), first=el.nextElementSibling.querySelector('.post-entry');
           return {rem, breadcrumbGap:t.top-n.bottom,titleGap:c.top-t.bottom,countSize:parseFloat(s.fontSize),countWeight:s.fontWeight,padding:parseFloat(h.paddingBottom),topMargin:parseFloat(h.marginTop),firstGap:first.getBoundingClientRect().top-el.getBoundingClientRect().bottom,cardMargin:parseFloat(getComputedStyle(first).marginBottom)};
         });
-        for(const gap of [geometry.breadcrumbGap,geometry.titleGap,geometry.padding]){
-          assert.ok(Math.abs(gap-geometry.rem*.625)<1,'equal monthly heading spacing');
-        }
-        assert.ok(Math.abs(geometry.topMargin-(viewport.width>860?-geometry.rem*.25:0))<1,'raise desktop breadcrumbs without affecting mobile');
+        assert.ok(Math.abs(geometry.breadcrumbGap-geometry.rem*.375)<1,'compact gap below breadcrumbs');
+        assert.ok(Math.abs(geometry.titleGap-geometry.rem*.25)<1,'article count closely follows month title');
+        assert.ok(Math.abs(geometry.padding-geometry.rem*.875)<1,'extra breathing room below article count');
+        assert.ok(geometry.padding>geometry.breadcrumbGap&&geometry.breadcrumbGap>geometry.titleGap,'monthly heading reads as a compact group');
+        assert.ok(Math.abs(geometry.topMargin-(viewport.width>860?-geometry.rem*.5:0))<1,'raise desktop breadcrumbs without affecting mobile');
         assert.ok(Math.abs(geometry.firstGap-geometry.cardMargin)<1,'first article gap matches archive card spacing');
         assert.ok(Math.abs(geometry.countSize-geometry.rem)<.1,'article count is secondary to month title');
         assert.equal(geometry.countWeight,'600');

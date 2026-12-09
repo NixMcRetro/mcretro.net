@@ -641,17 +641,25 @@ try{
         const header=page.locator('.archive-month .archive-month-header');
         assert.equal(await header.locator('h1').textContent(),scenario.standardMonth?'December 2018':'February 2018');
         assert.match(await header.locator('.archive-month-count').textContent(),/^\d+ articles?$/);
+        await page.evaluate(()=>window.scrollTo(0,0));
+        await page.waitForFunction(()=>window.scrollY===0&&!document.querySelector('.site-header').hasAttribute('data-nav-condensed'));
         const geometry=await header.evaluate(el=>{
           const nav=el.querySelector('.archive-breadcrumbs'), title=el.querySelector('.post-title'), count=el.querySelector('.archive-month-count');
+          const primary=document.querySelector('#primary-navigation').getBoundingClientRect();
+          const masthead=document.querySelector('.site-header').getBoundingClientRect();
+          const sidebar=document.querySelector('.site-content > .sidebar').getBoundingClientRect();
           const n=nav.getBoundingClientRect(), t=title.getBoundingClientRect(), c=count.getBoundingClientRect();
           const s=getComputedStyle(count), rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
           const h=getComputedStyle(el), first=el.nextElementSibling.querySelector('.post-entry');
-          return {rem, breadcrumbGap:t.top-n.bottom,titleGap:c.top-t.bottom,countSize:parseFloat(s.fontSize),countWeight:s.fontWeight,padding:parseFloat(h.paddingBottom),topMargin:parseFloat(h.marginTop),firstGap:first.getBoundingClientRect().top-el.getBoundingClientRect().bottom,cardMargin:parseFloat(getComputedStyle(first).marginBottom)};
+          return {rem, beforeBreadcrumb:n.top-primary.bottom,breadcrumbGap:t.top-n.bottom,titleGap:c.top-t.bottom,countSize:parseFloat(s.fontSize),countWeight:s.fontWeight,padding:parseFloat(h.paddingBottom),outsideHeader:n.top-masthead.bottom,sidebarGap:sidebar.top-primary.bottom,firstGap:first.getBoundingClientRect().top-el.getBoundingClientRect().bottom,cardMargin:parseFloat(getComputedStyle(first).marginBottom)};
         });
-        for(const gap of [geometry.breadcrumbGap,geometry.titleGap,geometry.padding]){
-          assert.ok(Math.abs(gap-geometry.rem*.625)<1,'equal monthly heading spacing');
-        }
-        assert.ok(Math.abs(geometry.topMargin-(viewport.width>860?-geometry.rem*.25:0))<1,'raise desktop breadcrumbs without affecting mobile');
+        assert.ok(Math.abs(geometry.breadcrumbGap-geometry.rem*.375)<1,'compact gap below breadcrumbs');
+        assert.ok(Math.abs(geometry.titleGap-geometry.rem*.25)<1,'article count closely follows month title');
+        assert.ok(Math.abs(geometry.padding-geometry.rem*.875)<1,'extra breathing room below article count');
+        assert.ok(geometry.padding>geometry.breadcrumbGap&&geometry.breadcrumbGap>geometry.titleGap,'monthly heading reads as a compact group');
+        assert.ok(Math.abs(geometry.beforeBreadcrumb-geometry.breadcrumbGap)<1,'equal gaps above and below breadcrumbs: '+JSON.stringify(geometry));
+        assert.ok(geometry.outsideHeader>=-.5,'breadcrumbs are not obscured by the sticky header');
+        if(viewport.width>860) assert.ok(Math.abs(geometry.sidebarGap-20)<1,'preserve the desktop sidebar position');
         assert.ok(Math.abs(geometry.firstGap-geometry.cardMargin)<1,'first article gap matches archive card spacing');
         assert.ok(Math.abs(geometry.countSize-geometry.rem)<.1,'article count is secondary to month title');
         assert.equal(geometry.countWeight,'600');

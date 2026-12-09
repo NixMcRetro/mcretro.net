@@ -100,6 +100,32 @@
   var birdReturnKey = 'mcretro-bird-return-url';
   var chirpResumeKey = 'mcretro-chirp-resume-url';
 
+  // A remembered route is data, never an executable URL. Validate both
+  // before restoring a ticket and immediately before the navigation sink.
+  function localDestination(value) {
+    if (typeof value !== 'string' || !/^\/(?![\/\\])/.test(value) ||
+        /[\u0000-\u001f\u007f\\]/.test(value)) return null;
+    try {
+      var url = new URL(value, window.location.origin);
+      if ((url.protocol !== 'https:' && url.protocol !== 'http:') ||
+          url.origin !== window.location.origin || url.username || url.password ||
+          !/^\/(?![\/\\])/.test(url.pathname)) return null;
+      return url;
+    } catch (error) { return null; }
+  }
+
+  function navigateLocal(value) {
+    if (!window.location || typeof window.location.assign !== 'function') return false;
+    var destination = localDestination(value);
+    if (!destination) return false;
+    // Use an explicit non-executable scheme and the validated same-origin
+    // host. Never reparse a reconstructed path as a network-relative URL.
+    var suffix = destination.host + destination.pathname + destination.search + destination.hash;
+    if (destination.protocol === 'https:') window.location.assign('https://' + suffix);
+    else window.location.assign('http://' + suffix);
+    return true;
+  }
+
   // Capture the current input as well as the URL, even before the search
   // debounce updates the address bar. Leave unrelated parameters and anchors.
   function currentLocation() {
@@ -138,8 +164,8 @@
       var value = JSON.parse(raw);
       if (!value || value.version !== 1 || typeof value.url !== 'string' ||
           value.url.charAt(0) !== '/' || value.url.slice(0, 2) === '//') return null;
-      var target = new URL(value.url, window.location.origin);
-      if (target.origin !== window.location.origin) return null;
+      var target = localDestination(value.url);
+      if (!target) return null;
       var chirpPath = /^\/chirp(?:\/|$)/.test(target.pathname);
       if (!chirpPath && value.article !== true) return null;
       // Explicitly carry Bird into a shared article, even if that browser
@@ -177,9 +203,8 @@
       if (!value || typeof value.url !== 'string' ||
           value.url.charAt(0) !== '/' || value.url.slice(0, 2) === '//') return null;
       if (value.version !== 2) return null; // Discard old fallback-only tickets.
-      var target = new URL(value.url, window.location.origin);
-      if (target.origin !== window.location.origin ||
-          /^\/chirp(?:\/|$)/.test(target.pathname)) return null;
+      var target = localDestination(value.url);
+      if (!target || /^\/chirp(?:\/|$)/.test(target.pathname)) return null;
       return target.pathname + target.search + target.hash;
     } catch (error) { return null; }
   }
@@ -287,8 +312,13 @@
       // Archive dates are generated from the released Bird catalogue.
       // A month without Bird posts goes to the archive index, never the Nest.
       if (/^\/archive(?:\/index\.html|\/)?$/.test(path)) return '/chirp/archive/';
-      if (/^\/archive\/\d{4}\/\d{2}(?:\/index\.html|\/)?$/.test(path)) {
-        return root.getAttribute('data-chirp-archive-target') || '/chirp/archive/';
+      var month = /^\/archive\/(\d{4})\/(0[1-9]|1[0-2])(?:\/index\.html|\/)?$/.exec(path);
+      if (month) {
+        var pairedMonth = '/chirp/archive/' + month[1] + '/' + month[2] + '/';
+        // The server-generated attribute only confirms that this exact month
+        // exists. It cannot supply an arbitrary navigation destination.
+        return root.getAttribute('data-chirp-archive-target') === pairedMonth
+          ? pairedMonth : '/chirp/archive/';
       }
       // Other McRetro pages still enter the Nest; conure articles can stay put.
       if (unrelatedPosts || (!landing && !conureArticle)) {
@@ -339,9 +369,7 @@
         persist(next);
         updatePresentation(next);
         var target = navigationTarget(next, true, current);
-        if (target && window.location && typeof window.location.assign === 'function') {
-          window.location.assign(target);
-        }
+        if (target) navigateLocal(target);
       });
     }
 
@@ -374,8 +402,8 @@
           updatePresentation(choice);
           if ((landing || conureArticle) && event) {
             var target = navigationTarget(choice, true, previousTheme);
-            if (target || conureArticle) event.preventDefault();
-            if (target) window.location.assign(target);
+            if (conureArticle || (target && localDestination(target))) event.preventDefault();
+            if (target) navigateLocal(target);
           }
         }
       });

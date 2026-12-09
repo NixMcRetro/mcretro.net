@@ -544,10 +544,20 @@
 .archive-breadcrumbs a:hover { color: var(--link-hover); text-decoration: underline; text-underline-offset: 0.12em; }
 .archive-breadcrumbs a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .archive-breadcrumb-sep { color: var(--muted); }
-/* Compact monthly headings across all themes; Bird retains its own colours and divider. */
-.archive-month .archive-breadcrumbs { margin-bottom: 0.5rem; }
-.archive-month-header { border-bottom: 0.5px solid var(--text); padding-bottom: 0.75rem; margin-bottom: 1.5rem; }
-.archive-month-header > .post-title { margin: 0 0 0.1rem; }
+/* Equal spacing within monthly headings across all themes; Bird retains its own colours and divider. */
+.archive-month-header {
+  --archive-heading-gap: 0.625rem;
+  border-bottom: 0.5px solid var(--text);
+  padding-bottom: var(--archive-heading-gap);
+  margin-bottom: 1.35rem;
+}
+.archive-month .archive-breadcrumbs { margin-bottom: var(--archive-heading-gap); }
+.archive-month-header > .post-title { margin: 0 0 var(--archive-heading-gap); }
+/* Bring breadcrumbs slightly closer to the desktop navigation without
+ * moving the sidebar or affecting the mobile menu. */
+@media screen and (min-width: 861px) {
+  .archive-month-header { margin-top: -0.25rem; }
+}
 .archive-month-count { margin: 0; color: var(--text); font: 600 1rem/1.3 Montserrat, "Helvetica Neue", sans-serif; }
 .archive-blog-list .post-entry { margin-bottom: 1.35rem; padding-bottom: 1.35rem; }
 /* Source order follows reading order; CSS Grid retains the compact desktop
@@ -623,7 +633,6 @@ a.archive-index-month.has-posts:focus-visible { outline: 3px solid var(--focus);
 @media screen and (max-width: 750px) {
   /* Keep archive navigation compact on phones without changing the shared
      accordion component or the desktop layout. */
-  .archive-month .archive-breadcrumbs,
   .archive-index > .archive-breadcrumbs { margin-bottom: 0.5rem; }
   .archive-index > .post-title { margin-bottom: 0.25rem; }
   .archive-index > .archive-index-intro { margin-bottom: 0.75rem; }

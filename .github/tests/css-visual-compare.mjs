@@ -74,6 +74,7 @@ const cases=[
   {name:'bird-adventures',theme:'bird',route:'/chirp/adventures/'},
   {name:'bird-soundborb',theme:'bird',route:'/chirp/soundborb/',sound:true},
   {name:'bird-article',theme:'bird',route:'/apple-chips/'},
+  ...(currentOnly ? [{name:'bird-short-adventure',theme:'bird',route:'/the-very-last-goodnight-chirpies/'}] : []),
   {name:'bird-archive',theme:'bird',route:'/chirp/archive/'},
   {name:'bird-month',theme:'bird',route:'/chirp/archive/2018/02/'},
   {name:'bird-about',theme:'bird',route:'/chirp/about/'},
@@ -475,7 +476,7 @@ try{
       }
       // Verify the real candidate's visible footer, including switching the
       // same canonical article into Bird Mode and back without navigation.
-      if(variant==='after'&&['bird-article','light-released-article','dark-released-article'].includes(scenario.name)){
+      if(variant==='after'&&['bird-article','bird-short-adventure','light-released-article','dark-released-article'].includes(scenario.name)){
         const standard=page.locator('.site-footer:not(.site-footer--chirp)');
         const chirp=page.locator('.site-footer--chirp');
         const verifyFooter=async theme=>{
@@ -503,6 +504,29 @@ try{
           }
         };
         await verifyFooter(scenario.theme);
+        if(currentOnly && scenario.theme==='bird'){
+          const assertClosingBar=async()=>{
+            const g=await chirp.evaluate(el=>{
+              const r=el.getBoundingClientRect(), content=document.querySelector('.site-content').getBoundingClientRect();
+              return {bottom:r.bottom+scrollY,top:r.top+scrollY,contentBottom:content.bottom+scrollY,
+                pageHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight};
+            });
+            assert.ok(Math.abs(g.bottom-g.pageHeight)<1,'Bird copyright bar is the last visible page element: '+JSON.stringify(g));
+            assert.ok(g.bottom>=g.viewportHeight-1,'no charcoal strip below Bird copyright bar');
+            assert.ok(g.top>=g.contentBottom-1,'footer does not overlap Adventure content or stacked sidebar');
+            return g;
+          };
+          const natural=await assertClosingBar();
+          if(scenario.name==='bird-short-adventure'){
+            await page.setViewportSize({width:viewport.width,height:natural.pageHeight+200});
+            await page.evaluate(()=>window.scrollTo(0,0));
+            const tall=await assertClosingBar();
+            assert.ok(Math.abs(tall.bottom-tall.viewportHeight)<1,'short Adventure copyright bar reaches the viewport bottom');
+            assert.ok(Math.abs(tall.pageHeight-tall.viewportHeight)<1,'short Adventure has no unnecessary scroll');
+            await page.setViewportSize({width:viewport.width,height:viewport.height});
+            await assertClosingBar();
+          }
+        }
         if(scenario.theme!=='bird'){
           const url=page.url();
           await page.locator('[data-chirp-view-post]').click();

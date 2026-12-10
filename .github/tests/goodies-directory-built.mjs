@@ -14,6 +14,7 @@ const source = readFileSync(new URL('../../goodies.md', import.meta.url), 'utf8'
 // Link names and destinations are preservation contracts. New entries and
 // different layouts are welcome; silently losing an old project is not.
 const preserved = new Map([
+  ['/games/asteroids-multiverse/', 'Asteroids Multiverse'],
   ['/homepages/modem/', 'Dial-Up Networking'],
   ['/homepages/ek-1/', 'Electronic Keyboard (Model EK-1)'],
   ['/homepages/goatpad/', 'GOATPAD 1337'],
@@ -96,7 +97,7 @@ const panelSections = [...source.matchAll(/<details class="about-panel panel--te
   .map(match => match[1]);
 const panelHeading = panel => panel.match(/<\/span>\s*([^<]+)<\/summary>/)?.[1];
 const expectedSections = [
-  'Cool Links', 'File Server', 'Historical Homepages',
+  'Cool Links', 'File Server', 'Games', 'Historical Homepages',
   'Photo Gallery', 'Projects', 'Super Secret Recipes'
 ];
 const sectionCollator = new Intl.Collator('en', {sensitivity: 'base'});
@@ -104,25 +105,28 @@ assert.deepEqual(expectedSections, [...expectedSections].sort(sectionCollator.co
   'Top-level Goodies accordion headings must also be alphabetised');
 assert.deepEqual(panelSections.map(panelHeading), expectedSections,
   'Goodies sections are independent accordions sorted alphabetically');
-assert.doesNotMatch(panelSections[4], /\[File Server\]|\[Photo Gallery\]/,
+const panelByName = name => panelSections[expectedSections.indexOf(name)];
+assert.match(panelByName('Games'), /\[Asteroids Multiverse\]\(\/games\/asteroids-multiverse\/\)/,
+  'Asteroids Multiverse must appear in the Games accordion');
+assert.doesNotMatch(panelByName('Projects'), /\[File Server\]|\[Photo Gallery\]/,
   'Files and photos must not appear among interactive projects');
 const externalArchives = [
-  [1, 'https://files.mcretro.net/index.html', 'Visit File Server (Coming Soon)'],
-  [3, 'https://photos.mcretro.net/index.html', 'Browse the Photo Gallery']
+  ['File Server', 'https://files.mcretro.net/index.html', 'Visit File Server (Coming Soon)'],
+  ['Photo Gallery', 'https://photos.mcretro.net/index.html', 'Browse the Photo Gallery']
 ];
-for (const [panelIndex, href, label] of externalArchives) {
+for (const [panelName, href, label] of externalArchives) {
   const expectedLink = '<a class="goodies-archive-button" href="' + href +
     '" target="_blank" rel="noopener noreferrer">';
-  assert.ok(panelSections[panelIndex].includes(expectedLink),
+  assert.ok(panelByName(panelName).includes(expectedLink),
     label + ' must be a styled link opening in a new tab with secure rel');
   assert.ok(html.includes(expectedLink),
     label + ' must be present in the published page');
   assert.ok(anchors.some(link => link.href === href && link.text.includes(label)),
     label + ' must remain a visible working hyperlink');
 }
-assert.doesNotMatch(panelSections[1], /<button\b[^>]*disabled/,
+assert.doesNotMatch(panelByName('File Server'), /<button\b[^>]*disabled/,
   'File Server is intentionally a live link to its current 404 until launch');
-assert.match(panelSections[1], /404 page/,
+assert.match(panelByName('File Server'), /404 page/,
   'File Server explicitly describes its current 404 destination');
 const goodiesStyles = readFileSync(new URL('../../assets/css/page-components.css', import.meta.url), 'utf8');
 assert.match(goodiesStyles, /\.goodies-archive-actions\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/,
@@ -136,12 +140,12 @@ const entryNames = panel => panel.split('\n')
   .map(line => line.match(/\[([^\]]+)\]\(/)?.[1])
   .filter(Boolean);
 const collator = new Intl.Collator('en', {sensitivity:'base'});
-for (const index of [0, 2, 4]) {
-  const names = entryNames(panelSections[index]);
+for (const section of ['Cool Links', 'Games', 'Historical Homepages', 'Projects']) {
+  const names = entryNames(panelByName(section));
   assert.deepEqual(names, [...names].sort(collator.compare),
-    expectedSections[index] + ' must list entries alphabetically by name');
+    section + ' must list entries alphabetically by name');
 }
-const recipeNames = [...panelSections[5].matchAll(/^- \[([^\]]+)\]/gm)].map(match => match[1]);
+const recipeNames = [...panelByName('Super Secret Recipes').matchAll(/^- \[([^\]]+)\]/gm)].map(match => match[1]);
 assert.deepEqual(recipeNames, [...recipeNames].sort(collator.compare),
   'Recipes must list items alphabetically by name');
 

@@ -48,7 +48,7 @@ The following version incorporated the Beam Dimension into the regular campaign,
 
 There's an arcade-style attract mode that cycles through the story and demonstrations of the different worlds, including the Beam Dimension. Leave the game sitting on the title screen for a little while and it'll start playing itself. You can use a keyboard, gamepad, or touchscreen to play, with fullscreen support and adjustable graphics effects.
 
-Version 1.4.2 weighs in at around 188 KiB, quite a jump from the original 3 KB experiment. No installation, external libraries, or additional downloads are needed. Just a reasonably modern web browser.
+Version 1.4.2 weighs in at around 192 KB, quite a jump from the original 3 KB experiment. No installation, external libraries, or additional downloads are needed. Just a reasonably modern web browser.
 
 I've made a new Games section on the [Goodies page](/goodies/) so there's somewhere for any future experiments to live. In the meantime, I should probably get back to organising that surgery! :)
 

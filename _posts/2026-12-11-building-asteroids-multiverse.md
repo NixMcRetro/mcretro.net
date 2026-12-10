@@ -10,7 +10,7 @@ share_description: >-
 
 ![Super God Mode in the Queer Festival world, with a shielded spacecraft surrounded by colourful power-ups and the Super God console.](/assets/images/2026/12/asteroids-multiverse/1-intro-super-god-mode.jxl)
 
-*Super God Mode in Queer Festival. The four game images in this post are AI-edited versions of my gameplay captures.*
+*Super God Mode in Queer Festival.*
 {: .media-caption }
 
 I'm supposed to be sorting out my facial feminisation surgery in February 2027, so naturally I've been procrastinating by making an Asteroids clone. What started as a little over 3 KB of HTML has somehow ended up with nine different worlds, twelve soundtracks, boss battles, and an entirely different dimension. Whoops!
@@ -48,8 +48,8 @@ The following version incorporated the Beam Dimension into the regular campaign,
 
 There's an arcade-style attract mode that cycles through the story and demonstrations of the different worlds, including the Beam Dimension. Leave the game sitting on the title screen for a little while and it'll start playing itself. You can use a keyboard, gamepad, or touchscreen to play, with fullscreen support and adjustable graphics effects.
 
-Version 1.4.2 weighs in at around 188 KiB, quite a jump from the original 3 KB experiment. No installation, external libraries, or additional downloads are needed. Just a reasonably modern web browser.
+Version 1.4.2 weighs in at around 192 KB, quite a jump from the original 3 KB experiment. No installation, external libraries, or additional downloads are needed. Just a reasonably modern web browser.
 
-I've made a new Games section on the [Goodies page](/goodies/) so there's somewhere for any future experiments to live. In the meantime, I should probably get back to organising that surgery. :)
+I've made a new Games section on the [Goodies page](/goodies/) so there's somewhere for any future experiments to live. In the meantime, I should probably get back to organising that surgery! :)
 
 **[🕹️ Play Asteroids Multiverse](/games/asteroids-multiverse/)**

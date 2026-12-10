@@ -65,6 +65,16 @@ Some of the best bits of computer history aren't articles or photographs. They'r
 </details>
 
 <details class="about-panel panel--teal" markdown="1">
+<summary markdown="span"><span class="about-panel-icon" aria-hidden="true">🕹️</span> Games</summary>
+
+A few little games to play right in your web browser.
+
+**☄️ [Asteroids Multiverse](/games/asteroids-multiverse/)**<br>
+Blast your way through nine visual worlds in this arcade-inspired space shooter, with boss battles, power-ups, original procedural music, and keyboard, touch, and gamepad controls. Version 1.4.2.
+
+</details>
+
+<details class="about-panel panel--teal" markdown="1">
 <summary markdown="span"><span class="about-panel-icon" aria-hidden="true">🗃️</span> Historical Homepages</summary>
 
 The original HTML and artwork from these restored sites have made it back onto McRetro.net. No modern makeover here; these are the old-style pages as they were, with just the paths fixed where necessary.

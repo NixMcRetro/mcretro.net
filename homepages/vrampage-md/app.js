@@ -53,6 +53,7 @@
   let possibleVramResidue = false;
   let displayRefreshQueued = false;
   let logicApiAvailable = false, logicActive = false, logicStatsRetained = false;
+  let ramFaultUnconfirmed = false;
   let logicStatusMessage = 'Checking core support…';
   let lastLogicExperiment = null;
   let cpuInterventions = [];
@@ -109,6 +110,11 @@
       height:started?s?.height??null:null,interlaced:started?s?.interlaced??null:null};
   }
   function setRegionText(id,text) { if($(id).textContent!==text)$(id).textContent=text; }
+  function updateSystemPending(statusId, pending) {
+    $(statusId).dataset.pending = String(pending);
+    $('systemPending').hidden = $('regionStatus').dataset.pending !== 'true' &&
+      $('fmOutputModelStatus').dataset.pending !== 'true';
+  }
   function refreshRegionState(requireLoaded=false) {
     const supported=regionApiReady(),s=readRegionState();
     if (requireLoaded && supported && !s?.loaded) throw new Error('Core region state is unavailable after cartridge activation.');
@@ -127,6 +133,7 @@
       setRegionText('machineSummary',`MODEL 1 · ${EFFECTIVE_REGION_NAMES[s.regionCode]} · ${targetFps.toFixed(2)} Hz`);
       setRegionText('machineFooter',`${s.pal?'PAL':'NTSC'} Hardware Mode / Automatic Missing-Line Recovery`);
     }
+    updateSystemPending('regionStatus', !!(started && s?.loaded && requestedRegion !== activeRegionRequest));
     setRegionText('regionStatus',!supported?'Region Selection Unavailable · Fixed NTSC-U Core':!s?'Region State Unavailable':
       !started?`${REGION_NAMES[requestedRegion]} · Applied on ROM Load`:
       requestedRegion!==activeRegionRequest?`${REGION_NAMES[requestedRegion]} Pending · Use Clean Restart`:
@@ -193,6 +200,7 @@
       !s.loaded?'FM Output Model State Unavailable':s.requestedModel!==s.effectiveModel?
       `${FM_OUTPUT_MODEL_NAMES[s.effectiveModel==='discrete'?0:1]} Active · ${FM_OUTPUT_MODEL_NAMES[s.requestedModel==='discrete'?0:1]} Pending${window.innerHeight>420?' · Use Clean Restart':''}`:
       `${FM_OUTPUT_MODEL_NAMES[s.effectiveModel==='discrete'?0:1]} Active`;
+    updateSystemPending('fmOutputModelStatus', !!(started && s?.supported && s.loaded && s.requestedModel !== s.effectiveModel));
     if ($('fmOutputModelStatus').textContent!==status) $('fmOutputModelStatus').textContent=status;
   }
   function stageFmOutputModel() {
@@ -289,7 +297,8 @@
     while (logEl.children.length > 38) logEl.lastChild.remove();
   }
 
-  function message(title, body) {
+  function message(title, body, showRecovery=false) {
+    $('placeholderRecovery').hidden = !showRecovery;
     $('placeholderTitle').textContent = title;
     $('placeholderMessage').textContent = body;
     $('screenPlaceholder').hidden = false;
@@ -304,7 +313,6 @@
     $('powerLed').classList.toggle('on', running);
     $('powerLabel').textContent = running ? 'CONSOLE ON' : (emulator ? 'WAITING FOR ROM' : 'CORE NOT READY');
     $('resetBtn').disabled = !running;
-    $('compactResetBtn').disabled = !running;
     $('disconnectAllFaultsBtn').disabled = !running;
     $('pauseBtn').disabled = !running;
     $('soundBtn').disabled = !running;
@@ -794,6 +802,12 @@
     } finally { refreshRandomiserControls(); }
   }
 
+  function showChipContact(id, description, firstPin) {
+    const status=$(id);
+    const text=firstPin===null ? description : `${description} · ${firstPin} selected. Choose a second pin.`;
+    if (status.textContent!==text) status.textContent=text;
+  }
+
   function updateAudioChip(kind,state) {
     const isPsg=kind==='psg', buttons=isPsg?psgPinButtons:fmPinButtons;
     const mode=$(isPsg?'psgLegMode':'fmLegMode').value;
@@ -810,12 +824,14 @@
       button.classList.toggle('selected',pending);
       button.querySelector('.chip-cut').textContent=grounded?'×':bridged?'↔':'×';
       button.setAttribute('aria-pressed',String(grounded||bridged||pending));
-      button.setAttribute('aria-label',`${kind.toUpperCase()} D${bit}${grounded?', forced low':bridged?', bridged':pending?', selected for bridge':''}`);
+      button.setAttribute('aria-label',`${kind.toUpperCase()} D${bit}${grounded?', forced low':bridged?', bridged':''}${pending?', selected for a new bridge':''}`);
     });
-    const stateText=$(isPsg?'psgChipState':'fmChipState');
-    if (stateText) stateText.textContent=mask
-      ? `× ${maskLineNames(mask)} low`
-      : pair?`D${pair[0]} ↔ D${pair[1]} bridge`:'No data fault';
+    const description=!state?.supported
+      ? (state?.configured ? 'Configured; active fault unavailable' : 'Fault controls unavailable')
+      : mask ? `× ${maskLineNames(mask)} low`
+      : pair ? `D${pair[0]} ↔ D${pair[1]} bridge` : 'No data fault';
+    showChipContact(isPsg?'psgChipState':'fmChipState',description,
+      state?.supported && selected!==null ? `D${selected}` : null);
   }
 
   function setupAudioChip(kind) {
@@ -998,6 +1014,8 @@
 
   function refreshVramTelemetry() {
     const modelState=currentVramModelState();
+    document.querySelector('[data-keyboard-chip="VRAM"]').classList.toggle('fault-active',
+      started && modelState.effective===true);
     const txSupported=vramModelApiReady() && (modelState.supportedModelsMask & 4)!==0;
     const modelSelect=$('vramModel');
     modelSelect.querySelector('[value="2"]').disabled=!vramModelApiReady() ||
@@ -1043,7 +1061,7 @@
       button.disabled=switching && (!started || !supported);
       button.setAttribute('aria-label', switching
         ? `AD${index}: ${cut?'forced low; reconnect':'enabled; force low'}`
-        : `AD${index}: ${cut?'forced low; select to replace with bridge':'select net to bridge'}`);
+        : `AD${index}: ${selectedPin===index?'selected for a new bridge':cut?'forced low; select to replace with bridge':'select net to bridge'}`);
       button.title=button.getAttribute('aria-label');
     });
   }
@@ -1237,7 +1255,7 @@
       button.setAttribute('aria-pressed',String(forced||bridged||pending));
       button.setAttribute('aria-label',inhibit
         ? `${line===0?'Lower':'Upper'} Byte Write Enable (${name}): ${forced?'inhibited, held inactive/high; restore writes':'writes enabled'}`
-        : `${name}: ${forced?'forced low; reconnect':bridged?'bridged; select another leg action to change':'connected'}`);
+        : `${name}: ${forced?'forced low; reconnect':bridged?'bridged; select another leg action to change':'connected'}${pending?'; selected for a new bridge':''}`);
     }
     $('chipRestoreBtn').disabled=!started || !logicApiReady() || (!mask && !pair);
     $('chipRestoreBtn').textContent=inhibit?'Restore All Writes':data?'Reconnect All D Lines':'Reconnect All A Lines';
@@ -1245,7 +1263,7 @@
     $('ramLegAction').parentElement.hidden=inhibit;
     $('logicAccess').disabled=inhibit || !started || !logicApiReady();
     if (inhibit) $('logicAccess').value='2';
-    $('ramChipState').textContent=mask
+    const description=mask
       ? inhibit ? `${[mask&1?'Lower':null,mask&2?'Upper':null].filter(Boolean).join(' + ')} byte writes inhibited; old contents retained.`
         : `${Array.from({length:data?16:15},(_,i)=>i).filter(i=>mask&(1<<i)).map(i=>logicLineName(kind,i)).join(', ')} forced low`
       : pair ? data ? `Data bridge D${pair.a} ↔ D${pair.b} active`
@@ -1254,6 +1272,8 @@
       : inhibit ? started && !writeInhibitApiReady() ? 'Write inhibition requires an updated runtime core.' : 'Both byte writes are enabled.'
       : data && !dataMaskApiReady() && started ? 'Data cuts require an updated runtime core; byte-local bridges remain available.'
       : `${data?'Data':'Address'} lines are connected.`;
+    showChipContact('ramChipState',ramFaultUnconfirmed?'Fault state unconfirmed. Use Disconnect All Faults.':description,
+      ramSelectedPin===null?null:logicLineName(kind,ramSelectedPin));
   }
 
   function chipTransitionSnapshot() {
@@ -1288,6 +1308,7 @@
         : data ? emulator._set_logic_data_mask(mask,access) : emulator._set_logic_address_mask(mask,access);
     } catch (error) {
       logicActive=true;activeRamConfiguration=target;
+      ramFaultUnconfirmed=true;
       if (!paused) pauseToggle();
       setLogicStatus(`RAM ${label} setter outcome is unknown (${error.message}); emulation paused. Disconnect before continuing.`);
       return false;
@@ -1314,15 +1335,18 @@
       activationFrame:Number(emulator._get_logic_activation_frame()),resetState:logicResetState,
       currentFrame:event.frame,readCount:0,writeCount:0,cpuFlags:Number(emulator._get_logic_cpu_flags())};
     if (dataMaskApiReady() && currentRamDataMask()!==(data?mask:0)) {
+      ramFaultUnconfirmed=true;
       if (!paused) pauseToggle();
       setLogicStatus('RAM data mask could not be confirmed; emulation paused. Disconnect before continuing.');
       return false;
     }
     if (writeInhibitApiReady() && currentRamWriteInhibit()!==(inhibit?mask:0)) {
+      ramFaultUnconfirmed=true;
       if (!paused) pauseToggle();
       setLogicStatus('RAM write inhibit could not be confirmed; emulation paused. Disconnect before continuing.');
       return false;
     }
+    ramFaultUnconfirmed=false;
     setLogicStatus(inhibit ? `${lines.join(', ')} writes inhibited (inactive/high); previous bytes are retained. Restore Writes permits future stores.`
       : `${lines.join(', ')} forced low on ${accessLabel}. Click crossed wires to reconnect; stored writes persist.`);
     stamp(inhibit?`Work RAM write inhibit: ${lines.join(', ')}`:`${data?'Data':'Address'} lines forced low: ${lines.join(', ')} (${accessLabel})`);
@@ -1413,7 +1437,9 @@
     else if (!started && ['Checking core support…','Rebuild core for logic faults'].includes(logicStatusMessage))
       logicStatusMessage = 'Load a ROM to enable logic faults.';
     $('logicStatus').textContent = logicStatusMessage;
-    document.querySelector('[data-keyboard-chip="WRAM"]').classList.toggle('fault-active',started && logicActive);
+    const ramCard=document.querySelector('[data-keyboard-chip="WRAM"]');
+    ramCard.classList.toggle('fault-active',started && logicActive && !ramFaultUnconfirmed);
+    ramCard.classList.toggle('fault-unconfirmed',started && ramFaultUnconfirmed);
     refreshLogicMetrics();
     refreshChipControls();
     refreshRandomiserControls();
@@ -1780,10 +1806,12 @@
       cpuFlags:Number(emulator._get_logic_cpu_flags()) || 0
     };
     if (writeInhibitApiReady() && currentRamWriteInhibit()!==0) {
+      ramFaultUnconfirmed=true;
       if (!paused) pauseToggle();
       setLogicStatus('RAM write-inhibit replacement could not be confirmed; emulation paused.');
       return false;
     }
+    ramFaultUnconfirmed=false;
     setLogicStatus(`Applied ${kindLabel} ${lineA} ↔ ${lineB} on ${accessLabel}.`);
     stamp(`LOGIC / Work RAM FAULT: ${kindLabel} ${lineA} ↔ ${lineB}, ${accessLabel}`);
     return true;
@@ -1807,11 +1835,13 @@
       return false;
     }
     if (dataMaskApiReady() && currentRamDataMask()!==0) {
+      ramFaultUnconfirmed=true;
       if (!paused) pauseToggle();
       setLogicStatus('RAM data-mask clear could not be confirmed; emulation paused.');
       return false;
     }
     if (writeInhibitApiReady() && currentRamWriteInhibit()!==0) {
+      ramFaultUnconfirmed=true;
       if (!paused) pauseToggle();
       setLogicStatus('RAM write-inhibit clear could not be confirmed; emulation paused.');
       return false;
@@ -1819,6 +1849,7 @@
     abandonKeyboardHold('WRAM');
     ownedAddressHold=null;
     cancelPulse(pulseReason);
+    ramFaultUnconfirmed=false;
     logicActive=false;
     activeRamConfiguration=null;
     recordAddressMask(0,0,'fault disconnected',{frame:finalFrame,previousMask:logicAddressMask,
@@ -2003,7 +2034,7 @@
     const dataMaskUnknown=dataMaskApiReady() && dataMaskBefore===null;
     const inhibitBefore=currentRamWriteInhibit();
     const inhibitUnknown=writeInhibitApiReady() && inhibitBefore===null;
-    if (!logicActive && !pendingPulse && !pulseArmed && !pulseStateUnknown && !dataMaskBefore && !dataMaskUnknown && !inhibitBefore && !inhibitUnknown) note('RAM','already off','no tracked RAM fault');
+    if (!logicActive && !ramFaultUnconfirmed && !pendingPulse && !pulseArmed && !pulseStateUnknown && !dataMaskBefore && !dataMaskUnknown && !inhibitBefore && !inhibitUnknown) note('RAM','already off','no tracked RAM fault');
     else {
       try {
         let cleared;
@@ -2023,13 +2054,17 @@
         const dataMaskAfterKnown=!dataMaskApiReady() || currentRamDataMask()===0;
         const inhibitAfterKnown=!writeInhibitApiReady() || currentRamWriteInhibit()===0;
         const verifiedClear=cleared&&!logicActive&&pulseAfterKnown&&!pulseAfter&&dataMaskAfterKnown&&inhibitAfterKnown;
+        if (cleared) ramFaultUnconfirmed=!verifiedClear;
         const ramResult=verifiedClear?'cleared':cleared
           ? (!inhibitAfterKnown?'clear accepted; write-inhibit state unverified':!dataMaskAfterKnown?'clear accepted; data-mask state unverified':pulseAfter?'clear accepted; pulse remains armed':'clear accepted; pulse state unknown')
           : 'clear failed';
         note('RAM',ramResult,cleared
           ? `no tracked RAM fault; core clear accepted${pulseAfter?'; core pulse remains armed while paused':!pulseAfterKnown?'; core pulse state unverified':''}`
           : `${logicActive?'tracked RAM fault remains active':'tracked RAM state off; core state unverified'}${pulseAfter?'; core pulse remains armed while paused':''}`);
-      } catch (_) { note('RAM','clear threw',`${logicActive?'tracked RAM fault remains active':'tracked RAM state off'}; core setter outcome and pulse state unverified while paused`); }
+      } catch (_) {
+        ramFaultUnconfirmed=true;
+        note('RAM','clear threw',`${logicActive?'tracked RAM fault remains active':'tracked RAM state off'}; core setter outcome and pulse state unverified while paused`);
+      }
     }
 
     const clearAudio=(kind)=>{
@@ -2181,6 +2216,7 @@
       pulse.status='incomplete'; pulse.releaseReason='unknown';
       pendingPulse=null; faultPulses.push(pulse);
       logicActive=true; activeRamConfiguration={type:'line-pair',kind:1,access:2,a,b};
+      ramFaultUnconfirmed=true;
       if (!paused) pauseToggle();
       setAddressFramePulseStatus(`Work RAM WRITE pulse outcome is unknown (${error.message}); emulation paused. No CPU recovery was attempted.`);
       stamp('Work RAM WRITE pulse outcome unknown; emulation paused; no CPU recovery attempted');
@@ -2248,6 +2284,7 @@
       pulse.cpuRecoveryAttempted=false; pulse.recoveryAccepted=false;
       pendingPulse=null;
       logicActive=true; activeRamConfiguration={type:'line-pair',kind:1,access:2,a:pulse.a,b:pulse.b};
+      ramFaultUnconfirmed=true;
       if (!paused) pauseToggle();
       setAddressFramePulseStatus(`Work RAM WRITE pulse release is unknown (${error.message}); emulation paused. No CPU recovery was attempted.`);
       stamp('Work RAM WRITE pulse release unknown; emulation paused; no CPU recovery attempted');
@@ -2258,6 +2295,7 @@
     if (stateAvailable) pulse.corePulseState=state;
     pulse.readCount=reads; pulse.writeCount=writes; pulse.cpuFlagsAtEnd=flags;
     pulse.cpuRecoveryAttempted=false; pulse.recoveryAccepted=false;
+    ramFaultUnconfirmed=false;
     pendingPulse=null; logicActive=false; activeRamConfiguration=null; logicStatsRetained=true;
     if (lastLogicExperiment) {
       lastLogicExperiment.disconnectedAtFrame=frame; lastLogicExperiment.readCount=reads;
@@ -2329,6 +2367,7 @@
       return true;
     } catch(error) {
       logicActive=true;activeRamConfiguration={type:'line-pair',kind:1,access:2,a,b};
+      ramFaultUnconfirmed=true;
       if (!paused) pauseToggle();
       setAddressFramePulseStatus(`Work RAM WRITE Hold outcome is unknown (${error.message}); emulation paused. No CPU recovery was attempted.`);
       updateLogicControls();
@@ -2907,11 +2946,8 @@
 
   function updateFaultUI() {
     const pair = actualPair();
-    const actual=currentVramModelState();
-    document.querySelector('[data-keyboard-chip="VRAM"]').classList.toggle('fault-active',
-      started && !!(actual.mask || (actual.bridgeA>=0 && actual.bridgeB>=0)));
     const contact=vramAddressMask ? `${vramLines(vramAddressMask).join(', ')} FORCED LOW` : describe(pair);
-    $('connectionLabel').textContent = contact;
+    showChipContact('connectionLabel',contact,selectedPin===null?null:`AD${selectedPin}`);
     pinButtons.forEach((button, index) => {
       button.classList.toggle('connected', !!(pair && pair.includes(index)));
       button.classList.toggle('cut', !!(vramAddressMask & (1<<index)));
@@ -2989,7 +3025,10 @@
   }
 
   function reportKeyboardReleaseFailure(target,reason) {
-    if (target==='WRAM') ownedAddressHold=null;
+    if (target==='WRAM') {
+      ownedAddressHold=null;
+      ramFaultUnconfirmed=true;
+    }
     if (!paused) pauseToggle();
     if (target==='WRAM') {
       try { updateLogicControls(); } catch (_) { /* Runtime state getters may be the failure source. */ }
@@ -3458,6 +3497,7 @@
       vramModelId=1;vramModelTransitions=[];
       vramModelStatusMessage='';
       logicAddressMask=0;addressLineChanges=[];
+      ramFaultUnconfirmed=false;
       logicActive=false; // runtime_start clears the Work RAM fault and counters.
       activeRamConfiguration=null;
       ramSelectedPin=null;psgSelectedPin=null;fmSelectedPin=null;
@@ -3498,9 +3538,8 @@
         started=false;
         setRunning(false);
         $('resetBtn').disabled=!romBytes;
-        $('compactResetBtn').disabled=!romBytes;
         error.cartridgeActivationUncertain=true;
-        message('CARTRIDGE ACTIVATION UNCERTAIN',`${error.message} The core may have changed; use Clean Restart to reload the last accepted cartridge.`);
+        message('CARTRIDGE ACTIVATION UNCERTAIN',`${error.message} The core may have changed. Use Clean Restart to reload the last accepted cartridge.`, !!romBytes);
       } else started=wasStarted;
       throw error;
     }
@@ -3858,7 +3897,6 @@
     });
     $('romFile').addEventListener('change',event=>{loadLocalRom(event.target.files?.[0]);event.target.value='';});
     $('resetBtn').addEventListener('click',cleanRestart);
-    $('compactResetBtn').addEventListener('click',cleanRestart);
     $('pauseBtn').addEventListener('click',pauseToggle);
     $('soundBtn').addEventListener('click',()=>soundToggle().catch(e=>stamp(`Audio error: ${e.message}`)));
     $('fullscreenBtn').addEventListener('click', toggleFullscreen);

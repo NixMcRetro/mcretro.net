@@ -93,7 +93,7 @@
 <div id="modebar" role="group" aria-label="Game settings">
   <div class="controlrow" aria-label="Visual worlds"><span>WORLD</span><button id="worldButton" aria-label="Cycle visual world" title="Click to cycle through all 9 worlds"></button><button id="shuffleButton" aria-pressed="false">SHUFFLE OFF</button><button id="randomButton">RANDOM</button></div>
   <div class="controlrow"><span>TRACK</span><button id="trackPrev" aria-label="Previous soundtrack">◀</button><button id="trackButton" aria-label="Cycle soundtrack"></button><button id="trackNext" aria-label="Next soundtrack">▶</button><button id="trackShuffle" aria-pressed="false">TRACK SHUFFLE OFF</button></div>
-  <div class="controlrow audio-row"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock" hidden>ENABLE SOUND</button><label>VOL <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
+  <div class="controlrow audio-row"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite">AUDIO: WAITING FOR INPUT</span><label>VOL <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
   <div class="controlrow"><span>NEXT RUN</span><button id="difficultyButton" aria-label="Cycle next run difficulty"></button><button id="runButton" aria-label="Cycle next run game type"></button><button id="restartButton">NEW RUN</button><span id="runStatus" role="status"></span></div>
   <button id="startButton">START</button>
   <button id="specialFxButton" aria-pressed="true" title="Toggle lighting and cinematic effects">SPECIAL FX ON</button>
@@ -316,11 +316,45 @@ let bossTrail = [], dyingBoss=null;
 /* AUDIO */
 let actx = null, muted = false, master = null, musicBus=null, musicSpace=null, voices=0,musicVoices=0,sfxVoices=0;const waveCache=new Map();
 const MAX_VOICES=32, noiseCache=new Map(), soundTimes=new Map();
-function syncSoundUnlock(){const b=document.getElementById("soundUnlock");b.hidden=!!(actx&&actx.state==='running')||!musicOn||muted;}
-function audioInit(){
-  if(actx){ if(actx.state==='suspended') actx.resume().then(syncMusicScheduler).catch(()=>{});else syncMusicScheduler(); return; }
+let audioError='',audioResume=null;
+function reportAudioError(stage,error){
+  const message=stage+': '+(error?.message||String(error));
+  if(audioError!==message)console.warn('[Asteroids audio]',stage,error);
+  audioError=message;syncSoundUnlock();
+}
+function syncSoundUnlock(){
+  const b=document.getElementById('soundUnlock'),status=document.getElementById('audioStatus');
+  const running=actx?.state==='running';
+  b.textContent=running?'TEST SOUND':'ENABLE SOUND';
+  const label='AUDIO: '+(actx?actx.state.toUpperCase():'WAITING FOR INPUT')+(muted?' / MUTED':!musicOn?' / MUSIC OFF':'')+(audioError?' / ERROR: '+audioError:'');
+  if(status.textContent!==label)status.textContent=label;
+}
+function resumeAudio(retry=false){
+  const context=actx;
+  if(!context||context.state==='closed')return Promise.resolve(false);
+  if(audioResume&&!retry)return audioResume;
+  let pending;
   try{
-    actx=new (window.AudioContext||window.webkitAudioContext)();
+    pending=context.resume().then(()=>{
+      if(actx!==context)return false;
+      if(context.state==='running'&&audioError.startsWith('Resume:'))audioError='';
+      syncMusicScheduler();return context.state==='running';
+    }).catch(error=>{if(actx===context)reportAudioError('Resume',error);return false;});
+  }catch(error){reportAudioError('Resume',error);return Promise.resolve(false);}
+  audioResume=pending;
+  pending.then(()=>{if(audioResume===pending)audioResume=null;});
+  syncSoundUnlock();return pending;
+}
+function audioInit(retry=false){
+  if(actx&&actx.state!=='closed'){
+    if(actx.state!=='running')return resumeAudio(retry);
+    syncMusicScheduler();return Promise.resolve(true);
+  }
+  try{
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass)throw new Error('Web Audio is unavailable');
+    actx=new AudioContextClass();
+    audioError='';audioResume=null;updateMusicGain.last=undefined;
     master=actx.createGain(); master.gain.value=muted?0:0.85;
     musicBus=actx.createGain();musicBus.gain.value=0;musicBus.connect(master);
     musicSpace=actx.createGain();musicSpace.gain.value=.32;
@@ -330,9 +364,20 @@ function audioInit(){
     const limiter=actx.createDynamicsCompressor();
     limiter.threshold.value=-12; limiter.ratio.value=8;
     master.connect(limiter); limiter.connect(actx.destination);
-    actx.addEventListener('statechange',syncMusicScheduler);
+    const context=actx;
+    context.addEventListener('statechange',()=>{
+      if(actx!==context)return;
+      if(context.state==='running'&&audioError.startsWith('Resume:'))audioError='';
+      syncMusicScheduler();
+    });
     syncMusicScheduler();
-  }catch(e){actx=null;master=null;}
+    // Call resume synchronously in the original input event, even on a new context.
+    return resumeAudio(true);
+  }catch(error){
+    const failed=actx;actx=null;master=null;musicBus=null;musicSpace=null;audioResume=null;
+    if(failed&&failed.state!=='closed')try{failed.close().catch(()=>{});}catch(_){}
+    reportAudioError('Initialisation',error);return Promise.resolve(false);
+  }
 }
 function updateMusicGain(){if(musicBus){const target=musicWanted()?musicVolume:0;if(target!==updateMusicGain.last){musicBus.gain.setTargetAtTime(target,actx.currentTime,.025);updateMusicGain.last=target;}}}
 function toggleMute(){ muted=!muted;resetSequencer(); if(master)master.gain.setTargetAtTime(muted?0:0.85,actx.currentTime,0.015);syncMusicScheduler(); }
@@ -421,7 +466,7 @@ function musicWanted(){return !document.hidden&&!muted&&musicOn&&(state==='playi
 function syncMusicScheduler(){
   syncSoundUnlock();updateMusicGain();
   const wanted=musicWanted()&&actx&&actx.state==='running';
-  if(wanted&&musicTimer===null){scheduleMusic();musicTimer=setInterval(scheduleMusic,25);}
+  if(wanted&&musicTimer===null){musicTimer=setInterval(scheduleMusicSafely,25);scheduleMusicSafely();}
   else if(!wanted&&musicTimer!==null){clearInterval(musicTimer);musicTimer=null;}
 }
 function arrangeClassic(id,index,at){
@@ -614,6 +659,12 @@ function themeMusicFrame(dt){
  const palette=WORLDS[theme].palette;themeAccent=palette&&lightsOn?palette[Math.floor(themeTime/beatMs)%palette.length]:WORLDS[theme].accent;
  if(actx&&nextNote&&musicOn&&!muted)themeBeat=(Math.max(0,actx.currentTime-beatOrigin)/(60/w.bpm))%1;
 }
+function scheduleMusicSafely(){
+  try{scheduleMusic();if(audioError.startsWith('Music scheduler:')){audioError='';syncSoundUnlock();}}catch(error){
+    if(musicTimer!==null){clearInterval(musicTimer);musicTimer=null;}
+    reportAudioError('Music scheduler',error);
+  }
+}
 function scheduleMusic(){
  if(!musicWanted()||!actx||actx.state!=='running')return;
  const id=activeTrack(),w=TRACKS[id],now=actx.currentTime,step=60/w.bpm/4;
@@ -657,8 +708,8 @@ function readGamepad(){
  if(document.getElementById('controlsDialog').open){previousPad=pad.buttons.map(b=>b.pressed);return;}
  const x=pad.axes[0]||0,y=pad.axes[1]||0;
  padKeys.ArrowLeft=x<-.25||pressed(14);padKeys.ArrowRight=x>.25||pressed(15);padKeys.ArrowUp=y<-.35||pressed(12)||pressed(7);padKeys[' ']=pressed(0);padKeys.Shift=pressed(6);
- if(edge(9)){audioInit();if(state==='menu'||state==='over')startGame();else pauseToggle();}
- if(edge(0)&&state==='menu'){audioInit();startGame();}else if(edge(0)&&state==='paused'){audioInit();pauseToggle();}
+ if(edge(9)){if(actx)audioInit();if(state==='menu'||state==='over')startGame();else pauseToggle();}
+ if(edge(0)&&state==='menu'){if(actx)audioInit();startGame();}else if(edge(0)&&state==='paused'){if(actx)audioInit();pauseToggle();}
  if(edge(1))dash();if(edge(2))teleport();if(edge(3))screenBomb();if(edge(5))cycleWeapon();if(edge(4))toggleGod();
  previousPad=pad.buttons.map(b=>b.pressed);
 }
@@ -2792,6 +2843,7 @@ addEventListener('pagehide',()=>{if(state==='over'){updateRecords();flushRecords
 document.addEventListener('visibilitychange', () => {
   if(document.hidden){if(state==='playing')pauseToggle();if(state==='over'){updateRecords();flushRecords(true);}}
   resetSequencer();syncMusicScheduler();
+  if(!document.hidden&&actx&&actx.state!=='running'&&actx.state!=='closed')resumeAudio(true);
   acc=0;lastTime=performance.now();lastDraw=-Infinity;resetPerfWindow();
   for(const k in keys) keys[k] = false;
 });
@@ -2900,7 +2952,22 @@ fullToggle.addEventListener('click',()=>setFullTools(!document.body.classList.co
 document.getElementById('fullExit').addEventListener('click',()=>document.exitFullscreen?.().catch(()=>{}));
 vol.addEventListener('change',()=>vol.blur());vol.addEventListener('input',()=>{audioInit();musicVolume=Number(vol.value)/100;document.getElementById('volValue').value=vol.value+'%';updateMusicGain();});
 for(const [id,action] of [['worldButton',cycleWorld],['difficultyButton',cycleDifficulty],['runButton',cycleRun],['trackButton',()=>cycleTrack()],['trackPrev',()=>cycleTrack(-1)],['trackNext',()=>cycleTrack()],['shuffleButton',toggleWorldShuffle],['trackShuffle',toggleTrackShuffle],['randomButton',randomWorld],['restartButton',requestNewRun],['musicButton',toggleMusic],['specialFxButton',toggleSpecialFx],['qualityButton',cycleQuality],['jukeboxButton',toggleJukebox],['startButton',()=>{if(state==='playing'||state==='paused')pauseToggle();else startGame();}],['fullButton',()=>{if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{});}]])document.getElementById(id).addEventListener('click',e=>{audioInit();action();e.currentTarget.blur();});
-document.getElementById('soundUnlock').addEventListener('click',e=>{audioInit();e.currentTarget.blur();});
+// Touch pointerdown is not always an activation event in Safari. Retry on release
+// and click, in the trusted event itself, without changing gameplay controls.
+function unlockFromGesture(e){
+  if(!e.isTrusted||document.hidden||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target===document.getElementById('soundUnlock'))return;
+  if(!actx||actx.state!=='running')audioInit(true);
+}
+for(const type of ['pointerup','touchend','click','keydown'])document.addEventListener(type,unlockFromGesture,{capture:true,passive:true});
+document.getElementById('soundUnlock').addEventListener('click',e=>{
+  e.currentTarget.blur();
+  audioInit(true).then(ready=>{
+    if(!ready||muted)return;
+    try{tone({freq:660,dur:.18,type:'sine',vol:.12});}
+    catch(error){reportAudioError('Test sound',error);}
+  });
+});
 cv.addEventListener('pointerdown',()=>{audioInit();if(state==='menu'||state==='over'&&(beam||overTimer>45))startGame();});
 
 let acc=0,lastTime=performance.now(),lastDraw=-Infinity;

@@ -1,15 +1,15 @@
 {
   "version": "0.5.2",
-  "beta_version": "0.5.3a",
-  "source_commit": "75afb0a35a009489304eeb1b1d726b702012cbe3",
-  "source_archive_sha256": "dd0018422814f51183887f75894b9c3b0da1858ddf5215a7650d0926b9f66786",
-  "checksums_sha256": "165b9c2bf2560de1183b93a88adaa68c846f0f8a63a0246cc9f864af76168d47",
+  "beta_version": "0.5.3b",
+  "source_commit": "8e6b11826c7a74fad1e94f8db96c69d668db28ae",
+  "source_archive_sha256": "9ee32e50e7a2eb399a7908308ea2a4bd17ee5e7a024ba5be0c1cf0f129ffad3a",
+  "checksums_sha256": "ee5317af0be3febe82125f252871a81f447ba16031a57fc21e61c6ccdc5f389d",
   "cartridges": {
     "default": "demo",
     "versions": {
       "demo": "0.3.8",
-      "colour-test": "1",
-      "demo-playback": "0.3.9a"
+      "demo-playback": "0.3.9a",
+      "colour-test": "1"
     }
   }
 }

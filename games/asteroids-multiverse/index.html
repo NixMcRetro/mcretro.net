@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.14</title>
+<title>Asteroids Multiverse - 1.4.15</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -203,7 +203,7 @@
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Space to start. Arrow keys to steer and thrust."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><p id="pauseHelp">Space or Enter to resume</p></div></div>
 <div id="modebar" role="group" aria-label="Game settings">
-  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.14</button>
+  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.15</button>
   <div class="controlrow world-row" role="group" aria-label="World selection"><span>WORLD</span><div class="choices"><button id="worldButton" aria-label="Cycle visual world" title="Cycle visual world"></button><button id="shuffleButton" aria-label="Toggle world shuffle" aria-pressed="false">WORLD SHUFFLE OFF</button><button id="randomButton" title="Choose a random world">RANDOM WORLD</button></div></div>
   <div class="controlrow music-row" role="group" aria-label="Music selection"><span>MUSIC</span><div class="choices"><button id="trackPrev" title="Previous music" aria-label="Previous music">◀</button><button id="trackButton" title="Cycle music" aria-label="Cycle music"></button><button id="trackNext" title="Next music" aria-label="Next music">▶</button><button id="trackShuffle" title="Toggle music shuffle" aria-label="Toggle music shuffle" aria-pressed="false">MUSIC SHUFFLE OFF</button></div></div>
   <div class="controlrow audio-row" role="group" aria-label="Audio settings"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite" hidden></span><label>VOLUME <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
@@ -900,7 +900,7 @@ let timeScale = 1, freezeWorld = false;
 let lastG = -Infinity;
 let bonus=null, bonusBag=[], lastBonus=null;
 let warpTravel=null, attractTime=0;
-let stageCheckpoint=null,lastR=-Infinity,superArsenalGranted=false;
+let stageCheckpoint=null,lastR=-Infinity,superArsenalGranted=false,stageLootDrops=0;
 
 const keys = {},padKeys={};let previousPad=[],showSuperConsole=true;
 function readGamepad(){
@@ -1114,14 +1114,14 @@ function banner(text,frames){if(beam&&!demoScope){beamNotice(beam,text);return;}
 // Visual/audio settings, assistance history and achieved records are not rewound.
 function checkpointStage(){
   if(demoScope)return;
-  stageCheckpoint=structuredClone({level,score,kills,bossKills,dashCount,runPeakCombo,ship,sats,asteroids,hunters,enemyBullets,bullets,powerups,bonus,bonusBag,lastBonus,bossState,bossStateT,bossPhase,cam:CAM,combo,comboTimer});
+  stageCheckpoint=structuredClone({stageLootDrops,level,score,kills,bossKills,dashCount,runPeakCombo,ship,sats,asteroids,hunters,enemyBullets,bullets,powerups,bonus,bonusBag,lastBonus,bossState,bossStateT,bossPhase,cam:CAM,combo,comboTimer});
 }
 function restartStage(){clearTouchInput();if(beam){beamRestart();return;}
   if(!stageCheckpoint||state==='menu')return;
   updateRecords();
   warpTravel=null;
   const c=structuredClone(stageCheckpoint);
-  ({level,score,kills,bossKills,dashCount,runPeakCombo,ship,sats,asteroids,hunters,enemyBullets,bullets,powerups,bonus,bonusBag,lastBonus,bossState,bossStateT,bossPhase,combo,comboTimer}=c);
+  ({stageLootDrops,level,score,kills,bossKills,dashCount,runPeakCombo,ship,sats,asteroids,hunters,enemyBullets,bullets,powerups,bonus,bonusBag,lastBonus,bossState,bossStateT,bossPhase,combo,comboTimer}=c);
   if(!bonus)beamPending=activeRun==='bossrush'&&level>1&&(level-1)%4===0&&!c.beamInterludeDone?'interlude':activeRun!=='bossrush'&&level%4===0&&level%3!==0?'stage':null;else beamPending=null;
   Object.assign(CAM,c.cam);bossTrail.length=0;dyingBoss=null;
   particles=[];popups=[];levelClearTimer=overTimer=0;
@@ -1160,7 +1160,7 @@ function startGame(){clearTouchInput();if(beam){beamNew();return;}beamDemo=null;
 }
 
 function nextLevel(){
-  bonus=null;
+  bonus=null;stageLootDrops=0;
   level++;
   if(!demoScope){if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),activeTrack(),trackBag));}
   asteroids=[]; hunters=[]; enemyBullets=[];
@@ -1552,17 +1552,18 @@ function drawPickupIcon(type,c){
   }
 }
 
+// Ordinary drops are scarce; bonus-round loot and guaranteed boss rewards are separate.
+function lootCap(){return runDifficulty==='chill'?4:runDifficulty==='mayhem'?2:3;}
 function dropPowerup(x,y,guaranteed){
-  const r = Math.random();
-  let type = null;
-  if(guaranteed) type = PU_TYPES[Math.floor(Math.random()*PU_TYPES.length)];
-  else if(r < 0.10) type = 'shield';
-  else if(r < 0.17) type = 'rapid';
-  else if(r < 0.23) type = 'weapon';
-  else if(r < 0.26) type = 'satellite';
-  else if(r < 0.32) type = 'arsenal';
-  else if(r < 0.37) type = 'bomb';
-  if(type) powerups.push({x,y,type,life:480,bob:Math.random()*TAU});
+  if(!guaranteed&&stageLootDrops>=lootCap())return;
+  const r=Math.random(),chance=runDifficulty==='chill'?.18:runDifficulty==='mayhem'?.10:.14;
+  let type=null;
+  if(guaranteed)type=PU_TYPES[Math.floor(Math.random()*PU_TYPES.length)];
+  else if(r<chance){
+    const t=r/chance;
+    type=t<.38?'shield':t<.56?'rapid':t<.67?'weapon':t<.74?'satellite':t<.89?'arsenal':'bomb';
+  }
+  if(type){if(!guaranteed)stageLootDrops++;powerups.push({x,y,type,life:480,bob:Math.random()*TAU});}
 }
 
 function hitAsteroid(a,bx,by){
@@ -2695,12 +2696,13 @@ function drawBanner(){
 }
 
 const STORY_LINES=[['The multiverse has a problem.',21],['Asteroids. Everywhere.',29],["They're taking up all the space in space.",20],['Your mission is to clear the asteroids',19],['to make room for more asteroids.',19],['Nobody really thought this through.',21],['Welcome to Asteroids Multiverse.',23]];
-const STORY_START=8000, STORY_DURATION=24000, DEMO_START=32000, SHOWCASE_START=82000, ATTRACT_PERIOD=157000;
+const STORY_START=14000, STORY_DURATION=34000, DEMO_START=48000, SHOWCASE_START=118000, ATTRACT_PERIOD=218000;
+const ATTRACT_SPEED=.65;
 let attractTrack=null,attractTrackBag=[],attractFade=null;
 let demoScope=false,demoSession=null,demoPhase=-1,demoCycle=0,demoControls={},demoTicks=0,demoAccumulator=0,demoLabel='',demoWarpCount=0,demoDone=false;
 
-function captureDemoState(){return {state,theme,track,themeAccent,themeBack,themeBackKey,AST_SPRITES,shotTint,runDifficulty,activeRun,assisted,kills,bossKills,dashCount,ship,bullets,asteroids,hunters,enemyBullets,particles,powerups,popups,sats,score,level,shake,levelClearTimer,overTimer,bannerT,bannerText,combo,comboTimer,godMode,superGod,hitStop,slowmo,flashT,damageVig,timeScale,freezeWorld,bonus,bonusBag,lastBonus,warpTravel,stageCheckpoint,superArsenalGranted,impactCooldown,simulationClock,bossState,bossStateT,bossPhase,bossTrail,dyingBoss,runPeakCombo,warpLineBag,cam:{...CAM}};}
-function restoreDemoState(v){({state,theme,track,themeAccent,themeBack,themeBackKey,AST_SPRITES,shotTint,runDifficulty,activeRun,assisted,kills,bossKills,dashCount,ship,bullets,asteroids,hunters,enemyBullets,particles,powerups,popups,sats,score,level,shake,levelClearTimer,overTimer,bannerT,bannerText,combo,comboTimer,godMode,superGod,hitStop,slowmo,flashT,damageVig,timeScale,freezeWorld,bonus,bonusBag,lastBonus,warpTravel,stageCheckpoint,superArsenalGranted,impactCooldown,simulationClock,bossState,bossStateT,bossPhase,bossTrail,dyingBoss,runPeakCombo,warpLineBag}=v);Object.assign(CAM,v.cam);}
+function captureDemoState(){return {stageLootDrops,state,theme,track,themeAccent,themeBack,themeBackKey,AST_SPRITES,shotTint,runDifficulty,activeRun,assisted,kills,bossKills,dashCount,ship,bullets,asteroids,hunters,enemyBullets,particles,powerups,popups,sats,score,level,shake,levelClearTimer,overTimer,bannerT,bannerText,combo,comboTimer,godMode,superGod,hitStop,slowmo,flashT,damageVig,timeScale,freezeWorld,bonus,bonusBag,lastBonus,warpTravel,stageCheckpoint,superArsenalGranted,impactCooldown,simulationClock,bossState,bossStateT,bossPhase,bossTrail,dyingBoss,runPeakCombo,warpLineBag,cam:{...CAM}};}
+function restoreDemoState(v){({stageLootDrops,state,theme,track,themeAccent,themeBack,themeBackKey,AST_SPRITES,shotTint,runDifficulty,activeRun,assisted,kills,bossKills,dashCount,ship,bullets,asteroids,hunters,enemyBullets,particles,powerups,popups,sats,score,level,shake,levelClearTimer,overTimer,bannerT,bannerText,combo,comboTimer,godMode,superGod,hitStop,slowmo,flashT,damageVig,timeScale,freezeWorld,bonus,bonusBag,lastBonus,warpTravel,stageCheckpoint,superArsenalGranted,impactCooldown,simulationClock,bossState,bossStateT,bossPhase,bossTrail,dyingBoss,runPeakCombo,warpLineBag}=v);Object.assign(CAM,v.cam);}
 function withDemo(fn){
   const menu=captureDemoState();const selectedTrack=activeTrack();demoScope=true;
   try{if(demoSession)restoreDemoState(demoSession);track=selectedTrack;fn();demoSession=captureDemoState();}
@@ -2718,10 +2720,10 @@ function initDemo(phase){
     bossState=null;bossStateT=0;bossPhase=1;bossTrail=[];dyingBoss=null;Object.assign(CAM,{z:0,targetZ:0,fov:CAM.neutralFov,targetFov:CAM.neutralFov,roll:0,targetRoll:0});
     ship=makeShip();ship.shield=5;bullets=[];asteroids=[];hunters=[];enemyBullets=[];particles=[];powerups=[];popups=[];sats=[];
     ship.unlocked=[...WEAPONS];for(const w of WEAPONS.slice(1))ship.cannonTime[w]=25;ship.weapon=3;ship.multiTime=30;ship.rapid=900;ship.bombs=2;
-    if(phase===0){demoLabel='LIVE GAMEPLAY';ship.weapon=2;ship.rapid=0;nextLevel();spawnLarge();spawnLarge();}
+    if(phase===0){demoLabel='LIVE GAMEPLAY';ship.weapon=1;ship.rapid=0;nextLevel();}
     else if(demoCycle%3===0){demoLabel='BOSS BATTLE';activeRun='bossrush';level=Math.floor(demoCycle/3)%BOSSES.length;ship.weapon=1;ship.multiTime=0;ship.rapid=0;ship.unlocked=['Laser'];ship.cannonTime={};nextLevel();}
     else if(demoCycle%3===1){demoLabel='BONUS ROUND';level=3;bonusBag=[Object.keys(BONUS_TYPES)[Math.floor(demoCycle/3)%5]];startBonus();}
-    else{demoLabel='ARSENAL SHOWCASE';level=4;nextLevel();ship.weapon=4;ship.multiTime=30;ship.gun='Arc';}
+    else{demoLabel='ARSENAL SHOWCASE';level=4;nextLevel();ship.weapon=2;ship.multiTime=30;ship.gun='Arc';}
   });
 }
 function demoPilot(){
@@ -2734,11 +2736,11 @@ function demoPilot(){
   const dx=target?(target.boss?target.x-s.x:torD(target.x-s.x,W)):Math.cos(demoTicks*.017)*100,dy=target?(target.boss?target.y-s.y:torD(target.y-s.y,H)):Math.sin(demoTicks*.017)*100;
   const distance=Math.hypot(dx,dy),lead=collect?0:Math.min(22,distance/12);
   const angle=Math.atan2(dy+(target?.vy||0)*lead,dx+(target?.vx||0)*lead),diff=Math.atan2(Math.sin(angle-s.angle),Math.cos(angle-s.angle));
-  const bossDemo=demoLabel==='BOSS BATTLE',burst=bonus||demoTicks%(bossDemo?180:150)<(bossDemo?100:105);
-  demoControls={left:diff<-.055,right:diff>.055,up:Math.abs(diff)<.5&&(collect?distance>35:distance>(bossDemo?195:125)||distance<70&&demoTicks%90<30),fire:!!target&&!collect&&burst&&Math.abs(diff)<.35};
+  const bossDemo=demoLabel==='BOSS BATTLE',burst=demoTicks%(bossDemo?230:200)<(bossDemo?95:75);
+  demoControls={left:diff<-.13,right:diff>.13,up:Math.abs(diff)<.32&&demoTicks%160<85&&(collect?distance>45:distance>(bossDemo?230:170)),fire:!!target&&!collect&&burst&&Math.abs(diff)<.28};
   if(levelClearTimer>0)demoControls.fire=false;
-  if(!bonus&&!bossDemo&&levelClearTimer===0&&demoTicks%480===0&&ship.unlocked.length>1)cycleWeapon();
-  if(!bonus&&!bossDemo&&levelClearTimer===0&&demoTicks%420===0&&Math.abs(diff)<.5&&distance>150)dash();
+  if(!bonus&&!bossDemo&&levelClearTimer===0&&demoTicks%900===0&&ship.unlocked.length>1)cycleWeapon();
+  // No automatic dash in attract mode.
 }
 function advanceAttract(frame){
   const old=attractTime;
@@ -2751,27 +2753,17 @@ function advanceAttract(frame){
   else{attractTime=(old+frame)%ATTRACT_PERIOD;if(attractTime<old)demoCycle++;}
   const phase=attractTime>=SHOWCASE_START?1:attractTime>=DEMO_START?0:-1;
   if(phase<0){if(demoPhase>=0)attractFade={snap:captureFrame(),age:0,duration:warpMotion()?1800:650};if(attractTrack){attractTrack=null;resetSequencer();}demoSession=null;beamDemo=null;demoPhase=-1;return;}
-  if(phase!==demoPhase||!demoSession&&!beamDemo){if(demoPhase===0&&phase===1)attractFade={snap:captureFrame(),age:0,duration:warpMotion()?1000:400};initDemo(phase);if(phase===0&&warpMotion()&&soundReady('storyBurst',1))sfx.bigBoom();}
-  if(beamDemo){if(old>=ATTRACT_PERIOD-1&&beamDemo.phase==='travel'&&beamDemo.destination!=='bonus'){demoDone=true;return;}beamTimers(beamDemo,frame/1000);demoAccumulator+=frame;let n=0;while(demoAccumulator>=STEP&&n++<MAX_STEPS){beamStep(beamDemo,true);demoAccumulator-=STEP;}return;}
-  withDemo(()=>{stepTimedArsenal(frame/1000);demoAccumulator+=frame*(!bonus&&!warpTravel&&slowmo>0&&cinemaOn?.65:1);let n=0;while(demoAccumulator>=STEP&&n++<MAX_STEPS&&!demoDone){demoPilot();update();demoAccumulator-=STEP;}if(demoAccumulator>=STEP)demoAccumulator%=STEP;});
+  if(phase!==demoPhase||!demoSession&&!beamDemo){if(demoPhase===0&&phase===1)attractFade={snap:captureFrame(),age:0,duration:warpMotion()?1000:400};initDemo(phase);/* Gentle transition, no attract-mode explosion cue. */}
+  if(beamDemo){if(old>=ATTRACT_PERIOD-1&&beamDemo.phase==='travel'&&beamDemo.destination!=='bonus'){demoDone=true;return;}beamTimers(beamDemo,frame*ATTRACT_SPEED/1000);demoAccumulator+=frame*ATTRACT_SPEED;let n=0;while(demoAccumulator>=STEP&&n++<MAX_STEPS){beamStep(beamDemo,true);demoAccumulator-=STEP;}return;}
+  withDemo(()=>{stepTimedArsenal(frame*ATTRACT_SPEED/1000);demoAccumulator+=frame*ATTRACT_SPEED*(!bonus&&!warpTravel&&slowmo>0&&cinemaOn?.65:1);let n=0;while(demoAccumulator>=STEP&&n++<MAX_STEPS&&!demoDone){demoPilot();update();demoAccumulator-=STEP;}if(demoAccumulator>=STEP)demoAccumulator%=STEP;});
 }
 function drawStoryBurst(){
-  if(demoPhase!==0||attractTime-DEMO_START>=1500)return;
-  const t=clamp((attractTime-DEMO_START)/1500,0,1);
-  if(!warpMotion()){ctx.save();ctx.fillStyle=`rgba(5,5,15,${(1-t)*.8})`;ctx.fillRect(0,0,W,H);ctx.restore();return;}
-  ctx.save();ctx.fillStyle=`rgba(5,5,15,${(1-t)*.8})`;ctx.fillRect(0,0,W,H);ctx.restore();
-  const line=STORY_LINES.at(-1)[0],size=STORY_LINES.at(-1)[1];
-  ctx.save();ctx.font='bold '+size+'px ui-monospace,monospace';ctx.textAlign='left';ctx.textBaseline='alphabetic';
-  let x=(W-ctx.measureText(line).width)/2;
-  for(let i=0;i<line.length;i++){
-    const ch=line[i],width=ctx.measureText(ch).width,angle=i*2.399963,velocity=110+(i*73%260),d=velocity*easeOut(t);
-    ctx.save();ctx.globalAlpha=Math.pow(1-t,.7);ctx.translate(x+Math.cos(angle)*d,H*.46+Math.sin(angle)*d);ctx.rotate(Math.sin(i*12.3)*t*5);ctx.fillStyle=t<.035?'#ffd166':RAINBOW[i%RAINBOW.length];ctx.fillText(ch,0,0);ctx.restore();x+=width;
-  }
-  for(let i=0;i<[22,42,70][quality];i++){const a=i*2.399963,d=(50+i*19%280)*easeOut(t);ctx.globalAlpha=(1-t)*.8;ctx.strokeStyle=RAINBOW[i%RAINBOW.length];ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(W/2+Math.cos(a)*d,H*.46+Math.sin(a)*d);ctx.lineTo(W/2+Math.cos(a)*(d+15*(1-t)),H*.46+Math.sin(a)*(d+15*(1-t)));ctx.stroke();}
-  ctx.restore();
+  if(demoPhase!==0||attractTime-DEMO_START>=2400)return;
+  const t=clamp((attractTime-DEMO_START)/2400,0,1);
+  ctx.save();ctx.fillStyle=`rgba(5,5,15,${(1-easeInOut(t))*.88})`;ctx.fillRect(0,0,W,H);ctx.restore();
 }
 function drawDemo(now){
-  withDemo(()=>draw(now));
+  withDemo(()=>{const old=lightsOn,oldShake=shake,oldFlash=flashT;try{lightsOn=false;shake=0;flashT=0;draw(now);}finally{lightsOn=old;shake=oldShake;flashT=oldFlash;}});
   drawStoryBurst();
   ctx.save();ctx.textAlign='center';ctx.fillStyle='rgba(5,5,15,.35)';ctx.fillRect(W/2-180,H-48,360,42);
   ctx.fillStyle='#ffd166';ctx.font='bold 14px ui-monospace,monospace';ctx.fillText('DEMO / '+demoLabel,W/2,H-31);
@@ -3298,12 +3290,12 @@ function beamStep(b,auto=false){
  const s=b.ship;s.cool=Math.max(0,s.cool-1);s.invuln=Math.max(0,s.invuln-1);
  const moveLeft=!auto&&(keys.ArrowLeft||keys.a||padKeys.ArrowLeft),moveRight=!auto&&(keys.ArrowRight||keys.d||padKeys.ArrowRight);
  let dir=Number(!!moveRight)-Number(!!moveLeft);
- if(auto){const target=b.enemies.filter(a=>!a.dead&&['saucer','sentinel'].includes(a.kind)).sort((a,c)=>c.z-a.z)[0];if(target)dir=Math.sign(clamp(Math.round(target.lane),0,BEAM_LAST)-b.lane);}
+ if(auto&&b.tick%24===0){const target=b.enemies.filter(a=>!a.dead&&['saucer','sentinel'].includes(a.kind)).sort((a,c)=>c.z-a.z)[0];if(target)dir=Math.sign(clamp(Math.round(target.lane),0,BEAM_LAST)-b.lane);}
  // Hostile magnetic mines pull the ship, never the collectibles.
  const mine=b.enemies.find(a=>a.kind==='mine'&&!a.dead&&a.z>.45&&Math.abs(a.lane-b.lane)<=1&&a.lane!==b.lane);
  if(mine&&!b.freeze&&!dir)dir=Math.sign(mine.lane-b.lane);
  if(b.move>0)b.move--;if(dir&&b.move===0){b.lane=clamp(b.lane+dir,0,BEAM_LAST);b.lastDir=dir;b.move=9;}if(!dir)b.move=0;b.pos=b.lane;
- const firing=auto||keys[' ']||keys.x||padKeys[' '];
+ const firing=auto?b.tick%100<48:keys[' ']||keys.x||padKeys[' '];
  if(firing&&s.cool===0&&b.phase==='combat'){s.cool=12;b.shots.push({lane:b.lane,z:1,gun:'Laser'});if(!auto)sfx.shoot();}
  const sentinel=b.enemies.find(a=>a.kind==='sentinel'&&!a.dead);
  if(auto&&sentinel&&b.torpedoes>0&&!b.shots.some(p=>p.gun==='Torpedo')&&Math.abs(sentinel.lane+.30-b.lane)<.38)beamTorpedo(b);

@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.21</title>
+<title>Asteroids Multiverse - 1.4.22</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -196,6 +196,33 @@
   html.touch-game #modebar #trackButton{min-width:0;flex:1 1 135px}
   html.touch-game #modebar #worldButton{flex:1 1 115px}
   html.touch-game #touch button:disabled{opacity:.4;cursor:default}
+
+  /* Arcade control deck: selection and play above utility settings. */
+  #modebar{padding:8px 12px;gap:6px 12px;background:#101322;border-color:#343b55}
+  #modebar .controlrow:not(.audio-row){grid-template-columns:64px minmax(0,1fr);border-bottom:0;padding:2px 0}
+  #modebar .controlrow>span{font-size:10px;color:#c6cbe0;letter-spacing:.09em}
+  #modebar .choices{gap:5px}
+  #modebar button{border-radius:6px;min-width:0}
+  #modebar #worldButton,#modebar #trackButton,#modebar #runButton,#modebar #difficultyButton{background:#252c43;border-color:var(--accent,#7fffd4)}
+  #modebar #trackButton{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;flex:1 1 140px}
+  #modebar #worldButton{min-width:0;flex:1 1 100px}
+  #modebar .primary-actions,#modebar .secondary-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;min-width:0;width:100%}
+  #modebar .primary-actions button{min-height:36px}
+  #modebar #startButton{background:var(--accent,#7fffd4);color:#080b15;border-color:var(--accent,#7fffd4);font-weight:800;min-width:112px}
+  #modebar #startButton:hover{background:#fff;color:#080b15}
+  #modebar .secondary-actions,#modebar .audio-row{padding-top:6px;border-top:1px solid #30364c}
+  #modebar .secondary-actions button,#modebar .audio-row button,#modebar #randomButton,#modebar #shuffleButton,#modebar #trackShuffle,#modebar #restartButton{font-size:10px;background:#161b2b;border-color:#495169;color:#c9cde0}
+  #modebar button[aria-pressed="true"]{border-color:var(--accent,#7fffd4);color:#fff}
+  #modebar #soundUnlock:not([hidden]){border-color:#ffd166;color:#ffd166}
+  #modebar #runStatus:empty{display:none}
+  @media(min-width:1000px){
+    html:not(.touch-game) #modebar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center}
+    html:not(.touch-game):fullscreen body.tools-hidden #modebar{display:none}
+  }
+  html.touch-game #modebar .controlrow:not(.audio-row){grid-template-columns:minmax(0,1fr);padding:6px 0;border-bottom:1px solid #343a50}
+  html.touch-game #modebar .controlrow>span{text-align:left;font-size:12px}
+  html.touch-game #modebar .primary-actions button,html.touch-game #modebar .secondary-actions button,html.touch-game #modebar .audio-row button,html.touch-game #modebar #randomButton,html.touch-game #modebar #shuffleButton,html.touch-game #modebar #trackShuffle,html.touch-game #modebar #restartButton{min-height:44px;font-size:12px}
+  html.touch-game #modebar .primary-actions button{flex:1 1 auto}
   </style>
 </head>
 <body>
@@ -203,14 +230,13 @@
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Space to start. Arrow keys to steer and thrust."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><p id="pauseHelp">Space or Enter to resume</p></div></div>
 <div id="modebar" role="group" aria-label="Game settings">
-  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.21</button>
+  <button id="mobileSettingsClose">CLOSE SETTINGS</button>
   <div class="controlrow world-row" role="group" aria-label="World selection"><span>WORLD</span><div class="choices"><button id="worldButton" aria-label="Cycle visual world" title="Cycle visual world"></button><button id="shuffleButton" aria-label="Toggle world shuffle" aria-pressed="false">WORLD SHUFFLE OFF</button><button id="randomButton" title="Choose a random world">RANDOM WORLD</button></div></div>
   <div class="controlrow music-row" role="group" aria-label="Music selection"><span>MUSIC</span><div class="choices"><button id="trackPrev" title="Previous music" aria-label="Previous music">◀</button><button id="trackButton" title="Cycle music" aria-label="Cycle music"></button><button id="trackNext" title="Next music" aria-label="Next music">▶</button><button id="trackShuffle" title="Toggle music shuffle" aria-label="Toggle music shuffle" aria-pressed="false">MUSIC SHUFFLE OFF</button></div></div>
-  <div class="controlrow audio-row" role="group" aria-label="Audio settings"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite" hidden></span><label>VOLUME <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
   <div class="controlrow run-row" role="group" aria-label="Next run settings"><span>NEXT RUN</span><div class="choices"><button id="difficultyButton" aria-label="Cycle next run difficulty"></button><button id="runButton" aria-label="Cycle next run game type"></button><button id="restartButton">NEW RUN</button><span id="runStatus" role="status"></span></div></div>
-  <button id="startButton">START</button>
-  <button id="specialFxButton" aria-pressed="true" title="Toggle lighting and cinematic effects">SPECIAL FX ON</button>
-  <button id="qualityButton" title="Adaptive or fixed rendering quality">AUTO FX</button><button id="playfieldButton" title="Change playfield aspect ratio" aria-label="Change playfield aspect ratio">ADAPTIVE FIELD</button><button id="jukeboxButton" aria-pressed="false" title="Keep music playing while paused">JUKEBOX OFF</button><button id="fullButton">FULLSCREEN</button><button id="controlsButton" title="Keyboard, gamepad and pickup guide (?)">CONTROLS</button>
+  <div class="primary-actions" role="group" aria-label="Play controls"><button id="startButton">START</button><button id="fullButton">FULLSCREEN</button><button id="controlsButton" title="Keyboard, gamepad and pickup guide (?)">CONTROLS</button></div>
+  <div class="controlrow audio-row" role="group" aria-label="Audio settings"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite" hidden></span><label>VOLUME <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
+  <div class="secondary-actions" role="group" aria-label="Display and playback settings"><button id="specialFxButton" aria-pressed="true" title="Toggle lighting and cinematic effects">SPECIAL FX ON</button><button id="qualityButton" title="Adaptive or fixed rendering quality">AUTO FX</button><button id="playfieldButton" title="Change playfield aspect ratio" aria-label="Change playfield aspect ratio">ADAPTIVE FIELD</button><button id="jukeboxButton" aria-pressed="false" title="Keep music playing while paused">JUKEBOX OFF</button></div>
 </div>
 <div id="fullTools" hidden><button id="fullToggle">HIDE SETTINGS</button><button id="fullExit">EXIT FULLSCREEN</button></div>
 <div id="touch" role="group" aria-label="Touch flight controls">
@@ -237,6 +263,9 @@
 'use strict';
 
 /* CONSTANTS & MATH */
+// The document title is the single release-version source.
+const VERSION=document.title.split(' - ').pop();
+document.getElementById('mobileSettingsClose').textContent='CLOSE SETTINGS · v'+VERSION;
 const cv = document.getElementById('c');
 const mainCtx = cv.getContext('2d', {alpha:false});
 let ctx = mainCtx;
@@ -2945,51 +2974,45 @@ function drawStory(){
 function drawMenu(){
   if(attractTime>=STORY_START){drawStory();return;}
   ctx.save();
-  ctx.fillStyle = theme==='classic'?'rgba(5,5,11,0.85)':'rgba(5,5,11,0.48)';
+  ctx.shadowBlur=0;
+  ctx.fillStyle=theme==='classic'?'rgba(5,5,11,.76)':'rgba(5,5,11,.58)';
   ctx.fillRect(0,0,W,H);
-  const t = performance.now()/1000;
-  ctx.textAlign = 'center';
+  const x=W/2,top=(H-600)/2,mono='ui-monospace,monospace',display='system-ui,sans-serif';
+  const accent=WORLDS[theme].accent;
+  const text=(str,y,font,colour,width=620)=>{ctx.font=font;ctx.fillStyle=colour;ctx.fillText(str,x,top+y,Math.min(width,W-48));};
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  // Flat offset lettering and thin accents rather than animated full-resolution blur.
+  text('ASTEROIDS',149,'900 88px '+display,'#16142c');
+  text('ASTEROIDS',143,'900 88px '+display,accent);
+  text('M U L T I V E R S E',194,'800 31px '+display,'#f2f4ff');
+  ctx.fillStyle=accent;ctx.fillRect(x-118,212,236,2);
+  text(WORLDS[theme].name.toUpperCase(),247,'700 17px '+mono,'#ffd166');
+  text(WORLDS[theme].title,271,'15px '+display,'#d6d8e9');
 
-  ctx.save();
-  ctx.translate(W/2,H/2-130);
-  const sc = lightsOn?1+Math.sin(t*2)*.018:1;
-  ctx.scale(sc,sc);
-  ctx.font = 'bold 52px ui-monospace,monospace';
-  ctx.fillStyle = themeAccent;
-  ctx.shadowColor = themeAccent; ctx.shadowBlur=shadowScale()*(quality===2?25:8);
-  ctx.fillText('ASTEROIDS',0,0);
-  ctx.font='bold 24px ui-monospace,monospace';ctx.fillText('MULTIVERSE',0,30);
-  ctx.font = 'bold 15px ui-monospace,monospace';
-  ctx.fillStyle = '#ffd166';
-  ctx.shadowColor = '#ffd166'; ctx.shadowBlur=shadowScale()*(quality===2?14:quality===1?6:0);
-  ctx.fillText(THEME_NAMES[theme],0,55);
-  ctx.restore();
+  const prompt=touchDevice()?'TAP TO START':'PRESS SPACE / A TO START';
+  const pW=340,pY=top+304;
+  ctx.fillStyle='rgba(13,18,34,.92)';ctx.strokeStyle=accent;ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.roundRect(x-pW/2,pY,pW,53,9);ctx.fill();ctx.stroke();
+  ctx.globalAlpha=lightsOn?.85+.15*Math.sin(performance.now()/450):1;
+  text(prompt,337,'800 20px '+display,'#fff',pW-22);
+  ctx.globalAlpha=1;
+  text(touchDevice()?'TOUCH FLIGHT CONTROLS BELOW':'← → STEER   ↑ THRUST   SPACE FIRE',383,'13px '+mono,'#d1d5e6');
+  if(!touchDevice())text('? CONTROLS',405,'12px '+mono,'#aeb8d3');
 
-  ctx.shadowBlur = 0;
-  ctx.font = '14px ui-monospace,monospace';
-  ctx.fillStyle = '#8a8aa8';
-  ctx.fillText('← → ROTATE   ↑ THRUST   SPACE FIRE', W/2,H/2+-42);
-  ctx.fillText('SHIFT BULLET-TIME   T TELEPORT   B BOMB', W/2,H/2+-20);
-  ctx.fillText('G GOD MODE   G G SUPER GOD MODE   Z DASH', W/2,H/2+2);
-
-  const pulse = lightsOn?.7+.3*Math.sin(t*3):1;
-  ctx.globalAlpha = pulse;
-  ctx.font = 'bold 22px ui-monospace,monospace';
-  ctx.fillStyle = '#ffd166';
-  ctx.fillText(matchMedia('(pointer:coarse)').matches?'TAP FIRE TO START':'PRESS SPACE TO START', W/2,H/2+70);
-  ctx.globalAlpha = 1;
-
-  ctx.font = '13px ui-monospace,monospace';
-  ctx.fillStyle = '#4a4a66';
-  ctx.fillText('BEST '+highScore+' | BEST COMBO ×'+Math.min(10,1+Math.floor(bestComboEver/3))+' ('+bestComboEver+' hits)', W/2,H/2+120);
-
-  ctx.font = '11px ui-monospace,monospace';
-  ctx.fillStyle = '#33334a';
-  ctx.fillText('P PAUSE   M MUTE   R RESTART LEVEL   R R NEW RUN', W/2,H/2+150);
-  ctx.fillStyle='#b4b4ca';ctx.fillText('Q EFFECTS '+qualityMode+'   H IMPACT '+(impactEnabled?'ON':'OFF')+'   F2 DIAGNOSTICS',W/2,H/2+172);
-  ctx.fillStyle=themeAccent;ctx.fillText('O WORLD   V MUSIC   F FULLSCREEN   C CANNON',W/2,H/2+195);ctx.fillText(TRACKS[activeTrack()].title+' | '+TRACKS[activeTrack()].bpm+' BPM',W/2,H/2+220);
+  const statsY=top+425,statsW=352;
+  hudPanel(x-statsW/2,statsY,statsW,70,accent);
+  ctx.fillStyle='rgba(180,193,225,.22)';ctx.fillRect(x,statsY+14,1,42);
+  for(const [dx,label,value] of [[-88,'BEST SCORE',String(highScore)],[88,'BEST COMBO','×'+Math.min(10,1+Math.floor(bestComboEver/3))+' · '+bestComboEver+' hits']]){
+    ctx.font='700 11px '+mono;ctx.fillStyle='#b9c2db';ctx.fillText(label,x+dx,statsY+25,152);
+    ctx.font='700 18px '+mono;ctx.fillStyle='#f0f3ff';ctx.fillText(value,x+dx,statsY+49,152);
+  }
+  text('NOW PLAYING',521,'700 10px '+mono,'#b9c2db');
+  text(TRACKS[activeTrack()].title,544,'600 15px '+display,accent);
+  ctx.textAlign='right';ctx.font='12px '+mono;ctx.fillStyle='#c1c5d8';
+  ctx.fillText('v'+VERSION,W-20,27);
   ctx.restore();
 }
+
 
 function drawPause(){ctx.save();ctx.fillStyle='rgba(5,5,11,.72)';ctx.fillRect(0,0,W,H);ctx.restore();}
 
@@ -3150,7 +3173,7 @@ function draw(now=performance.now()){
     if(theme!=='classic'||demoScope){
       ctx.save();
       ctx.font='bold 11px ui-monospace,monospace';ctx.textAlign='center';ctx.fillStyle=WORLDS[theme].accent;
-      ctx.fillText(THEME_NAMES[theme]+' | '+TRACKS[activeTrack()].bpm+' BPM',W/2,54);ctx.font='10px ui-monospace,monospace';ctx.fillText(TRACKS[activeTrack()].title,W/2,68);
+      ctx.fillText(THEME_NAMES[theme],W/2,54);ctx.font='10px ui-monospace,monospace';ctx.fillText(TRACKS[activeTrack()].title,W/2,68);
       ctx.restore();
     }
   }

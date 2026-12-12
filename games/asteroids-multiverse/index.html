@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.17</title>
+<title>Asteroids Multiverse - 1.4.18</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -203,7 +203,7 @@
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Space to start. Arrow keys to steer and thrust."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><p id="pauseHelp">Space or Enter to resume</p></div></div>
 <div id="modebar" role="group" aria-label="Game settings">
-  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.17</button>
+  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.18</button>
   <div class="controlrow world-row" role="group" aria-label="World selection"><span>WORLD</span><div class="choices"><button id="worldButton" aria-label="Cycle visual world" title="Cycle visual world"></button><button id="shuffleButton" aria-label="Toggle world shuffle" aria-pressed="false">WORLD SHUFFLE OFF</button><button id="randomButton" title="Choose a random world">RANDOM WORLD</button></div></div>
   <div class="controlrow music-row" role="group" aria-label="Music selection"><span>MUSIC</span><div class="choices"><button id="trackPrev" title="Previous music" aria-label="Previous music">◀</button><button id="trackButton" title="Cycle music" aria-label="Cycle music"></button><button id="trackNext" title="Next music" aria-label="Next music">▶</button><button id="trackShuffle" title="Toggle music shuffle" aria-label="Toggle music shuffle" aria-pressed="false">MUSIC SHUFFLE OFF</button></div></div>
   <div class="controlrow audio-row" role="group" aria-label="Audio settings"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite" hidden></span><label>VOLUME <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
@@ -920,6 +920,13 @@ function readGamepad(){
 
 /* ENTITY FACTORIES */
 const WEAPONS=['Laser','Plasma','Homing','Arc'];
+const CANNON_PRIORITY=['Homing','Plasma','Arc','Laser'];
+function preferredCannon(s){return CANNON_PRIORITY.find(w=>s.unlocked.includes(w))||'Laser';}
+function collectCannon(s){const specials=CANNON_PRIORITY.filter(w=>w!=='Laser');const next=specials.find(w=>!s.unlocked.includes(w))||'Homing';if(!s.unlocked.includes(next))s.unlocked.push(next);s.cannonTime[next]=UPGRADE_TIME.cannon;s.gun=preferredCannon(s);return next;}
+// A combat clock is not a scene clock: travel, loot collection, spawning and visuals must continue.
+function combatPresent(){return asteroids.some(a=>!a.dead&&!a.bonus)||hunters.some(h=>h.hp>0)||enemyBullets.some(b=>b.life>0);}
+function combatTimersRunning(){return state==='playing'&&!bonus&&!warpTravel&&!['intro','transition','death'].includes(bossState)&&combatPresent();}
+function beamCombatPresent(b){return ['combat','sentinel'].includes(b.phase)&&b.enemies.some(a=>!a.dead&&!['rejuvenator','chirper'].includes(a.kind));}
 const UPGRADE_TIME={rapid:15,multishot:30,cannon:25,satellite:45};
 const EMERGENCY_DURATION=2.5,EMERGENCY_RECHARGE=18;
 function emergencyState(s){return s.emergencyActive>0?'active':s.emergencyCool>0?'charging':'ready';}
@@ -927,7 +934,7 @@ function emergencyLabel(s){return s.emergencyActive>0?'ACTIVE '+s.emergencyActiv
 function emergencyShield(automatic=false){
   if(state!=='playing'||demoScope||beamTransition)return false;
   const b=beam,s=b?b.ship:ship;
-  if(b?(b.god||!['combat','sentinel'].includes(b.phase)):(godMode||bonus||warpTravel||['intro','transition','death'].includes(bossState)))return false;
+  if(b?(b.god||!beamCombatPresent(b)):(godMode||!combatTimersRunning()))return false;
   if(emergencyState(s)!=='ready')return false;
   if(automatic&&(s.invuln>0||s.dashSafe>0))return false;
   s.emergencyActive=EMERGENCY_DURATION;s.emergencyCool=EMERGENCY_RECHARGE;
@@ -972,23 +979,24 @@ function drawEmergencyRing(s,r){
 }
 function grantSuperArsenal(){
  if(superArsenalGranted)return;
- superArsenalGranted=true;ship.unlocked=[...WEAPONS];
+ superArsenalGranted=true;ship.unlocked=[...WEAPONS];ship.gun=preferredCannon(ship);
  for(const w of WEAPONS.slice(1))ship.cannonTime[w]=UPGRADE_TIME.cannon;
  if(ship.weapon>1)ship.multiTime=UPGRADE_TIME.multishot;
  for(const sat of sats)sat.remaining=UPGRADE_TIME.satellite;
 }
 function stepTimedArsenal(seconds){
- if(state!=='playing'||bonus||warpTravel)return;
+ if(!combatTimersRunning())return;
  const expired=[];const s=ship;
   if(!demoScope&&!['intro','transition','death'].includes(bossState))stepEmergency(s,seconds);
  if(s.rapid>0){s.rapid=Math.max(0,s.rapid-seconds*60);if(!s.rapid)expired.push('RAPID FIRE');}
  if(s.weapon>1){s.multiTime-=seconds;if(s.multiTime<=0){s.weapon--;s.multiTime=s.weapon>1?UPGRADE_TIME.multishot:0;expired.push('MULTISHOT');}}
- for(const w of WEAPONS.slice(1)){if(!(s.cannonTime[w]>0))continue;s.cannonTime[w]=Math.max(0,s.cannonTime[w]-seconds);if(!s.cannonTime[w]){s.unlocked=s.unlocked.filter(v=>v!==w);if(s.gun===w)s.gun='Laser';expired.push(w.toUpperCase());}}
+ for(const w of WEAPONS.slice(1)){if(!(s.cannonTime[w]>0))continue;s.cannonTime[w]=Math.max(0,s.cannonTime[w]-seconds);if(!s.cannonTime[w]){s.unlocked=s.unlocked.filter(v=>v!==w);expired.push(w.toUpperCase());}}
+ if(!s.unlocked.includes(s.gun))s.gun=preferredCannon(s);
  const count=sats.length;for(const sat of sats)sat.remaining-=seconds;retain(sats,sat=>sat.remaining>0);if(sats.length<count)expired.push('SATELLITE');
  if(expired.length){banner(expired.length>2?'ARSENAL EXPIRED':expired.join(' + ')+' EXPIRED',70);if(soundReady('expire',.2)){tone({freq:520,freq2:260,dur:.16,type:'triangle',vol:.045});tone({freq:260,freq2:130,dur:.18,type:'sine',vol:.035,delay:.09});}}
 }
 function stepCannonHeat(firing){const s=ship;if(superGod){s.heat=0;s.overheated=false;return;}if(s.overheated){s.heat=Math.max(0,s.heat-1/90);if(s.heat<1e-6){s.heat=0;s.overheated=false;banner('CANNON READY',45);}}else if(!firing)s.heat=Math.max(0,s.heat-1/85);}
-function cycleWeapon(){if(beam&&!demoScope){beamAction('weapon');return;}if(state!=='playing'&&state!=='paused')return;const choices=ship.unlocked;ship.gun=choices[(choices.indexOf(ship.gun)+1)%choices.length];banner(ship.gun.toUpperCase()+' CANNON',50);}
+function cycleWeapon(){if(beam&&!demoScope){beamAction('weapon');return;}if(state!=='playing'&&state!=='paused')return;const choices=CANNON_PRIORITY.filter(w=>ship.unlocked.includes(w));ship.gun=choices[(choices.indexOf(ship.gun)+1)%choices.length];banner(ship.gun.toUpperCase()+' CANNON',50);}
 function makeShip(){
   return {
     x:W/2, y:H/2, vx:0, vy:0, angle:-Math.PI/2,
@@ -1278,7 +1286,6 @@ function drawWarp(){
   ctx.fillStyle=w.arrived?dest.accent:w.colour;ctx.font='bold 21px ui-monospace,monospace';
   ctx.fillText(w.arrived?(bonus?BONUS_TYPES[bonus.kind].name.toUpperCase():'ENTERING LEVEL '+level):p<.14?'SECTOR CLEAR':'WARP DRIVE ENGAGED',W/2,H/2+108);
   ctx.font='13px ui-monospace,monospace';ctx.fillStyle='#e8e8f0';ctx.fillText(w.message,W/2,H/2+132);
-  ctx.fillStyle='#a0ecff';ctx.font='11px ui-monospace,monospace';ctx.fillText('TIMERS FROZEN',W/2,H/2+151);
   ctx.fillStyle='#ffffff22';ctx.fillRect(W/2-100,H/2+163,200,3);ctx.fillStyle=colour(0);ctx.fillRect(W/2-100,H/2+163,200*p,3);ctx.restore();
 }
 
@@ -1406,7 +1413,7 @@ function shoot(){
 
 function teleport(){if(beam&&!demoScope){beamAction('teleport');return;}
   const s = ship;
-  if(s.teleCool>0 || state!=='playing'||warpTravel) return;
+  if(s.teleCool>0||state!=='playing'||warpTravel||(!bonus&&!combatTimersRunning()))return;
   if(bossState === 'intro' || bossState === 'transition' || bossState === 'death') return;
   const oldX = s.x, oldY = s.y;
 
@@ -1436,7 +1443,7 @@ function teleport(){if(beam&&!demoScope){beamAction('teleport');return;}
   sfx.teleport();
 }
 
-function dash(){if(beam&&!demoScope){beamAction('dash');return;}if(state!=='playing'||warpTravel||ship.dashCool>0||bossState==='intro'||bossState==='transition'||bossState==='death')return;const s=ship;const dx=Math.cos(s.angle),dy=Math.sin(s.angle);for(let i=0;i<12;i++)addParticle(s.x-dx*i*3,s.y-dy*i*3,-dx*2,-dy*2,18,themeAccent,2.6);s.vx=dx*15;s.vy=dy*15;s.dashSafe=18;s.dashCool=180;dashCount++;sfx.teleport();}
+function dash(){if(beam&&!demoScope){beamAction('dash');return;}if(state!=='playing'||warpTravel||(!bonus&&!combatTimersRunning())||ship.dashCool>0||bossState==='intro'||bossState==='transition'||bossState==='death')return;const s=ship;const dx=Math.cos(s.angle),dy=Math.sin(s.angle);for(let i=0;i<12;i++)addParticle(s.x-dx*i*3,s.y-dy*i*3,-dx*2,-dy*2,18,themeAccent,2.6);s.vx=dx*15;s.vy=dy*15;s.dashSafe=18;s.dashCool=180;dashCount++;sfx.teleport();}
 function screenBomb(){if(beam&&!demoScope){beamAction('bomb');return;}
   const s = ship;
   if(state!=='playing'||warpTravel||(bossState!==null&&bossState!=='combat')) return;
@@ -1739,7 +1746,7 @@ function updateBoss(){
 /* SATELLITES */
 function updateSats(){
   if(sats.length === 0) return;
-  if(bonus&&bonus.phase!=='shoot')return;
+  if(bonus?bonus.phase!=='shoot'||!asteroids.some(a=>!a.dead):!combatTimersRunning())return;
   ship.satAngle += 0.03;
   ship.satCool--;
   if(ship.satCool > 0 || freezeWorld) return;
@@ -2031,11 +2038,8 @@ function resolveCollisions(){
         else {score+=200;banner('BOMBS FULL +200',55);}
       }
       if(p.type==='arsenal'){
-        const next=WEAPONS[(WEAPONS.indexOf(ship.gun)+1)%WEAPONS.length];
-        if(!ship.unlocked.includes(next))ship.unlocked.push(next);
-        if(next!=='Laser')ship.cannonTime[next]=UPGRADE_TIME.cannon;
-        ship.gun=next;
-        banner('CYCLE: '+next.toUpperCase()+' / LV '+ship.weapon,70);
+        const next=collectCannon(ship);
+        banner(next.toUpperCase()+' UNLOCKED / '+ship.gun.toUpperCase()+' SELECTED',70);
       }
       if(p.type!=='star'){score += 30;addPopup(p.x,Math.max(20,p.y-12),({shield:'SHIELD',rapid:'RAPID FIRE',weapon:'MULTISHOT',satellite:'SATELLITE',arsenal:ship.gun.toUpperCase(),bomb:'BOMB'})[p.type],PU_COLOR[p.type]);}
       explode(p.x,p.y,PU_COLOR[p.type],14,3);
@@ -2134,13 +2138,10 @@ function update(){
   s.x = wrap(s.x + s.vx*pScale, W);
   s.y = wrap(s.y + s.vy*pScale, H);
 
-  if(s.cool>0) s.cool--;
-  if(s.invuln>0) s.invuln--;
-  if(s.teleCool>0) s.teleCool--;
-  if(s.dashCool>0)s.dashCool--;
-
-  if(!bonus)stepCannonHeat(fire&&!cinematic);
-  if(fire) shoot();
+  const combatClock=combatTimersRunning(),bonusFire=!!(bonus&&bonus.phase==='shoot'&&asteroids.some(a=>!a.dead));
+  if(combatClock||bonusFire){if(s.cool>0)s.cool--;}
+  if(combatClock){if(s.invuln>0)s.invuln--;if(s.teleCool>0)s.teleCool--;if(s.dashCool>0)s.dashCool--;stepCannonHeat(fire&&!cinematic);}
+  if(fire&&(combatClock||bonusFire))shoot();
 
   for(const b of bullets){
     guideMissile(b);
@@ -2159,10 +2160,10 @@ function update(){
   updatePowerups();
 
   resolveCollisions();
-  if(s.dashSafe>0)s.dashSafe--;
+  if(combatTimersRunning()&&s.dashSafe>0)s.dashSafe--;
   if(state!=='playing'){ shake = shake>0.2 ? shake*0.9 : 0; return; }
 
-  if(comboTimer>0){ comboTimer--; if(comboTimer===0) combo=0; }
+  if((combatTimersRunning()||bonusFire)&&comboTimer>0){comboTimer--;if(comboTimer===0)combo=0;}
 
   if(bonus){stepBonus();updateRecords();shake=shake>0.2?shake*.9:0;return;}
 
@@ -2670,7 +2671,7 @@ function drawHUD(){
     ctx.save();ctx.textAlign='left';ctx.font='11px ui-monospace,monospace';
     const y=H-15-rows.length*16-(diagnostics?136:0);
     ctx.fillStyle='rgba(8,8,18,.18)';ctx.fillRect(10,y-15,200,rows.length*16+20);
-    const timersFrozen=!!(bonus||warpTravel||state==='paused');ctx.fillStyle=timersFrozen?'#a0ecff':'#a8a8c0';ctx.fillText(timersFrozen?'ARSENAL / TIMERS FROZEN':'ARSENAL',16,y-2);
+    const timersFrozen=!combatTimersRunning();ctx.fillStyle=timersFrozen?'#a0ecff':'#a8a8c0';ctx.fillText(timersFrozen?'ARSENAL / TIMERS FROZEN':'ARSENAL',16,y-2);
     rows.forEach(({label,active,time,max,display},i)=>{
       const yy=y+14+i*16,urgent=active&&time<=5&&!timersFrozen,critical=urgent&&time<=2;
       ctx.fillStyle=!active?'#77778e':critical?'#ff8fa3':urgent?'#ffd166':'#b8d8fa';ctx.fillText(label,16,yy);ctx.fillText(display,88,yy);
@@ -2807,9 +2808,9 @@ function initDemo(phase){
     freezeWorld=false;timeScale=1;bonus=null;bonusBag=[];lastBonus=null;warpTravel=null;warpLineBag=[];stageCheckpoint=null;superArsenalGranted=false;
     bossState=null;bossStateT=0;bossPhase=1;bossTrail=[];dyingBoss=null;Object.assign(CAM,{z:0,targetZ:0,fov:CAM.neutralFov,targetFov:CAM.neutralFov,roll:0,targetRoll:0});
     ship=makeShip();ship.shield=5;bullets=[];asteroids=[];hunters=[];enemyBullets=[];particles=[];powerups=[];popups=[];sats=[];
-    ship.unlocked=[...WEAPONS];for(const w of WEAPONS.slice(1))ship.cannonTime[w]=25;ship.weapon=3;ship.multiTime=30;ship.rapid=900;ship.bombs=2;
-    if(phase===0){demoLabel='LIVE GAMEPLAY';ship.weapon=1;ship.rapid=0;nextLevel();}
-    else if(demoCycle%3===0){demoLabel='BOSS BATTLE';activeRun='bossrush';level=Math.floor(demoCycle/3)%BOSSES.length;ship.weapon=1;ship.multiTime=0;ship.rapid=0;ship.unlocked=['Laser'];ship.cannonTime={};nextLevel();}
+    ship.unlocked=[...WEAPONS];ship.gun=preferredCannon(ship);for(const w of WEAPONS.slice(1))ship.cannonTime[w]=25;ship.weapon=3;ship.multiTime=30;ship.rapid=900;ship.bombs=2;
+    if(phase===0){demoLabel='LIVE GAMEPLAY';ship.weapon=1;ship.rapid=0;ship.gun='Laser';nextLevel();}
+    else if(demoCycle%3===0){demoLabel='BOSS BATTLE';activeRun='bossrush';level=Math.floor(demoCycle/3)%BOSSES.length;ship.weapon=1;ship.multiTime=0;ship.rapid=0;ship.unlocked=['Laser'];ship.gun='Laser';ship.cannonTime={};nextLevel();}
     else if(demoCycle%3===1){demoLabel='BONUS ROUND';level=3;bonusBag=[Object.keys(BONUS_TYPES)[Math.floor(demoCycle/3)%5]];startBonus();}
     else{demoLabel='ARSENAL SHOWCASE';level=4;nextLevel();ship.weapon=2;ship.multiTime=30;ship.gun='Arc';}
   });
@@ -3366,9 +3367,9 @@ function beamDamage(b){
  if(--b.lives<=0){clearTouchInput();b.dead=true;state='over';beamRecord(b,true);sfx.death();syncModeBar();return true;}
  clearTouchInput();b.lane=b.pos=BEAM_CENTER;b.move=0;s.invuln=110;b.shots=[];beamNotice(b,'SHIP LOST / '+b.lives+' LEFT'+(forfeited?' / ARSENAL LOST':''));sfx.death();return true;
 }
-function beamTimers(b,seconds){if(['combat','sentinel'].includes(b.phase)&&!b.demo)stepEmergency(b.ship,seconds);}
+function beamTimers(b,seconds){if(beamCombatPresent(b)&&!b.demo)stepEmergency(b.ship,seconds);}
 function beamTorpedo(b){
- if(b.dead||!['combat','sentinel'].includes(b.phase)||b.torpedoes<=0)return false;
+ if(b.dead||!beamCombatPresent(b)||b.torpedoes<=0)return false;
  b.torpedoes--;b.shots.push({lane:Math.round(b.pos),z:1,gun:'Torpedo'});if(!b.demo)sfx.shoot();return true;
 }
 function beamSentinel(b){
@@ -3392,7 +3393,7 @@ function beamStep(b,auto=false){
  if(b.noticeT>0)b.noticeT--;
  for(const p of b.sparks){p.x+=p.vx;p.y+=p.vy;p.life--;}retain(b.sparks,p=>p.life>0);
  if(b.phase==='clear'){if(--b.timer<=0)beamNext(b);return;}
- const s=b.ship;s.cool=Math.max(0,s.cool-1);s.invuln=Math.max(0,s.invuln-1);
+ const s=b.ship;if(beamCombatPresent(b)){s.cool=Math.max(0,s.cool-1);s.invuln=Math.max(0,s.invuln-1);}
  const moveLeft=!auto&&(keys.ArrowLeft||keys.a||padKeys.ArrowLeft),moveRight=!auto&&(keys.ArrowRight||keys.d||padKeys.ArrowRight);
  let dir=Number(!!moveRight)-Number(!!moveLeft);
  if(auto&&b.tick%24===0){const target=b.enemies.filter(a=>!a.dead&&['saucer','sentinel'].includes(a.kind)).sort((a,c)=>c.z-a.z)[0];if(target)dir=Math.sign(clamp(Math.round(target.lane),0,BEAM_LAST)-b.lane);}
@@ -3401,7 +3402,7 @@ function beamStep(b,auto=false){
  if(mine&&!b.freeze&&!dir)dir=Math.sign(mine.lane-b.lane);
  beamMoveLane(b,dir);
  const firing=auto?b.tick%100<48:keys[' ']||keys.x||padKeys[' '];
- if(firing&&s.cool===0&&b.phase==='combat'&&b.move===0){s.cool=12;b.shots.push({lane:b.lane,z:1,gun:'Laser'});if(!auto)sfx.shoot();}
+ if(firing&&s.cool===0&&b.phase==='combat'&&b.move===0&&beamCombatPresent(b)){s.cool=12;b.shots.push({lane:b.lane,z:1,gun:'Laser'});if(!auto)sfx.shoot();}
  const sentinel=b.enemies.find(a=>a.kind==='sentinel'&&!a.dead);
  if(auto&&sentinel&&b.torpedoes>0&&!b.shots.some(p=>p.gun==='Torpedo')&&b.move===0&&Math.abs(sentinel.lane+.30-b.lane)<.38)beamTorpedo(b);
  const speed=(.0032+Math.min(b.sector,22)*.00020)*DIFF[b.difficulty].speed*(b.freeze?0:1);

@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.26</title>
+<title>Asteroids Multiverse - 1.4.27</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -70,6 +70,7 @@
   @media(pointer:coarse) and (max-height:500px){#c{width:min(64vw,calc((100dvh - 95px)*4/3))}#modebar{grid-row:2}}
   @media(max-height:620px) and (pointer:fine){body{justify-content:flex-start}}
   #stage{position:relative;flex-shrink:0;display:grid;justify-items:center;max-width:100%}
+  #isolatedHud{position:absolute;display:none;pointer-events:none;background:transparent;box-shadow:none;margin:0;}
   #c{width:min(1100px,96vw,max(220px,calc((100dvh - 190px)*4/3)))}
   #modebar{max-width:min(98vw,1100px);gap:5px} .controlrow{gap:5px}
   .controlrow>span{min-width:56px;text-align:right} #modebar .audio-row>span{min-width:0}
@@ -267,11 +268,54 @@
 const VERSION=document.title.split(' - ').pop();
 // Opt-in diagnostic: compare individual short strokes with existing wide batches.
 const isolatedProjectiles=new URLSearchParams(location.search).get('projectiles')==='isolated';
-const cachedText=new URLSearchParams(location.search).get('text')==='cached';
+const textMode=new URLSearchParams(location.search).get('text');
+const isolatedHud=textMode==='hud';
+const cachedText=textMode==='cached'||isolatedHud;
 document.getElementById('mobileSettingsClose').textContent='CLOSE SETTINGS · v'+VERSION;
 const cv = document.getElementById('c');
 const mainCtx = cv.getContext('2d', {alpha:false});
 let ctx = mainCtx;
+
+// Experimental third text mode: composite the entire final HUD pass on a
+// separate native-density transparent surface. World-space text retains its
+// original occlusion/order via the existing glyph cache on the main canvas.
+const hudCanvas=isolatedHud?document.createElement('canvas'):null;
+const hudCtx=hudCanvas?.getContext('2d',{alpha:true,willReadFrequently:true})||null;
+let hudFrame=false,hudVisible=false,mainGlyphFallbacks=0;
+if(hudCtx){hudCanvas.id='isolatedHud';hudCanvas.setAttribute('aria-hidden','true');cv.after(hudCanvas);}
+const HUD_STATE=['fillStyle','strokeStyle','globalAlpha','globalCompositeOperation','font','textAlign','textBaseline','direction','fontKerning','fontStretch','fontVariantCaps','letterSpacing','wordSpacing','textRendering','shadowColor','shadowBlur','shadowOffsetX','shadowOffsetY','lineWidth','lineCap','lineJoin','miterLimit','lineDashOffset','filter','imageSmoothingEnabled','imageSmoothingQuality'];
+function copyHudState(from,to){
+  for(const key of HUD_STATE)if(key in from&&key in to)to[key]=from[key];
+  to.setLineDash(from.getLineDash());
+  to.setTransform(from.getTransform());
+}
+function syncHudSize(rect,css,w,h){
+  if(!hudCtx)return;
+  const stageRect=cv.parentElement.getBoundingClientRect(),px=name=>parseFloat(css[name])||0;
+  const left=px('borderLeftWidth')+px('paddingLeft'),top=px('borderTopWidth')+px('paddingTop');
+  Object.assign(hudCanvas.style,{left:(rect.left-stageRect.left+left)+'px',top:(rect.top-stageRect.top+top)+'px',width:w+'px',height:h+'px',borderRadius:Math.max(0,px('borderTopLeftRadius')-Math.min(left,top))+'px'});
+  if(hudCanvas.width!==cv.width||hudCanvas.height!==cv.height){
+    hudCanvas.width=cv.width;hudCanvas.height=cv.height;hudCanvas.style.display='none';hudVisible=false;
+  }
+}
+function beginHudFrame(eligible){
+  mainGlyphFallbacks=0;
+  hudFrame=!!hudCtx&&eligible;
+  if(!hudCtx)return;
+  if(!hudFrame){hudCanvas.style.display='none';hudVisible=false;return;}
+  hudCtx.save();hudCtx.setTransform(1,0,0,1,0,0);hudCtx.clearRect(0,0,hudCanvas.width,hudCanvas.height);hudCtx.restore();
+  hudCanvas.style.display='block';hudVisible=true;
+}
+function withHud(paint){
+  if(!hudFrame||ctx!==mainCtx)return paint();
+  copyHudState(mainCtx,hudCtx);
+  ctx=hudCtx;
+  try{return paint();}
+  finally{ctx=mainCtx;copyHudState(hudCtx,mainCtx);}
+}
+function captureHud(c){
+  if(hudVisible&&hudCanvas&&hudCanvas.width===cv.width&&hudCanvas.height===cv.height)c.drawImage(hudCanvas,0,0);
+}
 
 // Opt-in experiment: rasterise text in small CPU-backed surfaces rather than
 // asking the accelerated gameplay canvas to draw glyphs over the whole frame.
@@ -279,7 +323,7 @@ const textCache=new Map();
 let textCachePixels=0,textMeasure=null;
 const TEXT_CACHE_LIMIT=3000000,TEXT_CACHE_COUNT=192;
 function paintText(value,x,y,maxWidth){
-  const direct=()=>maxWidth===undefined?ctx.fillText(value,x,y):ctx.fillText(value,x,y,maxWidth);
+  const direct=()=>{if(isolatedHud&&ctx===mainCtx)mainGlyphFallbacks++;return maxWidth===undefined?ctx.fillText(value,x,y):ctx.fillText(value,x,y,maxWidth);};
   if(!cachedText||ctx!==mainCtx||typeof ctx.fillStyle!=='string'||ctx.globalCompositeOperation!=='source-over'||(ctx.filter&&ctx.filter!=='none')||ctx.shadowOffsetX||ctx.shadowOffsetY)return direct();
   const t=String(value),m=ctx.getTransform(),scale=Math.max(Math.hypot(m.a,m.b),Math.hypot(m.c,m.d));
   if(!Number.isFinite(scale)||scale<=0||scale>8||!t||maxWidth!==undefined&&(!(maxWidth>0)||!Number.isFinite(maxWidth)))return direct();
@@ -336,7 +380,7 @@ function backingSize(cssW,cssH,dpr,q,touch){
  return {width:Math.max(1,Math.floor(cssW*density)),height:Math.max(1,Math.floor(cssH*density))};
 }
 function setRenderTransform(){ctx.setTransform(renderScale,0,0,renderScaleY,0,0);}
-function shadowScale(){return ctx===mainCtx?Math.min(renderScale,renderScaleY,1.6):ctx.canvas.width/(spriteWidths.get(ctx.canvas)||ctx.canvas.width);}
+function shadowScale(){return ctx===mainCtx||ctx===hudCtx?Math.min(renderScale,renderScaleY,1.6):ctx.canvas.width/(spriteWidths.get(ctx.canvas)||ctx.canvas.width);}
 function migrateWorld(v,rx,ry,seen){
  if(!v)return;
  const point=p=>{if(!p||typeof p!=='object'||seen.has(p))return;seen.add(p);if(Number.isFinite(p.x))p.x*=rx;if(Number.isFinite(p.y))p.y*=ry;};
@@ -376,9 +420,9 @@ function syncRenderSize(){
  renderSizeDirty=false;renderDpr=dpr;renderQuality=quality;renderTouch=touch;renderCssW=w;renderCssH=h;
  const logical=logicalSize(w,h),changed=resizeLogicalWorld(logical.w,logical.h);
  const next=backingSize(w,h,dpr,quality,touch);
- if(!changed&&cv.width===next.width&&cv.height===next.height)return;
+ if(!changed&&cv.width===next.width&&cv.height===next.height){syncHudSize(rect,css,w,h);return;}
  if(cv.width!==next.width||cv.height!==next.height){cv.width=next.width;cv.height=next.height;}
- renderScale=cv.width/W;renderScaleY=cv.height/H;setRenderTransform();
+ renderScale=cv.width/W;renderScaleY=cv.height/H;setRenderTransform();syncHudSize(rect,css,w,h);
  starLayer=null;starAt=-Infinity;themeBack=null;themeBackKey='';
 }
 function renderInfo(){
@@ -3233,6 +3277,7 @@ function draw(now=performance.now()){
   if(flashT>0&&lightsOn){ctx.fillStyle=`rgba(255,255,255,${Math.min(.12,flashT/120)})`;ctx.fillRect(0,0,W,H);}
 
   if(warpTravel)drawWarp();
+  withHud(()=>{
   if(state!=='menu'){
     drawHUD();
     if(!bonus&&levelClearTimer>0)drawWarpPreparation(levelClearTimer,powerups.length);
@@ -3243,6 +3288,7 @@ function draw(now=performance.now()){
 
   if(state==='menu')drawMenu();else if(state==='paused')drawPause();else if(state==='over'&&overTimer>45)drawOver();
   if(diagnostics)drawDiagnostics();
+  });
 }
 
 function drawDiagnostics(b=null){
@@ -3253,13 +3299,15 @@ function drawDiagnostics(b=null){
   if(!b&&active&&slowmo>0&&cinemaOn)modes.push('CINEMA 65%');
   if(!b&&active&&hitStop>0)modes.push('IMPACT FREEZE');
   const simRate=active&&perf.sampleMs>0?Math.round(100*perf.sampleSim/perf.sampleMs)+'%':'0%';
-  paintText(`RAF ${Math.round(perf.fps)} Hz | Submit ${Math.round(perf.drawFps)} FPS | JS ${perf.work.toFixed(1)} ms`,22,H-120);
+  const intervals=perf.samples.map(s=>s.wall).sort((a,b)=>a-b);
+  const p95=intervals.length?Math.round(intervals[Math.ceil(intervals.length*.95)-1]):0;
+  paintText(`RAF ${Math.round(perf.fps)} Hz | Submit ${Math.round(perf.drawFps)} FPS | JS ${perf.work.toFixed(1)} ms | P95 ${p95}ms`,22,H-120);
   paintText(`Overruns: ${perf.lateTimes.length} / 5s | Lost clock ${(perf.lostMs/1000).toFixed(2)}s`,22,H-102);
   paintText(`Sim clock (1s): ${simRate} | ${modes.join(' + ')}`,22,H-84);
   paintText(`Impact ticks ${perf.freezeTicks} | Sim ticks ${perf.simTicks} | FX ${qualityMode}/${QUALITY[quality]}`,22,H-66);
   paintText(b?`Beam enemies ${b.enemies.length} | Shots ${b.shots.length} | Sparks ${b.sparks.length}`:`Rocks ${asteroids.length} | Shots ${bullets.length+enemyBullets.length} | Particles ${particles.length}`,22,H-48);
   paintText(b?`Sector ${b.sector} | ${b.phase} | Voices ${voices}`:`Boss ${bossState||'-'} | CAM z ${CAM.z.toFixed(0)} fov ${CAM.fov.toFixed(0)} | Voices ${voices}`,22,H-30);
-  paintText(renderInfo(),22,H-16);paintText('TEXT '+(cachedText?'CACHE':'DIRECT')+(b?' | BEAM':' | SHOTS '+(isolatedProjectiles?'ISO':'BATCH')),22,H-138);
+  paintText(renderInfo(),22,H-16);paintText('TEXT '+(isolatedHud?(hudFrame?'HUD':'HUD FALLBACK')+' | MAIN GLYPHS '+mainGlyphFallbacks:cachedText?'CACHE':'DIRECT')+(b?' | BEAM':' | SHOTS '+(isolatedProjectiles?'ISO':'BATCH')),22,H-138);
   ctx.restore();
 }
 
@@ -3435,7 +3483,7 @@ document.querySelectorAll('#touch button').forEach(btn=>{
 
 /* BEAM DIMENSION - isolated five-lane Beamrider-inspired game. */
 let beam=null,beamSaved=null,beamBaseState=null,beamBaseImage=null,beamTransition=null,beamDemo=null,beamPending=null,campaignFade=null;
-function captureFrame(){const snap=document.createElement('canvas');snap.width=cv.width;snap.height=cv.height;snap.getContext('2d').drawImage(cv,0,0);return snap;}
+function captureFrame(){const snap=document.createElement('canvas');snap.width=cv.width;snap.height=cv.height;const c=snap.getContext('2d');c.drawImage(cv,0,0);captureHud(c);return snap;}
 function drawFrameStrip(snap,y,h,x,dy,w,dh){const sy=snap.height/H;ctx.drawImage(snap,0,y*sy,snap.width,h*sy,x,dy,w,dh);}
 function enterCampaignBeam(){clearTouchInput();const mode=beamPending;beamPending=null;updateRecords();flushRecords(true);beam=beamMake(ship);beam.campaign=mode;beam.sector=mode==='interlude'?level-1:level;beam.score=score;beam.best=highScore;beam.assisted=assisted;beam.god=godMode;beam.super=superGod;beam.granted=superArsenalGranted;beamSector(beam);beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap:captureFrame()};for(const k in keys)keys[k]=false;syncModeBar();sfx.teleport();}
 function campaignRecord(b,commit=false){if(b.assisted&&!assisted){assisted=true;loadRecords();}if(!b.assisted){if(b.score>highScore){highScore=b.score;recordsDirty=true;}b.best=highScore;if(commit){save(recordKey()+'_best',highScore);save(recordKey()+'_combo',bestComboEver);recordsDirty=false;}}}
@@ -3654,8 +3702,9 @@ function beamDraw(b,now,demo=false){setRenderTransform();ctx.globalAlpha=1;const
  ctx.fillStyle='#a0ecff';ctx.beginPath();ctx.ellipse(0,-6,5,12,0,0,TAU);ctx.fill();
  for(const x of [-13,13]){const jet=ctx.createLinearGradient(0,16,0,47);jet.addColorStop(0,'#fff');jet.addColorStop(.25,world.accent);jet.addColorStop(1,world.accent+'00');ctx.fillStyle=jet;ctx.beginPath();ctx.moveTo(x-5,17);ctx.lineTo(x,40+Math.sin(b.tick*.22+x)*6);ctx.lineTo(x+5,17);ctx.fill();}
  ctx.restore();if(b.phase==='combat'&&b.tick-(b.lastLaserTick??-Infinity)<4){ctx.save();ctx.globalAlpha=1-(b.tick-b.lastLaserTick)/4;ctx.fillStyle='#fff38a';ctx.beginPath();ctx.arc(0,-32,6,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-32,3,0,TAU);ctx.fill();ctx.restore();}if(b.god)drawGodRing(b.super,b.super?38:34);drawEmergencyRing(s,39);}ctx.restore();
+ withHud(()=>{
  hudPanel(8,8,204,124,'#65eaff');hudPanel(W-212,8,204,124,world.accent);
- const txt=(t,x,y,c='#e8e8f0',size=13,align='left')=>{ctx.font=`bold ${size}px ui-monospace,monospace`;ctx.textAlign=align;ctx.fillStyle=c;paintText(t,x,y);};txt('SCORE '+b.score,16,29,'#fff',21);txt('BEST '+b.best,16,49);txt('SECTOR '+b.sector,W-16,29,world.accent,18,'right');txt(b.difficulty.toUpperCase()+' / '+(b.campaign?RUNS[b.run].toUpperCase():'BEAMRIDER'),W-16,49,'#aaaac6',12,'right');txt('BEAM DIMENSION',W/2,30,world.accent,20,'center');txt('SHIPS '+b.lives,16,72,'#ffe05b');txt('E-SHIELD [E] '+emergencyLabel(s),16,92,'#65eaff',12);txt('SAUCERS LEFT '+b.remaining,16,112,'#fff');for(let i=0;i<15;i++){ctx.fillStyle=i<15-b.remaining?world.accent:'#ffffff20';ctx.fillRect(16+i*8,119,6,4);}txt(b.move?'LANE SHIFT / ALIGNING':'LASER / SINGLE BEAM',W-16,92,'#a0ecff',11,'right');txt('TORPEDO [B] x'+b.torpedoes,W-16,72,'#65eaff',13,'right');if(b.god)txt(b.super?'SUPER GOD MODE':'GOD MODE',W-16,112,'#ffd166',12,'right');if(b.noticeT>0)txt(b.notice,W/2,135,'#ffd166',16,'center');if(b.phase==='clear')drawWarpPreparation(b.timer,0,'SECTOR COMPLETE');if(!demo)txt(b.campaign?'CAMPAIGN / COMPLETE SECTOR TO RETURN':'L / RETURN TO 2D SPACE',W/2,H-footerInset()-14,'#aaaac6',12,'center');if(b.dead){ctx.fillStyle='#05050bb8';ctx.fillRect(0,0,W,H);txt('FLEET LOST',W/2,H/2-40,'#ff5959',32,'center');if(b.campaign){txt('R / RESTART SECTOR',W/2,H/2,'#fff',15,'center');txt('SPACE, ENTER, OR RR / NEW CAMPAIGN RUN',W/2,H/2+24,'#fff',15,'center');}else txt('SPACE / NEW RUN     L / RETURN',W/2,H/2,'#fff',15,'center');}if(b.phase==='travel'){const t=1-b.timer/b.travelDuration;ctx.save();ctx.globalAlpha=.8*Math.sin(t*Math.PI);ctx.fillStyle='#05050b';ctx.fillRect(0,0,W,H);if(warpMotion()){for(let i=0;i<12;i++){const z=(i/12+t*2)%1,r=12+z*z*420;ctx.strokeStyle=pal[i%pal.length];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.65,0,0,TAU);ctx.stroke();}}ctx.restore();txt(b.destination==='return'?'RESTORING TWO-DIMENSIONAL SPACE':'APPROACHING SECTOR '+(b.sector+1),W/2,H*.43,'#ffd166',21,'center');}if(!demo&&state==='paused')drawPause();if(!demo&&beamTransition){const tr=beamTransition,t=tr.tick/tr.duration,f=tr.out?t:1-t;if(tr.snap){ctx.globalAlpha=f;if(warpMotion()){const fold=1-f;for(let y=0;y<H;y+=8){const w=W*(1-fold*(.77-.5*y/H)),dy=lerp(y,beamHorizon()+y*.73,fold);drawFrameStrip(tr.snap,y,Math.min(8,H-y),(W-w)/2,dy,w,Math.max(1,8*(1-fold*.27)+1));}}else ctx.drawImage(tr.snap,0,0,W,H);ctx.globalAlpha=1;}else{ctx.fillStyle=`rgba(5,5,15,${f*.92})`;ctx.fillRect(0,0,W,H);}if(warpMotion()){ctx.globalAlpha=Math.sin(t*Math.PI);ctx.strokeStyle=world.accent;for(let i=0;i<12;i++){const r=(i*36+tr.tick*6)%430;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.6,0,0,TAU);ctx.stroke();}ctx.globalAlpha=1;}beamPanel(tr.out?'Returning to an unnecessarily crowded universe.':BEAM_MSG[0],tr.out?'Restoring two-dimensional space.':BEAM_MSG[1],world.accent);}if(diagnostics&&!demo)drawDiagnostics(b);}
+ const txt=(t,x,y,c='#e8e8f0',size=13,align='left')=>{ctx.font=`bold ${size}px ui-monospace,monospace`;ctx.textAlign=align;ctx.fillStyle=c;paintText(t,x,y);};txt('SCORE '+b.score,16,29,'#fff',21);txt('BEST '+b.best,16,49);txt('SECTOR '+b.sector,W-16,29,world.accent,18,'right');txt(b.difficulty.toUpperCase()+' / '+(b.campaign?RUNS[b.run].toUpperCase():'BEAMRIDER'),W-16,49,'#aaaac6',12,'right');txt('BEAM DIMENSION',W/2,30,world.accent,20,'center');txt('SHIPS '+b.lives,16,72,'#ffe05b');txt('E-SHIELD [E] '+emergencyLabel(s),16,92,'#65eaff',12);txt('SAUCERS LEFT '+b.remaining,16,112,'#fff');for(let i=0;i<15;i++){ctx.fillStyle=i<15-b.remaining?world.accent:'#ffffff20';ctx.fillRect(16+i*8,119,6,4);}txt(b.move?'LANE SHIFT / ALIGNING':'LASER / SINGLE BEAM',W-16,92,'#a0ecff',11,'right');txt('TORPEDO [B] x'+b.torpedoes,W-16,72,'#65eaff',13,'right');if(b.god)txt(b.super?'SUPER GOD MODE':'GOD MODE',W-16,112,'#ffd166',12,'right');if(b.noticeT>0)txt(b.notice,W/2,135,'#ffd166',16,'center');if(b.phase==='clear')drawWarpPreparation(b.timer,0,'SECTOR COMPLETE');if(!demo)txt(b.campaign?'CAMPAIGN / COMPLETE SECTOR TO RETURN':'L / RETURN TO 2D SPACE',W/2,H-footerInset()-14,'#aaaac6',12,'center');if(b.dead){ctx.fillStyle='#05050bb8';ctx.fillRect(0,0,W,H);txt('FLEET LOST',W/2,H/2-40,'#ff5959',32,'center');if(b.campaign){txt('R / RESTART SECTOR',W/2,H/2,'#fff',15,'center');txt('SPACE, ENTER, OR RR / NEW CAMPAIGN RUN',W/2,H/2+24,'#fff',15,'center');}else txt('SPACE / NEW RUN     L / RETURN',W/2,H/2,'#fff',15,'center');}if(b.phase==='travel'){const t=1-b.timer/b.travelDuration;ctx.save();ctx.globalAlpha=.8*Math.sin(t*Math.PI);ctx.fillStyle='#05050b';ctx.fillRect(0,0,W,H);if(warpMotion()){for(let i=0;i<12;i++){const z=(i/12+t*2)%1,r=12+z*z*420;ctx.strokeStyle=pal[i%pal.length];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.65,0,0,TAU);ctx.stroke();}}ctx.restore();txt(b.destination==='return'?'RESTORING TWO-DIMENSIONAL SPACE':'APPROACHING SECTOR '+(b.sector+1),W/2,H*.43,'#ffd166',21,'center');}if(!demo&&state==='paused')drawPause();if(!demo&&beamTransition){const tr=beamTransition,t=tr.tick/tr.duration,f=tr.out?t:1-t;if(tr.snap){ctx.globalAlpha=f;if(warpMotion()){const fold=1-f;for(let y=0;y<H;y+=8){const w=W*(1-fold*(.77-.5*y/H)),dy=lerp(y,beamHorizon()+y*.73,fold);drawFrameStrip(tr.snap,y,Math.min(8,H-y),(W-w)/2,dy,w,Math.max(1,8*(1-fold*.27)+1));}}else ctx.drawImage(tr.snap,0,0,W,H);ctx.globalAlpha=1;}else{ctx.fillStyle=`rgba(5,5,15,${f*.92})`;ctx.fillRect(0,0,W,H);}if(warpMotion()){ctx.globalAlpha=Math.sin(t*Math.PI);ctx.strokeStyle=world.accent;for(let i=0;i<12;i++){const r=(i*36+tr.tick*6)%430;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.6,0,0,TAU);ctx.stroke();}ctx.globalAlpha=1;}beamPanel(tr.out?'Returning to an unnecessarily crowded universe.':BEAM_MSG[0],tr.out?'Restoring two-dimensional space.':BEAM_MSG[1],world.accent);}if(diagnostics&&!demo)drawDiagnostics(b);});}
 
 /* BOOT + FIXED LOOP */
 initStars();
@@ -3791,6 +3840,9 @@ function loop(now){
   sampleSimulation(now,raw,Math.max(0,simulationClock-simBefore),drew);
   if(!drew)return;
   nextDraw=Number.isFinite(nextDraw)?nextDraw+STEP*Math.max(1,Math.floor((now-nextDraw)/STEP)+1):now+STEP;
+  // Transition and recursive attract-demo frames keep the original one-surface
+  // ordering (cached text). Capture happens before clearing the previous HUD.
+  beginHudFrame(!beamTransition&&!campaignFade&&!attractFade&&!(state==='menu'&&(demoSession||beamDemo)));
   lastDraw=now;draw(now);const fade=state==='menu'?attractFade:state==='playing'&&!beam?campaignFade:null;if(fade){ctx.save();setRenderTransform();ctx.globalAlpha=1-easeInOut(clamp(fade.age/fade.duration,0,1));ctx.drawImage(fade.snap,0,0,W,H);ctx.restore();}flushRecords();
   const work=performance.now()-start;
   perf.work=perf.work*0.92+work*0.08;perf.steps=steps;perf.frames++;

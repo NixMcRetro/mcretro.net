@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.10</title>
+<title>Asteroids Multiverse - 1.4.11</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -166,7 +166,7 @@
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Space to start. Arrow keys to steer and thrust."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><p id="pauseHelp">Space or Enter to resume</p></div></div>
 <div id="modebar" role="group" aria-label="Game settings">
-  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.10</button>
+  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.11</button>
   <div class="controlrow" aria-label="Visual worlds"><span>WORLD</span><button id="worldButton" aria-label="Cycle visual world" title="Click to cycle through all 9 worlds"></button><button id="shuffleButton" aria-pressed="false">SHUFFLE OFF</button><button id="randomButton">RANDOM</button></div>
   <div class="controlrow"><span>TRACK</span><button id="trackPrev" aria-label="Previous soundtrack">◀</button><button id="trackButton" aria-label="Cycle soundtrack"></button><button id="trackNext" aria-label="Next soundtrack">▶</button><button id="trackShuffle" aria-pressed="false">TRACK SHUFFLE OFF</button></div>
   <div class="controlrow audio-row"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite" hidden></span><label>VOL <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
@@ -193,7 +193,7 @@
     <button data-k="god" aria-label="God mode">GOD</button>
   </div>
 </div>
-<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">Controls</h2><h3>Flight and combat</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire / resume<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter or Space Resume</p></div><h3>Game and settings</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V Track / U Music / M Mute<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F4 Super God console<br>? Controls / Esc Pause or resume</p></div><h3>Gamepad</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start pause.</p><h3>Beamrider</h3><p>L switches dimensions outside campaign sectors. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Emergency shield and God Mode remain optional Multiverse features.</p><h3>Collectibles (ordinary Asteroids)</h3><div class="guide" id="pickupGuide"></div><h3>Super God console</h3><p>K Kill all, N Skip level, 1-9 Jump to level, F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
+<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">Controls</h2><h3>Flight and combat</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire / resume<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter or Space Resume</p></div><h3>Game and settings</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V Track / U Music / M Mute<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F4 Super God console<br>? Controls / Esc Pause or resume</p></div><h3>Gamepad</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start pause.</p><h3>Beamrider</h3><p>L switches dimensions outside campaign sectors. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Losing a ship forfeits all collected Asteroids equipment if you entered from an active run. Protected hits and missed Sentinels do not forfeit equipment. Emergency shield and God Mode remain optional Multiverse features.</p><h3>Collectibles (ordinary Asteroids)</h3><div class="guide" id="pickupGuide"></div><h3>Super God console</h3><p>K Kill all, N Skip level, 1-9 Jump to level, F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
 
 <script>
 (() => {
@@ -3174,10 +3174,22 @@ function beamHit(b,a,weapon){
  else if(a.kind==='sentinel'){b.score+=(30+10*b.lives)*beamValue(b);beamNotice(b,'SENTINEL DESTROYED / FLEET BONUS');if(!b.demo)sfx.bossDie();}
  if(!b.demo&&a.kind!=='sentinel')sfx.boom();return true;
 }
+// Remove only collected inventory, not score, emergency cooldown or progression.
+function stripAsteroidsArsenal(s){if(!s)return;Object.assign(s,{shield:0,bombs:0,rapid:0,weapon:1,multiTime:0,gun:'Laser',unlocked:['Laser'],cannonTime:{},heat:0,overheated:false});}
+function beamForfeitArsenal(b){
+ if(!b.returnShip)return false;
+ stripAsteroidsArsenal(b.returnShip);b.returnSats=[];
+ // A Beam checkpoint or 2D level restart must not restore forfeited equipment.
+ if(b.checkpoint?.returnShip){stripAsteroidsArsenal(b.checkpoint.returnShip);b.checkpoint.returnSats=[];}
+ if(!b.campaign){stripAsteroidsArsenal(ship);sats=[];}
+ if(stageCheckpoint){stripAsteroidsArsenal(stageCheckpoint.ship);stageCheckpoint.sats=[];}
+ return true;
+}
 function beamDamage(b){
  const s=b.ship;if(b.demo||b.god||s.invuln>0||s.emergencyActive>0)return;
+ const forfeited=beamForfeitArsenal(b);
  if(--b.lives<=0){clearTouchInput();b.dead=true;state='over';beamRecord(b,true);sfx.death();syncModeBar();return;}
- clearTouchInput();b.lane=b.pos=BEAM_CENTER;b.move=0;s.invuln=110;b.shots=[];beamNotice(b,'SHIP LOST / '+b.lives+' LEFT');sfx.death();
+ clearTouchInput();b.lane=b.pos=BEAM_CENTER;b.move=0;s.invuln=110;b.shots=[];beamNotice(b,'SHIP LOST / '+b.lives+' LEFT'+(forfeited?' / ARSENAL LOST':''));sfx.death();
 }
 function beamTimers(b,seconds){if(['combat','sentinel'].includes(b.phase)&&!b.demo)stepEmergency(b.ship,seconds);}
 function beamTorpedo(b){
@@ -3274,8 +3286,8 @@ function beamAction(action){
  if(b.super&&action==='freeze')b.freeze=!b.freeze;
 }
 function beamRestart(){if(!beam||!beam.checkpoint)return;const b=beam,c=b.checkpoint,best=b.best,assisted=b.assisted,god=b.god,superMode=b.super,granted=b.granted,lastR=b.lastR;beam={...structuredClone(c),checkpoint:c,best,assisted,god,super:superMode,granted,lastR};state='playing';beamTransition=null;for(const k in keys)keys[k]=false;syncModeBar();}
-function beamNew(){const old=beam;beamRecord(old,true);if(old.campaign){beam=null;beamTransition=null;godMode=old.god;superGod=old.super;assisted=old.assisted;startGame();return;}beam=beamMake(null);beam.god=old.god;beam.super=old.super;beam.assisted=old.god;beam.best=load(beamKey(beam),0);beamSector(beam);state='playing';beamTransition=null;for(const k in keys)keys[k]=false;syncModeBar();}
-function beamToggle(){if(beamTransition)return;clearTouchInput();attractFade=null;if(beam?.campaign){beamNotice(beam,'COMPLETE THE SECTOR TO RETURN');return;}if(beam){beamRecord(beam,true);beamSaved=beam;beamTransition={out:true,tick:0,duration:warpMotion()?120:30,snap:beamBaseImage};state='playing';syncModeBar();return;}if(state==='over')return;beamBaseState=state;const snap=captureFrame();beamBaseImage=snap;beam=beamSaved||beamMake(state==='playing'||state==='paused'?ship:null);if(!beamSaved){beam.best=load(beamKey(beam),0);beamSector(beam);}beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap};state='playing';for(const k in keys)keys[k]=false;acc=0;syncModeBar();sfx.teleport();}
+function beamNew(){const old=beam;beamRecord(old,true);if(old.campaign){beam=null;beamTransition=null;godMode=old.god;superGod=old.super;assisted=old.assisted;startGame();return;}beam=beamMake(null);beam.returnShip=old.returnShip;beam.returnSats=old.returnSats;beam.god=old.god;beam.super=old.super;beam.assisted=old.god;beam.best=load(beamKey(beam),0);beamSector(beam);state='playing';beamTransition=null;for(const k in keys)keys[k]=false;syncModeBar();}
+function beamToggle(){if(beamTransition)return;clearTouchInput();attractFade=null;if(beam?.campaign){beamNotice(beam,'COMPLETE THE SECTOR TO RETURN');return;}if(beam){beamRecord(beam,true);beamSaved=beam;beamTransition={out:true,tick:0,duration:warpMotion()?120:30,snap:beamBaseImage};state='playing';syncModeBar();return;}if(state==='over')return;beamBaseState=state;const snap=captureFrame();beamBaseImage=snap;beam=beamSaved||beamMake();beam.returnShip=state==='playing'||state==='paused'?structuredClone(ship):null;beam.returnSats=beam.returnShip?structuredClone(sats):[];if(beam.checkpoint){beam.checkpoint.returnShip=beam.returnShip?structuredClone(beam.returnShip):null;beam.checkpoint.returnSats=structuredClone(beam.returnSats);}if(!beamSaved){beam.best=load(beamKey(beam),0);beamSector(beam);}beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap};state='playing';for(const k in keys)keys[k]=false;acc=0;syncModeBar();sfx.teleport();}
 function beamUpdate(){if(beamTransition){if(++beamTransition.tick>=beamTransition.duration){if(beamTransition.out){beam=null;state=beamBaseState;beamBaseState=null;beamBaseImage=null;for(const k in keys)keys[k]=false;syncModeBar();}else if(beam.dead){state='over';syncModeBar();}beamTransition=null;}return;}beamStep(beam);}
 function beamPanel(title,message,accent){
   const x=76,y=224,w=W-152,h=104;

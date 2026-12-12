@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.0</title>
+<title>Asteroids Multiverse - 1.5.1</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -91,8 +91,10 @@
   #portalDialog button strong{color:var(--accent,#7fffd4);margin-bottom:3px}
   #portalDialog button[data-route="beam"] strong{color:#ffd166}
   #portalDialog button[data-route="recovery"] strong{color:#a0ecff}
+  #portalDialog button[data-route="gravity"] strong{color:#d5b3ff}
   #portalDialog button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   #portalDialog button:disabled{opacity:.48;cursor:default}
+  #portalDialog button[hidden]{display:none!important}
   #portalDialog small{display:block;color:#b9c7e6;line-height:1.5;margin-top:12px}
   #controlsDialog{width:min(680px,94vw);max-height:88dvh;overflow:auto;color:#e8e8f0;background:#111122;border:1px solid var(--accent,#7fffd4);border-radius:10px;padding:18px;user-select:text;touch-action:pan-y}
   #controlsDialog::backdrop{background:#05050bd9} #controlsDialog h2{margin:0 0 12px;color:var(--accent,#7fffd4);font-size:19px} #controlsDialog h3{font-size:13px;color:#ffd166;margin:14px 0 6px} #controlsDialog p{font-size:12px;line-height:1.5;margin:5px 0}
@@ -278,7 +280,7 @@
 <div id="mobileBar" role="group" aria-label="Mobile game controls"><button id="mobileStart">START</button><button id="mobileSettings" aria-controls="modebar" aria-expanded="false">SETTINGS</button><button id="mobileFull">FULLSCREEN</button><span id="mobileNotice" role="status" hidden></span></div>
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Enter to start or resume. Space fires. Arrow keys to steer and thrust. Home returns to the main menu."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseBeamReturn" hidden>RETURN TO ASTEROIDS</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><button id="pauseMainMenu">MAIN MENU</button><p id="pauseHelp">Enter to resume</p></div></div>
-<dialog id="portalDialog" aria-labelledby="portalTitle" aria-describedby="portalMeta"><h2 id="portalTitle" tabindex="-1">DIMENSIONAL CROSSROADS</h2><p id="portalMeta"></p><button type="button" data-route="continue"><strong>1 / CONTINUE FLIGHT</strong><span>Stay in two-dimensional space. Keep your arsenal.</span></button><button type="button" data-route="beam"><strong>2 / BEAM DIMENSION</strong><span id="portalBeamDetail"></span></button><button type="button" data-route="recovery"><strong>3 / RECOVERY PORTAL</strong><span id="portalRecoveryDetail"></span></button><small>Keyboard 1 / 2 / 3 or Tab and Enter. Gamepad A / X / Y. Tap a route on mobile. No time limit.</small></dialog>
+<dialog id="portalDialog" aria-labelledby="portalTitle" aria-describedby="portalMeta"><h2 id="portalTitle" tabindex="-1">DIMENSIONAL CROSSROADS</h2><p id="portalMeta"></p><button type="button" data-route="continue"><strong>1 / CONTINUE FLIGHT</strong><span>Stay in two-dimensional space. Keep your arsenal.</span></button><button type="button" data-route="beam"><strong>2 / BEAM DIMENSION</strong><span id="portalBeamDetail"></span></button><button type="button" data-route="recovery"><strong>3 / RECOVERY PORTAL</strong><span id="portalRecoveryDetail"></span></button><button type="button" data-route="gravity"><strong>4 / GRAVITY WELL</strong><span>Optional anomaly: gravity bends flight, asteroids and shots. No contact damage or bonus points.</span></button><small>Keyboard 1 / 2 / 3 / 4 or Tab and Enter. Gamepad A / X / Y / B. Tap a route on mobile. No time limit.</small></dialog>
 <div id="modebar" role="group" aria-label="Game settings">
   <button id="mobileSettingsClose">CLOSE SETTINGS</button>
   <div class="controlrow world-row" role="group" aria-label="World selection"><span>WORLD</span><div class="choices"><button id="worldButton" aria-label="Cycle visual world" title="Cycle visual world"></button><button id="shuffleButton" aria-label="Toggle world shuffle" aria-pressed="false">WORLD SHUFFLE OFF</button><button id="randomButton" title="Choose a random world">RANDOM WORLD</button></div></div>
@@ -1668,13 +1670,54 @@ function campaignBeamPlan(run,n,consumed=false){
   if(run==='bossrush')return n>1&&(n-1)%8===0?{mode:'interlude',sector:(n-1)/8}:null;
   return n>0&&n%8===0&&n%3!==0?{mode:'stage',sector:Math.floor(n/8)-Math.floor(n/24)}:null;
 }
-let portalChoice=null;
+let portalChoice=null,gravityWell=null;
+// Normalised centre survives adaptive field resizing without migrating coordinates.
+// One soft, finite-radius field; no singularity, damage, collision or reward.
+function makeGravityWell(n){return {u:n%16===0?.73:.27,v:.29};}
+function gravityGeometry(w,width,height){return {x:w.u*width,y:w.v*height,r:.24*Math.min(width,height)};}
+function gravityVisible(){return !!gravityWell&&!demoScope&&!beam&&!bonus&&!warpTravel&&bossState===null&&state!=='menu';}
+function gravityRunning(){return gravityVisible()&&state==='playing'&&!freezeWorld&&timeScale>0&&combatPresent();}
+function pullGravity(o,g,width,height,strength,dt,keepSpeed=false){
+  if(!(dt>0)||!Number.isFinite(o.vx)||!Number.isFinite(o.vy)||!Number.isFinite(o.x)||!Number.isFinite(o.y))return false;
+  const dx=torD(g.x-o.x,width),dy=torD(g.y-o.y,height),d2=dx*dx+dy*dy;
+  if(d2<=1e-8||d2>=g.r*g.r)return false;
+  const d=Math.sqrt(d2),q=d/g.r;
+  // Zero at centre and boundary; maximum acceleration is strength.
+  const a=strength*4*q*(1-q)*dt/d;
+  const oldSpeed=Math.hypot(o.vx,o.vy);
+  let vx=o.vx+dx*a,vy=o.vy+dy*a;
+  const speed=Math.hypot(vx,vy),limit=keepSpeed?oldSpeed:Math.max(oldSpeed,5);
+  if(speed>1e-9&&(keepSpeed||speed>limit)){vx*=limit/speed;vy*=limit/speed;}
+  else if(keepSpeed&&speed<=1e-9)return false;
+  o.vx=vx;o.vy=vy;return true;
+}
+function applyGravity(){
+  if(!gravityRunning())return;
+  const g=gravityGeometry(gravityWell,W,H),dt=timeScale;
+  pullGravity(ship,g,W,H,.12,dt);
+  for(const a of asteroids)if(!a.dead&&!a.boss&&!a.bonus)pullGravity(a,g,W,H,.045,dt);
+  for(const b of enemyBullets)if(b.life>0&&!b.noWrap)pullGravity(b,g,W,H,.20,dt,true);
+}
+function drawGravityWell(){
+  if(!gravityVisible())return;
+  const g=gravityGeometry(gravityWell,W,H);
+  // Ring is the actual force boundary, always visible even with FX off.
+  // Bounded, low-cost geometry: no full-screen filters or new surface.
+  drawWrapped(g.x,g.y,g.r,(x,y)=>{
+    ctx.save();ctx.lineWidth=1.6;ctx.strokeStyle='#c8a5ff';ctx.globalAlpha=.8;
+    ctx.setLineDash([7,6]);ctx.beginPath();ctx.arc(x,y,g.r,0,TAU);ctx.stroke();ctx.setLineDash([]);
+    ctx.globalAlpha=1;ctx.fillStyle='#090816';ctx.strokeStyle='#d5b3ff';ctx.lineWidth=2;
+    const core=Math.max(7,g.r*.075);ctx.beginPath();ctx.arc(x,y,core,0,TAU);ctx.fill();ctx.stroke();
+    if(lightsOn){ctx.globalAlpha=.52;ctx.strokeStyle='#a880ff';ctx.lineWidth=1.5;for(let i=0;i<3;i++){const r=g.r*(.20+i*.17),a=simulationClock*.001+i*2.1;ctx.beginPath();ctx.arc(x,y,r,a,a+Math.PI*1.25);ctx.stroke();}}
+    ctx.restore();
+  });
+}
 function canRecoverAtPortal(s){return !!s&&s.bombs>=1&&s.shield<5;}
 function campaignPortalPad(choice,pressed,edge){
   // Require neutral controls before accepting a new route, so a held fire
   // button from the previous stage cannot select the default.
-  if(!choice.padReady){if(![0,2,3].some(pressed))choice.padReady=true;return null;}
-  return edge(0)?'continue':edge(2)?'beam':edge(3)?'recovery':null;
+  if(!choice.padReady){if(![0,1,2,3].some(pressed))choice.padReady=true;return null;}
+  return edge(0)?'continue':edge(2)?'beam':edge(3)?'recovery':edge(1)&&choice.plan.mode==='stage'?'gravity':null;
 }
 function closeCampaignPortal(){
   if(!portalChoice)return;
@@ -1689,7 +1732,9 @@ function openCampaignPortal(){
   state='paused';acc=0;resetSequencer();syncModeBar();
   const dialog=document.getElementById('portalDialog'),plan=portalChoice.plan;
   document.getElementById('portalMeta').textContent='LEVEL '+level+' / CHOOSE YOUR ROUTE';
+  dialog.querySelector('small').textContent=plan.mode==='stage'?'Keyboard 1 / 2 / 3 / 4 or Tab and Enter. Gamepad A / X / Y / B. Tap a route on mobile. No time limit.':'Keyboard 1 / 2 / 3 or Tab and Enter. Gamepad A / X / Y. Tap a route on mobile. No time limit.';
   document.getElementById('portalBeamDetail').textContent='Optional sector '+plan.sector+' / four ships, four torpedoes. Complete for +'+campaignBeamReward(plan)+' points and one shield (max 5). Return safely if lost or withdrawn.';
+  dialog.querySelector('[data-route="gravity"]').hidden=plan.mode!=='stage';
   const recovery=dialog.querySelector('[data-route="recovery"]');
   recovery.disabled=!canRecoverAtPortal(ship);
   document.getElementById('portalRecoveryDetail').textContent=recovery.disabled?(ship.shield>=5?'Shields already full.':'Requires one bomb.'):'Exchange one bomb for one shield, then continue flight. No bonus points.';
@@ -1698,22 +1743,25 @@ function openCampaignPortal(){
 }
 function chooseCampaignPortal(route){
   const choice=portalChoice;
-  if(!choice||choice.plan!==beamPending||state!=='paused'||!['continue','beam','recovery'].includes(route))return false;
+  if(!choice||choice.plan!==beamPending||state!=='paused'||!['continue','beam','recovery','gravity'].includes(route))return false;
   if(route==='recovery'&&!canRecoverAtPortal(ship))return false;
+  if(route==='gravity'&&choice.plan.mode!=='stage')return false;
   if(route==='beam'){beamPending={...choice.plan,accepted:true};}
   else{
     beamPending=null;
     if(route==='recovery'){ship.bombs--;ship.shield++;checkpointStage();}
+    if(route==='gravity'){gravityWell=makeGravityWell(level);checkpointStage();}
     if(stageCheckpoint)stageCheckpoint.beamEncounterDone=true;
   }
   closeCampaignPortal();clearTouchInput();for(const k in keys)keys[k]=false;for(const k in padKeys)padKeys[k]=false;
   state='playing';acc=0;resetSequencer();
   if(route==='recovery')banner('RECOVERY PORTAL / +1 SHIELD / -1 BOMB',100);
+  if(route==='gravity')banner('GRAVITY WELL / FLIGHT PATHS WILL BEND',120);
   syncModeBar();return true;
 }
 function checkpointStage(){
   if(demoScope)return;
-  stageCheckpoint=structuredClone({stageLootDrops,level,score,kills,bossKills,dashCount,runPeakCombo,ship,sats,asteroids,hunters,enemyBullets,bullets,powerups,bonus,bonusBag,lastBonus,bossState,bossStateT,bossPhase,cam:CAM,combo,comboTimer});
+  stageCheckpoint=structuredClone({gravityWell,stageLootDrops,level,score,kills,bossKills,dashCount,runPeakCombo,ship,sats,asteroids,hunters,enemyBullets,bullets,powerups,bonus,bonusBag,lastBonus,bossState,bossStateT,bossPhase,cam:CAM,combo,comboTimer});
 }
 function restartStage(){closeCampaignPortal();clearTouchInput();if(beam){beamRestart();return;}
   if(!stageCheckpoint||state==='menu')return;
@@ -1721,6 +1769,7 @@ function restartStage(){closeCampaignPortal();clearTouchInput();if(beam){beamRes
   warpTravel=null;
   const c=structuredClone(stageCheckpoint);
   ({stageLootDrops,level,score,kills,bossKills,dashCount,runPeakCombo,ship,sats,asteroids,hunters,enemyBullets,bullets,powerups,bonus,bonusBag,lastBonus,bossState,bossStateT,bossPhase,combo,comboTimer}=c);
+  gravityWell=c.gravityWell||null;
   beamPending=bonus?null:campaignBeamPlan(activeRun,level,c.beamEncounterDone||c.beamInterludeDone);
   Object.assign(CAM,c.cam);bossTrail.length=0;dyingBoss=null;
   particles=[];popups=[];levelClearTimer=overTimer=0;
@@ -1759,6 +1808,7 @@ function startGame(){closeCampaignPortal();clearTouchInput();for(const k in keys
 }
 
 function nextLevel(){
+  if(!demoScope)gravityWell=null;
   bonus=null;stageLootDrops=0;
   level++;
   if(!demoScope){if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),activeTrack(),trackBag));}
@@ -1905,6 +1955,7 @@ function bonusDrop(x,y,type){
   bonus.released++;
 }
 function startBonus(){
+  if(!demoScope)gravityWell=null;
   if(!bonusBag.length){bonusBag=Object.keys(BONUS_TYPES);for(let i=bonusBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bonusBag[i],bonusBag[j]]=[bonusBag[j],bonusBag[i]];}if(bonusBag.at(-1)===lastBonus)[bonusBag[0],bonusBag[bonusBag.length-1]]=[bonusBag.at(-1),bonusBag[0]];}
   const kind=bonusBag.pop(), cfg=BONUS_TYPES[kind];lastBonus=kind;
   bonus={kind,phase:'shoot',ticks:2700,total:cfg.count,destroyed:0,released:0,collected:0,starChain:0,perfect:false,heat:ship.heat,overheated:ship.overheated,invuln:ship.invuln};
@@ -2759,6 +2810,7 @@ function update(){
     addParticle(s.x,s.y,rand(-0.5,0.5),rand(-0.5,0.5),22, superGod?'#fff':'#ffd700', superGod?3:2.5);
   }
 
+  applyGravity();
   const pScale = freezeWorld ? 0.5 : Math.max(0.55, timeScale);
   s.vx *= 0.987; s.vy *= 0.987;
   const sp = Math.hypot(s.vx,s.vy);
@@ -2771,8 +2823,10 @@ function update(){
   if(combatClock){if(s.invuln>0)s.invuln--;if(s.teleCool>0)s.teleCool--;if(s.dashCool>0)s.dashCool--;stepCannonHeat(fire&&!cinematic);}
   if(fire&&(combatClock||bonusFire))shoot();
 
+  const shotGravity=gravityRunning()?gravityGeometry(gravityWell,W,H):null;
   for(const b of bullets){
     guideMissile(b);
+    if(shotGravity&&b.life>0&&pullGravity(b,shotGravity,W,H,.20,timeScale,true))b.dx=undefined;
     b.x = wrap(b.x + b.vx*(freezeWorld?1:timeScale), W);
     b.y = wrap(b.y + b.vy*(freezeWorld?1:timeScale), H);
     b.life--;
@@ -3703,7 +3757,7 @@ function draw(now=performance.now()){
   setRenderTransform();ctx.globalAlpha=1;
   if(tryGL){
     try{
-      glRocks=!bossSky&&!warpTravel&&!campaignFade&&powerups.length===0;
+      glRocks=!bossSky&&!warpTravel&&!campaignFade&&!gravityVisible()&&powerups.length===0;
       gpu.render(now,sx,sy,glRocks,bossState,bossSky?CAM.roll:0);
       showGL(true);
       ctx.save();ctx.resetTransform();ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();
@@ -3727,6 +3781,7 @@ function draw(now=performance.now()){
   if((!glVisible||bossSky)&&!labSkip('NO LIGHTS'))drawThemeLights();
 
   if(recording&&(!glVisible||bossSky))endPass(1);
+  drawGravityWell();
   // Boss afterimage trail (drawn under boss but above background).
   if(bossState !== null && bossTrail.length > 0) drawBossTrail();
 
@@ -3858,6 +3913,7 @@ function drawScreenHud(){
   withHud(()=>{
   if(state!=='menu'){
     drawHUD();
+    if(gravityVisible()&&levelClearTimer===0){ctx.save();ctx.textAlign='center';ctx.font='bold 12px ui-monospace,monospace';ctx.fillStyle='#d5b3ff';paintText('GRAVITY WELL / BOUNDED FIELD',W/2,52);ctx.restore();}
     if(!bonus&&levelClearTimer>0)drawWarpPreparation(levelClearTimer,powerups.length);
     if(!warpTravel&&state!=='paused')drawBanner();
     drawSuperOverlay();
@@ -3917,7 +3973,7 @@ addEventListener('keydown', e => {
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(portalChoice){
     if(e.key==='F8'){e.preventDefault();if(!e.repeat)toggleRecording();return;}
-    const route=({'1':'continue','2':'beam','3':'recovery'})[e.key];
+    const route=({'1':'continue','2':'beam','3':'recovery','4':'gravity'})[e.key];
     if(route){e.preventDefault();if(!e.repeat)chooseCampaignPortal(route);}
     else if(e.repeat&&(e.key===' '||e.key==='Enter'))e.preventDefault();
     return;
@@ -4423,7 +4479,7 @@ function requestMainMenu(){
   beamSaved=beamBaseState=beamBaseImage=beamTransition=beamPending=campaignFade=null;
   beamDemo=demoSession=attractFade=attractTrack=null;attractTrackBag=[];
   demoPhase=-1;demoCycle=demoTicks=demoAccumulator=demoWarpCount=attractTime=0;demoDone=false;demoControls={};
-  warpTravel=stageCheckpoint=bonus=lastBonus=null;bonusBag=[];warpLineBag=[];
+  gravityWell=null;warpTravel=stageCheckpoint=bonus=lastBonus=null;bonusBag=[];warpLineBag=[];
   score=level=kills=bossKills=dashCount=runPeakCombo=stageLootDrops=0;
   shake=levelClearTimer=overTimer=bannerT=combo=comboTimer=hitStop=slowmo=flashT=damageVig=impactCooldown=simulationClock=0;
   lastR=-Infinity;superArsenalGranted=false;freezeWorld=false;timeScale=1;

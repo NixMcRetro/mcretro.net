@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.31</title>
+<title>Asteroids Multiverse - 1.4.32</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -237,6 +237,10 @@
   html.touch-game.overlay-controls body:not([data-game-state="playing"]) #touch,html.touch-game.overlay-controls body.mobile-settings-open #touch{display:none}
   html.touch-game.overlay-controls .touchCluster{pointer-events:none;align-self:flex-end;gap:4px;width:clamp(104px,34vw,176px);grid-template-columns:repeat(2,minmax(44px,1fr))}
   html.touch-game.overlay-controls #touchMove{width:clamp(104px,30vw,152px)}
+  html.touch-game.overlay-controls #touchAction{width:clamp(140px,48vw,210px);grid-template-columns:repeat(3,minmax(44px,1fr))}
+  html.touch-game.overlay-controls #touchAction button[data-k="fire"]{grid-column:span 2}
+  html.touch-game body.mobile-toolbar-hidden[data-game-state="playing"] #mobileBar{visibility:hidden;pointer-events:none}
+  html.touch-game body.mobile-toolbar-hidden[data-game-state="playing"] #mobileBar button{pointer-events:none}
   html.touch-game.overlay-controls #touch button{pointer-events:auto;min-height:44px;height:44px;border-radius:14px;background:#11182b80;border-color:#8da3c390;color:#f4f5ff;text-shadow:0 1px 2px #000;font-size:11px}
   html.touch-game.overlay-controls #touch button[data-k^="Arrow"]{display:none}
   html.touch-game.overlay-controls #touch button[data-k="fire"]{background:#24564c80;border-color:var(--accent,#7fffd4);font-size:15px;height:56px}
@@ -253,7 +257,7 @@
   @media(max-height:420px) and (orientation:landscape){
     html.touch-game.overlay-controls #thumbStick{width:100px}
     html.touch-game.overlay-controls #touchMove{width:112px}
-    html.touch-game.overlay-controls #touchAction{width:156px}
+    html.touch-game.overlay-controls #touchAction{width:184px}
   }
   </style>
 </head>
@@ -288,7 +292,7 @@
     <button data-k="god" aria-label="God mode">GOD</button>
   </div>
 </div>
-<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter Start or Resume</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>MOBILE</h3><p>Drag the left thumbstick in the direction you want to fly; it turns towards that heading and applies proportional thrust. Release to coast. The original directional buttons also turn and thrust towards their arrows. In Beam Dimension, move it left or right to switch lanes. Settings can switch to the original separate button controls. Use FULLSCREEN in the toolbar or Settings. On iPhone without native fullscreen, it explains how to launch from the Home Screen.</p><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions outside campaign sectors. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Losing a ship forfeits all collected Asteroids equipment if you entered from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
+<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter Start or Resume</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>MOBILE</h3><p>Drag the left thumbstick in the direction you want to fly; it turns towards that heading and applies proportional thrust. Release to coast. The original directional buttons also turn and thrust towards their arrows. In thumbstick mode all action buttons are on the right. Tap an empty area of the playfield during gameplay to show or hide the top toolbar. In Beam Dimension, move it left or right to switch lanes. Settings can switch to the original separate button controls. Use FULLSCREEN in the toolbar or Settings. On iPhone without native fullscreen, it explains how to launch from the Home Screen.</p><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions outside campaign sectors. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Losing a ship forfeits all collected Asteroids equipment if you entered from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
 
 <script>
 (() => {
@@ -576,6 +580,8 @@ function cycleTrack(delta=1){setTrack(TRACK_IDS[(TRACK_IDS.indexOf(track)+delta+
 function selectDifficulty(next){difficulty=next;storeSetting('sma_difficulty',next);if(state==='menu'){runDifficulty=next;loadRecords();}syncModeBar();}
 function selectRun(next){runType=next;storeSetting('sma_run_type',next);if(state==='menu'){activeRun=next;loadRecords();}syncModeBar();}
 function syncModeBar(){
+ const previousState=document.body.dataset.gameState;
+ if(previousState!==state)document.body.classList.toggle('mobile-toolbar-hidden',state==='playing');
  document.body.dataset.theme=theme;document.body.dataset.gameState=state;document.body.style.setProperty('--accent',WORLDS[theme].accent);
  const touchLayoutButton=document.getElementById('touchLayoutButton');touchLayoutButton.textContent=touchLayoutMode==='overlay'?'THUMBSTICK OVERLAY':'BUTTON PANELS';touchLayoutButton.setAttribute('aria-label','Mobile controls: '+touchLayoutButton.textContent+'. Click to switch layout.');
  for(const [id,label,value] of [['worldButton','World',WORLDS[theme].name],['difficultyButton','Next difficulty',difficulty.toUpperCase()],['runButton','Next run type',RUNS[runType]]]){const b=document.getElementById(id);b.textContent=value;b.setAttribute('aria-label',label+': '+value+'. Click to cycle.');}
@@ -3887,6 +3893,11 @@ const fullTools=document.getElementById('fullTools'),fullToggle=document.getElem
    root.style.setProperty('--canvas-height',next.height+'px');
    renderSizeDirty=true;
  }
+ function syncTouchClusters(){
+   const move=document.getElementById('touchMove'),action=document.getElementById('touchAction');
+   const dest=touchLayoutMode==='overlay'?action:move;
+   for(const k of ['slow','dash']){const btn=document.querySelector('#touch button[data-k="'+k+'"]');if(btn.parentElement!==dest)dest.append(btn);}
+ }
  function cycleTouchLayout(){
    clearTouchInput();if(state==='playing')pauseToggle();
    touchLayoutMode=touchLayoutMode==='overlay'?'buttons':'overlay';storeSetting('sma_touch_layout',touchLayoutMode);syncViewport();syncModeBar();
@@ -3904,6 +3915,7 @@ const fullTools=document.getElementById('fullTools'),fullToggle=document.getElem
    const height=Math.floor(useVisual?Math.min(innerHeight,vv.height):innerHeight);
    root.classList.toggle('touch-game',touch);
    root.classList.toggle('overlay-controls',touch&&touchLayoutMode==='overlay');
+   syncTouchClusters();
    root.classList.toggle('wide-game',touch&&width>height);
    root.classList.toggle('compact-game',touch&&height<400);
    if(touch){
@@ -3935,6 +3947,7 @@ const fullTools=document.getElementById('fullTools'),fullToggle=document.getElem
  }
  function mobileFullscreenHint(){
    if(document.body.classList.contains('mobile-settings-open'))setMobileSettings(false);
+   document.body.classList.remove('mobile-toolbar-hidden');
    mobileNotice.textContent=standalone()?'Home Screen mode is active. The game already uses the available screen; system safe areas may remain. Tap FULLSCREEN again to close this message.':'Native fullscreen is unavailable in this browser. On iPhone, use Safari Share → Add to Home Screen, enable Open as Web App if offered, then launch the icon. Tap FULLSCREEN again to close this message.';
    mobileNotice.hidden=false;
  }
@@ -3969,7 +3982,24 @@ function unlockFromGesture(e){
 }
 for(const type of ['pointerup','touchend','click','keydown'])document.addEventListener(type,unlockFromGesture,{capture:true,passive:true});
 document.getElementById('soundUnlock').addEventListener('click',e=>{audioInit(true);e.currentTarget.blur();});
-cv.addEventListener('pointerdown',()=>{audioInit();if(state==='menu'||state==='over'&&(beam||overTimer>45))startGame();});
+let toolbarTap=null;
+function validToolbarTap(start,e){return !!start&&start.id===e.pointerId&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=12&&e.timeStamp-start.time<=550;}
+cv.addEventListener('pointerdown',e=>{
+  audioInit();
+  if(state==='menu'||state==='over'&&(beam||overTimer>45)){toolbarTap=null;startGame();return;}
+  if(touchDevice()&&state==='playing'&&e.isPrimary&&e.button===0&&!touchOwners.size&&thumbId===null&&!document.body.classList.contains('mobile-settings-open'))toolbarTap={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp};
+});
+cv.addEventListener('pointermove',e=>{if(toolbarTap?.id===e.pointerId&&Math.hypot(e.clientX-toolbarTap.x,e.clientY-toolbarTap.y)>12)toolbarTap=null;});
+cv.addEventListener('pointerup',e=>{
+  if(toolbarTap?.id!==e.pointerId)return;
+  const tap=validToolbarTap(toolbarTap,e);toolbarTap=null;
+  if(tap&&state==='playing'&&!touchOwners.size&&thumbId===null&&!document.body.classList.contains('mobile-settings-open')){
+    mobileNotice.hidden=true;document.body.classList.toggle('mobile-toolbar-hidden');
+  }
+});
+for(const type of ['pointercancel','lostpointercapture'])cv.addEventListener(type,e=>{if(toolbarTap?.id===e.pointerId)toolbarTap=null;});
+for(const type of ['blur','pagehide','orientationchange'])addEventListener(type,()=>{toolbarTap=null;});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)toolbarTap=null;});
 
 let acc=0,lastTime=performance.now(),lastDraw=-Infinity,nextDraw=-Infinity;
 function loop(now){

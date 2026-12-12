@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.34</title>
+<title>Asteroids Multiverse - 1.4.35</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -263,6 +263,8 @@
   </style>
 </head>
 <body>
+<a id="diagnosticExit" href="./" hidden style="position:fixed;top:12px;right:12px;z-index:100;padding:12px 18px;background:#223940;color:#d5ffef;border:1px solid #7fffd4;border-radius:8px;font:600 14px system-ui,sans-serif;text-decoration:none;touch-action:manipulation">EXIT DEBUG · PLAY GAME</a>
+<script>if(new URLSearchParams(location.search).get("lab")==="auto")document.getElementById("diagnosticExit").hidden=false;</script>
 <div id="mobileBar" role="group" aria-label="Mobile game controls"><button id="mobileStart">START</button><button id="mobileSettings" aria-controls="modebar" aria-expanded="false">SETTINGS</button><button id="mobileFull">FULLSCREEN</button><span id="mobileNotice" role="status" hidden></span></div>
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Enter to start or resume. Space fires. Arrow keys to steer and thrust. Home returns to the main menu."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><button id="pauseMainMenu">MAIN MENU</button><p id="pauseHelp">Enter to resume</p></div></div>
@@ -4013,11 +4015,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)toolbarTap=
 let acc=0,lastTime=performance.now(),lastDraw=-Infinity,nextDraw=-Infinity;
 function loop(now){
   requestAnimationFrame(loop);
+  if(autoLab){try{gameFrame(now);}catch(error){autoFail(error);}return;}
+  gameFrame(now);
+}
+function gameFrame(now){
   const raw=Math.max(0,now-lastTime);lastTime=now;
   if(document.hidden){acc=0;return;}
   const frame=Math.min(raw,MAX_FRAME_MS),start=performance.now();
-  syncRenderSize();
   if(autoLab&&!autoRunning)return;
+  syncRenderSize();
   if(state==='menu'&&!labActive())advanceAttract(frame);if(campaignFade&&state==='playing'){campaignFade.age+=frame;if(campaignFade.age>=campaignFade.duration)campaignFade=null;}
   const wasPlaying=state==='playing';if(!autoLab)readGamepad();
   if(wasPlaying&&state==='playing'){if(beam){if(!beamTransition)beamTimers(beam,frame/1000);}else stepTimedArsenal(frame/1000);}
@@ -4052,10 +4058,10 @@ function loop(now){
 // Automated diagnostics: same title passes, fixed scene and native HIGH backing size.
 // No persistent settings or records are written from this opt-in page.
 const AUTO_CASES=[...([true,false].flatMap(fx=>LAB_MODES.map((mode,index)=>({fx,mode,index,text:'direct'})))),...(['cached','hud'].flatMap(text=>[true,false].map(fx=>({fx,mode:'FULL',index:0,text}))))];
-let autoRunning=false,autoCase=0,autoResults=[],autoSize='',autoAudio='',autoStatus=null,autoButton=null,autoCopy=null,autoReport=null,autoLastUpdate=-1,autoRestarts=0,autoGlyphs=0,autoStalls=0;
+let autoRunning=false,autoCase=0,autoResults=[],autoSize='',autoAudio='',autoStatus=null,autoButton=null,autoCopy=null,autoReport=null,autoCancel=null,autoWatchdog=null,autoDeadline=0,autoLastUpdate=-1,autoRestarts=0,autoGlyphs=0,autoStalls=0,autoOutcome='Not started';
 function autoDimensions(){return [cv.width,cv.height,renderDpr,Math.round(renderCssW),Math.round(renderCssH)].join('/');}
 function autoAudioState(){return actx?.state||'unavailable';}
-function autoResetSample(){labReset();autoLastUpdate=-1;autoGlyphs=0;autoStalls=0;}
+function autoResetSample(){labReset();autoLastUpdate=-1;autoGlyphs=0;autoStalls=0;autoDeadline=performance.now()+30000;}
 function autoPrepareCase(){
   const test=AUTO_CASES[autoCase];
   labIndex=test.index;lightsOn=cinemaOn=test.fx;textMode=test.text;isolatedHud=textMode==='hud';cachedText=textMode!=='direct';
@@ -4068,6 +4074,7 @@ function autoBuildReport(){
     'Canvas width/height/DPR/CSS width/height: '+(autoSize||autoDimensions()),
     'World: Dark Cathedral | Track: Breakbeat Velocity | HIGH quality | Diagnostics OFF',
     'Audio state at measurement: '+(autoAudio||autoAudioState())+' | Resolution/audio restarts: '+autoRestarts,
+    'Outcome: '+autoOutcome,
     '2s warm-up + 8s sample per case. RAF and submitted draws are not GPU presentation FPS.',
     'JS = mean synchronous frame work per submitted draw; RAF ONLY has no new canvas drawing.',
     'Intervals over 1000ms are excluded from rates, counted separately as stalls.',
@@ -4076,26 +4083,40 @@ function autoBuildReport(){
     'Completed '+autoResults.length+'/'+AUTO_CASES.length+' cases'].join('\n');
 }
 function autoStop(message){
-  autoRunning=false;musicOn=false;resetSequencer();syncMusicScheduler();
+  autoRunning=false;autoOutcome=message;musicOn=false;
+  if(autoWatchdog!==null){clearInterval(autoWatchdog);autoWatchdog=null;}
   if(autoStatus)autoStatus.textContent=message;
   if(autoReport){autoReport.value=autoBuildReport();autoReport.hidden=false;}
   if(autoCopy)autoCopy.disabled=false;
+  if(autoCancel)autoCancel.disabled=true;
   if(autoButton){autoButton.disabled=false;autoButton.textContent='Run again';}
+  try{resetSequencer();syncMusicScheduler();}catch(error){console.warn('[Diagnostics cleanup]',error);}
 }
+function autoFail(error){
+  if(!autoRunning)return;
+  console.warn('[Diagnostics]',error);
+  autoStop('Stopped after an error: '+(error?.message||String(error))+' — copy the partial report or exit to play.');
+}
+function autoCheckDeadline(){if(autoRunning&&!document.hidden&&performance.now()>autoDeadline)autoStop('Stopped: test '+(autoCase+1)+' exceeded 30 seconds — copy the partial report or exit to play.');}
 function autoStart(){
   if(autoRunning)return;
-  autoCase=0;autoResults=[];autoRestarts=0;autoSize='';autoAudio='';
-  shuffleWorld=shuffleTrack=false;qualityMode='HIGH';quality=2;diagnostics=false;musicOn=true;
-  setTheme('gothic',false);setTrack('jungle');resetSequencer();audioInit(true);syncMusicScheduler();
-  autoReport.hidden=true;autoCopy.disabled=true;autoButton.disabled=true;autoButton.textContent='Running…';
-  autoRunning=true;autoPrepareCase();autoStatus.textContent='Preparing benchmark… Keep this tab visible.';
+  autoCase=0;autoResults=[];autoRestarts=0;autoSize='';autoAudio='';autoOutcome='Running';
+  autoReport.hidden=true;autoCopy.disabled=true;autoButton.disabled=true;autoCancel.disabled=false;autoButton.textContent='Running…';
+  autoRunning=true;autoDeadline=performance.now()+30000;
+  autoWatchdog=setInterval(autoCheckDeadline,1000);
+  try{
+    shuffleWorld=shuffleTrack=false;qualityMode='HIGH';quality=2;diagnostics=false;musicOn=true;
+    setTheme('gothic',false);setTrack('jungle');resetSequencer();audioInit(true);syncMusicScheduler();
+    autoStatus.textContent='Preparing benchmark… Keep this tab visible.';autoPrepareCase();
+  }catch(error){autoFail(error);}
 }
 function autoLabSample(now,raw,drew,work){
   if(!autoRunning)return;
   const size=autoDimensions(),audio=autoAudioState();
   if(!autoSize){autoSize=size;autoAudio=audio;}
   else if(size!==autoSize||audio!==autoAudio){
-    autoSize=size;autoAudio=audio;autoRestarts++;autoCase=0;autoResults=[];autoPrepareCase();return;
+    if(autoResults.length||autoRestarts>=2){autoStop('Stopped: canvas size or audio state changed — copy the partial report or run again with a stable window.');return;}
+    autoSize=size;autoAudio=audio;autoRestarts++;autoCase=0;autoPrepareCase();return;
   }
   if(labStart<0)labStart=now;
   const elapsed=now-labStart;
@@ -4104,7 +4125,7 @@ function autoLabSample(now,raw,drew,work){
     else{labIntervals.push(raw);if(drew){labDraws++;labWork+=work;autoGlyphs+=mainGlyphFallbacks;}}
   }
   const sec=Math.floor(elapsed/1000);
-  if(sec!==autoLastUpdate){autoLastUpdate=sec;const t=AUTO_CASES[autoCase];autoStatus.textContent='Test '+(autoCase+1)+'/'+AUTO_CASES.length+' · '+t.text+' · FX '+(t.fx?'ON':'OFF')+' · '+t.mode+' · '+Math.min(sec,10)+'/10s';}
+  if(sec!==autoLastUpdate){autoLastUpdate=sec;const t=AUTO_CASES[autoCase];autoStatus.textContent='Test '+(autoCase+1)+'/'+AUTO_CASES.length+' · '+t.text+' · FX '+(t.fx?'ON':'OFF')+' · '+t.mode+' · '+Math.min(sec,10)+'/10s'+(t.mode==='RAF ONLY'?' · frozen canvas is intentional':'');}
   if(elapsed<10000)return;
   autoResults.push({...AUTO_CASES[autoCase],...labStats(labIntervals,labDraws,labWork),stalls:autoStalls,glyphs:autoGlyphs});
   if(++autoCase===AUTO_CASES.length){autoStop('Complete — copy the report and paste it into ChatGPT.');return;}
@@ -4115,20 +4136,21 @@ function initAutoLab(){
   // Keep the normal canvas geometry. The fixed DOM control does not take layout space.
   for(const id of ['stage','modebar','mobileBar','touch','fullTools'])document.getElementById(id).inert=true;
   document.addEventListener('keydown',e=>{if(e.target===autoReport||e.target?.closest?.('#autoDiagnostic'))return;if(!e.ctrlKey&&!e.metaKey&&!e.altKey){e.stopImmediatePropagation();e.preventDefault();}},true);
-  document.addEventListener('visibilitychange',()=>{if(autoRunning&&document.hidden){autoResetSample();autoStatus.textContent='Paused while hidden — current test restarts on return.';}});
+  document.addEventListener('visibilitychange',()=>{if(!autoRunning)return;autoResetSample();if(document.hidden)autoStatus.textContent='Paused while hidden — current test restarts on return.';});
   const panel=document.createElement('section');panel.id='autoDiagnostic';panel.setAttribute('aria-label','Automatic Firefox diagnostics');
   Object.assign(panel.style,{position:'fixed',left:'12px',bottom:'12px',zIndex:'40',width:'min(520px,calc(100vw - 24px))',padding:'14px',background:'#101020f5',color:'#e8e8f0',border:'1px solid #477a73',borderRadius:'10px',font:'13px/1.5 system-ui,sans-serif',userSelect:'text',touchAction:'manipulation'});
   const heading=document.createElement('strong');heading.textContent='Automatic rendering diagnostics · v'+VERSION;
-  autoStatus=document.createElement('p');autoStatus.textContent='Press Start diagnostics once. Keep this tab visible and leave the window size unchanged.';
+  autoStatus=document.createElement('p');autoStatus.textContent='Debug mode only: the game is intentionally stopped. Start diagnostics, or use EXIT DEBUG · PLAY GAME above.';
   autoStatus.setAttribute('role','status');autoStatus.style.margin='8px 0';
   autoButton=document.createElement('button');autoButton.textContent='Start diagnostics';autoButton.addEventListener('click',autoStart);
+  autoCancel=document.createElement('button');autoCancel.textContent='Stop & keep results';autoCancel.disabled=true;autoCancel.addEventListener('click',()=>{if(autoRunning)autoStop('Stopped by player — partial report retained.');});
   autoCopy=document.createElement('button');autoCopy.textContent='Copy report';autoCopy.disabled=true;
   const exit=document.createElement('a');exit.href=location.pathname;exit.textContent='Return to game';exit.style.color='#bfffe8';
   autoReport=document.createElement('textarea');autoReport.readOnly=true;autoReport.hidden=true;autoReport.setAttribute('aria-label','Diagnostic report');
   Object.assign(autoReport.style,{display:'',width:'100%',height:'180px',boxSizing:'border-box',marginTop:'8px',font:'11px monospace',userSelect:'text'});
   autoCopy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(autoReport.value);autoStatus.textContent='Copied — paste the report into ChatGPT.';}catch(_){autoReport.focus();autoReport.select();autoStatus.textContent='Report selected — press Command+C or Ctrl+C.';}});
-  for(const button of [autoButton,autoCopy])Object.assign(button.style,{padding:'9px 12px',marginRight:'8px',marginBottom:'4px',borderRadius:'6px',border:'1px solid #477a73',color:'#d5ffef',background:'#223940',font:'inherit',cursor:'pointer'});
-  panel.append(heading,autoStatus,autoButton,autoCopy,exit,autoReport);document.body.append(panel);
+  for(const button of [autoButton,autoCancel,autoCopy])Object.assign(button.style,{padding:'9px 12px',marginRight:'8px',marginBottom:'4px',borderRadius:'6px',border:'1px solid #477a73',color:'#d5ffef',background:'#223940',font:'inherit',cursor:'pointer'});
+  panel.append(heading,autoStatus,autoButton,autoCancel,autoCopy,exit,autoReport);document.body.append(panel);
   musicOn=false;syncMusicScheduler();
 }
 if(titleLab){qualityMode='HIGH';quality=2;renderSizeDirty=true;diagnostics=false;syncModeBar();}

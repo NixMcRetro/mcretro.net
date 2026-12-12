@@ -926,7 +926,7 @@ function collectCannon(s){const specials=CANNON_PRIORITY.filter(w=>w!=='Laser');
 // A combat clock is not a scene clock: travel, loot collection, spawning and visuals must continue.
 function combatPresent(){return asteroids.some(a=>!a.dead&&!a.bonus)||hunters.some(h=>h.hp>0)||enemyBullets.some(b=>b.life>0);}
 function combatTimersRunning(){return state==='playing'&&!bonus&&!warpTravel&&!['intro','transition','death'].includes(bossState)&&combatPresent();}
-function beamCombatPresent(b){return ['combat','sentinel'].includes(b.phase)&&b.enemies.some(a=>!a.dead&&!['rejuvenator','chirper'].includes(a.kind));}
+function beamCombatPresent(b){return ['combat','sentinel'].includes(b.phase)&&b.enemies.some(a=>!a.dead&&a.kind!=='rejuvenator');}
 const UPGRADE_TIME={rapid:15,multishot:30,cannon:25,satellite:45};
 const EMERGENCY_DURATION=2.5,EMERGENCY_RECHARGE=18;
 function emergencyState(s){return s.emergencyActive>0?'active':s.emergencyCool>0?'charging':'ready';}

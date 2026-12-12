@@ -2,8 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Asteroids Multiverse - 1.4.2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#05050b">
+<title>Asteroids Multiverse - 1.4.3</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -85,31 +89,95 @@
   @media(pointer:coarse){#c{width:min(1100px,96vw,max(190px,calc((100dvh - 295px)*4/3)))} .controlrow>span{min-width:0}}
   @media(pointer:coarse) and (max-height:500px){#stage{grid-column:1;grid-row:1} #c,:fullscreen #c,:fullscreen body.tools-hidden #c{width:min(64vw,calc((100dvh - 105px)*4/3))} #pausePanel{gap:3px} #pauseHelp{display:none} #fullTools{grid-column:1/-1}}
   @media(max-height:320px){#c{width:min(90vw,320px)}}
+  /* Immersive touch layout: fixed play area, thumb controls and a separate settings panel. */
+  #mobileBar,#mobileSettingsClose,#mobileNotice{display:none}
+  #modebar [hidden]{display:none!important}
+  @media(pointer:coarse){
+    html{overflow:hidden;overscroll-behavior:none}
+    body{
+      --touch-gap:6px;--touch-height:clamp(44px,8dvh,64px);
+      display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+      align-content:stretch;align-items:stretch;justify-items:stretch;gap:5px;
+      width:100%;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;overscroll-behavior:none;
+      padding:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
+    }
+    #mobileBar{display:flex;grid-column:1/-1;grid-row:1;align-items:center;justify-content:space-between;gap:6px;min-width:0;position:relative;z-index:2}
+    #mobileBar button,#mobileSettingsClose{font:600 12px ui-monospace,monospace;min-height:44px;padding:6px 12px;border:1px solid #55536e;border-radius:9px;background:#17172b;color:#e8e8f0;touch-action:manipulation}
+    #mobileStart{flex:1;color:var(--accent,#7fffd4)!important;border-color:var(--accent,#7fffd4)!important}
+    #mobileNotice:not([hidden]){display:block;position:absolute;top:100%;left:0;right:0;padding:9px;background:#17172b;border:1px solid #55536e;border-radius:8px;font-size:12px;line-height:1.4;z-index:5}
+    #stage{grid-column:1;grid-row:2;width:100%;height:100%;min-width:0;min-height:0;max-width:none;display:grid;place-items:center;container-type:size}
+    #c,:fullscreen #c,:fullscreen body.tools-hidden #c{width:min(100%,calc((100dvh - 220px)*4/3))!important;max-width:100%;height:auto;border-radius:4px;box-shadow:none;margin:0}
+    @supports(width:1cqw){#c,:fullscreen #c,:fullscreen body.tools-hidden #c{width:min(100cqw,133.333cqh)!important}}
+    #pausePanel{width:100%;height:100%;gap:4px}
+    #pausePanel button{min-height:36px;width:min(65%,240px);font-size:12px}
+    #pauseHelp{display:none}
+    #touch{display:grid;grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,5vw,32px);width:100%;max-width:100%;margin:0;padding:0;align-self:end;touch-action:none}
+    .touchCluster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--touch-gap);align-content:center;min-width:0;touch-action:none}
+    #touch button{width:100%;height:var(--touch-height);min-width:0;min-height:44px;font-size:clamp(11px,3.4vw,16px);font-weight:700;line-height:1;padding:4px;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+    #touch button[data-k="ArrowUp"],#touch button[data-k="fire"]{grid-column:1/-1}
+    #touch button[data-k="fire"]{color:#fff;background:#26364a;border-color:var(--accent,#7fffd4);font-size:clamp(16px,4vw,22px)}
+    #touch button[data-k="teleport"]{font-size:clamp(10px,2.8vw,14px)}
+    #touch button[data-k^="Arrow"]{font-size:22px}
+    #touch button.is-held,#touch button:active{background:var(--accent,#7fffd4);color:#080811}
+    #modebar,:fullscreen body.tools-hidden #modebar{display:none!important}
+    body.mobile-settings-open #modebar,:fullscreen body.mobile-settings-open #modebar{
+      position:fixed;z-index:10;display:flex!important;align-content:flex-start;justify-content:center;align-items:center;gap:9px;
+      inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+      width:auto;max-width:620px;max-height:none;height:auto;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+      margin:auto;padding:14px;background:#10101ff7;border:1px solid var(--accent,#7fffd4);border-radius:12px;
+    }
+    #modebar .controlrow{gap:7px}
+    #modebar button{min-height:44px;padding:8px 10px;font-size:12px;white-space:normal}
+    #modebar .controlrow>span{font-size:12px}
+    #modebar input[type=range]{width:100px;min-height:44px}
+    #mobileSettingsClose{display:block;width:100%}
+    #fullTools{display:none!important}
+    #controlsDialog{max-height:85dvh;touch-action:pan-y}
+    #controlsDialog button{min-height:44px}
+  }
+  @media(pointer:coarse) and (orientation:landscape){
+    body{--touch-height:clamp(44px,15dvh,66px);grid-template-columns:minmax(100px,1fr) minmax(0,4fr) minmax(100px,1fr);grid-template-rows:auto minmax(0,1fr)}
+    #stage{grid-column:2;grid-row:2}
+    #touch{display:contents}
+    #touchMove{grid-column:1;grid-row:2;align-self:center}
+    #touchAction{grid-column:3;grid-row:2;align-self:center}
+    #touch button{font-size:clamp(10px,1.6vw,15px)}
+    #touch button[data-k="teleport"]{font-size:clamp(9px,1.4vw,13px)}
+    #c,:fullscreen #c,:fullscreen body.tools-hidden #c{width:min(100%,calc((100dvh - 60px)*4/3))!important}
+    @supports(width:1cqw){#c,:fullscreen #c,:fullscreen body.tools-hidden #c{width:min(100cqw,133.333cqh)!important}}
+  }
   </style>
 </head>
 <body>
+<div id="mobileBar" role="group" aria-label="Mobile game controls"><button id="mobileStart">START</button><button id="mobileSettings" aria-controls="modebar" aria-expanded="false">SETTINGS</button><button id="mobileFull">FULLSCREEN</button><span id="mobileNotice" role="status" hidden></span></div>
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Space to start. Arrow keys to steer and thrust."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><p id="pauseHelp">Space or Enter to resume</p></div></div>
 <div id="modebar" role="group" aria-label="Game settings">
+  <button id="mobileSettingsClose">CLOSE SETTINGS</button>
   <div class="controlrow" aria-label="Visual worlds"><span>WORLD</span><button id="worldButton" aria-label="Cycle visual world" title="Click to cycle through all 9 worlds"></button><button id="shuffleButton" aria-pressed="false">SHUFFLE OFF</button><button id="randomButton">RANDOM</button></div>
   <div class="controlrow"><span>TRACK</span><button id="trackPrev" aria-label="Previous soundtrack">◀</button><button id="trackButton" aria-label="Cycle soundtrack"></button><button id="trackNext" aria-label="Next soundtrack">▶</button><button id="trackShuffle" aria-pressed="false">TRACK SHUFFLE OFF</button></div>
-  <div class="controlrow audio-row"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite">AUDIO: WAITING FOR INPUT</span><label>VOL <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
+  <div class="controlrow audio-row"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite" hidden></span><label>VOL <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
   <div class="controlrow"><span>NEXT RUN</span><button id="difficultyButton" aria-label="Cycle next run difficulty"></button><button id="runButton" aria-label="Cycle next run game type"></button><button id="restartButton">NEW RUN</button><span id="runStatus" role="status"></span></div>
   <button id="startButton">START</button>
   <button id="specialFxButton" aria-pressed="true" title="Toggle lighting and cinematic effects">SPECIAL FX ON</button>
   <button id="qualityButton" title="Adaptive or fixed rendering quality">AUTO FX</button><button id="jukeboxButton" aria-pressed="false" title="Keep music playing while paused">JUKEBOX OFF</button><button id="fullButton">FULLSCREEN</button><button id="controlsButton" title="Keyboard, gamepad and pickup guide (?)">CONTROLS</button>
 </div>
 <div id="fullTools" hidden><button id="fullToggle">HIDE SETTINGS</button><button id="fullExit">EXIT FULLSCREEN</button></div>
-<div id="touch">
-  <button data-k="ArrowLeft">◀</button>
-  <button data-k="ArrowUp">▲</button>
-  <button data-k="ArrowRight">▶</button>
-  <button data-k="fire">FIRE</button>
-  <button data-k="teleport">TELEPORT</button>
-  <button data-k="bomb">BOMB</button>
-  <button data-k="slow">SLOW</button>
-  <button data-k="god">GOD</button>
-  <button data-k="weapon">WPN</button><button data-k="dash">DASH</button><button data-k="pause">PAUSE</button>
+<div id="touch" role="group" aria-label="Touch flight controls">
+  <div id="touchMove" class="touchCluster" role="group" aria-label="Movement">
+    <button data-k="ArrowUp" aria-label="Thrust">▲</button>
+    <button data-k="ArrowLeft" aria-label="Rotate left">◀</button>
+    <button data-k="ArrowRight" aria-label="Rotate right">▶</button>
+    <button data-k="slow" aria-label="Bullet-time">SLOW</button>
+    <button data-k="dash">DASH</button>
+  </div>
+  <div id="touchAction" class="touchCluster" role="group" aria-label="Combat">
+    <button data-k="fire">FIRE</button>
+    <button data-k="teleport" aria-label="Teleport">TELE</button>
+    <button data-k="bomb">BOMB</button>
+    <button data-k="weapon" aria-label="Switch cannon">WPN</button>
+    <button data-k="god" aria-label="God mode">GOD</button>
+  </div>
 </div>
 <dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">Controls</h2><h3>Flight and combat</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire / resume<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>G God Mode (GG Super God)<br>P Pause / Enter or Space Resume</p></div><h3>Game and settings</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V Track / U Music / M Mute<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F4 Super God console<br>? Controls / Esc Pause or resume</p></div><h3>Gamepad</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, Start pause.</p><h3>Collectibles</h3><div class="guide" id="pickupGuide"></div><h3>Super God console</h3><p>K Kill all, N Skip level, 1-9 Jump to level, F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
 
@@ -165,7 +233,7 @@ const EXTRA_TRACKS={disco:{title:'Mirrorball Magic',bpm:118,style:'disco'},legac
 const TRACKS={...WORLDS,...EXTRA_TRACKS}, TRACK_IDS=['auto',...Object.keys(TRACKS)];
 const RUNS={standard:'Standard',survival:'Survival',bossrush:'Boss Rush'};
 const magnetOn=true;
-let runType='standard',activeRun='standard',shuffleWorld=false,shuffleTrack=false,worldBag=[],trackBag=[];
+let runType='standard',activeRun='standard',shuffleWorld=true,shuffleTrack=true,worldBag=[],trackBag=[];
 let theme='classic',track='auto',musicVolume=1,lightsOn=!matchMedia('(prefers-reduced-motion: reduce)').matches,cinemaOn=lightsOn,jukebox=false;
 let themeTime=0,themeBeat=0,themeAccent='#7fffd4',shotTint=0,themeBack=null,themeBackKey='';
 let difficulty='arcade',runDifficulty='arcade',assisted=false, kills=0, bossKills=0, dashCount=0;
@@ -182,8 +250,8 @@ function takeRandom(ids,current,bag){
  return bag.pop();
 }
 function randomWorld(){setTheme(takeRandom(THEMES,theme,worldBag));}
-function toggleWorldShuffle(){shuffleWorld=!shuffleWorld;worldBag=[];storeSetting('sma_shuffle_world',shuffleWorld?'1':'0');syncModeBar();}
-function toggleTrackShuffle(){shuffleTrack=!shuffleTrack;trackBag=[];attractTrack=null;attractTrackBag=[];storeSetting('sma_shuffle_track',shuffleTrack?'1':'0');syncModeBar();}
+function toggleWorldShuffle(){shuffleWorld=!shuffleWorld;worldBag=[];syncModeBar();}
+function toggleTrackShuffle(){shuffleTrack=!shuffleTrack;trackBag=[];attractTrack=null;attractTrackBag=[];syncModeBar();}
 function cycleWorld(){setTheme(THEMES[(THEMES.indexOf(theme)+1)%THEMES.length]);}
 function cycleDifficulty(){const ids=['chill','arcade','mayhem'];selectDifficulty(ids[(ids.indexOf(difficulty)+1)%ids.length]);}
 function cycleRun(){const ids=Object.keys(RUNS);selectRun(ids[(ids.indexOf(runType)+1)%ids.length]);}
@@ -198,7 +266,8 @@ function syncModeBar(){
  document.getElementById('runStatus').textContent=(state==='playing'||state==='paused')&&(difficulty!==runDifficulty||runType!==activeRun)?'Next run queued (current: '+runDifficulty.toUpperCase()+' / '+RUNS[activeRun]+')':'';
  const panel=document.getElementById('pausePanel');panel.hidden=state!=='paused';if(state==='paused')document.getElementById('pauseMeta').textContent=beam?'BEAM DIMENSION / SECTOR '+beam.sector+' / SCORE '+beam.score:'LEVEL '+level+' / '+runDifficulty.toUpperCase()+' / '+RUNS[activeRun].toUpperCase()+' / SCORE '+score;
  document.getElementById('qualityButton').textContent=qualityMode+' FX';document.getElementById('jukeboxButton').textContent='JUKEBOX '+(jukebox?'ON':'OFF');document.getElementById('jukeboxButton').setAttribute('aria-pressed',String(jukebox));
- document.getElementById('startButton').textContent=state==='playing'?'PAUSE':state==='paused'?'RESUME':state==='over'?(beam?.campaign?'NEW CAMPAIGN RUN':'RETRY'):'START';
+ const startLabel=state==='playing'?'PAUSE':state==='paused'?'RESUME':state==='over'?(beam?.campaign?'NEW CAMPAIGN RUN':'RETRY'):'START';
+ document.getElementById('startButton').textContent=startLabel;document.getElementById('mobileStart').textContent=startLabel;
  syncMusicScheduler();
  for(const [id,on,name] of [['musicButton',musicOn,'MUSIC'],['specialFxButton',lightsOn,'SPECIAL FX']]){const b=document.getElementById(id);b.textContent=name+' '+(on?'ON':'OFF');b.setAttribute('aria-pressed',String(on));}
 }
@@ -325,8 +394,9 @@ function reportAudioError(stage,error){
 function syncSoundUnlock(){
   const b=document.getElementById('soundUnlock'),status=document.getElementById('audioStatus');
   const running=actx?.state==='running';
-  b.textContent=running?'TEST SOUND':'ENABLE SOUND';
-  const label='AUDIO: '+(actx?actx.state.toUpperCase():'WAITING FOR INPUT')+(muted?' / MUTED':!musicOn?' / MUSIC OFF':'')+(audioError?' / ERROR: '+audioError:'');
+  b.hidden=running||muted;
+  const label=audioError?'AUDIO ERROR: '+audioError:'';
+  status.hidden=!audioError;
   if(status.textContent!==label)status.textContent=label;
 }
 function resumeAudio(retry=false){
@@ -2855,8 +2925,13 @@ const touchMap = {
 document.querySelectorAll('#touch button').forEach(btn => {
   const code = touchMap[btn.dataset.k];
   if(!code) return;
+  const held=new Set();
   const press = e => {
     e.preventDefault(); audioInit();
+    if(held.has(e.pointerId))return;
+    held.add(e.pointerId);btn.classList.add('is-held');
+    try{btn.setPointerCapture(e.pointerId);}catch(_){}
+    if(held.size>1)return;
     if(code==='c'){cycleWeapon();return;}if(code==='p'){pauseToggle();return;}if(code==='z'){dash();return;}
     if(code==='t'){ if(state==='playing') teleport(); else if(state==='menu') startGame(); return; }
     if(code==='b'){ if(state==='playing') screenBomb(); return; }
@@ -2864,10 +2939,11 @@ document.querySelectorAll('#touch button').forEach(btn => {
     if(code===' ' && state==='menu'){ startGame(); }
     if(code===' ' && state==='paused'){ pauseToggle(); }
     if(code===' ' && state==='over' && (beam||overTimer>45)){ startGame(); }
-    try{btn.setPointerCapture(e.pointerId);}catch(_){}
     keys[code] = true;
   };
-  const release = e => { e.preventDefault(); keys[code] = false; };
+  const clear=()=>{held.clear();btn.classList.remove('is-held');keys[code]=false;};
+  const release=e=>{e.preventDefault();held.delete(e.pointerId);if(!held.size)clear();};
+  addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
   btn.addEventListener('pointerdown', press);
   btn.addEventListener('pointerup', release);
   btn.addEventListener('lostpointercapture', release);
@@ -2935,9 +3011,11 @@ particles=[]; powerups=[]; popups=[]; sats=[];
 
 musicOn=setting('sma_music','1')!=='0';qualityMode=setting('sma_quality','AUTO');if(!['AUTO',...QUALITY].includes(qualityMode))qualityMode='AUTO';quality=qualityMode==='AUTO'?2:QUALITY.indexOf(qualityMode);impactEnabled=setting('sma_impact','1')!=='0';
 lightsOn=setting('sma_special_fx',setting('sma_lights',lightsOn?'1':'0')==='0'||setting('sma_cinema',cinemaOn?'1':'0')==='0'?'0':'1')!=='0';cinemaOn=lightsOn;
-shuffleWorld=setting('sma_shuffle_world','0')==='1';shuffleTrack=setting('sma_shuffle_track','0')==='1';
+// Start every page session with both shuffle modes on; toggles still work for this session.
+ shuffleWorld=true;shuffleTrack=true;
 runType=setting('sma_run_type','standard');if(!RUNS[runType])runType='standard';activeRun=runType;
-setTrack(setting('sma_track','auto'));setTheme(setting('sma_theme','classic'),false);bakeAsteroidSprites();
+setTrack(setting('sma_track','auto'));setTheme(setting('sma_theme','classic'),false);
+ if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),activeTrack(),trackBag));bakeAsteroidSprites();
 difficulty=setting('sma_difficulty','arcade');if(!DIFF[difficulty])difficulty='arcade';runDifficulty=difficulty;loadRecords();syncModeBar();
 const vol=document.getElementById('volume');musicVolume=1;vol.value=100;
 function requestNewRun(){if(state==='playing')pauseToggle();if(state==='paused'&&!window.confirm('Start a new run? Current progress will be lost.'))return;startGame();}
@@ -2946,12 +3024,38 @@ function toggleConsole(){showSuperConsole=!showSuperConsole;const b=document.get
 for(const [type,label] of Object.entries({shield:'Shield - protection',rapid:'Rapid fire - 15s',weapon:'Multishot - 30s per tier',satellite:'Satellite - 45s',arsenal:'Cannon cycle - 25s (special cannons)',bomb:'Bomb - one charge',star:'Bonus star - points'})){const item=document.createElement('div');item.className='pickup';const icon=document.createElement('canvas');icon.width=icon.height=32;icon.setAttribute('aria-hidden','true');const saved=ctx;try{ctx=icon.getContext('2d');ctx.translate(16,16);drawPickupIcon(type,PU_COLOR[type]);}finally{ctx=saved;}item.append(icon,document.createTextNode(label));document.getElementById('pickupGuide').append(item);}
 for(const [id,fn] of [['controlsButton',openControls],['pauseControls',openControls],['controlsClose',()=>document.getElementById('controlsDialog').close()],['consoleToggle',toggleConsole],['pauseResume',pauseToggle],['pauseRestart',restartStage],['pauseNew',requestNewRun]])document.getElementById(id).addEventListener('click',e=>{audioInit();fn();e.currentTarget.blur();});
 const fullTools=document.getElementById('fullTools'),fullToggle=document.getElementById('fullToggle');
+ const mobileSettings=document.getElementById('mobileSettings'),mobileFull=document.getElementById('mobileFull'),mobileNotice=document.getElementById('mobileNotice');
+ const touchLayout=matchMedia('(pointer:coarse)');
+ function setMobileSettings(open){
+   if(open&&state==='playing')pauseToggle();
+   document.body.classList.toggle('mobile-settings-open',open);
+   mobileSettings.setAttribute('aria-expanded',String(open));
+   if(open)document.getElementById('mobileSettingsClose').focus({preventScroll:true});
+   else if(touchLayout.matches)mobileSettings.focus({preventScroll:true});
+ }
+ function mobileFullscreenHint(){
+   mobileNotice.textContent='This browser cannot enter native fullscreen here. The game already fills the available screen. On iPhone, use Share → Add to Home Screen, then open the game from there.';
+   mobileNotice.hidden=false;
+ }
+ function toggleFullscreen(){
+   mobileNotice.hidden=true;
+   if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});return;}
+   if(!document.documentElement.requestFullscreen){if(touchLayout.matches)mobileFullscreenHint();return;}
+   try{document.documentElement.requestFullscreen().catch(()=>{if(touchLayout.matches)mobileFullscreenHint();});}
+   catch(_){if(touchLayout.matches)mobileFullscreenHint();}
+ }
+ mobileSettings.addEventListener('click',()=>{audioInit();mobileNotice.hidden=true;setMobileSettings(!document.body.classList.contains('mobile-settings-open'));});
+ document.getElementById('mobileSettingsClose').addEventListener('click',()=>setMobileSettings(false));
+ document.getElementById('mobileStart').addEventListener('click',e=>{audioInit();mobileNotice.hidden=true;setMobileSettings(false);if(state==='playing'||state==='paused')pauseToggle();else startGame();e.currentTarget.blur();});
+ mobileFull.addEventListener('click',()=>{audioInit();if(!mobileNotice.hidden){mobileNotice.hidden=true;return;}toggleFullscreen();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mobile-settings-open'))setMobileSettings(false);});
+ touchLayout.addEventListener?.('change',e=>{if(!e.matches)setMobileSettings(false);});
 function setFullTools(hidden){document.body.classList.toggle('tools-hidden',hidden);fullToggle.textContent=hidden?'SHOW SETTINGS':'HIDE SETTINGS';}
-document.addEventListener('fullscreenchange',()=>{fullTools.hidden=!document.fullscreenElement;setFullTools(!!document.fullscreenElement);});
+document.addEventListener('fullscreenchange',()=>{fullTools.hidden=!document.fullscreenElement;setFullTools(!!document.fullscreenElement);mobileFull.textContent=document.fullscreenElement?'EXIT FULL':'FULLSCREEN';});
 fullToggle.addEventListener('click',()=>setFullTools(!document.body.classList.contains('tools-hidden')));
 document.getElementById('fullExit').addEventListener('click',()=>document.exitFullscreen?.().catch(()=>{}));
 vol.addEventListener('change',()=>vol.blur());vol.addEventListener('input',()=>{audioInit();musicVolume=Number(vol.value)/100;document.getElementById('volValue').value=vol.value+'%';updateMusicGain();});
-for(const [id,action] of [['worldButton',cycleWorld],['difficultyButton',cycleDifficulty],['runButton',cycleRun],['trackButton',()=>cycleTrack()],['trackPrev',()=>cycleTrack(-1)],['trackNext',()=>cycleTrack()],['shuffleButton',toggleWorldShuffle],['trackShuffle',toggleTrackShuffle],['randomButton',randomWorld],['restartButton',requestNewRun],['musicButton',toggleMusic],['specialFxButton',toggleSpecialFx],['qualityButton',cycleQuality],['jukeboxButton',toggleJukebox],['startButton',()=>{if(state==='playing'||state==='paused')pauseToggle();else startGame();}],['fullButton',()=>{if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{});}]])document.getElementById(id).addEventListener('click',e=>{audioInit();action();e.currentTarget.blur();});
+for(const [id,action] of [['worldButton',cycleWorld],['difficultyButton',cycleDifficulty],['runButton',cycleRun],['trackButton',()=>cycleTrack()],['trackPrev',()=>cycleTrack(-1)],['trackNext',()=>cycleTrack()],['shuffleButton',toggleWorldShuffle],['trackShuffle',toggleTrackShuffle],['randomButton',randomWorld],['restartButton',requestNewRun],['musicButton',toggleMusic],['specialFxButton',toggleSpecialFx],['qualityButton',cycleQuality],['jukeboxButton',toggleJukebox],['startButton',()=>{if(state==='playing'||state==='paused')pauseToggle();else startGame();}],['fullButton',toggleFullscreen]])document.getElementById(id).addEventListener('click',e=>{audioInit();action();e.currentTarget.blur();});
 // Touch pointerdown is not always an activation event in Safari. Retry on release
 // and click, in the trusted event itself, without changing gameplay controls.
 function unlockFromGesture(e){
@@ -2960,14 +3064,7 @@ function unlockFromGesture(e){
   if(!actx||actx.state!=='running')audioInit(true);
 }
 for(const type of ['pointerup','touchend','click','keydown'])document.addEventListener(type,unlockFromGesture,{capture:true,passive:true});
-document.getElementById('soundUnlock').addEventListener('click',e=>{
-  e.currentTarget.blur();
-  audioInit(true).then(ready=>{
-    if(!ready||muted)return;
-    try{tone({freq:660,dur:.18,type:'sine',vol:.12});}
-    catch(error){reportAudioError('Test sound',error);}
-  });
-});
+document.getElementById('soundUnlock').addEventListener('click',e=>{audioInit(true);e.currentTarget.blur();});
 cv.addEventListener('pointerdown',()=>{audioInit();if(state==='menu'||state==='over'&&(beam||overTimer>45))startGame();});
 
 let acc=0,lastTime=performance.now(),lastDraw=-Infinity;

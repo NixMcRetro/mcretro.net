@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.4</title>
+<title>Asteroids Multiverse - 1.4.5</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -119,8 +119,11 @@
   html.touch-game #touch{display:grid;grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,5vw,32px);width:100%;max-width:100%;margin:0;padding:0;align-self:end;touch-action:none}
   html.touch-game .touchCluster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--touch-gap);align-content:center;min-width:0;touch-action:none}
   html.touch-game #touch button{width:100%;height:var(--touch-height);min-width:0;min-height:44px;font-size:clamp(11px,3.4vw,16px);font-weight:700;line-height:1;padding:3px;border-radius:10px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  html.touch-game #touch button[data-k="ArrowUp"],html.touch-game #touch button[data-k="fire"]{grid-column:1/-1}
-  html.touch-game #touch button[data-k="fire"]{color:#fff;background:#26364a;border-color:var(--accent,#7fffd4);font-size:clamp(16px,4vw,22px)}
+  html.touch-game #touch button[data-k="ArrowUp"]{grid-column:1/-1}
+  html.touch-game #touch button[data-k="fire"]{color:#fff;background:#26364a;border-color:var(--accent,#7fffd4);font-size:clamp(12px,3vw,19px)}
+  html.touch-game #touch button[data-k="emergency"]{color:#a0ecff;border-color:#65eaff;font-size:clamp(9px,2.5vw,13px);white-space:normal;line-height:1.15}
+  html.touch-game #touch button[data-k="emergency"][data-status="active"]{background:#185568;color:#fff;border-color:#a0ecff}
+  html.touch-game #touch button[data-k="emergency"][data-status="charging"]{color:#a2a2b7;border-color:#55536e;background:#17172b}
   html.touch-game #touch button[data-k="teleport"]{font-size:clamp(10px,2.8vw,14px)}
   html.touch-game #touch button[data-k^="Arrow"]{font-size:22px}
   html.touch-game #touch button.is-held,html.touch-game #touch button:active{background:var(--accent,#7fffd4);color:#080811}
@@ -162,7 +165,7 @@
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Space to start. Arrow keys to steer and thrust."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><p id="pauseHelp">Space or Enter to resume</p></div></div>
 <div id="modebar" role="group" aria-label="Game settings">
-  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.4</button>
+  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.5</button>
   <div class="controlrow" aria-label="Visual worlds"><span>WORLD</span><button id="worldButton" aria-label="Cycle visual world" title="Click to cycle through all 9 worlds"></button><button id="shuffleButton" aria-pressed="false">SHUFFLE OFF</button><button id="randomButton">RANDOM</button></div>
   <div class="controlrow"><span>TRACK</span><button id="trackPrev" aria-label="Previous soundtrack">◀</button><button id="trackButton" aria-label="Cycle soundtrack"></button><button id="trackNext" aria-label="Next soundtrack">▶</button><button id="trackShuffle" aria-pressed="false">TRACK SHUFFLE OFF</button></div>
   <div class="controlrow audio-row"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite" hidden></span><label>VOL <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
@@ -182,13 +185,14 @@
   </div>
   <div id="touchAction" class="touchCluster" role="group" aria-label="Combat">
     <button data-k="fire">FIRE</button>
+    <button data-k="emergency" aria-label="Emergency shield" data-status="ready">SHIELD</button>
     <button data-k="teleport" aria-label="Teleport">TELE</button>
     <button data-k="bomb">BOMB</button>
     <button data-k="weapon" aria-label="Switch cannon">WPN</button>
     <button data-k="god" aria-label="God mode">GOD</button>
   </div>
 </div>
-<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">Controls</h2><h3>Flight and combat</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire / resume<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>G God Mode (GG Super God)<br>P Pause / Enter or Space Resume</p></div><h3>Game and settings</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V Track / U Music / M Mute<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F4 Super God console<br>? Controls / Esc Pause or resume</p></div><h3>Gamepad</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, Start pause.</p><h3>Collectibles</h3><div class="guide" id="pickupGuide"></div><h3>Super God console</h3><p>K Kill all, N Skip level, 1-9 Jump to level, F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
+<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">Controls</h2><h3>Flight and combat</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire / resume<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter or Space Resume</p></div><h3>Game and settings</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V Track / U Music / M Mute<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F4 Super God console<br>? Controls / Esc Pause or resume</p></div><h3>Gamepad</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start pause.</p><h3>Collectibles</h3><div class="guide" id="pickupGuide"></div><h3>Super God console</h3><p>K Kill all, N Skip level, 1-9 Jump to level, F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
 
 <script>
 (() => {
@@ -789,7 +793,7 @@ function readGamepad(){
  padKeys.ArrowLeft=x<-.25||pressed(14);padKeys.ArrowRight=x>.25||pressed(15);padKeys.ArrowUp=y<-.35||pressed(12)||pressed(7);padKeys[' ']=pressed(0);padKeys.Shift=pressed(6);
  if(edge(9)){if(actx)audioInit();if(state==='menu'||state==='over')startGame();else pauseToggle();}
  if(edge(0)&&state==='menu'){if(actx)audioInit();startGame();}else if(edge(0)&&state==='paused'){if(actx)audioInit();pauseToggle();}
- if(edge(1))dash();if(edge(2))teleport();if(edge(3))screenBomb();if(edge(5))cycleWeapon();if(edge(4))toggleGod();
+ if(edge(1))dash();if(edge(2))teleport();if(edge(3))screenBomb();if(edge(5))cycleWeapon();if(edge(4))toggleGod();if(edge(11))emergencyShield();
  previousPad=pad.buttons.map(b=>b.pressed);
 }
 
@@ -797,6 +801,44 @@ function readGamepad(){
 /* ENTITY FACTORIES */
 const WEAPONS=['Laser','Plasma','Homing','Arc'];
 const UPGRADE_TIME={rapid:15,multishot:30,cannon:25,satellite:45};
+const EMERGENCY_DURATION=2.5,EMERGENCY_RECHARGE=18;
+function emergencyState(s){return s.emergencyActive>0?'active':s.emergencyCool>0?'charging':'ready';}
+function emergencyLabel(s){return s.emergencyActive>0?'ACTIVE '+s.emergencyActive.toFixed(1)+'s':s.emergencyCool>0?Math.ceil(s.emergencyCool)+'s':'READY';}
+function emergencyShield(){
+  if(state!=='playing'||demoScope||beamTransition)return;
+  const b=beam,s=b?b.ship:ship;
+  if(b?(b.god||b.phase!=='combat'):(godMode||bonus||warpTravel||['intro','transition','death'].includes(bossState)))return;
+  if(emergencyState(s)!=='ready')return;
+  s.emergencyActive=EMERGENCY_DURATION;s.emergencyCool=EMERGENCY_RECHARGE;
+  banner('EMERGENCY SHIELD ACTIVE',65);sfx.shield();
+}
+function stepEmergency(s,seconds){
+  if(s.emergencyActive>0){
+    const elapsed=Math.min(seconds,s.emergencyActive);
+    s.emergencyActive=Math.max(0,s.emergencyActive-elapsed);seconds-=elapsed;
+  }
+  if(seconds>0&&s.emergencyCool>0){
+    s.emergencyCool=Math.max(0,s.emergencyCool-seconds);
+    if(s.emergencyCool<1e-6)s.emergencyCool=0;
+  }
+}
+function syncEmergencyTouch(){
+  const b=document.querySelector('#touch button[data-k="emergency"]'),s=beam?beam.ship:ship;
+  if(!b||!s)return;
+  const status=emergencyState(s);
+  const label=status==='active'?'SHIELD '+s.emergencyActive.toFixed(1)+'s':status==='charging'?'SHIELD '+Math.ceil(s.emergencyCool)+'s':'SHIELD';
+  if(b.dataset.status!==status)b.dataset.status=status;
+  if(b.textContent!==label)b.textContent=label;
+  const aria='Emergency shield: '+emergencyLabel(s);
+  if(b.getAttribute('aria-label')!==aria)b.setAttribute('aria-label',aria);
+}
+function drawEmergencyRing(s,r){
+  if(!(s.emergencyActive>0))return;
+  ctx.save();ctx.strokeStyle='#a0ecff';ctx.fillStyle='rgba(101,234,255,.11)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#65eaff';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(0,0,r+5,-Math.PI/2,-Math.PI/2+TAU*clamp(s.emergencyActive/EMERGENCY_DURATION,0,1));ctx.stroke();ctx.restore();
+}
 function grantSuperArsenal(){
  if(superArsenalGranted)return;
  superArsenalGranted=true;ship.unlocked=[...WEAPONS];
@@ -807,6 +849,7 @@ function grantSuperArsenal(){
 function stepTimedArsenal(seconds){
  if(state!=='playing'||bonus||warpTravel)return;
  const expired=[];const s=ship;
+  if(!demoScope&&!['intro','transition','death'].includes(bossState))stepEmergency(s,seconds);
  if(s.rapid>0){s.rapid=Math.max(0,s.rapid-seconds*60);if(!s.rapid)expired.push('RAPID FIRE');}
  if(s.weapon>1){s.multiTime-=seconds;if(s.multiTime<=0){s.weapon--;s.multiTime=s.weapon>1?UPGRADE_TIME.multishot:0;expired.push('MULTISHOT');}}
  for(const w of WEAPONS.slice(1)){if(!(s.cannonTime[w]>0))continue;s.cannonTime[w]=Math.max(0,s.cannonTime[w]-seconds);if(!s.cannonTime[w]){s.unlocked=s.unlocked.filter(v=>v!==w);if(s.gun===w)s.gun='Laser';expired.push(w.toUpperCase());}}
@@ -820,7 +863,7 @@ function makeShip(){
     x:W/2, y:H/2, vx:0, vy:0, angle:-Math.PI/2,
     shield:2, bombs:0, cool:0, heat:0, overheated:false, invuln:100, teleCool:0,
     rapid:0, weapon:1, gun:'Laser',unlocked:['Laser'], cannonTime:{},multiTime:0, thrusting:false,
-    satAngle:0, satCool:0, dashCool:0, dashSafe:0
+    satAngle:0, satCool:0, dashCool:0, dashSafe:0, emergencyActive:0, emergencyCool:0
   };
 }
 
@@ -1289,6 +1332,7 @@ function damageShip(a){
   if(demoScope||bonus||godMode) return;
   if(bossState === 'intro' || bossState === 'transition' || bossState === 'death') return;
   const s = ship;
+  if(s.emergencyActive>0)return;
   if(s.shield > 0){
     s.shield--;
     s.invuln = 110;
@@ -1733,7 +1777,7 @@ function resolveCollisions(){
   }
 
   // enemy bullets → ship
-  if(!bonus && !godMode && ship.invuln<=0 && ship.dashSafe<=0){
+  if(!bonus && !godMode && ship.invuln<=0 && ship.dashSafe<=0 && ship.emergencyActive<=0){
     for(const b of enemyBullets){
       if(b.life<=0) continue;
       if(dist2(b.x,b.y,ship.x,ship.y) < 14*14){ b.life=0; damageShip(null); break; }
@@ -1743,7 +1787,7 @@ function resolveCollisions(){
   if(state!=='playing') return;
 
   // asteroids → ship
-  if(!bonus && !godMode && ship.invuln<=0 && ship.dashSafe<=0 && bossState !== 'intro' && bossState !== 'transition' && bossState !== 'death'){
+  if(!bonus && !godMode && ship.invuln<=0 && ship.dashSafe<=0 && ship.emergencyActive<=0 && bossState !== 'intro' && bossState !== 'transition' && bossState !== 'death'){
     for(const a of asteroids){
       if(a.dead) continue;
       const d = asteroidDist2(a,ship.x,ship.y);
@@ -1754,7 +1798,7 @@ function resolveCollisions(){
   if(state!=='playing') return;
 
   // hunters → ship
-  if(!bonus && !godMode && ship.invuln<=0 && ship.dashSafe<=0){
+  if(!bonus && !godMode && ship.invuln<=0 && ship.dashSafe<=0 && ship.emergencyActive<=0){
     for(const h of hunters){
       if(h.hp<=0) continue;
       if(dist2(h.x,h.y,ship.x,ship.y) < 22*22){ h.hp=0; damageShip(null); break; }
@@ -2124,6 +2168,7 @@ function drawShip(){
     ctx.beginPath();ctx.arc(0,0,godMode?41:30,-Math.PI/2,-Math.PI/2+TAU*s.dashSafe/18);ctx.stroke();
     ctx.restore();
   }
+  if(s.emergencyActive>0){ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.s,p.s);drawEmergencyRing(s,35);ctx.restore();}
   if(!godMode && s.shield>0){
     ctx.save();
     ctx.translate(p.x,p.y);
@@ -2433,6 +2478,10 @@ function drawHUD(){
     ctx.fillStyle='#65eaff';
     ctx.fillRect(right-90,row(3)+4,90*clamp(ship.dashSafe/18,0,1),3);
   }
+  ctx.fillStyle=ship.emergencyActive>0?'#a0ecff':ship.emergencyCool>0?'#aaaac6':'#65eaff';
+  ctx.fillText('E-SHIELD [E] '+emergencyLabel(ship),right,row(5));
+  ctx.fillStyle='rgba(101,234,255,.18)';ctx.fillRect(right-90,row(5)+4,90,3);
+  ctx.fillStyle='#65eaff';ctx.fillRect(right-90,row(5)+4,90*clamp(ship.emergencyActive>0?ship.emergencyActive/EMERGENCY_DURATION:1-ship.emergencyCool/EMERGENCY_RECHARGE,0,1),3);
   // General spawn/teleport protection belongs with the shield readout.
   if(!bonus&&!godMode&&ship.invuln>0&&ship.dashSafe<=0){
     ctx.save();ctx.textAlign='left';ctx.font='11px ui-monospace,monospace';
@@ -2896,6 +2945,7 @@ addEventListener('keydown', e => {
     case 'F3':toggleWorldShuffle();break;
     case 'j':toggleSpecialFx();break;
     case 'z':dash();break;
+    case 'e':emergencyShield();break;
     case 'y':toggleJukebox();break;
     case 'o': cycleWorld();break;
     case 'u': toggleMusic();break;
@@ -2929,7 +2979,7 @@ document.addEventListener('visibilitychange', () => {
 
 const touchMap = {
   ArrowLeft:'ArrowLeft', ArrowRight:'ArrowRight', ArrowUp:'ArrowUp',
-  fire:' ', teleport:'t', bomb:'b', slow:'Shift', god:'g', pause:'p',dash:'z',weapon:'c'
+  fire:' ', teleport:'t', bomb:'b', slow:'Shift', god:'g', pause:'p',dash:'z',weapon:'c',emergency:'e'
 };
 document.querySelectorAll('#touch button').forEach(btn => {
   const code = touchMap[btn.dataset.k];
@@ -2941,7 +2991,7 @@ document.querySelectorAll('#touch button').forEach(btn => {
     held.add(e.pointerId);btn.classList.add('is-held');
     try{btn.setPointerCapture(e.pointerId);}catch(_){}
     if(held.size>1)return;
-    if(code==='c'){cycleWeapon();return;}if(code==='p'){pauseToggle();return;}if(code==='z'){dash();return;}
+    if(code==='c'){cycleWeapon();return;}if(code==='p'){pauseToggle();return;}if(code==='z'){dash();return;}if(code==='e'){emergencyShield();return;}
     if(code==='t'){ if(state==='playing') teleport(); else if(state==='menu') startGame(); return; }
     if(code==='b'){ if(state==='playing') screenBomb(); return; }
     if(code==='g'){ toggleGod(); return; }
@@ -2981,8 +3031,8 @@ function beamFX(b,l,z,c){for(let i=0;i<10&&b.sparks.length<220;i++){const p=beam
 function beamDrop(b,l,z,type){b.loot.push({lane:l,z:Math.max(0,z),type});if(b.phase==='bonus')b.released++;}
 function beamCollect(b,p){const s=b.ship;let label=p.type.toUpperCase();switch(p.type){case 'star':b.score+=50;break;case 'shield':s.shield=Math.min(5,s.shield+1);break;case 'rapid':s.rapid=UPGRADE_TIME.rapid*60;label='RAPID FIRE';break;case 'weapon':s.weapon=Math.min(4,s.weapon+1);s.multiTime=UPGRADE_TIME.multishot;label='MULTISHOT';break;case 'satellite':if(b.sats.length<3)b.sats.push({remaining:UPGRADE_TIME.satellite});else for(const sat of b.sats)sat.remaining=UPGRADE_TIME.satellite;break;case 'bomb':if(s.bombs<5)s.bombs++;else b.score+=200;break;case 'arsenal':s.gun=WEAPONS[(WEAPONS.indexOf(s.gun)+1)%WEAPONS.length];if(!s.unlocked.includes(s.gun))s.unlocked.push(s.gun);if(s.gun!=='Laser')s.cannonTime[s.gun]=UPGRADE_TIME.cannon;label=s.gun.toUpperCase();break;}if(p.type!=='star')b.score+=30;if(b.phase==='bonus'||b.phase==='bonusCollect')b.collected++;beamNotice(b,label);beamFX(b,b.pos,1,PU_COLOR[p.type]);if(!b.demo)sfx.pickup();}
 function beamHit(b,a,damage=1,chain=false){if(a.dead)return;a.hp-=damage;beamFX(b,a.lane,a.z,themeAccent);if(a.hp>0)return;a.dead=true;if(a.kind==='shot')return;if(a.kind==='rock'&&!a.fragment&&a.z<.78&&Math.random()<.35){for(const d of [-1,1])b.enemies.push({lane:clamp(a.lane+d,0,4),z:a.z,hp:1,maxHp:1,kind:'rock',fragment:true,age:0,dir:d,fire:90});}if(a.kind==='bonus'){b.destroyed++;b.score+=20;beamDrop(b,a.lane,a.z,b.destroyed%3===0?PU_TYPES[Math.floor(Math.random()*PU_TYPES.length)]:'star');if(b.bonusKind==='disco')for(let i=0;i<7;i++)beamDrop(b,i%5,a.z,i%2?'star':PU_TYPES[i%PU_TYPES.length]);}else{b.score+=a.kind==='boss'?250+b.sector*20:25;if(a.kind==='boss'||a.kind==='cargo'||Math.random()<.37)beamDrop(b,a.lane,a.z,PU_TYPES[Math.floor(Math.random()*PU_TYPES.length)]);if(a.kind==='cargo'){beamDrop(b,clamp(a.lane-1,0,4),a.z,'star');beamDrop(b,clamp(a.lane+1,0,4),a.z,PU_TYPES[Math.floor(Math.random()*PU_TYPES.length)]);}if(a.kind==='boss'&&!b.demo)sfx.bossDie();else if(!b.demo)sfx.boom();}if(chain){const near=b.enemies.find(e=>!e.dead&&e!==a&&e.kind!=='shot'&&Math.abs(e.lane-a.lane)<=1&&Math.abs(e.z-a.z)<.2);if(near)beamHit(b,near);}}
-function beamDamage(b){const s=b.ship;if(b.demo||b.god||b.phase==='bonus'||b.phase==='bonusCollect'||s.invuln>0||s.dashSafe>0)return;if(s.shield>0){s.shield--;s.invuln=110;sfx.shield();beamNotice(b,'SHIELD HIT');}else{b.dead=true;state='over';beamRecord(b,true);sfx.death();syncModeBar();}}
-function beamTimers(b,seconds){if(!['combat','clear'].includes(b.phase))return;const s=b.ship;if(s.rapid>0)s.rapid=Math.max(0,s.rapid-seconds*60);if(s.weapon>1&&(s.multiTime-=seconds)<=0){s.weapon--;s.multiTime=s.weapon>1?30:0;}for(const w of WEAPONS.slice(1))if(s.cannonTime[w]>0){s.cannonTime[w]=Math.max(0,s.cannonTime[w]-seconds);if(!s.cannonTime[w]){s.unlocked=s.unlocked.filter(v=>v!==w);if(s.gun===w)s.gun='Laser';beamNotice(b,w.toUpperCase()+' EXPIRED');}}for(const sat of b.sats)sat.remaining-=seconds;retain(b.sats,v=>v.remaining>0);}
+function beamDamage(b){const s=b.ship;if(b.demo||b.god||b.phase==='bonus'||b.phase==='bonusCollect'||s.invuln>0||s.dashSafe>0||s.emergencyActive>0)return;if(s.shield>0){s.shield--;s.invuln=110;sfx.shield();beamNotice(b,'SHIELD HIT');}else{b.dead=true;state='over';beamRecord(b,true);sfx.death();syncModeBar();}}
+function beamTimers(b,seconds){if(!['combat','clear'].includes(b.phase))return;const s=b.ship;if(!b.demo)stepEmergency(s,seconds);if(s.rapid>0)s.rapid=Math.max(0,s.rapid-seconds*60);if(s.weapon>1&&(s.multiTime-=seconds)<=0){s.weapon--;s.multiTime=s.weapon>1?30:0;}for(const w of WEAPONS.slice(1))if(s.cannonTime[w]>0){s.cannonTime[w]=Math.max(0,s.cannonTime[w]-seconds);if(!s.cannonTime[w]){s.unlocked=s.unlocked.filter(v=>v!==w);if(s.gun===w)s.gun='Laser';beamNotice(b,w.toUpperCase()+' EXPIRED');}}for(const sat of b.sats)sat.remaining-=seconds;retain(b.sats,v=>v.remaining>0);}
 function beamStep(b,auto=false){if(b.dead)return;b.tick++;if(b.phase==='travel'){if(--b.timer<=0){if(b.destination==='return'){finishCampaignBeam(b);return;}if(b.destination==='bonus')beamBeginBonus(b);else{b.sector++;if(!b.demo){if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),activeTrack(),trackBag));}beamSector(b);}}return;}if(b.noticeT>0)b.noticeT--;const s=b.ship;for(const k of ['cool','invuln','teleCool','dashCool','dashSafe'])s[k]=Math.max(0,s[k]-1);const safe=b.phase==='bonus'||b.phase==='bonusCollect'||b.phase==='result';const moveLeft=auto?false:keys.ArrowLeft||keys.a||padKeys.ArrowLeft,moveRight=auto?false:keys.ArrowRight||keys.d||padKeys.ArrowRight;let dir=Number(!!moveRight)-Number(!!moveLeft);if(auto){const target=b.enemies.filter(a=>!a.dead&&a.kind!=='shot').sort((a,c)=>c.z-a.z)[0]||b.loot[0];if(target)dir=Math.sign(Math.round(target.lane)-b.lane);}if(b.move>0)b.move--;if(dir&&b.move===0){b.lane=clamp(b.lane+dir,0,4);b.lastDir=dir;b.move=10;}if(!dir)b.move=0;b.pos=lerp(b.pos,b.lane,.28);
  const firing=(auto||keys[' ']||keys.x||padKeys[' '])&&['combat','bonus'].includes(b.phase);if(b.super){s.heat=0;s.overheated=false;}else if(!safe){if(s.overheated){s.heat=Math.max(0,s.heat-1/90);if(s.heat<=1e-6){s.heat=0;s.overheated=false;}}else if(!firing)s.heat=Math.max(0,s.heat-1/85);}
  if(firing&&s.cool===0&&(safe||b.super||!s.overheated)){s.cool=(s.rapid>0?3.4:7.4)*({Laser:1,Plasma:1.45,Homing:1.25,Arc:1.5}[s.gun]);if(!safe&&!b.super){s.heat=Math.min(1,s.heat+({Laser:.047,Plasma:.073,Homing:.06,Arc:.08}[s.gun])*(1+(s.weapon-1)*.14)*.5);if(s.heat>=1)s.overheated=true;}const lanes=[b.lane];for(let i=1;i<(s.weapon===4?5:s.weapon);i++){const l=b.lane+(i%2?-1:1)*Math.ceil(i/2);if(l>=0&&l<=4)lanes.push(l);}const gun=s.gun,damage=gun==='Plasma'?2:1;for(const l of lanes)b.shots.push({lane:l,z:1,gun,damage,pierce:gun==='Plasma'?2:0,hit:[]});if(!auto)sfx.shoot();}
@@ -3008,8 +3058,8 @@ function beamDraw(b,now,demo=false){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlph
  for(let l=0;l<5;l++){const a=beamPoint(l,0),p=beamPoint(l,1.1),c=pal[(l+(theme==='pride'||theme==='festival'?Math.floor(b.tick/(lightsOn?12:120)):0))%pal.length];const g=ctx.createLinearGradient(0,a.y,0,p.y);g.addColorStop(0,c+'22');g.addColorStop(1,c+'b0');ctx.strokeStyle=g;ctx.lineWidth=lightsOn?9:5;ctx.globalAlpha=.25;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=2;ctx.stroke();}
  const entities=[...b.enemies,...b.loot.map(p=>({...p,kind:'loot'}))].sort((a,c)=>a.z-c.z);for(const a of entities){if(a.z<0)continue;const p=beamPoint(a.lane,a.z);ctx.save();ctx.translate(p.x,p.y);ctx.scale(a.kind==='loot'?Math.max(.60,p.s*1.45):a.kind==='shot'?Math.max(.38,p.s):Math.max(.42,p.s*1.23),a.kind==='loot'?Math.max(.60,p.s*1.45):Math.max(.38,p.s));const c=a.kind==='loot'?PU_COLOR[a.type]:a.kind==='shot'?'#ff5959':a.kind==='boss'?'#ffad55':pal[(Math.round(a.lane)+Math.floor(b.tick/18))%pal.length];ctx.strokeStyle=c;ctx.fillStyle=c+'28';ctx.lineWidth=2.5;if(lightsOn&&quality>0){ctx.shadowColor=c;ctx.shadowBlur=7;}if(a.kind==='loot'){bonusPolygon(6,19);ctx.fill();ctx.stroke();drawPickupIcon(a.type,c);}else if(a.kind==='shot'){ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,0,7,0,TAU);ctx.fill();}else if(a.kind==='boss'){ctx.beginPath();ctx.moveTo(-100,-12);ctx.lineTo(-55,-40);ctx.lineTo(0,-24);ctx.lineTo(55,-40);ctx.lineTo(100,-12);ctx.lineTo(60,30);ctx.lineTo(0,18);ctx.lineTo(-60,30);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#ff5959';ctx.fillRect(-65,-54,130*a.hp/a.maxHp,5);}else if(['fighter','armour','cargo','mine'].includes(a.kind)){ctx.beginPath();if(a.kind==='mine'){bonusPolygon(8,23,13);}else if(a.kind==='cargo'){ctx.moveTo(-30,-19);ctx.lineTo(30,-19);ctx.lineTo(37,11);ctx.lineTo(15,23);ctx.lineTo(-15,23);ctx.lineTo(-37,11);ctx.closePath();}else{const w=a.kind==='armour'?37:29;ctx.moveTo(0,25);ctx.lineTo(-w,3);ctx.lineTo(-w,-15);ctx.lineTo(-12,-7);ctx.lineTo(0,-22);ctx.lineTo(12,-7);ctx.lineTo(w,-15);ctx.lineTo(w,3);ctx.closePath();}ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.fillRect(-5,-6,10,12);if(a.kind!=='mine'){ctx.fillStyle='#a6eaff';ctx.fillRect(-17,-22,5,8);ctx.fillRect(12,-22,5,8);}if(a.maxHp>1){ctx.fillStyle=c;ctx.fillRect(-24,-30,48*a.hp/a.maxHp,3);}}else{ctx.rotate(b.tick*.025+a.lane);if(a.kind==='bonus'){const k=b.bonusKind;if(k==='crystals')bonusPolygon(4,25);else if(k==='party')bonusPolygon(4,23);else if(k==='stars')bonusPolygon(5,24,10);else if(k==='disco')bonusPolygon(12,52);else bonusPolygon(6,23);}else bonusPolygon(7,a.fragment?19:29);ctx.fill();ctx.stroke();}ctx.restore();}
  for(const a of b.shots){const p=beamPoint(a.lane,a.z),q=beamPoint(a.lane,Math.min(1,a.z+.055));ctx.strokeStyle=({Laser:world.accent,Plasma:'#ffad55',Homing:'#bc80ff',Arc:'#a8eaff'})[a.gun];ctx.lineWidth=2+3*p.s;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}for(const p of b.sparks){ctx.globalAlpha=p.life/28;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,3,3);}ctx.globalAlpha=1;
- const p=beamPoint(b.pos,1);ctx.save();ctx.translate(p.x,p.y);const s=b.ship;if(!b.dead){ctx.strokeStyle=b.god?'#ffd166':world.accent;ctx.fillStyle='#12182c';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(-20,18);ctx.lineTo(0,8);ctx.lineTo(20,18);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=world.accent;ctx.beginPath();ctx.moveTo(-6,19);ctx.lineTo(0,36+Math.sin(b.tick*.4)*6);ctx.lineTo(6,19);ctx.fill();if(b.god||s.dashSafe>0||s.shield>0||b.phase.startsWith('bonus')){ctx.strokeStyle=b.god?'#ffd166':'#65eaff';ctx.globalAlpha=b.god||s.dashSafe||b.phase.startsWith('bonus')?.85:.32;ctx.beginPath();ctx.arc(0,0,31,0,TAU);ctx.stroke();ctx.globalAlpha=1;}for(let i=0;i<b.sats.length;i++){const a=b.tick*.055+i*TAU/b.sats.length;ctx.fillStyle='#ff8fa3';ctx.beginPath();ctx.arc(Math.cos(a)*40,Math.sin(a)*32,4,0,TAU);ctx.fill();}}ctx.restore();
- const txt=(t,x,y,c='#e8e8f0',size=13,align='left')=>{ctx.font=`bold ${size}px ui-monospace,monospace`;ctx.textAlign=align;ctx.fillStyle=c;ctx.fillText(t,x,y);};txt('SCORE '+b.score,16,29,'#fff',21);txt('BEST '+b.best,16,49);txt('SECTOR '+b.sector,W-16,29,world.accent,18,'right');txt(b.difficulty.toUpperCase()+' / '+RUNS[b.run].toUpperCase(),W-16,49,'#aaaac6',12,'right');txt('BEAM DIMENSION',W/2,30,world.accent,20,'center');txt(world.name.toUpperCase()+' / '+TRACKS[activeTrack()].title,W/2,52,world.accent,11,'center');txt(b.super?'⚡⚡ SUPER GOD MODE ⚡⚡':b.god?'⚡ GOD MODE ⚡':b.phase.startsWith('bonus')?'BONUS PROTECTION':'SHIELDS '+s.shield,16,72,b.god?'#ffd166':'#a0ecff');txt(s.gun.toUpperCase()+' '+s.weapon+'/4 / SAT '+b.sats.length,16,91,'#bc80ff');txt('HEAT '+(b.super?'OFF':s.overheated?'OVERHEATED':Math.round(s.heat*100)+'%'),16,109,s.overheated?'#ff5959':'#a0ecff',11);txt('BOMB [B] x'+s.bombs,W-16,72,'#ffd166',13,'right');txt('DASH [Z] '+(s.dashCool?Math.ceil(s.dashCool/60)+'s':'READY'),W-16,90,'#65eaff',12,'right');txt('TELEPORT [T] '+(s.teleCool?Math.ceil(s.teleCool/60)+'s':'READY'),W-16,108,'#7fffd4',12,'right');const frozen=!['combat','clear'].includes(b.phase);txt(frozen?'ARSENAL / TIMERS FROZEN':'ARSENAL',16,H-116,'#a0ecff',11);const times=[['RAPID',s.rapid/60],['MULTI',s.weapon>1?s.multiTime:0],...WEAPONS.slice(1).map(w=>[w.toUpperCase(),s.cannonTime[w]||0]),['SAT',b.sats.length?Math.min(...b.sats.map(x=>x.remaining)):0]];times.forEach(([n,t],i)=>txt(n+'  '+(t?Math.ceil(t)+'s':'-'),16,H-99+i*15,t&&t<=5?'#ffd166':t?'#a0ecff':'#77758c',11));if(b.phase.startsWith('bonus'))txt(BONUS_TYPES[b.bonusKind].name.toUpperCase()+' / '+b.destroyed+'/'+b.total+' / ITEMS '+b.collected+'/'+b.released+' / '+Math.ceil(b.timer/60)+'s',W/2,81,'#ffe66d',12,'center');if(b.noticeT>0)txt(b.notice,W/2,135,'#ffd166',16,'center');if(!demo)txt(b.campaign?'CAMPAIGN / COMPLETE SECTOR TO RETURN':'L / RETURN TO 2D SPACE',W/2,H-14,'#aaaac6',12,'center');if(b.dead){ctx.fillStyle='#05050bb8';ctx.fillRect(0,0,W,H);txt('SECTOR LOST',W/2,260,'#ff5959',32,'center');if(b.campaign){txt('R / RESTART SECTOR',W/2,300,'#fff',15,'center');txt('SPACE, ENTER, OR RR / NEW CAMPAIGN RUN',W/2,324,'#fff',15,'center');}else txt('SPACE / RETRY     L / RETURN',W/2,300,'#fff',15,'center');}if(b.phase==='travel'){const t=1-b.timer/b.travelDuration;ctx.save();ctx.globalAlpha=.8*Math.sin(t*Math.PI);ctx.fillStyle='#05050b';ctx.fillRect(0,0,W,H);if(warpMotion()){for(let i=0;i<12;i++){const z=(i/12+t*2)%1,r=12+z*z*420;ctx.strokeStyle=pal[i%pal.length];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.65,0,0,TAU);ctx.stroke();}}ctx.restore();txt(b.destination==='return'?'RESTORING TWO-DIMENSIONAL SPACE':b.destination==='bonus'?'BONUS DIMENSION AHEAD':'APPROACHING SECTOR '+(b.sector+1),W/2,H*.43,'#ffd166',21,'center');}if(!demo&&state==='paused')drawPause();if(!demo&&beamTransition){const tr=beamTransition,t=tr.tick/tr.duration,f=tr.out?t:1-t;if(tr.snap){ctx.globalAlpha=f;if(warpMotion()){const fold=1-f;for(let y=0;y<H;y+=8){const w=W*(1-fold*(.77-.5*y/H)),dy=lerp(y,BEAM_HORIZON+y*.73,fold);ctx.drawImage(tr.snap,0,y,W,Math.min(8,H-y),(W-w)/2,dy,w,Math.max(1,8*(1-fold*.27)+1));}}else ctx.drawImage(tr.snap,0,0,W,H);ctx.globalAlpha=1;}else{ctx.fillStyle=`rgba(5,5,15,${f*.92})`;ctx.fillRect(0,0,W,H);}if(warpMotion()){ctx.globalAlpha=Math.sin(t*Math.PI);ctx.strokeStyle=world.accent;for(let i=0;i<12;i++){const r=(i*36+tr.tick*6)%430;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.6,0,0,TAU);ctx.stroke();}ctx.globalAlpha=1;}ctx.fillStyle='#05050bd9';ctx.fillRect(80,230,W-160,90);txt(tr.out?'Returning to an unnecessarily crowded universe.':BEAM_MSG[0],W/2,262,'#fff',16,'center');if(!tr.out)txt(BEAM_MSG[1],W/2,290,'#ffd166',15,'center');}}
+ const p=beamPoint(b.pos,1);ctx.save();ctx.translate(p.x,p.y);const s=b.ship;if(!b.dead){ctx.strokeStyle=b.god?'#ffd166':world.accent;ctx.fillStyle='#12182c';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(-20,18);ctx.lineTo(0,8);ctx.lineTo(20,18);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=world.accent;ctx.beginPath();ctx.moveTo(-6,19);ctx.lineTo(0,36+Math.sin(b.tick*.4)*6);ctx.lineTo(6,19);ctx.fill();if(b.god||s.dashSafe>0||s.shield>0||b.phase.startsWith('bonus')){ctx.strokeStyle=b.god?'#ffd166':'#65eaff';ctx.globalAlpha=b.god||s.dashSafe||b.phase.startsWith('bonus')?.85:.32;ctx.beginPath();ctx.arc(0,0,31,0,TAU);ctx.stroke();ctx.globalAlpha=1;}drawEmergencyRing(s,39);for(let i=0;i<b.sats.length;i++){const a=b.tick*.055+i*TAU/b.sats.length;ctx.fillStyle='#ff8fa3';ctx.beginPath();ctx.arc(Math.cos(a)*40,Math.sin(a)*32,4,0,TAU);ctx.fill();}}ctx.restore();
+ const txt=(t,x,y,c='#e8e8f0',size=13,align='left')=>{ctx.font=`bold ${size}px ui-monospace,monospace`;ctx.textAlign=align;ctx.fillStyle=c;ctx.fillText(t,x,y);};txt('SCORE '+b.score,16,29,'#fff',21);txt('BEST '+b.best,16,49);txt('SECTOR '+b.sector,W-16,29,world.accent,18,'right');txt(b.difficulty.toUpperCase()+' / '+RUNS[b.run].toUpperCase(),W-16,49,'#aaaac6',12,'right');txt('BEAM DIMENSION',W/2,30,world.accent,20,'center');txt(world.name.toUpperCase()+' / '+TRACKS[activeTrack()].title,W/2,52,world.accent,11,'center');txt(b.super?'⚡⚡ SUPER GOD MODE ⚡⚡':b.god?'⚡ GOD MODE ⚡':b.phase.startsWith('bonus')?'BONUS PROTECTION':'SHIELDS '+s.shield,16,72,b.god?'#ffd166':'#a0ecff');txt(s.gun.toUpperCase()+' '+s.weapon+'/4 / SAT '+b.sats.length,16,91,'#bc80ff');txt('HEAT '+(b.super?'OFF':s.overheated?'OVERHEATED':Math.round(s.heat*100)+'%'),16,109,s.overheated?'#ff5959':'#a0ecff',11);txt('BOMB [B] x'+s.bombs,W-16,72,'#ffd166',13,'right');txt('DASH [Z] '+(s.dashCool?Math.ceil(s.dashCool/60)+'s':'READY'),W-16,90,'#65eaff',12,'right');txt('TELEPORT [T] '+(s.teleCool?Math.ceil(s.teleCool/60)+'s':'READY'),W-16,108,'#7fffd4',12,'right');txt('E-SHIELD [E] '+emergencyLabel(s),W-16,126,s.emergencyCool>0&&!s.emergencyActive?'#aaaac6':'#65eaff',12,'right');const frozen=!['combat','clear'].includes(b.phase);txt(frozen?'ARSENAL / TIMERS FROZEN':'ARSENAL',16,H-116,'#a0ecff',11);const times=[['RAPID',s.rapid/60],['MULTI',s.weapon>1?s.multiTime:0],...WEAPONS.slice(1).map(w=>[w.toUpperCase(),s.cannonTime[w]||0]),['SAT',b.sats.length?Math.min(...b.sats.map(x=>x.remaining)):0]];times.forEach(([n,t],i)=>txt(n+'  '+(t?Math.ceil(t)+'s':'-'),16,H-99+i*15,t&&t<=5?'#ffd166':t?'#a0ecff':'#77758c',11));if(b.phase.startsWith('bonus'))txt(BONUS_TYPES[b.bonusKind].name.toUpperCase()+' / '+b.destroyed+'/'+b.total+' / ITEMS '+b.collected+'/'+b.released+' / '+Math.ceil(b.timer/60)+'s',W/2,81,'#ffe66d',12,'center');if(b.noticeT>0)txt(b.notice,W/2,135,'#ffd166',16,'center');if(!demo)txt(b.campaign?'CAMPAIGN / COMPLETE SECTOR TO RETURN':'L / RETURN TO 2D SPACE',W/2,H-14,'#aaaac6',12,'center');if(b.dead){ctx.fillStyle='#05050bb8';ctx.fillRect(0,0,W,H);txt('SECTOR LOST',W/2,260,'#ff5959',32,'center');if(b.campaign){txt('R / RESTART SECTOR',W/2,300,'#fff',15,'center');txt('SPACE, ENTER, OR RR / NEW CAMPAIGN RUN',W/2,324,'#fff',15,'center');}else txt('SPACE / RETRY     L / RETURN',W/2,300,'#fff',15,'center');}if(b.phase==='travel'){const t=1-b.timer/b.travelDuration;ctx.save();ctx.globalAlpha=.8*Math.sin(t*Math.PI);ctx.fillStyle='#05050b';ctx.fillRect(0,0,W,H);if(warpMotion()){for(let i=0;i<12;i++){const z=(i/12+t*2)%1,r=12+z*z*420;ctx.strokeStyle=pal[i%pal.length];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.65,0,0,TAU);ctx.stroke();}}ctx.restore();txt(b.destination==='return'?'RESTORING TWO-DIMENSIONAL SPACE':b.destination==='bonus'?'BONUS DIMENSION AHEAD':'APPROACHING SECTOR '+(b.sector+1),W/2,H*.43,'#ffd166',21,'center');}if(!demo&&state==='paused')drawPause();if(!demo&&beamTransition){const tr=beamTransition,t=tr.tick/tr.duration,f=tr.out?t:1-t;if(tr.snap){ctx.globalAlpha=f;if(warpMotion()){const fold=1-f;for(let y=0;y<H;y+=8){const w=W*(1-fold*(.77-.5*y/H)),dy=lerp(y,BEAM_HORIZON+y*.73,fold);ctx.drawImage(tr.snap,0,y,W,Math.min(8,H-y),(W-w)/2,dy,w,Math.max(1,8*(1-fold*.27)+1));}}else ctx.drawImage(tr.snap,0,0,W,H);ctx.globalAlpha=1;}else{ctx.fillStyle=`rgba(5,5,15,${f*.92})`;ctx.fillRect(0,0,W,H);}if(warpMotion()){ctx.globalAlpha=Math.sin(t*Math.PI);ctx.strokeStyle=world.accent;for(let i=0;i<12;i++){const r=(i*36+tr.tick*6)%430;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.6,0,0,TAU);ctx.stroke();}ctx.globalAlpha=1;}ctx.fillStyle='#05050bd9';ctx.fillRect(80,230,W-160,90);txt(tr.out?'Returning to an unnecessarily crowded universe.':BEAM_MSG[0],W/2,262,'#fff',16,'center');if(!tr.out)txt(BEAM_MSG[1],W/2,290,'#ffd166',15,'center');}}
 
 /* BOOT + FIXED LOOP */
 initStars();
@@ -3126,7 +3176,7 @@ function loop(now){
   while(acc>=STEP&&steps<MAX_STEPS){update();acc-=STEP;steps++;}
   if(acc>=STEP){perf.late++;perf.lateTimes.push(now);acc%=STEP;}
   sampleSimulation(now,raw,Math.max(0,simulationClock-simBefore));
-  themeMusicFrame(frame);
+  themeMusicFrame(frame);syncEmergencyTouch();
   // Render throttle aligned to 60 Hz: STEP * 0.75 gives even ~13.9 ms draw
   // intervals on 144 Hz displays instead of alternating 13.9/20.8.
   if(now-lastDraw<STEP*0.75&&steps===0)return;

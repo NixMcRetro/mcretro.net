@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.28</title>
+<title>Asteroids Multiverse - 1.4.29</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -269,12 +269,54 @@ const VERSION=document.title.split(' - ').pop();
 // Opt-in diagnostic: compare individual short strokes with existing wide batches.
 const isolatedProjectiles=new URLSearchParams(location.search).get('projectiles')==='isolated';
 const textMode=new URLSearchParams(location.search).get('text');
+const titleLab=new URLSearchParams(location.search).get('lab')==='title';
 const isolatedHud=textMode==='hud';
 const cachedText=textMode==='cached'||isolatedHud;
 document.getElementById('mobileSettingsClose').textContent='CLOSE SETTINGS · v'+VERSION;
 const cv = document.getElementById('c');
 const mainCtx = cv.getContext('2d', {alpha:false});
 let ctx = mainCtx;
+
+// Opt-in title-only benchmark. Keep the usual drawing path and omit exactly
+// one pass at a time. The RAF-only control submits no new gameplay drawing.
+const LAB_MODES=['FULL','NO TITLE','NO ATMOSPHERE','NO LIGHTS','NO VIGNETTE','RAF ONLY'];
+let labIndex=0,labStart=-1,labSignature='',labIntervals=[],labDraws=0,labWork=0,labFinished=false,labResults=[];
+const labPanel=titleLab?document.createElement('pre'):null;
+if(labPanel){
+  labPanel.id='titleLabReport';labPanel.setAttribute('aria-label','Title rendering benchmark');
+  Object.assign(labPanel.style,{position:'fixed',left:'12px',bottom:'12px',zIndex:'30',padding:'10px 14px',margin:'0',font:'12px/1.45 ui-monospace,monospace',whiteSpace:'pre-wrap',maxWidth:'calc(100vw - 24px)',color:'#bfffe8',background:'#05050bf0',border:'1px solid #477a73',borderRadius:'6px',pointerEvents:'none'});
+  document.body.append(labPanel);
+}
+function labActive(){return titleLab&&state==='menu';}
+function labSkip(mode){return labActive()&&LAB_MODES[labIndex]===mode;}
+function labReset(clearResults=false){
+  labStart=-1;labIntervals=[];labDraws=0;labWork=0;labFinished=false;
+  if(clearResults)labResults=[];
+}
+function labCycle(){labIndex=(labIndex+1)%LAB_MODES.length;labReset();}
+function labStats(intervals,draws,work){
+  const sum=intervals.reduce((a,b)=>a+b,0),sorted=[...intervals].sort((a,b)=>a-b);
+  return {raf:sum?1000*intervals.length/sum:0,submit:sum?1000*draws/sum:0,p95:sorted.length?sorted[Math.ceil(sorted.length*.95)-1]:0,work:draws?work/draws:0};
+}
+function labReport(now,raw,drew,work){
+  if(!labPanel)return;
+  labPanel.hidden=!labActive();
+  if(!labActive()){labReset(true);labSignature='';return;}
+  const signature=JSON.stringify([theme,activeTrack(),lightsOn,qualityMode,quality,cv.width,cv.height,diagnostics,textMode]);
+  if(signature!==labSignature){labSignature=signature;labReset(true);}
+  if(labStart<0)labStart=now;
+  const elapsed=now-labStart;
+  if(!labFinished&&elapsed>=2000&&raw>0&&raw<=1000){labIntervals.push(raw);if(drew){labDraws++;labWork+=work;}}
+  const fmt=m=>m.raf.toFixed(1)+' RAF / '+m.submit.toFixed(1)+' draw/s | P95 '+m.p95.toFixed(0)+'ms | JS '+m.work.toFixed(1)+'ms';
+  if(!labFinished&&elapsed>=10000){labResults[labIndex]=fmt(labStats(labIntervals,labDraws,labWork));labFinished=true;}
+  const phase=labFinished?'DONE — F6 NEXT / F7 RETEST':elapsed<2000?'WARM-UP':'MEASURING '+Math.min(8,Math.floor((elapsed-2000)/1000))+'/8s';
+  const report=['TITLE LAB — '+LAB_MODES[labIndex]+' — '+phase,
+    'F6 next | F7 retest | Enter play | Home title',
+    theme+' | '+activeTrack()+' | '+cv.width+'x'+cv.height+' | '+qualityMode+'/'+QUALITY[quality]+' | FX '+(lightsOn?'ON':'OFF')+' | F2 '+(diagnostics?'ON':'OFF'),
+    ...LAB_MODES.map((name,i)=>(i===labIndex?'> ':'  ')+name.padEnd(14)+(labResults[i]||'—'))].join('\n');
+  if(labPanel.textContent!==report)labPanel.textContent=report;
+}
+
 
 // Experimental third text mode: composite the entire final HUD pass on a
 // separate native-density transparent surface. World-space text retains its
@@ -3152,8 +3194,8 @@ function draw(now=performance.now()){
     ctx.translate(-W/2, -H/2);
   }
 
-  drawAtmosphere(now);
-  drawThemeLights();
+  if(labSkip('NO ATMOSPHERE')){ctx.fillStyle=WORLDS[theme].bg[0];ctx.fillRect(0,0,W,H);}else drawAtmosphere(now);
+  if(!labSkip('NO LIGHTS'))drawThemeLights();
 
   // Boss afterimage trail (drawn under boss but above background).
   if(bossState !== null && bossTrail.length > 0) drawBossTrail();
@@ -3269,7 +3311,7 @@ function draw(now=performance.now()){
 
   ctx.restore();
 
-  if(vignette)ctx.drawImage(vignette,0,0,W,H);
+  if(vignette&&!labSkip('NO VIGNETTE'))ctx.drawImage(vignette,0,0,W,H);
   if(godMode&&state!=='menu'){
     ctx.fillStyle=superGod?'rgba(255,255,255,0.03)':'rgba(255,215,0,0.025)';ctx.fillRect(0,0,W,H);
   }
@@ -3286,7 +3328,7 @@ function draw(now=performance.now()){
     if(bonus&&!warpTravel)drawBonusHUD();
   }
 
-  if(state==='menu')drawMenu();else if(state==='paused')drawPause();else if(state==='over'&&overTimer>45)drawOver();
+  if(state==='menu'){if(!labSkip('NO TITLE'))drawMenu();}else if(state==='paused')drawPause();else if(state==='over'&&overTimer>45)drawOver();
   if(diagnostics)drawDiagnostics();
   });
 }
@@ -3341,6 +3383,7 @@ addEventListener('keydown', e => {
   if(e.key==='?'||e.key==='F4'){e.preventDefault();if(!e.repeat){if(e.key==='?')openControls();else toggleConsole();}return;}
   if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement)return;if(e.target instanceof HTMLButtonElement&&(e.key===' '||e.key==='Enter'))return;
   const k = e.key.length===1?e.key.toLowerCase():e.key;
+  if(labActive()&&(k==='F6'||k==='F7')){e.preventDefault();if(!e.repeat){if(k==='F6')labCycle();else{labResults[labIndex]=undefined;labReset();}}return;}
   if(PREVENT.has(k)||k==='F2'||k==='F3'||k==='Enter'||k==='Home') e.preventDefault();
   audioInit();
   // A held fire key in the menu cannot start or resume a run.
@@ -3843,7 +3886,7 @@ function loop(now){
   if(document.hidden){acc=0;return;}
   const frame=Math.min(raw,MAX_FRAME_MS),start=performance.now();
   syncRenderSize();
-  if(state==='menu')advanceAttract(frame);if(campaignFade&&state==='playing'){campaignFade.age+=frame;if(campaignFade.age>=campaignFade.duration)campaignFade=null;}
+  if(state==='menu'&&!labActive())advanceAttract(frame);if(campaignFade&&state==='playing'){campaignFade.age+=frame;if(campaignFade.age>=campaignFade.duration)campaignFade=null;}
   const wasPlaying=state==='playing';readGamepad();
   if(wasPlaying&&state==='playing'){if(beam){if(!beamTransition)beamTimers(beam,frame/1000);}else stepTimedArsenal(frame/1000);}
   const active=state==='playing'||state==='over';
@@ -3856,13 +3899,14 @@ function loop(now){
   // Count actual callbacks and submitted draws over wall time, including stalls.
   const drew=now+.5>=nextDraw;
   sampleSimulation(now,raw,Math.max(0,simulationClock-simBefore),drew);
-  if(!drew)return;
+  if(!drew){if(titleLab)labReport(now,raw,false,0);return;}
   nextDraw=Number.isFinite(nextDraw)?nextDraw+STEP*Math.max(1,Math.floor((now-nextDraw)/STEP)+1):now+STEP;
   // Transition and recursive attract-demo frames keep the original one-surface
   // ordering (cached text). Capture happens before clearing the previous HUD.
-  beginHudFrame(!beamTransition&&!campaignFade&&!attractFade&&!(state==='menu'&&(demoSession||beamDemo)));
-  lastDraw=now;draw(now);const fade=state==='menu'?attractFade:state==='playing'&&!beam?campaignFade:null;if(fade){ctx.save();setRenderTransform();ctx.globalAlpha=1-easeInOut(clamp(fade.age/fade.duration,0,1));ctx.drawImage(fade.snap,0,0,W,H);ctx.restore();}flushRecords();
+  beginHudFrame(!labSkip('RAF ONLY')&&!beamTransition&&!campaignFade&&!attractFade&&!(state==='menu'&&(demoSession||beamDemo)));
+  lastDraw=now;const labRafOnly=labSkip('RAF ONLY');if(!labRafOnly)draw(now);const fade=state==='menu'?attractFade:state==='playing'&&!beam?campaignFade:null;if(fade){ctx.save();setRenderTransform();ctx.globalAlpha=1-easeInOut(clamp(fade.age/fade.duration,0,1));ctx.drawImage(fade.snap,0,0,W,H);ctx.restore();}flushRecords();
   const work=performance.now()-start;
+  if(titleLab)labReport(now,raw,!labRafOnly,work);
   perf.work=perf.work*0.92+work*0.08;perf.steps=steps;perf.frames++;
   if(qualityMode==='AUTO'&&(state==='playing'||state==='menu')){
     const duration=Math.min(raw,50);
@@ -3873,6 +3917,7 @@ function loop(now){
     if(perf.fastFor>15000&&quality<2){quality++;perf.fastFor=0;}
   }
 }
+if(titleLab){qualityMode='HIGH';quality=2;renderSizeDirty=true;diagnostics=false;syncModeBar();}
 requestAnimationFrame(loop);
 })();
 </script>

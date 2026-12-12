@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.15</title>
+<title>Asteroids Multiverse - 1.4.16</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -203,7 +203,7 @@
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Space to start. Arrow keys to steer and thrust."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><p id="pauseHelp">Space or Enter to resume</p></div></div>
 <div id="modebar" role="group" aria-label="Game settings">
-  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.15</button>
+  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.16</button>
   <div class="controlrow world-row" role="group" aria-label="World selection"><span>WORLD</span><div class="choices"><button id="worldButton" aria-label="Cycle visual world" title="Cycle visual world"></button><button id="shuffleButton" aria-label="Toggle world shuffle" aria-pressed="false">WORLD SHUFFLE OFF</button><button id="randomButton" title="Choose a random world">RANDOM WORLD</button></div></div>
   <div class="controlrow music-row" role="group" aria-label="Music selection"><span>MUSIC</span><div class="choices"><button id="trackPrev" title="Previous music" aria-label="Previous music">◀</button><button id="trackButton" title="Cycle music" aria-label="Cycle music"></button><button id="trackNext" title="Next music" aria-label="Next music">▶</button><button id="trackShuffle" title="Toggle music shuffle" aria-label="Toggle music shuffle" aria-pressed="false">MUSIC SHUFFLE OFF</button></div></div>
   <div class="controlrow audio-row" role="group" aria-label="Audio settings"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite" hidden></span><label>VOLUME <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
@@ -1088,15 +1088,16 @@ function spawnLarge(){
   spawnAsteroid('large',p.x,p.y);
 }
 function spawnBoss(){
-  const hp = Math.round((20 + level*5)*DIFF[runDifficulty].boss*(demoScope?3.2:1));
+  const hp = Math.round((20 + level*5)*DIFF[runDifficulty].boss*(demoScope?1.3:1));
   asteroids.push({
     x:W/2, y:120,
     vx:(Math.random()<0.5?-1:1)*(1.1+level*0.10),
     vy:0.9, r:66, rot:0, vr:0.007,
     size:'boss', hp, maxHp:hp, boss:true, hitFlash:0, archetype:BOSSES[(activeRun==='bossrush'?level-1:Math.floor(level/3)-1)%BOSSES.length],
-    fireCool:110, phase:1, visualZ:600,
+    fireCool:110, phase:1, visualZ:600, attack:null, attackIndex:0, coreOpen:0, armourHits:0, reinforcedPhase:1,
     verts:makeVerts(66,12,9)
   });
+  const a=asteroids.at(-1);if(a.archetype.pattern===1)a.turrets=Array.from({length:3},(_,i)=>({angle:i*TAU/3,hp:runDifficulty==='chill'?2:3+Math.min(3,Math.floor(level/9))}));
 }
 function spawnHunter(){
   const p = safePoint(220);
@@ -1445,7 +1446,7 @@ function screenBomb(){if(beam&&!demoScope){beamAction('bomb');return;}
 
   for(const a of asteroids){
     if(a.boss){
-      if(bossState === 'combat'){ a.hp = Math.max(0, a.hp - 6); a.hitFlash = 14; if(a.hp<=0) killAsteroid(a); }
+      if(bossState === 'combat'){ a.attack=null;a.coreOpen=100;a.fireCool=100;for(const t of a.turrets||[])t.hp=Math.max(0,t.hp-1);a.hp=Math.max(0,a.hp-6);a.hitFlash=14;if(a.hp<=0)killAsteroid(a); }
     } else killAsteroid(a);
   }
   retain(asteroids,notDead);
@@ -1566,10 +1567,28 @@ function dropPowerup(x,y,guaranteed){
   if(type){if(!guaranteed)stageLootDrops++;powerups.push({x,y,type,life:480,bob:Math.random()*TAU});}
 }
 
+// Boss geometry and all attack clocks belong to the asteroid, so checkpoints,
+ // demo isolation and resize preserve phase state without extra global timers.
+const BOSS_TUNING={chill:{warning:78,rest:126,speed:2.8,lead:4,reinforce:false,pull:.035},arcade:{warning:60,rest:96,speed:3.8,lead:13,reinforce:true,pull:.065},mayhem:{warning:44,rest:72,speed:4.6,lead:19,reinforce:true,pull:.09}};
+function turretPoint(a,t){const ang=a.rot+t.angle;return {x:a.x+Math.cos(ang)*53,y:a.y+Math.sin(ang)*53};}
+function sentinelGap(a){return a.rot*1.65;}
+function sentinelOpen(a,x,y){return a.coreOpen>0||Math.abs(Math.atan2(Math.sin(Math.atan2(y-a.y,x-a.x)-sentinelGap(a)),Math.cos(Math.atan2(y-a.y,x-a.x)-sentinelGap(a))))<(runDifficulty==='chill'?1.10:runDifficulty==='mayhem'?.57:.80);}
+function bossDamageTarget(a,x,y){
+ if(a.archetype.pattern===0&&!sentinelOpen(a,x,y))return 'shield';
+ if(a.archetype.pattern===1&&a.turrets?.some(t=>t.hp>0)){
+   const t=a.turrets.find(t=>{const p=turretPoint(a,t);return t.hp>0&&(p.x-x)**2+(p.y-y)**2<23**2;});
+   if(t){t.hp--;if(t.hp===0){const p=turretPoint(a,t);explode(p.x,p.y,'#ffb857',18,3);addPopup(p.x,p.y,'TURRET DOWN','#ffd166');}return 'turret';}
+   // Armour absorbs two of every three off-target hits; never a hard lock.
+   if(++a.armourHits%3!==0)return 'shield';
+ }
+ return 'core';
+}
 function hitAsteroid(a,bx,by){
   if(a.bonus){hitBonusTarget(a);return;}
   if(a.boss){
     if(bossState !== 'combat') return;
+    const target=bossDamageTarget(a,bx,by);
+    if(target!=='core'){explode(bx,by,target==='turret'?'#ffb857':'#65eaff',4,1.5);sfx.hit();return;}
     a.hp--; a.hitFlash = 6;
     explode(bx,by,'#ff5959',7,2.5);
     shake = Math.max(shake,4);
@@ -1665,6 +1684,7 @@ function updateBoss(){
     const ratio = boss.hp / boss.maxHp;
     const newPhase = ratio > 0.6 ? 1 : ratio > 0.3 ? 2 : 3;
     boss.phase = newPhase;
+    if(newPhase>bossPhase){aResetBossAttack(boss);}
     if(newPhase > bossPhase&&cinemaOn){
       bossPhase = newPhase;
       bossState = 'transition';
@@ -1751,6 +1771,64 @@ function updateSats(){
 }
 
 /* MOVEMENT + COLLISIONS */
+function aResetBossAttack(a){a.attack=null;a.fireCool=55;a.coreOpen=45;}
+function bossAim(x,y,t){return Math.atan2(torD(ship.y+ship.vy*t.lead-y,H),torD(ship.x+ship.vx*t.lead-x,W));}
+function bossShot(x,y,angle,speed,life=205){
+ if(enemyBullets.length>=180)return;
+ enemyBullets.push({x:wrap(x,W),y:wrap(y,H),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life});
+}
+function bossFan(x,y,aim,count,spread,speed){
+ for(let i=0;i<count;i++)bossShot(x,y,aim+(i-(count-1)/2)*spread,speed);
+}
+function bossRadial(a,t,count){for(let i=0;i<count;i++)bossShot(a.x,a.y,a.rot+i*TAU/count,t.speed*.83);}
+function bossPortal(q){return {x:q.edge===0?12:q.edge===1?W-12:q.u*W,y:q.edge===2?12:q.edge===3?H-12:q.u*H};}
+function bossBeamAngle(a){const q=a.attack;return q.angle-q.sweep/2+q.sweep*clamp(1-q.left/q.duration,0,1);}
+function bossSweepHit(a,ang){
+ const dx=ship.x-a.x,dy=ship.y-a.y,along=dx*Math.cos(ang)+dy*Math.sin(ang),across=Math.abs(-dx*Math.sin(ang)+dy*Math.cos(ang));
+ if(state==='playing'&&along>a.r&&along<Math.hypot(W,H)&&across<16)damageShip(null);
+}
+function stepBossAttack(a,ts){
+ const t=BOSS_TUNING[runDifficulty],kind=a.archetype.pattern;
+ a.coreOpen=Math.max(0,a.coreOpen-ts);
+ // Gravity is strongest near the Void; a warning ring always indicates range.
+ if(kind===2&&!godMode&&!demoScope&&ship.dashSafe<=0){
+   const dx=torD(a.x-ship.x,W),dy=torD(a.y-ship.y,H),d=Math.hypot(dx,dy),radius=250+a.phase*35;
+   if(d>1&&d<radius){const force=t.pull*a.phase*(1-d/radius);ship.vx+=dx/d*force*ts;ship.vy+=dy/d*force*ts;}
+ }
+ if(!a.attack){
+   a.fireCool-=ts;if(a.fireCool>0)return;
+   const n=a.attackIndex++,warning=t.warning,aim=bossAim(a.x,a.y,t);
+   if(kind===0){
+     a.attack={type:n%2===0?'sweep':'radial',stage:'warn',left:warning,duration:warning,angle:aim,sweep:Math.PI*(a.phase===1?.45:.68)};
+   }else if(kind===1){
+     a.attack={type:'crossfire',stage:'warn',left:warning,duration:warning,angle:aim};
+   }else{
+     const edge=n%4,u=.22+((n*37)%57)/100;
+     a.attack={type:n%2===0?'portal':'singularity',stage:'warn',left:warning,duration:warning,edge,u,angle:aim,ux:clamp(ship.x/W,.15,.85),uy:clamp(ship.y/H,.15,.85)};
+   }
+   return;
+ }
+ const q=a.attack;q.left-=ts;
+ if(q.stage==='active'){
+   if(q.type==='sweep')bossSweepHit(a,bossBeamAngle(a));
+   else if(q.type==='singularity'&&!godMode&&!demoScope){const x=q.ux*W,y=q.uy*H,dx=torD(x-ship.x,W),dy=torD(y-ship.y,H),d=Math.hypot(dx,dy);if(d>1&&d<130){ship.vx+=dx/d*t.pull*2.2*ts;ship.vy+=dy/d*t.pull*2.2*ts;}if(state==='playing'&&d<30)damageShip(null);}
+   if(q.left>0)return;a.attack=null;a.coreOpen=kind===0?t.rest:0;a.fireCool=t.rest;return;
+ }
+ if(q.left>0)return;
+ if(q.type==='sweep'){q.stage='active';q.duration=q.left=runDifficulty==='chill'?42:52;}
+ else if(q.type==='radial'){bossRadial(a,t,6+a.phase*2);a.coreOpen=t.rest;a.attack=null;a.fireCool=t.rest;}
+ else if(q.type==='crossfire'){
+   const living=(a.turrets||[]).filter(t=>t.hp>0);
+   if(living.length){for(const turret of living){const p=turretPoint(a,turret);bossFan(p.x,p.y,bossAim(p.x,p.y,t),a.phase===3?3:2,.24,t.speed);}}
+   else{bossFan(a.x,a.y,q.angle,3+a.phase,.24,t.speed*1.10);if(a.phase>=2)bossRadial(a,t,6);}
+   a.attack=null;a.fireCool=Math.max(50,t.rest-a.phase*8);
+ }else if(q.type==='portal'){
+   const p=bossPortal(q);bossFan(p.x,p.y,bossAim(p.x,p.y,t),3+a.phase,.26,t.speed);if(a.phase>=2)bossFan(a.x,a.y,q.angle,3,.30,t.speed*.9);
+   a.attack=null;a.fireCool=t.rest;
+ }else{q.stage='active';q.duration=q.left=90;bossRadial(a,t,6+a.phase);}
+ if(t.reinforce&&!demoScope&&a.phase>a.reinforcedPhase&&(level>=6||runDifficulty==='mayhem')&&hunters.length<2){a.reinforcedPhase=a.phase;spawnHunter();}
+ sfx.bossFire();
+}
 function moveAsteroids(fire){
   const ts = freezeWorld ? 0 : timeScale;
   for(const a of asteroids){
@@ -1765,43 +1843,11 @@ function moveAsteroids(fire){
       if(a.y>hiY){ a.y=hiY; a.vy=-Math.abs(a.vy); }
       a.rot += a.vr*ts;
 
-      if(fire && !freezeWorld && bossState === 'combat'){
-        a.fireCool -= ts;
-        if(a.fireCool <= 0){
-          if(a.phase===1){
-            a.fireCool = Math.max(70, 120-level*5);
-            const n = a.archetype.pattern===1?10:a.archetype.pattern===2?6:7;
-            for(let i=0;i<n;i++){
-              const ang = (i/n)*TAU + a.rot+(a.archetype.pattern===2?simulationClock/500:0);
-              enemyBullets.push({
-                x:a.x+Math.cos(ang)*(a.r*0.75),
-                y:a.y+Math.sin(ang)*(a.r*0.75),
-                vx:Math.cos(ang)*2.6, vy:Math.sin(ang)*2.6, life:240
-              });
-            }
-          } else if(a.phase===2){
-            a.fireCool = Math.max(55, 90-level*4);
-            const aim = Math.atan2(torD(ship.y-a.y,H), torD(ship.x-a.x,W));
-            const fan=a.archetype.pattern===1?2:1;for(let i=-fan;i<=fan;i++){
-              const ang = aim + i*(a.archetype.pattern===1?.17:.22);
-              enemyBullets.push({
-                x:a.x+Math.cos(ang)*(a.r*0.75),
-                y:a.y+Math.sin(ang)*(a.r*0.75),
-                vx:Math.cos(ang)*3.4, vy:Math.sin(ang)*3.4, life:240
-              });
-            }
-          } else {
-            a.fireCool = a.archetype.pattern===2?7:5;
-            const baseAng = simulationClock/(a.archetype.pattern===2?110:180);
-            enemyBullets.push({
-              x:a.x+Math.cos(baseAng)*(a.r*0.75),
-              y:a.y+Math.sin(baseAng)*(a.r*0.75),
-              vx:Math.cos(baseAng)*3.0, vy:Math.sin(baseAng)*3.0, life:260
-            });
-            if(a.archetype.pattern===2)enemyBullets.push({x:a.x-Math.cos(baseAng)*a.r*.75,y:a.y-Math.sin(baseAng)*a.r*.75,vx:-Math.cos(baseAng)*3,vy:-Math.sin(baseAng)*3,life:260});
-          }
-          sfx.bossFire();
-        }
+      if(fire&&!freezeWorld&&bossState==='combat'){
+        // Hydra pursues horizontally after losing turrets; Void shifts laterally.
+        if(a.archetype.pattern===1&&a.turrets?.every(t=>t.hp<=0))a.vx=clamp(a.vx+Math.sign(ship.x-a.x)*.035*ts,-3.2,3.2);
+        if(a.archetype.pattern===2&&a.phase>=2)a.vy=clamp(a.vy+Math.sin(simulationClock/900)*.025*ts,-1.5,1.5);
+        stepBossAttack(a,ts);
       }
     } else {
       a.x = wrap(a.x + a.vx*ts, W);
@@ -2328,6 +2374,33 @@ function drawSatellites(){
   }
 }
 
+function drawBossMechanics(a){
+ if(bossState!=='combat'||a.dead)return;
+ const kind=a.archetype.pattern,q=a.attack;
+ ctx.save();ctx.lineWidth=2;ctx.textAlign='center';ctx.font='bold 12px ui-monospace,monospace';
+ if(kind===0){
+   const gap=sentinelGap(a),half=runDifficulty==='chill'?1.10:runDifficulty==='mayhem'?.57:.80;
+   ctx.strokeStyle=a.coreOpen>0?'#7fffd4':'#65eaff';ctx.beginPath();
+   if(a.coreOpen>0){ctx.setLineDash([5,9]);ctx.arc(a.x,a.y,a.r+7,0,TAU);}else ctx.arc(a.x,a.y,a.r+7,gap+half,gap+TAU-half);
+   ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=a.coreOpen>0?'#7fffd4':'#65eaff';ctx.fillText(a.coreOpen>0?'CORE EXPOSED':'SHIELD GAP',a.x,a.y+a.r+24);
+ }else if(kind===1){
+   for(const t of a.turrets||[]){const p=turretPoint(a,t);ctx.fillStyle=t.hp>0?'#ffb857':'#38303a';ctx.strokeStyle=t.hp>0?'#fff1cb':'#61515a';ctx.beginPath();ctx.arc(p.x,p.y,12,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#111122';ctx.fillText(String(t.hp),p.x,p.y+4);}
+   ctx.fillStyle='#ffb857';ctx.fillText((a.turrets||[]).filter(t=>t.hp>0).length+' TURRETS ONLINE',a.x,a.y+a.r+24);
+ }else{ctx.strokeStyle='#b9a2ff';ctx.globalAlpha=.23;ctx.setLineDash([8,12]);ctx.beginPath();ctx.arc(a.x,a.y,250+a.phase*35,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+ if(q){
+   const active=q.stage==='active';ctx.strokeStyle=active?'#ff5959':'#ffd166';ctx.fillStyle=ctx.strokeStyle;
+   if(q.type==='sweep'){
+     const ang=active?bossBeamAngle(a):q.angle-q.sweep/2,L=Math.hypot(W,H);
+     ctx.globalAlpha=active?.8:.65;ctx.lineWidth=active?18:2;ctx.setLineDash(active?[]:[10,10]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+Math.cos(ang)*L,a.y+Math.sin(ang)*L);ctx.stroke();
+     if(!active){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+Math.cos(q.angle+q.sweep/2)*L,a.y+Math.sin(q.angle+q.sweep/2)*L);ctx.stroke();}
+   }else if(q.type==='portal'){const p=bossPortal(q);ctx.beginPath();ctx.arc(p.x,p.y,24,0,TAU);ctx.stroke();ctx.setLineDash([7,9]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ship.x,ship.y);ctx.stroke();}
+   else if(q.type==='singularity'){const x=q.ux*W,y=q.uy*H;ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(x,y,active?30:45,0,TAU);ctx.stroke();ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(x,y,130,0,TAU);ctx.stroke();}
+   else if(q.type==='crossfire'){ctx.setLineDash([6,10]);ctx.globalAlpha=.48;for(const t of (a.turrets||[]).filter(t=>t.hp>0)){const p=turretPoint(a,t);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ship.x,ship.y);ctx.stroke();}}
+   else{ctx.setLineDash([7,9]);ctx.beginPath();ctx.arc(a.x,a.y,a.r+17,0,TAU);ctx.stroke();}
+   ctx.globalAlpha=1;ctx.setLineDash([]);ctx.fillText(active?'DANGER: '+q.type.toUpperCase():'WARNING: '+q.type.toUpperCase(),W/2,Math.min(H-34,Math.max(155,a.y+a.r+44)));
+ }
+ ctx.restore();
+}
 function paintBoss(a){
   const stroke = ['pride','festival'].includes(theme)?PRIDE_ROCKS[(a.phase*3+(lightsOn?Math.floor(themeTime/220):0))%12]:a.archetype?.color||'#ff5959';
   const fill = stroke+'22';
@@ -2896,6 +2969,7 @@ function draw(now=performance.now()){
   if(bonus?.phase==='collect'&&bonus.autoBeam&&bonus.ticks<=45&&lightsOn){ctx.save();ctx.globalAlpha=.28+.22*Math.sin(bonus.ticks*.4)**2;for(const p of powerups){ctx.strokeStyle=PU_COLOR[p.type];ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ship.x,ship.y);ctx.stroke();}ctx.restore();}
   for(const p of powerups)drawPowerup(p);
   for(const a of asteroids)if(!a.dead)drawAsteroid(a);
+  for(const a of asteroids)if(a.boss&&!a.dead)drawBossMechanics(a);
   if(dyingBoss&&bossState==='death'){ctx.save();ctx.globalAlpha=Math.max(0,1-bossStateT/65)*.65;const p=project(dyingBoss.x,dyingBoss.y,dyingBoss.visualZ);ctx.translate(p.x,p.y);ctx.rotate(dyingBoss.rot+bossStateT*.025);ctx.scale(p.s,p.s);paintBoss(dyingBoss);ctx.restore();}
   for(const h of hunters)if(h.hp>0)drawHunter(h);
   drawSatellites();

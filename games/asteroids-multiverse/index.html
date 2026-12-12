@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.7</title>
+<title>Asteroids Multiverse - 1.5.8</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -2074,6 +2074,31 @@ function bonusDrop(x,y,type){
   powerups.push({x:wrap(x,W),y:wrap(y,H),type,life:2100,bob:Math.random()*TAU,bonusItem:true});
   bonus.released++;
 }
+// Party targets must not occupy the player's warp arrival point. Use the
+// same toroidal distance as projectile collisions and retain a gentle drift.
+function discoSpawn(s,w,h,rng=Math.random){
+  const candidates=[];
+  for(const x of [.22,.78])for(const y of [.25,.75]){
+    const p={x:w*x,y:h*y};
+    const d=Math.hypot(torD(p.x-s.x,w),torD(p.y-s.y,h));
+    candidates.push({...p,d});
+  }
+  const best=Math.max(...candidates.map(p=>p.d));
+  const safe=candidates.filter(p=>p.d>=Math.min(240,best));
+  const p=safe[Math.floor(rng()*safe.length)];
+  return {x:p.x,y:p.y};
+}
+function keepDiscoClear(a,s,w,h){
+  let dx=torD(a.x-s.x,w),dy=torD(a.y-s.y,h),d=Math.hypot(dx,dy);
+  const gap=a.r+35;
+  if(d>=gap)return;
+  // Only resolve actual close approaches. No tracking, attacks or constant fleeing.
+  if(d<1e-6){dx=a.vx;dy=a.vy;d=Math.hypot(dx,dy);if(d<1e-6){dx=1;dy=0;d=1;}}
+  const nx=dx/d,ny=dy/d;
+  a.x=wrap(s.x+nx*gap,w);a.y=wrap(s.y+ny*gap,h);
+  const inward=a.vx*nx+a.vy*ny;
+  if(inward<0){a.vx-=2*inward*nx;a.vy-=2*inward*ny;}
+}
 function startBonus(){
   if(!demoScope)gravityWell=null;
   if(!bonusBag.length){bonusBag=Object.keys(BONUS_TYPES);for(let i=bonusBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bonusBag[i],bonusBag[j]]=[bonusBag[j],bonusBag[i]];}if(bonusBag.at(-1)===lastBonus)[bonusBag[0],bonusBag[bonusBag.length-1]]=[bonusBag.at(-1),bonusBag[0]];}
@@ -2087,8 +2112,9 @@ function startBonus(){
   const rewardCount=(runDifficulty==='mayhem'?4:runDifficulty==='chill'?6:5)+(kind==='disco'?2:0);
   const gold= Math.random()<.35 ? Math.floor(Math.random()*cfg.count) : -1;
   for(let i=0;i<cfg.count;i++){
-    const a=i/cfg.count*TAU+rand(-.12,.12), speed=kind==='stars'?rand(2.4,4.1):kind==='disco'?.42:rand(.65,1.6), dir=kind==='stars'?rand(-.45,.45):Math.random()*TAU;
-    const x=kind==='disco'?W/2:wrap(ship.x+Math.cos(a)*rand(145,285),W),y=kind==='disco'?H*.43:wrap(ship.y+Math.sin(a)*rand(145,245),H);
+    const a=i/cfg.count*TAU+rand(-.12,.12), speed=kind==='stars'?rand(2.4,4.1):kind==='disco'?.72:rand(.65,1.6), dir=kind==='stars'?rand(-.45,.45):Math.random()*TAU;
+    const p=kind==='disco'?discoSpawn(ship,W,H):{x:wrap(ship.x+Math.cos(a)*rand(145,285),W),y:wrap(ship.y+Math.sin(a)*rand(145,245),H)};
+    const {x,y}=p;
     asteroids.push({bonus:true,kind,x,y,vx:Math.cos(dir)*speed,vy:Math.sin(dir)*speed,r:kind==='disco'?65:kind==='stars'?19:kind==='party'?27:24,rot:Math.random()*TAU,vr:rand(-.025,.025),hp:cfg.hp,maxHp:cfg.hp,boss:false,hitFlash:0,gold:i===gold,reward:kind==='disco'?false:i<rewardCount,index:i,rewardCount});
   }
   checkpointStage();
@@ -2708,6 +2734,7 @@ function moveAsteroids(fire){
     } else {
       a.x = wrap(a.x + a.vx*ts, W);
       a.y = wrap(a.y + a.vy*ts, H);
+      if(ts>0&&a.bonus&&a.kind==='disco'&&!a.dead)keepDiscoClear(a,ship,W,H);
       a.rot += a.vr*ts;
     }
   }

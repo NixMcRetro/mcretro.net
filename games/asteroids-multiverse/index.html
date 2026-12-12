@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.30</title>
+<title>Asteroids Multiverse - 1.4.31</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -141,7 +141,7 @@
   html.touch-game #modebar .controlrow>span{font-size:12px}
   html.touch-game #modebar input[type=range]{width:100px;min-height:44px}
   html.touch-game #mobileSettingsClose{display:block;width:100%;position:sticky;top:0;z-index:2}
-  html.touch-game #fullTools,html.touch-game #fullButton,html.touch-game #startButton{display:none!important}
+  html.touch-game #fullTools,html.touch-game #startButton{display:none!important}
   html.touch-game #controlsDialog{max-height:calc(var(--game-vh,100dvh) - 50px);touch-action:pan-y}
   html.touch-game #controlsDialog button{min-height:44px}
   html.touch-game.wide-game body{
@@ -230,8 +230,8 @@
   html.touch-game.overlay-controls body{display:block;padding:0}
   html.touch-game.overlay-controls #stage{position:absolute;inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);width:auto;height:auto;max-width:none;max-height:none}
   html.touch-game.overlay-controls #c{border:0;border-radius:0;box-shadow:none}
-  html.touch-game.overlay-controls #mobileBar{position:absolute;top:var(--safe-top);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - var(--safe-left) - var(--safe-right));z-index:4;gap:4px;pointer-events:none}
-  html.touch-game.overlay-controls #mobileBar button{pointer-events:auto;min-height:44px;padding:4px 9px;background:#17172bd9;font-size:10px}
+  html.touch-game.overlay-controls #mobileBar{position:absolute;top:var(--safe-top);left:50%;transform:translateX(-50%);width:min(100%,420px);max-width:calc(100% - var(--safe-left) - var(--safe-right));z-index:4;gap:4px;pointer-events:none}
+  html.touch-game.overlay-controls #mobileBar button{pointer-events:auto;flex:1 1 0;min-width:0;min-height:44px;padding:4px 5px;background:#17172bd9;font-size:10px;white-space:normal}
   html.touch-game.overlay-controls #mobileNotice{pointer-events:auto;width:min(320px,90vw);left:50%;right:auto;transform:translateX(-50%)}
   html.touch-game.overlay-controls #touch{position:absolute;z-index:3;left:var(--safe-left);right:var(--safe-right);bottom:var(--safe-bottom);display:flex;justify-content:space-between;align-items:flex-end;width:auto;max-width:none;gap:8px;pointer-events:none}
   html.touch-game.overlay-controls body:not([data-game-state="playing"]) #touch,html.touch-game.overlay-controls body.mobile-settings-open #touch{display:none}
@@ -272,10 +272,10 @@
 </div>
 <div id="fullTools" hidden><button id="fullToggle">HIDE SETTINGS</button><button id="fullExit">EXIT FULLSCREEN</button></div>
 <div id="touch" role="group" aria-label="Touch flight controls">
-  <div id="touchMove" class="touchCluster" role="group" aria-label="Movement"><div id="thumbStick" role="group" aria-label="Thumbstick: drag left or right to rotate, up to thrust. Button controls available in Settings."><span id="thumbKnob" aria-hidden="true"></span></div>
-    <button data-k="ArrowUp" aria-label="Thrust">▲</button>
-    <button data-k="ArrowLeft" aria-label="Rotate left">◀</button>
-    <button data-k="ArrowRight" aria-label="Rotate right">▶</button>
+  <div id="touchMove" class="touchCluster" role="group" aria-label="Movement"><div id="thumbStick" role="group" aria-label="Thumbstick: drag in the direction you want to fly. Button controls available in Settings."><span id="thumbKnob" aria-hidden="true"></span></div>
+    <button data-k="ArrowUp" aria-label="Fly up">▲</button>
+    <button data-k="ArrowLeft" aria-label="Fly left (Beam: switch lane)">◀</button>
+    <button data-k="ArrowRight" aria-label="Fly right (Beam: switch lane)">▶</button>
     <button data-k="slow" aria-label="Bullet-time">SLOW</button>
     <button data-k="dash">DASH</button>
   </div>
@@ -288,7 +288,7 @@
     <button data-k="god" aria-label="God mode">GOD</button>
   </div>
 </div>
-<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter Start or Resume</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>MOBILE</h3><p>Drag the left thumbstick sideways to rotate and upwards to thrust; release to centre. In Beam Dimension, move it left or right to switch lanes. Settings can switch to the original separate button controls. Use FULLSCREEN where supported, or HOME SCREEN on iPhone.</p><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions outside campaign sectors. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Losing a ship forfeits all collected Asteroids equipment if you entered from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
+<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter Start or Resume</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>MOBILE</h3><p>Drag the left thumbstick in the direction you want to fly; it turns towards that heading and applies proportional thrust. Release to coast. The original directional buttons also turn and thrust towards their arrows. In Beam Dimension, move it left or right to switch lanes. Settings can switch to the original separate button controls. Use FULLSCREEN in the toolbar or Settings. On iPhone without native fullscreen, it explains how to launch from the Home Screen.</p><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions outside campaign sectors. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Losing a ship forfeits all collected Asteroids equipment if you entered from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
 
 <script>
 (() => {
@@ -2326,9 +2326,11 @@ function update(){
   const up = demoScope?demoControls.up:(keys['ArrowUp']||keys['w']||keys['W']||padKeys.ArrowUp);
   const fire = demoScope?demoControls.fire:(keys[' ']||keys['x']||keys['X']||padKeys[' ']);
 
-  const turn=Number(!!right)-Number(!!left),stickTurn=demoScope?0:thumbX;
-  s.angle+=0.09*(turn||stickTurn);
-  const thrust=up?1:demoScope?0:Math.max(0,-thumbY);
+  const turn=Number(!!right)-Number(!!left);
+  const mobile=demoScope?null:mobileFlightVector();
+  let thrust=up?1:0;
+  if(mobile){const flight=directionalFlight(s.angle,mobile.x,mobile.y);s.angle=flight.angle;thrust=Math.max(thrust,flight.thrust);}
+  else s.angle+=0.09*turn;
   s.thrusting = thrust>0;
   const cinematic = bossState === 'intro' || bossState === 'transition' || bossState === 'death';
   if(thrust>0){
@@ -3488,10 +3490,27 @@ const touchMap = {
 };
 // Track physical fingers separately from mouse/pen pointers. iOS can lose
 // element-level pointer capture during system gestures or layout changes.
-const touchOwners=new Map(),continuousTouch=new Set(['ArrowLeft','ArrowRight','ArrowUp',' ','Shift']);
+const touchOwners=new Map(),continuousTouch=new Set([' ','Shift']);
 const useNativeTouch='ontouchstart' in window;
 const thumbStick=document.getElementById('thumbStick'),thumbKnob=document.getElementById('thumbKnob');
 let thumbId=null,thumbX=0,thumbY=0;
+function mobileButtons(){
+  let left=false,right=false,up=false;
+  for(const btn of touchOwners.values()){const k=btn.dataset.k;if(k==='ArrowLeft')left=true;else if(k==='ArrowRight')right=true;else if(k==='ArrowUp')up=true;}
+  return {left,right,up};
+}
+function mobileFlightVector(){
+  if(touchLayoutMode==='overlay')return thumbX||thumbY?{x:thumbX,y:thumbY}:null;
+  const b=mobileButtons(),x=Number(b.right)-Number(b.left),y=-Number(b.up);
+  return x||y?{x,y}:null;
+}
+function directionalFlight(angle,x,y){
+  const strength=Math.min(1,Math.hypot(x,y));if(!strength)return {angle,thrust:0};
+  const target=Math.atan2(y,x),delta=Math.atan2(Math.sin(target-angle),Math.cos(target-angle));
+  const step=Math.max(-.16,Math.min(.16,delta)),next=angle+step;
+  // Avoid accelerating in the opposite direction while the ship turns.
+  return {angle:next,thrust:strength*Math.max(0,Math.cos(delta-step))};
+}
 function thumbAxes(dx,dy,radius){
   const distance=Math.hypot(dx,dy),r=Math.max(1,radius),scale=distance>r?r/distance:1;
   const x=dx*scale/r,y=dy*scale/r,dead=.16;
@@ -3683,7 +3702,8 @@ function beamStep(b,auto=false){
  for(const p of b.sparks){p.x+=p.vx;p.y+=p.vy;p.life--;}retain(b.sparks,p=>p.life>0);
  if(b.phase==='clear'){if(--b.timer<=0)beamNext(b);return;}
  const s=b.ship;if(beamCombatPresent(b)){s.cool=Math.max(0,s.cool-1);s.invuln=Math.max(0,s.invuln-1);}
- const moveLeft=!auto&&(keys.ArrowLeft||keys.a||padKeys.ArrowLeft||thumbX<-.28),moveRight=!auto&&(keys.ArrowRight||keys.d||padKeys.ArrowRight||thumbX>.28);
+ const touchDir=auto?null:mobileButtons();
+ const moveLeft=!auto&&(keys.ArrowLeft||keys.a||padKeys.ArrowLeft||touchDir.left||thumbX<-.28),moveRight=!auto&&(keys.ArrowRight||keys.d||padKeys.ArrowRight||touchDir.right||thumbX>.28);
  let dir=Number(!!moveRight)-Number(!!moveLeft);
  if(auto&&b.tick%24===0){const target=b.enemies.filter(a=>!a.dead&&['saucer','sentinel'].includes(a.kind)).sort((a,c)=>c.z-a.z)[0];if(target)dir=Math.sign(clamp(Math.round(target.lane),0,BEAM_LAST)-b.lane);}
  // Hostile magnetic mines pull the ship, never the collectibles.
@@ -3893,9 +3913,10 @@ const fullTools=document.getElementById('fullTools'),fullToggle=document.getElem
      root.style.removeProperty('--game-vw');root.style.removeProperty('--game-vh');
      document.body.classList.remove('mobile-settings-open');
    }
-   mobileFull.hidden=standalone()&&!document.fullscreenElement;
-   mobileFull.textContent=document.fullscreenElement?'EXIT FULL':nativeFullscreen()?'FULLSCREEN':'HOME SCREEN';
-   mobileFull.setAttribute('aria-label',nativeFullscreen()?'Toggle fullscreen':'How to open the game from the Home Screen');
+   mobileFull.hidden=false;
+   const fullLabel=document.fullscreenElement?'EXIT FULLSCREEN':standalone()?'FULLSCREEN ON':'FULLSCREEN';
+   mobileFull.textContent=fullLabel;document.getElementById('fullButton').textContent=fullLabel;
+   mobileFull.setAttribute('aria-label',standalone()&&!document.fullscreenElement?'Fullscreen: Home Screen mode active':'Fullscreen options');
    fitTouchCanvas();
  }
  addEventListener('resize',syncViewport,{passive:true});
@@ -3913,13 +3934,16 @@ const fullTools=document.getElementById('fullTools'),fullToggle=document.getElem
    else if(touchDevice())mobileSettings.focus({preventScroll:true});
  }
  function mobileFullscreenHint(){
-   mobileNotice.textContent='On iPhone, tap Safari’s Share menu → Add to Home Screen, enable Open as Web App if offered, then launch the new icon. Safari cannot reliably make this game native fullscreen inside a tab. Tap HOME SCREEN again to close this message.';
+   if(document.body.classList.contains('mobile-settings-open'))setMobileSettings(false);
+   mobileNotice.textContent=standalone()?'Home Screen mode is active. The game already uses the available screen; system safe areas may remain. Tap FULLSCREEN again to close this message.':'Native fullscreen is unavailable in this browser. On iPhone, use Safari Share → Add to Home Screen, enable Open as Web App if offered, then launch the icon. Tap FULLSCREEN again to close this message.';
    mobileNotice.hidden=false;
  }
  function toggleFullscreen(){
    mobileNotice.hidden=true;
    if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});return;}
+   if(touchDevice()&&standalone()){mobileFullscreenHint();return;}
    if(!nativeFullscreen()){if(touchDevice())mobileFullscreenHint();return;}
+   if(touchDevice()&&document.body.classList.contains('mobile-settings-open'))setMobileSettings(false);
    try{root.requestFullscreen().catch(()=>{if(touchDevice())mobileFullscreenHint();});}
    catch(_){if(touchDevice())mobileFullscreenHint();}
  }

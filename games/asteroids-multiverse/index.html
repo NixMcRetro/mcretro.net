@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.40</title>
+<title>Asteroids Multiverse - 1.4.41</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -265,7 +265,7 @@
 <body>
 <div id="mobileBar" role="group" aria-label="Mobile game controls"><button id="mobileStart">START</button><button id="mobileSettings" aria-controls="modebar" aria-expanded="false">SETTINGS</button><button id="mobileFull">FULLSCREEN</button><span id="mobileNotice" role="status" hidden></span></div>
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Enter to start or resume. Space fires. Arrow keys to steer and thrust. Home returns to the main menu."></canvas>
-<div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><button id="pauseMainMenu">MAIN MENU</button><p id="pauseHelp">Enter to resume</p></div></div>
+<div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseBeamReturn" hidden>RETURN TO ASTEROIDS</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><button id="pauseMainMenu">MAIN MENU</button><p id="pauseHelp">Enter to resume</p></div></div>
 <div id="modebar" role="group" aria-label="Game settings">
   <button id="mobileSettingsClose">CLOSE SETTINGS</button>
   <div class="controlrow world-row" role="group" aria-label="World selection"><span>WORLD</span><div class="choices"><button id="worldButton" aria-label="Cycle visual world" title="Cycle visual world"></button><button id="shuffleButton" aria-label="Toggle world shuffle" aria-pressed="false">WORLD SHUFFLE OFF</button><button id="randomButton" title="Choose a random world">RANDOM WORLD</button></div></div>
@@ -293,7 +293,7 @@
     <button data-k="god" aria-label="God mode">GOD</button>
   </div>
 </div>
-<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter Start or Resume</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F8 Start recording / save local frame report<br><span id="glGuide" hidden>F9 Toggle experimental WebGL 2 flight (desktop Firefox, 4 MP or more)<br></span>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>MOBILE</h3><p>Drag the left thumbstick in the direction you want to fly; it turns towards that heading and applies proportional thrust. Release to coast. The original directional buttons also turn and thrust towards their arrows. In thumbstick mode all action buttons are on the right. Tap an empty area of the playfield to pause and reveal the menu; tap an empty area again to resume and hide it. In Beam Dimension, move it left or right to switch lanes. Settings can switch to the original separate button controls. Use FULLSCREEN in the toolbar or Settings. On iPhone without native fullscreen, it explains how to launch from the Home Screen.</p><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions outside campaign sectors. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Losing a ship forfeits all collected Asteroids equipment if you entered from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
+<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter Start or Resume</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F8 Start recording / save local frame report<br><span id="glGuide" hidden>F9 Toggle experimental WebGL 2 flight (desktop Firefox, 4 MP or more)<br></span>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>MOBILE</h3><p>Drag the left thumbstick in the direction you want to fly; it turns towards that heading and applies proportional thrust. Release to coast. The original directional buttons also turn and thrust towards their arrows. In thumbstick mode all action buttons are on the right. Tap an empty area of the playfield to pause and reveal the menu; tap an empty area again to resume and hide it. In Beam Dimension, move it left or right to switch lanes. Settings can switch to the original separate button controls. Use FULLSCREEN in the toolbar or Settings. On iPhone without native fullscreen, it explains how to launch from the Home Screen.</p><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions or returns from a campaign encounter. On mobile or gamepad, pause and choose RETURN TO ASTEROIDS. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Automatic campaign encounters are less frequent, with their own sector progression, four ships and four torpedoes, faster lane changes and more protection. Campaign equipment is preserved, even if the fleet is lost. Complete the sector for a score bonus and one Asteroids shield (up to five); early return or fleet loss resumes the current Asteroids level without the completion reward. Standalone Beamrider keeps its original rules: losing a ship forfeits collected Asteroids equipment if entered manually from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
 
 <script>
 (() => {
@@ -878,7 +878,7 @@ function syncModeBar(){
  for(const [id,on,label] of [['shuffleButton',shuffleWorld,'WORLD SHUFFLE'],['trackShuffle',shuffleTrack,'MUSIC SHUFFLE']]){const b=document.getElementById(id);b.textContent=label+' '+(on?'ON':'OFF');b.setAttribute('aria-pressed',String(on));}
  document.getElementById('runStatus').textContent=(state==='playing'||state==='paused')&&(difficulty!==runDifficulty||runType!==activeRun)?'NEXT RUN QUEUED (CURRENT: '+runDifficulty.toUpperCase()+' / '+RUNS[activeRun]+')':'';
  document.getElementById('pauseHelp').textContent=document.documentElement.classList.contains('touch-game')?'Tap empty space to resume':'Enter to resume';
- const panel=document.getElementById('pausePanel');panel.hidden=state!=='paused';if(state==='paused')document.getElementById('pauseMeta').textContent=beam?'BEAM DIMENSION / SECTOR '+beam.sector+' / SCORE '+beam.score:'LEVEL '+level+' / '+runDifficulty.toUpperCase()+' / '+RUNS[activeRun].toUpperCase()+' / SCORE '+score;
+ const panel=document.getElementById('pausePanel');panel.hidden=state!=='paused';document.getElementById('pauseBeamReturn').hidden=!(beam?.campaign&&!beamTransition&&beam.phase!=='travel');if(state==='paused')document.getElementById('pauseMeta').textContent=beam?'BEAM DIMENSION / SECTOR '+beam.sector+' / SCORE '+beam.score:'LEVEL '+level+' / '+runDifficulty.toUpperCase()+' / '+RUNS[activeRun].toUpperCase()+' / SCORE '+score;
  const field=document.getElementById('playfieldButton');field.textContent=({adaptive:'ADAPTIVE FIELD',classic:'CLASSIC 4:3',wide:'WIDESCREEN 16:9'})[playfieldMode];field.setAttribute('aria-label','Playfield: '+field.textContent+'. Click to cycle.');
  document.getElementById('qualityButton').textContent=qualityMode+' FX';document.getElementById('jukeboxButton').textContent='JUKEBOX '+(jukebox?'ON':'OFF');document.getElementById('jukeboxButton').setAttribute('aria-pressed',String(jukebox));
  const startLabel=state==='playing'?'PAUSE':state==='paused'?'RESUME':state==='over'?(beam?.campaign?'NEW CAMPAIGN RUN':beam?'NEW RUN':'RETRY'):'START';
@@ -1633,6 +1633,13 @@ function banner(text,frames){if(beam&&!demoScope){beamNotice(beam,text);return;}
 
 // A stage checkpoint restores inventory and score together, including bonus targets.
 // Visual/audio settings, assistance history and achieved records are not rewound.
+// Derive the campaign sector ordinal from eligible levels, using the same
+// schedule for normal progression, checkpoint restoration and assisted jumps.
+function campaignBeamPlan(run,n,consumed=false){
+  if(consumed)return null;
+  if(run==='bossrush')return n>1&&(n-1)%8===0?{mode:'interlude',sector:(n-1)/8}:null;
+  return n>0&&n%8===0&&n%3!==0?{mode:'stage',sector:Math.floor(n/8)-Math.floor(n/24)}:null;
+}
 function checkpointStage(){
   if(demoScope)return;
   stageCheckpoint=structuredClone({stageLootDrops,level,score,kills,bossKills,dashCount,runPeakCombo,ship,sats,asteroids,hunters,enemyBullets,bullets,powerups,bonus,bonusBag,lastBonus,bossState,bossStateT,bossPhase,cam:CAM,combo,comboTimer});
@@ -1643,7 +1650,7 @@ function restartStage(){clearTouchInput();if(beam){beamRestart();return;}
   warpTravel=null;
   const c=structuredClone(stageCheckpoint);
   ({stageLootDrops,level,score,kills,bossKills,dashCount,runPeakCombo,ship,sats,asteroids,hunters,enemyBullets,bullets,powerups,bonus,bonusBag,lastBonus,bossState,bossStateT,bossPhase,combo,comboTimer}=c);
-  if(!bonus)beamPending=activeRun==='bossrush'&&level>1&&(level-1)%4===0&&!c.beamInterludeDone?'interlude':activeRun!=='bossrush'&&level%4===0&&level%3!==0?'stage':null;else beamPending=null;
+  beamPending=bonus?null:campaignBeamPlan(activeRun,level,c.beamEncounterDone||c.beamInterludeDone);
   Object.assign(CAM,c.cam);bossTrail.length=0;dyingBoss=null;
   particles=[];popups=[];levelClearTimer=overTimer=0;
   shake=hitStop=slowmo=flashT=damageVig=impactCooldown=0;freezeWorld=false;timeScale=1;
@@ -1706,7 +1713,7 @@ function nextLevel(){
     }
   }
   checkpointStage();
-  if(!demoScope)beamPending=activeRun==='bossrush'&&level>1&&(level-1)%4===0?'interlude':activeRun!=='bossrush'&&level%4===0&&level%3!==0?'stage':null;
+  if(!demoScope)beamPending=campaignBeamPlan(activeRun,level);
 }
 
 function jumpToLevel(n){
@@ -4000,9 +4007,24 @@ document.querySelectorAll('#touch button').forEach(btn=>{
 let beam=null,beamSaved=null,beamBaseState=null,beamBaseImage=null,beamTransition=null,beamDemo=null,beamPending=null,campaignFade=null;
 function captureFrame(){const snap=document.createElement('canvas');snap.width=cv.width;snap.height=cv.height;const c=snap.getContext('2d');if(glVisible)c.drawImage(gpu.surface,0,0);c.drawImage(cv,0,0);captureHud(c);return snap;}
 function drawFrameStrip(snap,y,h,x,dy,w,dh){const sy=snap.height/H;ctx.drawImage(snap,0,y*sy,snap.width,h*sy,x,dy,w,dh);}
-function enterCampaignBeam(){clearTouchInput();const mode=beamPending;beamPending=null;updateRecords();flushRecords(true);beam=beamMake(ship);beam.campaign=mode;beam.sector=mode==='interlude'?level-1:level;beam.score=score;beam.best=highScore;beam.assisted=assisted;beam.god=godMode;beam.super=superGod;beam.granted=superArsenalGranted;beamSector(beam);beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap:captureFrame()};for(const k in keys)keys[k]=false;syncModeBar();sfx.teleport();}
+function enterCampaignBeam(){clearTouchInput();const plan=beamPending;beamPending=null;updateRecords();flushRecords(true);beam=beamMake(ship);beam.campaign=plan.mode;beam.sector=plan.sector;beam.lives=4;beam.score=score;beam.best=highScore;beam.assisted=assisted;beam.god=godMode;beam.super=superGod;beam.granted=superArsenalGranted;beamSector(beam);beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap:captureFrame()};for(const k in keys)keys[k]=false;syncModeBar();sfx.teleport();}
 function campaignRecord(b,commit=false){if(b.assisted&&!assisted){assisted=true;loadRecords();}if(!b.assisted){if(b.score>highScore){highScore=b.score;recordsDirty=true;}b.best=highScore;if(commit){save(recordKey()+'_best',highScore);save(recordKey()+'_combo',bestComboEver);recordsDirty=false;}}}
-function finishCampaignBeam(b){campaignRecord(b,true);campaignFade={snap:captureFrame(),age:0,duration:warpMotion()?900:350};beam=null;beamTransition=null;score=b.score;ship=structuredClone(b.returnShip);sats=structuredClone(b.returnSats);godMode=b.god;superGod=b.super;superArsenalGranted=b.granted;assisted=b.assisted;ship.x=W/2;ship.y=H/2;ship.vx=ship.vy=0;ship.angle=-Math.PI/2;ship.invuln=Math.max(110,ship.invuln);ship.dashSafe=0;bullets=[];powerups=[];particles=[];popups=[];combo=comboTimer=0;state='playing';for(const k in keys)keys[k]=false;if(b.campaign==='interlude'){checkpointStage();stageCheckpoint.beamInterludeDone=true;banner('RETURN TO 2D SPACE',75);}else nextLevel();syncModeBar();}
+function campaignBeamReward(b){return Math.min(1500,500+100*(b.sector-1));}
+function finishCampaignBeam(b){
+  if(beam!==b||b.finished||b.destination!=='return'||b.phase!=='travel')return;
+  b.finished=true;
+  const completed=b.outcome==='complete';
+  if(completed){b.score+=campaignBeamReward(b);b.returnShip.shield=Math.min(5,b.returnShip.shield+1);}
+  campaignRecord(b,true);
+  campaignFade={snap:captureFrame(),age:0,duration:warpMotion()?900:350};beam=null;beamTransition=null;beamPending=null;
+  score=b.score;ship=structuredClone(b.returnShip);sats=structuredClone(b.returnSats);godMode=b.god;superGod=b.super;superArsenalGranted=b.granted;assisted=b.assisted;
+  ship.x=W/2;ship.y=H/2;ship.vx=ship.vy=0;ship.angle=-Math.PI/2;ship.invuln=Math.max(110,ship.invuln);ship.dashSafe=0;
+  bullets=[];powerups=[];particles=[];popups=[];combo=comboTimer=0;state='playing';clearTouchInput();for(const k in keys)keys[k]=false;
+  if(completed&&b.campaign==='stage')nextLevel();
+  else{checkpointStage();stageCheckpoint.beamEncounterDone=true;}
+  banner(completed?'BEAM COMPLETE / +'+campaignBeamReward(b)+' / SHIELD REWARD':b.outcome==='lost'?'FLEET LOST / ASTEROIDS RESTORED':'RETURN TO ASTEROIDS',100);
+  syncModeBar();
+}
 
 const BEAM_LANES=5,BEAM_LAST=BEAM_LANES-1,BEAM_CENTER=BEAM_LAST/2;
 const beamY=()=>H*.85,beamHorizon=()=>H*.175,BEAM_MSG=['Space has encountered a dimensional error.','Please remain within your assigned beam.'];
@@ -4023,14 +4045,16 @@ const BEAM_COLOURS={saucer:'#f5f5ff',debris:'#b98658',chirper:'#ffe05b',blocker:
 const beamValue=b=>Math.min(99,10+b.sector);
 function beamSpawn(b,kind,lane=Math.floor(Math.random()*BEAM_LANES),z=0){
  const dir=Math.random()<.5?-1:1;
- const a={kind,lane,z,age:0,dir,fire:90,dead:false};b.enemies.push(a);return a;
+ const a={kind,lane,z,age:0,dir,fire:b.campaign?50:90,dead:false};b.enemies.push(a);return a;
 }
 function beamSector(b){
- b.phase='combat';b.enemies=[];b.shots=[];b.loot=[];b.sparks=[];b.spawn=30;b.hazardSpawn=85;b.rejuvenatorSpawn=180;
- b.remaining=15;b.torpedoes=3;b.timer=0;b.dead=false;b.freeze=false;b.ship.invuln=90;b.ship.cool=0;b.lane=b.pos=BEAM_CENTER;b.move=0;
+ b.phase='combat';b.enemies=[];b.shots=[];b.loot=[];b.sparks=[];b.spawn=30;b.hazardSpawn=b.campaign?120:85;b.rejuvenatorSpawn=b.campaign?150:180;
+ b.remaining=15;b.torpedoes=b.campaign?4:3;b.timer=0;b.dead=false;b.freeze=false;b.ship.invuln=b.campaign?180:90;b.ship.cool=0;b.lane=b.pos=BEAM_CENTER;b.move=0;
  beamNotice(b,'SECTOR '+b.sector);beamCheckpoint(b);
 }
-function beamNext(b){
+function beamNext(b,outcome='complete'){
+ if(b.campaign&&b.phase==='travel')return;
+ if(b.campaign)b.outcome=outcome;
  if(!b.demo)clearTouchInput();b.destination=b.campaign?'return':'combat';b.phase='travel';b.timer=b.travelDuration=warpMotion()?120:60;b.enemies=[];b.shots=[];b.loot=[];
  if(!b.demo&&warpMotion())tone({freq:85,freq2:420,dur:.75,type:'sine',vol:.032});
 }
@@ -4055,7 +4079,7 @@ function beamHit(b,a,weapon){
 // Remove only collected inventory, not score, emergency cooldown or progression.
 function stripAsteroidsArsenal(s){if(!s)return;Object.assign(s,{shield:0,bombs:0,rapid:0,weapon:1,multiTime:0,gun:'Laser',unlocked:['Laser'],cannonTime:{},heat:0,overheated:false});}
 function beamForfeitArsenal(b){
- if(!b.returnShip)return false;
+ if(b.campaign||!b.returnShip)return false;
  stripAsteroidsArsenal(b.returnShip);b.returnSats=[];
  // A Beam checkpoint or 2D level restart must not restore forfeited equipment.
  if(b.checkpoint?.returnShip){stripAsteroidsArsenal(b.checkpoint.returnShip);b.checkpoint.returnSats=[];}
@@ -4066,8 +4090,8 @@ function beamForfeitArsenal(b){
 function beamDamage(b){
  const s=b.ship;if(b.demo||b.god||s.invuln>0||s.emergencyActive>0||emergencyShield(true))return false;
  const forfeited=beamForfeitArsenal(b);
- if(--b.lives<=0){clearTouchInput();b.dead=true;state='over';beamRecord(b,true);sfx.death();syncModeBar();return true;}
- clearTouchInput();b.lane=b.pos=BEAM_CENTER;b.move=0;s.invuln=110;b.shots=[];beamNotice(b,'SHIP LOST / '+b.lives+' LEFT'+(forfeited?' / ARSENAL LOST':''));sfx.death();return true;
+ if(--b.lives<=0){clearTouchInput();sfx.death();if(b.campaign){b.lives=0;beamNotice(b,'FLEET LOST / RETURNING TO ASTEROIDS');beamNext(b,'lost');return true;}b.dead=true;state='over';beamRecord(b,true);syncModeBar();return true;}
+ clearTouchInput();b.lane=b.pos=BEAM_CENTER;b.move=0;s.invuln=b.campaign?180:110;b.shots=[];beamNotice(b,'SHIP LOST / '+b.lives+' LEFT'+(forfeited?' / ARSENAL LOST':''));sfx.death();return true;
 }
 function beamTimers(b,seconds){if(beamCombatPresent(b)&&!b.demo)stepEmergency(b.ship,seconds);}
 function beamTorpedo(b){
@@ -4084,9 +4108,11 @@ function beamClear(b){
  b.phase='clear';b.timer=120;b.enemies=[];b.shots=[];b.loot=[];if(b.notice!=='SENTINEL DESTROYED / FLEET BONUS')beamNotice(b,'SECTOR CLEAR');
 }
 const BEAM_LANE_FRAMES=13;
+const beamLaneFrames=b=>b.campaign?8:BEAM_LANE_FRAMES;
 function beamMoveLane(b,dir){
- if(b.move>0){b.move--;b.pos=lerp(b.fromLane,b.lane,easeInOut(1-b.move/BEAM_LANE_FRAMES));if(!b.move)b.pos=b.lane;return;}
- if(dir){const next=clamp(b.lane+dir,0,BEAM_LAST);if(next!==b.lane){b.fromLane=b.lane;b.lane=next;b.lastDir=dir;b.move=BEAM_LANE_FRAMES;}}
+ const frames=beamLaneFrames(b);
+ if(b.move>0){b.move--;b.pos=lerp(b.fromLane,b.lane,easeInOut(1-b.move/frames));if(!b.move)b.pos=b.lane;return;}
+ if(dir){const next=clamp(b.lane+dir,0,BEAM_LAST);if(next!==b.lane){b.fromLane=b.lane;b.lane=next;b.lastDir=dir;b.move=frames;}}
 }
 function beamEnemyLane(a){return a.kind==='sentinel'?a.lane:(a.smoothLane??a.lane);}
 function beamStep(b,auto=false){
@@ -4105,14 +4131,14 @@ function beamStep(b,auto=false){
  if(mine&&!b.freeze&&!dir)dir=Math.sign(mine.lane-b.lane);
  beamMoveLane(b,dir);
  const firing=auto?b.tick%100<48:keys[' ']||keys.x||padKeys[' '];
- if(firing&&s.cool===0&&b.phase==='combat'&&b.move===0&&beamCombatPresent(b)){s.cool=12;b.lastLaserTick=b.tick;b.shots.push({lane:b.lane,z:1,gun:'Laser'});if(!auto)sfx.shoot();}
+ if(firing&&s.cool===0&&b.phase==='combat'&&b.move===0&&beamCombatPresent(b)){s.cool=b.campaign?9:12;b.lastLaserTick=b.tick;b.shots.push({lane:b.lane,z:1,gun:'Laser'});if(!auto)sfx.shoot();}
  const sentinel=b.enemies.find(a=>a.kind==='sentinel'&&!a.dead);
  if(auto&&sentinel&&b.torpedoes>0&&!b.shots.some(p=>p.gun==='Torpedo')&&b.move===0&&Math.abs(sentinel.lane+.30-b.lane)<.38)beamTorpedo(b);
- const speed=(.0032+Math.min(b.sector,22)*.00020)*DIFF[b.difficulty].speed*(b.freeze?0:1);
+ const speed=(.0032+Math.min(b.sector,22)*.00020)*DIFF[b.difficulty].speed*(b.campaign ? .8 : 1)*(b.freeze?0:1);
  if(b.phase==='combat'&&!b.freeze){
-   if(--b.spawn<=0){b.spawn=Math.max(25,78-b.sector*2);if(b.enemies.filter(a=>a.kind==='saucer'&&!a.dead).length<Math.min(b.remaining,4))beamSpawn(b,'saucer');}
-   if(--b.hazardSpawn<=0){b.hazardSpawn=Math.max(42,150-b.sector*4);const choices=BEAM_HAZARDS.filter(([n])=>n<=b.sector);if(choices.length)beamSpawn(b,choices[Math.floor(Math.random()*choices.length)][1]);}
-   if(--b.rejuvenatorSpawn<=0){b.rejuvenatorSpawn=330+Math.floor(Math.random()*180);beamSpawn(b,'rejuvenator');}
+   if(--b.spawn<=0){b.spawn=Math.max(b.campaign?38:25,78-b.sector*2);if(b.enemies.filter(a=>a.kind==='saucer'&&!a.dead).length<Math.min(b.remaining,b.campaign?3:4))beamSpawn(b,'saucer');}
+   if(--b.hazardSpawn<=0){b.hazardSpawn=Math.max(b.campaign?85:42,(b.campaign?190:150)-b.sector*4);const choices=BEAM_HAZARDS.filter(([n])=>n<=b.sector);if(choices.length)beamSpawn(b,choices[Math.floor(Math.random()*choices.length)][1]);}
+   if(--b.rejuvenatorSpawn<=0){b.rejuvenatorSpawn=(b.campaign?260:330)+Math.floor(Math.random()*(b.campaign?100:180));beamSpawn(b,'rejuvenator');}
  }
  for(const a of b.enemies.slice()){
    if(a.dead||!speed)continue;a.age++;
@@ -4121,7 +4147,7 @@ function beamStep(b,auto=false){
    if(a.smoothLane===undefined)a.smoothLane=a.lane;
    let dz=speed;const stepLane=()=>{a.lane=clamp(a.lane+a.dir,0,BEAM_LAST);if(a.lane===0||a.lane===BEAM_LAST)a.dir*=-1;};
    switch(a.kind){
-    case 'saucer':if(a.age%72===0&&a.z<.73)stepLane();if(b.sector>=3&&a.z>.25&&a.z<.7&&--a.fire<=0){a.fire=100;beamSpawn(b,'shot',Math.round(beamEnemyLane(a)),a.z);}break;
+    case 'saucer':if(a.age%72===0&&a.z<.73)stepLane();if(b.sector>=3&&a.z>.25&&a.z<.7&&--a.fire<=0){a.fire=b.campaign?115:100;beamSpawn(b,'shot',Math.round(beamEnemyLane(a)),a.z);}break;
     case 'chirper':dz=speed*.35;if(a.age%26===0)stepLane();break;
     case 'blocker':if(!a.locked){if(a.lane===b.lane)a.locked=true;else if(a.age%28===0)a.lane+=Math.sign(b.lane-a.lane);}dz=speed*(a.locked?1.7:.30);break;
     case 'bounce':if(a.age%32===0)stepLane();dz=speed*1.2;break;
@@ -4129,7 +4155,7 @@ function beamStep(b,auto=false){
     case 'tracker':if(a.age%36===0)a.lane+=Math.sign(b.lane-a.lane);dz=speed*.90;break;
     case 'zig':if(a.age%29===0)a.lane+=Math.sign(b.lane-a.lane);dz=speed*1.35;break;
     case 'mine':dz=speed*.80;break;
-    case 'shot':dz=speed*2.6;break;
+    case 'shot':dz=speed*(b.campaign?1.8:2.6);break;
     case 'rejuvenator':case 'wreck':dz=speed*.80;break;
    }
    a.smoothLane=lerp(a.smoothLane,a.lane,.19);if(Math.abs(a.smoothLane-a.lane)<.025)a.smoothLane=a.lane;
@@ -4149,7 +4175,7 @@ function beamStep(b,auto=false){
    if(a.dead||a.kind==='sentinel')continue;
    if(a.z>=.97&&Math.abs(beamEnemyLane(a)-b.pos)<.48){
      if(a.kind==='rejuvenator'){b.lives++;a.dead=true;beamFX(b,a.lane,1,BEAM_COLOURS.rejuvenator);beamNotice(b,'REJUVENATOR / EXTRA SHIP');if(!b.demo)sfx.pickup();}
-     else if(a.kind!=='chirper'){if(b.super)beamHit(b,a,'ram');else if(!b.god&&!b.demo&&s.invuln<=0&&s.emergencyActive<=0){if(beamDamage(b))a.dead=true;}if(b.dead)break;}
+     else if(a.kind!=='chirper'){if(b.super)beamHit(b,a,'ram');else if(!b.god&&!b.demo&&s.invuln<=0&&s.emergencyActive<=0){if(beamDamage(b))a.dead=true;}if(b.dead||b.phase==='travel')break;}
    }
    if(a.z>1.10)a.dead=true;
  }
@@ -4172,9 +4198,9 @@ function beamAction(action){
  if(b.super&&action==='kill'){for(const a of b.enemies)if(a.kind!=='sentinel'&&a.kind!=='rejuvenator')beamHit(b,a,'ram');retain(b.enemies,a=>!a.dead);}
  if(b.super&&action==='freeze')b.freeze=!b.freeze;
 }
-function beamRestart(){if(!beam||!beam.checkpoint)return;const b=beam,c=b.checkpoint,best=b.best,assisted=b.assisted,god=b.god,superMode=b.super,granted=b.granted,lastR=b.lastR;beam={...structuredClone(c),checkpoint:c,best,assisted,god,super:superMode,granted,lastR};state='playing';beamTransition=null;for(const k in keys)keys[k]=false;syncModeBar();}
+function beamRestart(){if(!beam||!beam.checkpoint||beam.campaign&&beam.phase==='travel')return;const b=beam,c=b.checkpoint,best=b.best,assisted=b.assisted,god=b.god,superMode=b.super,granted=b.granted,lastR=b.lastR;beam={...structuredClone(c),checkpoint:c,best,assisted,god,super:superMode,granted,lastR};state='playing';beamTransition=null;for(const k in keys)keys[k]=false;syncModeBar();}
 function beamNew(){const old=beam;beamRecord(old,true);if(old.campaign){beam=null;beamTransition=null;godMode=old.god;superGod=old.super;assisted=old.assisted;startGame();return;}beam=beamMake(null);beam.returnShip=old.returnShip;beam.returnSats=old.returnSats;beam.god=old.god;beam.super=old.super;beam.assisted=old.god;beam.best=load(beamKey(beam),0);beamSector(beam);state='playing';beamTransition=null;for(const k in keys)keys[k]=false;syncModeBar();}
-function beamToggle(){if(beamTransition)return;clearTouchInput();attractFade=null;if(beam?.campaign){beamNotice(beam,'COMPLETE THE SECTOR TO RETURN');return;}if(beam){beamRecord(beam,true);beamSaved=beam;beamTransition={out:true,tick:0,duration:warpMotion()?120:30,snap:beamBaseImage};state='playing';syncModeBar();return;}if(state==='over')return;beamBaseState=state;const snap=captureFrame();beamBaseImage=snap;beam=beamSaved||beamMake(state==='playing'||state==='paused'?ship:null);beam.returnShip=state==='playing'||state==='paused'?structuredClone(ship):null;beam.returnSats=beam.returnShip?structuredClone(sats):[];if(beam.checkpoint){beam.checkpoint.returnShip=beam.returnShip?structuredClone(beam.returnShip):null;beam.checkpoint.returnSats=structuredClone(beam.returnSats);}if(!beamSaved){beam.best=load(beamKey(beam),0);beamSector(beam);}beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap};state='playing';for(const k in keys)keys[k]=false;acc=0;syncModeBar();sfx.teleport();}
+function beamToggle(){if(beamTransition)return;clearTouchInput();attractFade=null;if(beam?.campaign){if(beam.phase==='travel')return;const outcome=beam.phase==='clear'?'complete':'withdrawn';beamNext(beam,outcome);state='playing';for(const k in keys)keys[k]=false;syncModeBar();return;}if(beam){beamRecord(beam,true);beamSaved=beam;beamTransition={out:true,tick:0,duration:warpMotion()?120:30,snap:beamBaseImage};state='playing';syncModeBar();return;}if(state==='over')return;beamBaseState=state;const snap=captureFrame();beamBaseImage=snap;beam=beamSaved||beamMake(state==='playing'||state==='paused'?ship:null);beam.returnShip=state==='playing'||state==='paused'?structuredClone(ship):null;beam.returnSats=beam.returnShip?structuredClone(sats):[];if(beam.checkpoint){beam.checkpoint.returnShip=beam.returnShip?structuredClone(beam.returnShip):null;beam.checkpoint.returnSats=structuredClone(beam.returnSats);}if(!beamSaved){beam.best=load(beamKey(beam),0);beamSector(beam);}beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap};state='playing';for(const k in keys)keys[k]=false;acc=0;syncModeBar();sfx.teleport();}
 function beamUpdate(){if(beamTransition){if(++beamTransition.tick>=beamTransition.duration){if(beamTransition.out){beam=null;state=beamBaseState;beamBaseState=null;beamBaseImage=null;for(const k in keys)keys[k]=false;syncModeBar();}else if(beam.dead){state='over';syncModeBar();}beamTransition=null;}return;}beamStep(beam);}
 function beamPanel(title,message,accent){
   const w=Math.min(648,W-40),h=104,x=(W-w)/2,y=H/2-h/2;
@@ -4201,10 +4227,11 @@ function beamDraw(b,now,demo=false){setRenderTransform();ctx.globalAlpha=1;const
    if(a.z<0)continue;const p=beamPoint(beamEnemyLane(a),a.z);ctx.save();ctx.translate(p.x,p.y);
    const scale=Math.max(.40,p.s);ctx.scale(scale,scale);const c=BEAM_COLOURS[a.kind]||world.accent;
    ctx.strokeStyle=c;ctx.fillStyle=c+'38';ctx.lineWidth=2.8;if(lightsOn&&quality===2){ctx.shadowColor=c;ctx.shadowBlur=shadowScale()*7;}
-   if(a.kind==='shot'){ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,0,6,0,TAU);ctx.fill();}
+   if(a.kind==='shot'){if(b.campaign){ctx.shadowBlur=0;ctx.strokeStyle='#190710';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,9,0,TAU);ctx.stroke();ctx.fillStyle=c;ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,3,0,TAU);ctx.fill();}else{ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,0,6,0,TAU);ctx.fill();}}
    else if(a.kind==='saucer'||a.kind==='chirper'||a.kind==='sentinel'){
      const w=a.kind==='sentinel'?76:30;ctx.beginPath();ctx.ellipse(0,0,w,w*.32,0,0,TAU);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(0,-5,w*.43,w*.22,0,Math.PI,TAU);ctx.stroke();
      ctx.fillStyle=c;ctx.fillRect(-w*.45,4,w*.9,3);
+     if(b.campaign&&a.kind==='saucer'&&b.sector>=3&&a.z>.25&&a.z<.7&&a.fire<=24){ctx.shadowBlur=0;ctx.strokeStyle='#ff5959';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,w+7,0,TAU);ctx.stroke();}
    }else if(a.kind==='rejuvenator'){ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(-17,15);ctx.lineTo(0,7);ctx.lineTo(17,15);ctx.closePath();ctx.fill();ctx.stroke();}
    else if(['debris','wreck','mine','zig'].includes(a.kind)){ctx.rotate(a.age*.045);bonusPolygon(a.kind==='mine'?8:6,22,12);ctx.fill();ctx.stroke();}
    else {ctx.beginPath();ctx.moveTo(-28,-13);ctx.lineTo(-8,-20);ctx.lineTo(0,-8);ctx.lineTo(8,-20);ctx.lineTo(28,-13);ctx.lineTo(18,18);ctx.lineTo(-18,18);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.fillRect(-7,-4,14,7);}
@@ -4212,15 +4239,15 @@ function beamDraw(b,now,demo=false){setRenderTransform();ctx.globalAlpha=1;const
  }
  for(const a of b.shots){const p=beamPoint(a.lane,a.z),q=beamPoint(a.lane,Math.min(1,a.z+.14)),torpedo=a.gun==='Torpedo';ctx.save();ctx.lineCap='round';ctx.strokeStyle='#07101d';ctx.lineWidth=torpedo?12:9;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.strokeStyle=torpedo?'#65eaff':'#fff38a';ctx.lineWidth=torpedo?7:5;ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,torpedo?4:3,0,TAU);ctx.fill();ctx.restore();}for(const p of b.sparks){ctx.globalAlpha=p.life/28;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,3,3);}ctx.globalAlpha=1;
  const p=beamPoint(b.pos,1);ctx.save();ctx.translate(p.x,p.y);const s=b.ship;if(!b.dead){
- const bank=b.move?Math.sin(Math.PI*b.move/BEAM_LANE_FRAMES)*b.lastDir*.21:0;
+ const bank=b.move?Math.sin(Math.PI*b.move/beamLaneFrames(b))*b.lastDir*.21:0;
  ctx.save();ctx.rotate(bank);const hull=ctx.createLinearGradient(-24,-20,24,25);hull.addColorStop(0,'#d7f1ff');hull.addColorStop(.44,'#354568');hull.addColorStop(1,'#10182d');
  ctx.fillStyle=hull;ctx.strokeStyle=b.god?'#ffd166':world.accent;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(12,-8);ctx.lineTo(31,17);ctx.lineTo(19,24);ctx.lineTo(8,14);ctx.lineTo(-8,14);ctx.lineTo(-19,24);ctx.lineTo(-31,17);ctx.lineTo(-12,-8);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='#a0ecff';ctx.beginPath();ctx.ellipse(0,-6,5,12,0,0,TAU);ctx.fill();
  for(const x of [-13,13]){const jet=ctx.createLinearGradient(0,16,0,47);jet.addColorStop(0,'#fff');jet.addColorStop(.25,world.accent);jet.addColorStop(1,world.accent+'00');ctx.fillStyle=jet;ctx.beginPath();ctx.moveTo(x-5,17);ctx.lineTo(x,40+Math.sin(b.tick*.22+x)*6);ctx.lineTo(x+5,17);ctx.fill();}
- ctx.restore();if(b.phase==='combat'&&b.tick-(b.lastLaserTick??-Infinity)<4){ctx.save();ctx.globalAlpha=1-(b.tick-b.lastLaserTick)/4;ctx.fillStyle='#fff38a';ctx.beginPath();ctx.arc(0,-32,6,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-32,3,0,TAU);ctx.fill();ctx.restore();}if(b.god)drawGodRing(b.super,b.super?38:34);drawEmergencyRing(s,39);}ctx.restore();
+ ctx.restore();if(b.phase==='combat'&&b.tick-(b.lastLaserTick??-Infinity)<4){ctx.save();ctx.globalAlpha=1-(b.tick-b.lastLaserTick)/4;ctx.fillStyle='#fff38a';ctx.beginPath();ctx.arc(0,-32,6,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-32,3,0,TAU);ctx.fill();ctx.restore();}if(b.god)drawGodRing(b.super,b.super?38:34);if(b.campaign&&!b.god&&s.invuln>0){ctx.save();ctx.strokeStyle='#a0ecff';ctx.globalAlpha=.65;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,36,0,TAU);ctx.stroke();ctx.restore();}drawEmergencyRing(s,39);}ctx.restore();
  withHud(()=>{
  hudPanel(8,8,204,124,'#65eaff');hudPanel(W-212,8,204,124,world.accent);
- const txt=(t,x,y,c='#e8e8f0',size=13,align='left')=>{ctx.font=`bold ${size}px ui-monospace,monospace`;ctx.textAlign=align;ctx.fillStyle=c;paintText(t,x,y);};txt('SCORE '+b.score,16,29,'#fff',21);txt('BEST '+b.best,16,49);txt('SECTOR '+b.sector,W-16,29,world.accent,18,'right');txt(b.difficulty.toUpperCase()+' / '+(b.campaign?RUNS[b.run].toUpperCase():'BEAMRIDER'),W-16,49,'#aaaac6',12,'right');txt('BEAM DIMENSION',W/2,30,world.accent,20,'center');txt('SHIPS '+b.lives,16,72,'#ffe05b');txt('E-SHIELD [E] '+emergencyLabel(s),16,92,'#65eaff',12);txt('SAUCERS LEFT '+b.remaining,16,112,'#fff');for(let i=0;i<15;i++){ctx.fillStyle=i<15-b.remaining?world.accent:'#ffffff20';ctx.fillRect(16+i*8,119,6,4);}txt(b.move?'LANE SHIFT / ALIGNING':'LASER / SINGLE BEAM',W-16,92,'#a0ecff',11,'right');txt('TORPEDO [B] x'+b.torpedoes,W-16,72,'#65eaff',13,'right');if(b.god)txt(b.super?'SUPER GOD MODE':'GOD MODE',W-16,112,'#ffd166',12,'right');if(b.noticeT>0)txt(b.notice,W/2,135,'#ffd166',16,'center');if(b.phase==='clear')drawWarpPreparation(b.timer,0,'SECTOR COMPLETE');if(!demo)txt(b.campaign?'CAMPAIGN / COMPLETE SECTOR TO RETURN':'L / RETURN TO 2D SPACE',W/2,H-footerInset()-14,'#aaaac6',12,'center');if(b.dead){ctx.fillStyle='#05050bb8';ctx.fillRect(0,0,W,H);txt('FLEET LOST',W/2,H/2-40,'#ff5959',32,'center');if(b.campaign){txt('R / RESTART SECTOR',W/2,H/2,'#fff',15,'center');txt(touchDevice()?'TAP SCREEN / NEW CAMPAIGN RUN':'ENTER OR RR / NEW CAMPAIGN RUN',W/2,H/2+24,'#fff',15,'center');}else txt(touchDevice()?'TAP SCREEN / NEW RUN':'ENTER / NEW RUN     L / RETURN',W/2,H/2,'#fff',15,'center');txt(touchDevice()?'MAIN MENU IN SETTINGS':'HOME / MAIN MENU',W/2,H/2+50,'#aaaac6',13,'center');}if(b.phase==='travel'){const t=1-b.timer/b.travelDuration;ctx.save();ctx.globalAlpha=.8*Math.sin(t*Math.PI);ctx.fillStyle='#05050b';ctx.fillRect(0,0,W,H);if(warpMotion()){for(let i=0;i<12;i++){const z=(i/12+t*2)%1,r=12+z*z*420;ctx.strokeStyle=pal[i%pal.length];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.65,0,0,TAU);ctx.stroke();}}ctx.restore();txt(b.destination==='return'?'RESTORING TWO-DIMENSIONAL SPACE':'APPROACHING SECTOR '+(b.sector+1),W/2,H*.43,'#ffd166',21,'center');}if(!demo&&state==='paused')drawPause();if(!demo&&beamTransition){const tr=beamTransition,t=tr.tick/tr.duration,f=tr.out?t:1-t;if(tr.snap){ctx.globalAlpha=f;if(warpMotion()){const fold=1-f;for(let y=0;y<H;y+=8){const w=W*(1-fold*(.77-.5*y/H)),dy=lerp(y,beamHorizon()+y*.73,fold);drawFrameStrip(tr.snap,y,Math.min(8,H-y),(W-w)/2,dy,w,Math.max(1,8*(1-fold*.27)+1));}}else ctx.drawImage(tr.snap,0,0,W,H);ctx.globalAlpha=1;}else{ctx.fillStyle=`rgba(5,5,15,${f*.92})`;ctx.fillRect(0,0,W,H);}if(warpMotion()){ctx.globalAlpha=Math.sin(t*Math.PI);ctx.strokeStyle=world.accent;for(let i=0;i<12;i++){const r=(i*36+tr.tick*6)%430;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.6,0,0,TAU);ctx.stroke();}ctx.globalAlpha=1;}beamPanel(tr.out?'Returning to an unnecessarily crowded universe.':BEAM_MSG[0],tr.out?'Restoring two-dimensional space.':BEAM_MSG[1],world.accent);}if(diagnostics&&!demo)drawDiagnostics(b);});}
+ const txt=(t,x,y,c='#e8e8f0',size=13,align='left')=>{ctx.font=`bold ${size}px ui-monospace,monospace`;ctx.textAlign=align;ctx.fillStyle=c;paintText(t,x,y);};txt('SCORE '+b.score,16,29,'#fff',21);txt('BEST '+b.best,16,49);txt('SECTOR '+b.sector,W-16,29,world.accent,18,'right');txt(b.difficulty.toUpperCase()+' / '+(b.campaign?RUNS[b.run].toUpperCase():'BEAMRIDER'),W-16,49,'#aaaac6',12,'right');txt('BEAM DIMENSION',W/2,30,world.accent,20,'center');txt('SHIPS '+b.lives,16,72,'#ffe05b');txt('E-SHIELD [E] '+emergencyLabel(s),16,92,'#65eaff',12);txt('SAUCERS LEFT '+b.remaining,16,112,'#fff');for(let i=0;i<15;i++){ctx.fillStyle=i<15-b.remaining?world.accent:'#ffffff20';ctx.fillRect(16+i*8,119,6,4);}txt(b.move?'LANE SHIFT / ALIGNING':'LASER / SINGLE BEAM',W-16,92,'#a0ecff',11,'right');txt('TORPEDO [B] x'+b.torpedoes,W-16,72,'#65eaff',13,'right');if(b.god)txt(b.super?'SUPER GOD MODE':'GOD MODE',W-16,112,'#ffd166',12,'right');if(b.noticeT>0)txt(b.notice,W/2,135,'#ffd166',16,'center');if(b.phase==='clear')drawWarpPreparation(b.timer,0,'SECTOR COMPLETE');if(!demo)txt(b.campaign?(touchDevice()?'PAUSE / RETURN TO ASTEROIDS':'L / RETURN TO ASTEROIDS'):'L / RETURN TO 2D SPACE',W/2,H-footerInset()-14,'#aaaac6',12,'center');if(b.dead){ctx.fillStyle='#05050bb8';ctx.fillRect(0,0,W,H);txt('FLEET LOST',W/2,H/2-40,'#ff5959',32,'center');if(b.campaign){txt('R / RESTART SECTOR',W/2,H/2,'#fff',15,'center');txt(touchDevice()?'TAP SCREEN / NEW CAMPAIGN RUN':'ENTER OR RR / NEW CAMPAIGN RUN',W/2,H/2+24,'#fff',15,'center');}else txt(touchDevice()?'TAP SCREEN / NEW RUN':'ENTER / NEW RUN     L / RETURN',W/2,H/2,'#fff',15,'center');txt(touchDevice()?'MAIN MENU IN SETTINGS':'HOME / MAIN MENU',W/2,H/2+50,'#aaaac6',13,'center');}if(b.phase==='travel'){const t=1-b.timer/b.travelDuration;ctx.save();ctx.globalAlpha=.8*Math.sin(t*Math.PI);ctx.fillStyle='#05050b';ctx.fillRect(0,0,W,H);if(warpMotion()){for(let i=0;i<12;i++){const z=(i/12+t*2)%1,r=12+z*z*420;ctx.strokeStyle=pal[i%pal.length];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.65,0,0,TAU);ctx.stroke();}}ctx.restore();txt(b.destination==='return'?'RESTORING TWO-DIMENSIONAL SPACE':'APPROACHING SECTOR '+(b.sector+1),W/2,H*.43,'#ffd166',21,'center');}if(!demo&&state==='paused')drawPause();if(!demo&&beamTransition){const tr=beamTransition,t=tr.tick/tr.duration,f=tr.out?t:1-t;if(tr.snap){ctx.globalAlpha=f;if(warpMotion()){const fold=1-f;for(let y=0;y<H;y+=8){const w=W*(1-fold*(.77-.5*y/H)),dy=lerp(y,beamHorizon()+y*.73,fold);drawFrameStrip(tr.snap,y,Math.min(8,H-y),(W-w)/2,dy,w,Math.max(1,8*(1-fold*.27)+1));}}else ctx.drawImage(tr.snap,0,0,W,H);ctx.globalAlpha=1;}else{ctx.fillStyle=`rgba(5,5,15,${f*.92})`;ctx.fillRect(0,0,W,H);}if(warpMotion()){ctx.globalAlpha=Math.sin(t*Math.PI);ctx.strokeStyle=world.accent;for(let i=0;i<12;i++){const r=(i*36+tr.tick*6)%430;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.6,0,0,TAU);ctx.stroke();}ctx.globalAlpha=1;}beamPanel(tr.out?'Returning to an unnecessarily crowded universe.':BEAM_MSG[0],tr.out?'Restoring two-dimensional space.':BEAM_MSG[1],world.accent);}if(diagnostics&&!demo)drawDiagnostics(b);});}
 
 /* BOOT + FIXED LOOP */
 initStars();
@@ -4264,7 +4291,7 @@ function requestNewRun(){if(state==='playing')pauseToggle();if(state==='paused'&
 function openControls(){if(state==='playing')pauseToggle();for(const k in keys)keys[k]=false;document.getElementById('controlsDialog').showModal();}
 function toggleConsole(){showSuperConsole=!showSuperConsole;const b=document.getElementById('consoleToggle');b.textContent='CONSOLE '+(showSuperConsole?'ON':'OFF');b.setAttribute('aria-pressed',String(showSuperConsole));}
 for(const [type,label] of Object.entries({shield:'Shield - protection',rapid:'Rapid fire - 15s',weapon:'Multishot - 30s per tier',satellite:'Satellite - 45s',arsenal:'Cannon cycle - 25s (special cannons)',bomb:'Bomb - one charge',star:'Bonus star - points'})){const item=document.createElement('div');item.className='pickup';const icon=document.createElement('canvas');icon.width=icon.height=32;icon.setAttribute('aria-hidden','true');const saved=ctx;try{ctx=icon.getContext('2d');ctx.translate(16,16);drawPickupIcon(type,PU_COLOR[type]);}finally{ctx=saved;}item.append(icon,document.createTextNode(label));document.getElementById('pickupGuide').append(item);}
-for(const [id,fn] of [['controlsButton',openControls],['pauseControls',openControls],['controlsClose',()=>document.getElementById('controlsDialog').close()],['consoleToggle',toggleConsole],['pauseResume',pauseToggle],['pauseRestart',restartStage],['pauseNew',requestNewRun],['pauseMainMenu',requestMainMenu],['mainMenuButton',requestMainMenu]])document.getElementById(id).addEventListener('click',e=>{audioInit();fn();e.currentTarget.blur();});
+for(const [id,fn] of [['controlsButton',openControls],['pauseControls',openControls],['controlsClose',()=>document.getElementById('controlsDialog').close()],['consoleToggle',toggleConsole],['pauseResume',pauseToggle],['pauseRestart',restartStage],['pauseBeamReturn',beamToggle],['pauseNew',requestNewRun],['pauseMainMenu',requestMainMenu],['mainMenuButton',requestMainMenu]])document.getElementById(id).addEventListener('click',e=>{audioInit();fn();e.currentTarget.blur();});
 const fullTools=document.getElementById('fullTools'),fullToggle=document.getElementById('fullToggle');
  const mobileSettings=document.getElementById('mobileSettings'),mobileFull=document.getElementById('mobileFull'),mobileNotice=document.getElementById('mobileNotice');
  const touchLayout=matchMedia('(any-pointer:coarse)');

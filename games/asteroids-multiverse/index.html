@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.25</title>
+<title>Asteroids Multiverse - 1.4.26</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -416,17 +416,20 @@ const NEON=['#00eaff','#ff3cbd','#a88bff'];
 const WORLDS={
  classic:{name:'Classic',title:'Vector Horizons',bpm:112,accent:'#7fffd4',rock:'#f4a261',bg:['#0b0b14','#10101f'],palette:null,style:'arcade'},
  cyber:{name:'Cyberpunk',title:'Night City Circuit',bpm:108,accent:'#00eaff',rock:'#ff4ac7',bg:['#090519','#200b32'],palette:NEON,style:'synth'},
- pride:{name:'Super Queer',title:'Pride After Midnight',bpm:128,accent:'#ff91ed',rock:'#bc80ff',bg:['#10071f','#241034'],palette:RAINBOW,style:'house'},
+ pride:{name:'Super Queer',title:'Pride After Midnight',bpm:128,accent:'#ff91ed',rock:'#bc80ff',bg:['#110921','#36143c'],palette:RAINBOW,style:'house'},
  acid:{name:'Acid Reactor',title:'Critical Mass',bpm:142,accent:'#b7ff35',rock:'#f8e65b',bg:['#07130c','#173020'],palette:['#b7ff35','#00f5a0','#f8e65b'],style:'acid'},
  cosmic:{name:'Cosmic Dream',title:'Beyond Andromeda',bpm:76,accent:'#a8d7ff',rock:'#ae94ff',bg:['#05091e','#171539'],palette:['#a8d7ff','#b9a2ff','#78f4db'],style:'ambient'},
  retro:{name:'8-Bit Arcade',title:'Pixel Pulse',bpm:150,accent:'#ffdf70',rock:'#ff9251',bg:['#090b18','#17182b'],palette:['#ffdf70','#6bf0e8','#ff76b8'],style:'chip'},
  jungle:{name:'Hyperspace',title:'Breakbeat Velocity',bpm:174,accent:'#61f5ff',rock:'#fba65e',bg:['#061321','#102d3d'],palette:['#61f5ff','#ffb857','#5e99ff'],style:'dnb'},
- festival:{name:'Queer Festival',title:'Liberation Station',bpm:138,accent:'#ff72ce',rock:'#ff91ed',bg:['#110921','#36143c'],palette:RAINBOW,style:'trance'},
  gothic:{name:'Dark Cathedral',title:'Midnight Machine',bpm:118,accent:'#ff7292',rock:'#e296b2',bg:['#100713','#2a1025'],palette:['#ff7292','#c4a3ff','#e8d6bb'],style:'dark'}
 };
 const THEMES=Object.keys(WORLDS), THEME_NAMES=Object.fromEntries(THEMES.map(k=>[k,WORLDS[k].name.toUpperCase()]));
 const EXTRA_TRACKS={disco:{title:'Mirrorball Magic',bpm:118,style:'disco'},legacy:{title:'Pride After Midnight (Retro Mix)',bpm:128,style:'legacy'},oldcyber:{title:'Night City Circuit (Retro Mix)',bpm:108,style:'oldcyber'}};
-const TRACKS={...WORLDS,...EXTRA_TRACKS}, TRACK_IDS=['auto',...Object.keys(TRACKS)];
+// Former festival world remains an independently selectable soundtrack.
+const {gothic,...worldTracks}=WORLDS;
+const TRACKS={...worldTracks,
+ festival:{name:'Queer Festival',title:'Liberation Station',bpm:138,accent:'#ff72ce',rock:'#ff91ed',bg:['#110921','#36143c'],palette:RAINBOW,style:'trance'},
+ gothic,...EXTRA_TRACKS}, TRACK_IDS=['auto',...Object.keys(TRACKS)];
 const RUNS={standard:'Standard',survival:'Survival',bossrush:'Boss Rush'};
 const magnetOn=true;
 let runType='standard',activeRun='standard',shuffleWorld=true,shuffleTrack=true,worldBag=[],trackBag=[];
@@ -470,7 +473,7 @@ function syncModeBar(){
  for(const [id,on,name] of [['musicButton',musicOn,'MUSIC'],['specialFxButton',lightsOn,'SPECIAL FX']]){const b=document.getElementById(id);b.textContent=name+' '+(on?'ON':'OFF');b.setAttribute('aria-pressed',String(on));}
 }
 function setTheme(next,announce=true){
- if(next==='vapor')next='cyber';if(!WORLDS[next])next='classic';
+ if(next==='vapor')next='cyber';if(next==='festival')next='pride';if(!WORLDS[next])next='classic';
  if(theme!==next){theme=next;themeBack=null;resetThemeClock();themeAccent=WORLDS[theme].accent;particleGroups.clear();bakeAsteroidSprites();if(track==='auto')resetSequencer();if(announce&&state==='playing')banner(THEME_NAMES[theme],65);}
  storeSetting('sma_theme',theme);syncModeBar();
 }
@@ -502,7 +505,7 @@ let AST_SPRITES = {
 const rockCache=new Map(), rockShapes=new Map();
 const PRIDE_ROCKS=['#ff506d','#ff8158','#ffac43','#ffd85a','#ffe66d','#a4ed83','#54f2a1','#42dfdc','#50cfff','#779eff','#bc80ff','#f476de'];
 function rockDensity(){
-  const cap=(theme==='pride'||theme==='festival'||renderTouch)?2:3;
+  const cap=(theme==='pride'||renderTouch)?2:3;
   return Math.min(cap,Math.max(1,Math.ceil(renderScale*2)/2));
 }
 function bakeAsteroidSprites(){
@@ -523,7 +526,7 @@ function bakeAsteroidSprites(){
       const key=size+':'+v;if(!rockShapes.has(key))rockShapes.set(key,makeVerts(r,n,w));const verts=rockShapes.get(key);
       AST_SPRITES[size].normal.push(bakeOneAsteroid(verts,r,false));
       AST_SPRITES[size].flash.push(bakeOneAsteroid(verts,r,true));
-      if(theme==='pride'||theme==='festival')AST_SPRITES[size].rainbow.push(PRIDE_ROCKS.map(c=>bakeOneAsteroid(verts,r,false,c)));
+      if(theme==='pride')AST_SPRITES[size].rainbow.push(PRIDE_ROCKS.map(c=>bakeOneAsteroid(verts,r,false,c)));
     }
   }
   rockCache.set(cacheKey,AST_SPRITES);
@@ -1399,7 +1402,7 @@ function startBonus(){
   // Original short ascending chime, without interrupting the selected soundtrack.
   if(musicOn)[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone({freq:f,dur:.13,type:'triangle',vol:.035,delay:i*.085,music:true}));
 }
-function bonusColour(a){const p=WORLDS[theme].palette||RAINBOW;return a.gold?'#ffd166':p[(a.index+(['pride','festival'].includes(theme)?Math.floor(themeTime/180):0))%p.length];}
+function bonusColour(a){const p=WORLDS[theme].palette||RAINBOW;return a.gold?'#ffd166':p[(a.index+(theme==='pride'?Math.floor(themeTime/180):0))%p.length];}
 function hitBonusTarget(a){
   if(!bonus||bonus.phase!=='shoot'||a.dead)return;
   a.hp--;a.hitFlash=6;const c=bonusColour(a);
@@ -1441,7 +1444,7 @@ function drawBonusTarget(a){
       ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.stroke();ctx.save();ctx.clip();ctx.lineWidth=1.2;
       for(let y=-r;y<=r;y+=15){for(let x=-r;x<=r;x+=15){ctx.fillStyle=RAINBOW[(Math.abs(x+y)/15+Math.floor(themeTime/160))%6|0]+'55';ctx.fillRect(x,y,13,13);ctx.strokeStyle='#d8c9ff99';ctx.strokeRect(x,y,13,13);}}ctx.restore();
     }else if(a.kind==='party'){
-      if(theme==='pride'||theme==='festival'){
+      if(theme==='pride'){
         ctx.beginPath();ctx.moveTo(-22,-6);ctx.lineTo(-7,-17);ctx.lineTo(19,-14);ctx.lineTo(26,-4);ctx.lineTo(15,8);ctx.lineTo(16,23);ctx.lineTo(5,23);ctx.lineTo(0,8);ctx.lineTo(-10,8);ctx.lineTo(-13,23);ctx.lineTo(-23,23);ctx.lineTo(-19,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.save();ctx.clip();for(let i=0;i<6;i++){ctx.fillStyle=RAINBOW[i]+'99';ctx.fillRect(-30,-20+i*8,60,6);}ctx.restore();
       }else{ctx.fillRect(-20,-17,40,37);ctx.strokeRect(-20,-17,40,37);ctx.strokeRect(-23,-19,46,10);ctx.strokeStyle='#ffe66d';ctx.beginPath();ctx.moveTo(0,20);ctx.lineTo(0,-19);ctx.bezierCurveTo(-31,-26,-10,-39,0,-19);ctx.bezierCurveTo(10,-39,31,-26,0,-19);ctx.stroke();}
     }else if(a.kind==='supply'||theme==='cyber'){
@@ -2341,12 +2344,12 @@ function drawThemeBackground(){
           x+=bw;
         }
       }
-      if(!['cyber','pride','festival'].includes(theme)){paintWorldBackdrop();return;}
+      if(!['cyber','pride'].includes(theme)){paintWorldBackdrop();return;}
       const horizon=H*(theme==='cyber'?7/12:8/15);
       ctx.strokeStyle=theme==='cyber'?'rgba(0,234,255,.24)':'rgba(207,115,255,.20)';ctx.lineWidth=1;ctx.beginPath();
       for(let x=-W;x<=2*W;x+=80){ctx.moveTo(W/2,horizon);ctx.lineTo(x,H);}
       for(let i=0;i<12;i++){const y=horizon+(H-horizon)*(i/11)**2;ctx.moveTo(0,y);ctx.lineTo(W,y);}ctx.stroke();
-      if(theme==='pride'||theme==='festival'){
+      if(theme==='pride'){
         for(let i=0;i<6;i++){ctx.fillStyle=RAINBOW[i];ctx.globalAlpha=.45;ctx.fillRect(i*W/6,0,W/6+1,4);ctx.fillRect(i*W/6,H-4,W/6+1,4);}ctx.globalAlpha=1;
       }
     },density);
@@ -2366,8 +2369,9 @@ function drawThemeLights(){
   if(theme==='classic'||!lightsOn)return;
   const t=themeTime/1000, pulse=(1+Math.cos(themeBeat*TAU))/2;
   ctx.save();
-  if(theme==='pride'||theme==='festival'){
-    const count=(theme==='festival'?[3,5,8]:[2,4,6])[quality];
+  if(theme==='pride'){
+    // Six HIGH beams cover the full rainbow without the former eight-beam overdraw.
+    const count=[2,4,6][quality];
     for(let i=0;i<count;i++){
       const x=(i+.5)*W/count, end=W/2+Math.sin(t*.48+i*1.4)*W*.48;
       ctx.fillStyle=RAINBOW[i%6];ctx.globalAlpha=.032+.025*pulse;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(end-65,H);ctx.lineTo(end+65,H);ctx.closePath();ctx.fill();
@@ -2415,7 +2419,7 @@ function drawStars(now){
 }
 const hullCache=new Map();
 function shipHull(){
-  const density=Math.max(1,Math.ceil(Math.min(renderScale,renderScaleY,3)*2)/2),fill=godMode?'#3a2c00':theme==='classic'?'#0e2a26':'#1b1234',stroke=['pride','festival'].includes(theme)?themeAccent:godMode?'#ffd700':themeAccent;
+  const density=Math.max(1,Math.ceil(Math.min(renderScale,renderScaleY,3)*2)/2),fill=godMode?'#3a2c00':theme==='classic'?'#0e2a26':'#1b1234',stroke=theme==='pride'?themeAccent:godMode?'#ffd700':themeAccent;
   const key=fill+':'+stroke+':'+quality+':'+density;
   let sprite=hullCache.get(key);if(sprite)return sprite;
   sprite=makeSprite(88,88,()=>{ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-11,10);ctx.lineTo(-6,0);ctx.lineTo(-11,-10);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=stroke;ctx.shadowColor=stroke;ctx.shadowBlur=Math.min(density,1.6)*(quality===2?14:quality===1?6:0);ctx.stroke();ctx.shadowBlur=0;},density);
@@ -2536,7 +2540,7 @@ function drawBossMechanics(a){
  ctx.restore();
 }
 function paintBoss(a){
-  const stroke = ['pride','festival'].includes(theme)?PRIDE_ROCKS[(a.phase*3+(lightsOn?Math.floor(themeTime/220):0))%12]:a.archetype?.color||'#ff5959';
+  const stroke = theme==='pride'?PRIDE_ROCKS[(a.phase*3+(lightsOn?Math.floor(themeTime/220):0))%12]:a.archetype?.color||'#ff5959';
   const fill = stroke+'22';
 
   ctx.beginPath();
@@ -3620,7 +3624,7 @@ function beamPanel(title,message,accent){
 }
 function beamDraw(b,now,demo=false){setRenderTransform();ctx.globalAlpha=1;const world=WORLDS[theme],pal=world.palette||[world.accent,world.rock];const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,world.bg[0]);bg.addColorStop(1,world.bg[1]);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);const planet=ctx.createRadialGradient(W*.85-34,H*.308-27,5,W*.85,H*.308,72);planet.addColorStop(0,world.accent+'50');planet.addColorStop(.65,world.bg[1]);planet.addColorStop(1,world.bg[0]+'00');ctx.fillStyle=planet;ctx.beginPath();ctx.arc(W*.85,H*.308,72,0,TAU);ctx.fill();ctx.strokeStyle=world.accent+'28';ctx.beginPath();ctx.ellipse(W*.85,H*.308,100,21,-.32,0,TAU);ctx.stroke();
  for(let i=0;i<[45,70,100][quality];i++){const a=i*2.399963,z=(i*.173+b.tick*.0014)%1,r=18+z*z*Math.max(W,H)*.675,x=W/2+Math.cos(a)*r,y=beamHorizon()+Math.sin(a)*r*.9;ctx.strokeStyle=i%7===0?world.accent:'#ffffff';ctx.globalAlpha=.14+z*.48;ctx.lineWidth=.7+z*1.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-Math.cos(a)*(2+z*z*10),y-Math.sin(a)*(2+z*z*10));ctx.stroke();}ctx.globalAlpha=1;
- for(let l=0;l<BEAM_LANES;l++){const a=beamPoint(l,0),p=beamPoint(l,1.1),c=pal[(l+(theme==='pride'||theme==='festival'?Math.floor(b.tick/(lightsOn?12:120)):0))%pal.length];const g=ctx.createLinearGradient(0,a.y,0,p.y);g.addColorStop(0,c+'22');g.addColorStop(1,c+'b0');ctx.strokeStyle=g;ctx.lineWidth=lightsOn?9:5;ctx.globalAlpha=.25;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=2;ctx.stroke();}
+ for(let l=0;l<BEAM_LANES;l++){const a=beamPoint(l,0),p=beamPoint(l,1.1),c=pal[(l+(theme==='pride'?Math.floor(b.tick/(lightsOn?12:120)):0))%pal.length];const g=ctx.createLinearGradient(0,a.y,0,p.y);g.addColorStop(0,c+'22');g.addColorStop(1,c+'b0');ctx.strokeStyle=g;ctx.lineWidth=lightsOn?9:5;ctx.globalAlpha=.25;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=2;ctx.stroke();}
  // A luminous depth runway. Keep all five lanes equally legible; bright streaks are projectiles.
  const farL=beamPoint(0,0),farR=beamPoint(BEAM_LAST,0),nearL=beamPoint(0,1.12),nearR=beamPoint(BEAM_LAST,1.12);
  const floor=ctx.createLinearGradient(0,farL.y,0,nearL.y);floor.addColorStop(0,world.accent+'08');floor.addColorStop(1,world.accent+'26');

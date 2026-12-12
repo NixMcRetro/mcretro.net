@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.44</title>
+<title>Asteroids Multiverse - 1.5.0</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -82,6 +82,18 @@
   #pausePanel button,#controlsDialog button,#fullTools button{font:600 12px ui-monospace,monospace;background:#17172b;color:#e8e8f0;border:1px solid #55536e;border-radius:6px;padding:7px 12px;cursor:pointer;touch-action:manipulation;pointer-events:auto}
   #pausePanel button{width:min(55%,210px);padding:clamp(3px,.8vh,9px) 8px;font-size:clamp(10px,1.6vw,14px)}
   #pausePanel button:first-of-type{border-color:var(--accent,#7fffd4);color:var(--accent,#7fffd4)}
+  #portalDialog{box-sizing:border-box;width:min(480px,92vw);max-height:88dvh;overflow:auto;color:#e8e8f0;background:#111122;border:1px solid var(--accent,#7fffd4);border-radius:12px;padding:clamp(12px,3vw,22px);font:13px ui-monospace,monospace;touch-action:pan-y;text-align:left}
+  #portalDialog::backdrop{background:#05050be0}
+  #portalDialog h2{margin:0 0 8px;font-size:clamp(17px,4vw,23px);color:var(--accent,#7fffd4)}
+  #portalDialog p{line-height:1.5;margin:6px 0 12px}
+  #portalDialog button{display:block;box-sizing:border-box;width:100%;text-align:left;margin:7px 0;padding:9px 12px;min-height:44px;border:1px solid #55536e;border-radius:7px;color:#e8e8f0;background:#17172b;font:inherit;cursor:pointer;touch-action:manipulation}
+  #portalDialog button strong,#portalDialog button span{display:block}
+  #portalDialog button strong{color:var(--accent,#7fffd4);margin-bottom:3px}
+  #portalDialog button[data-route="beam"] strong{color:#ffd166}
+  #portalDialog button[data-route="recovery"] strong{color:#a0ecff}
+  #portalDialog button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  #portalDialog button:disabled{opacity:.48;cursor:default}
+  #portalDialog small{display:block;color:#b9c7e6;line-height:1.5;margin-top:12px}
   #controlsDialog{width:min(680px,94vw);max-height:88dvh;overflow:auto;color:#e8e8f0;background:#111122;border:1px solid var(--accent,#7fffd4);border-radius:10px;padding:18px;user-select:text;touch-action:pan-y}
   #controlsDialog::backdrop{background:#05050bd9} #controlsDialog h2{margin:0 0 12px;color:var(--accent,#7fffd4);font-size:19px} #controlsDialog h3{font-size:13px;color:#ffd166;margin:14px 0 6px} #controlsDialog p{font-size:12px;line-height:1.5;margin:5px 0}
   #controlsDialog .guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:5px 15px} #controlsDialog .pickup{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.4} #controlsDialog .pickup canvas{width:30px;height:30px;flex:none} #controlsDialog footer{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
@@ -266,6 +278,7 @@
 <div id="mobileBar" role="group" aria-label="Mobile game controls"><button id="mobileStart">START</button><button id="mobileSettings" aria-controls="modebar" aria-expanded="false">SETTINGS</button><button id="mobileFull">FULLSCREEN</button><span id="mobileNotice" role="status" hidden></span></div>
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Enter to start or resume. Space fires. Arrow keys to steer and thrust. Home returns to the main menu."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseBeamReturn" hidden>RETURN TO ASTEROIDS</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><button id="pauseMainMenu">MAIN MENU</button><p id="pauseHelp">Enter to resume</p></div></div>
+<dialog id="portalDialog" aria-labelledby="portalTitle" aria-describedby="portalMeta"><h2 id="portalTitle" tabindex="-1">DIMENSIONAL CROSSROADS</h2><p id="portalMeta"></p><button type="button" data-route="continue"><strong>1 / CONTINUE FLIGHT</strong><span>Stay in two-dimensional space. Keep your arsenal.</span></button><button type="button" data-route="beam"><strong>2 / BEAM DIMENSION</strong><span id="portalBeamDetail"></span></button><button type="button" data-route="recovery"><strong>3 / RECOVERY PORTAL</strong><span id="portalRecoveryDetail"></span></button><small>Keyboard 1 / 2 / 3 or Tab and Enter. Gamepad A / X / Y. Tap a route on mobile. No time limit.</small></dialog>
 <div id="modebar" role="group" aria-label="Game settings">
   <button id="mobileSettingsClose">CLOSE SETTINGS</button>
   <div class="controlrow world-row" role="group" aria-label="World selection"><span>WORLD</span><div class="choices"><button id="worldButton" aria-label="Cycle visual world" title="Cycle visual world"></button><button id="shuffleButton" aria-label="Toggle world shuffle" aria-pressed="false">WORLD SHUFFLE OFF</button><button id="randomButton" title="Choose a random world">RANDOM WORLD</button></div></div>
@@ -689,7 +702,7 @@ function recordFrame(raw,drew,work){
     r.next=now+500;
   }
   r.rows.push([raw,drew,work,mainTextCalls,cacheHits,cacheMisses,cv.width,cv.height,renderDpr,
-    QUALITY[quality],theme,state==='menu'?(beamDemo?'beam-demo':demoSession?'demo':'title'):beam?(beamTransition?(beamTransition.out?'beam-exit':'beam-entry'):beam.phase==='travel'?'beam-travel':'beam'):campaignFade?'beam-return':warpTravel?'warp':bossState||'flight',lightsOn,diagnostics,textMode||(useTextCache()?'cached':'direct'),
+    QUALITY[quality],theme,state==='menu'?(beamDemo?'beam-demo':demoSession?'demo':'title'):portalChoice?'portal-choice':beam?(beamTransition?(beamTransition.out?'beam-exit':'beam-entry'):beam.phase==='travel'?'beam-travel':'beam'):campaignFade?'beam-return':warpTravel?'warp':bossState||'flight',lightsOn,diagnostics,textMode||(useTextCache()?'cached':'direct'),
     qualityMode,!!document.fullscreenElement,...timings,glVisible?(glRocks?'gl-rocks':'gl-sky'):'canvas',state]);
   if(r.rows.length===512){
     r.chunks.push(JSON.stringify(r.rows).slice(1,-1));r.rows.length=0;
@@ -887,7 +900,7 @@ function syncModeBar(){
  for(const [id,on,label] of [['shuffleButton',shuffleWorld,'WORLD SHUFFLE'],['trackShuffle',shuffleTrack,'MUSIC SHUFFLE']]){const b=document.getElementById(id);b.textContent=label+' '+(on?'ON':'OFF');b.setAttribute('aria-pressed',String(on));}
  document.getElementById('runStatus').textContent=(state==='playing'||state==='paused')&&(difficulty!==runDifficulty||runType!==activeRun)?'NEXT RUN QUEUED (CURRENT: '+runDifficulty.toUpperCase()+' / '+RUNS[activeRun]+')':'';
  document.getElementById('pauseHelp').textContent=document.documentElement.classList.contains('touch-game')?'Tap empty space to resume':'Enter to resume';
- const panel=document.getElementById('pausePanel');panel.hidden=state!=='paused';document.getElementById('pauseBeamReturn').hidden=!(beam?.campaign&&!beamTransition&&beam.phase!=='travel');if(state==='paused')document.getElementById('pauseMeta').textContent=beam?'BEAM DIMENSION / SECTOR '+beam.sector+' / SCORE '+beam.score:'LEVEL '+level+' / '+runDifficulty.toUpperCase()+' / '+RUNS[activeRun].toUpperCase()+' / SCORE '+score;
+ const panel=document.getElementById('pausePanel');panel.hidden=state!=='paused'||!!portalChoice;document.getElementById('pauseBeamReturn').hidden=!(beam?.campaign&&!beamTransition&&beam.phase!=='travel');if(state==='paused')document.getElementById('pauseMeta').textContent=beam?'BEAM DIMENSION / SECTOR '+beam.sector+' / SCORE '+beam.score:'LEVEL '+level+' / '+runDifficulty.toUpperCase()+' / '+RUNS[activeRun].toUpperCase()+' / SCORE '+score;
  const field=document.getElementById('playfieldButton');field.textContent=({adaptive:'ADAPTIVE FIELD',classic:'CLASSIC 4:3',wide:'WIDESCREEN 16:9'})[playfieldMode];field.setAttribute('aria-label','Playfield: '+field.textContent+'. Click to cycle.');
  document.getElementById('qualityButton').textContent=qualityMode+' FX';document.getElementById('jukeboxButton').textContent='JUKEBOX '+(jukebox?'ON':'OFF');document.getElementById('jukeboxButton').setAttribute('aria-pressed',String(jukebox));
  const startLabel=state==='playing'?'PAUSE':state==='paused'?'RESUME':state==='over'?(beam?.campaign?'NEW CAMPAIGN RUN':beam?'NEW RUN':'RETRY'):'START';
@@ -1430,6 +1443,12 @@ function readGamepad(){
  for(const k in padKeys)padKeys[k]=false;
  if(!pad){previousPad=[];return;}
  const pressed=i=>!!pad.buttons[i]?.pressed,edge=i=>pressed(i)&&!previousPad[i];
+ if(portalChoice){
+   const route=campaignPortalPad(portalChoice,pressed,edge);
+   previousPad=pad.buttons.map(b=>b.pressed);
+   if(route)chooseCampaignPortal(route);
+   return;
+ }
  if(document.getElementById('controlsDialog').open){previousPad=pad.buttons.map(b=>b.pressed);return;}
  const x=pad.axes[0]||0,y=pad.axes[1]||0;
  padKeys.ArrowLeft=x<-.25||pressed(14);padKeys.ArrowRight=x>.25||pressed(15);padKeys.ArrowUp=y<-.35||pressed(12)||pressed(7);padKeys[' ']=pressed(0);padKeys.Shift=pressed(6);
@@ -1649,11 +1668,54 @@ function campaignBeamPlan(run,n,consumed=false){
   if(run==='bossrush')return n>1&&(n-1)%8===0?{mode:'interlude',sector:(n-1)/8}:null;
   return n>0&&n%8===0&&n%3!==0?{mode:'stage',sector:Math.floor(n/8)-Math.floor(n/24)}:null;
 }
+let portalChoice=null;
+function canRecoverAtPortal(s){return !!s&&s.bombs>=1&&s.shield<5;}
+function campaignPortalPad(choice,pressed,edge){
+  // Require neutral controls before accepting a new route, so a held fire
+  // button from the previous stage cannot select the default.
+  if(!choice.padReady){if(![0,2,3].some(pressed))choice.padReady=true;return null;}
+  return edge(0)?'continue':edge(2)?'beam':edge(3)?'recovery':null;
+}
+function closeCampaignPortal(){
+  if(!portalChoice)return;
+  portalChoice=null;
+  const dialog=document.getElementById('portalDialog');
+  if(dialog.open)dialog.close();
+}
+function openCampaignPortal(){
+  if(portalChoice||!beamPending||beamPending.accepted||demoScope||state!=='playing')return;
+  portalChoice={plan:beamPending,padReady:false};
+  clearTouchInput();for(const k in keys)keys[k]=false;for(const k in padKeys)padKeys[k]=false;
+  state='paused';acc=0;resetSequencer();syncModeBar();
+  const dialog=document.getElementById('portalDialog'),plan=portalChoice.plan;
+  document.getElementById('portalMeta').textContent='LEVEL '+level+' / CHOOSE YOUR ROUTE';
+  document.getElementById('portalBeamDetail').textContent='Optional sector '+plan.sector+' / four ships, four torpedoes. Complete for +'+campaignBeamReward(plan)+' points and one shield (max 5). Return safely if lost or withdrawn.';
+  const recovery=dialog.querySelector('[data-route="recovery"]');
+  recovery.disabled=!canRecoverAtPortal(ship);
+  document.getElementById('portalRecoveryDetail').textContent=recovery.disabled?(ship.shield>=5?'Shields already full.':'Requires one bomb.'):'Exchange one bomb for one shield, then continue flight. No bonus points.';
+  try{dialog.showModal();document.getElementById('portalTitle').focus();}
+  catch(e){chooseCampaignPortal('continue');}
+}
+function chooseCampaignPortal(route){
+  const choice=portalChoice;
+  if(!choice||choice.plan!==beamPending||state!=='paused'||!['continue','beam','recovery'].includes(route))return false;
+  if(route==='recovery'&&!canRecoverAtPortal(ship))return false;
+  if(route==='beam'){beamPending={...choice.plan,accepted:true};}
+  else{
+    beamPending=null;
+    if(route==='recovery'){ship.bombs--;ship.shield++;checkpointStage();}
+    if(stageCheckpoint)stageCheckpoint.beamEncounterDone=true;
+  }
+  closeCampaignPortal();clearTouchInput();for(const k in keys)keys[k]=false;for(const k in padKeys)padKeys[k]=false;
+  state='playing';acc=0;resetSequencer();
+  if(route==='recovery')banner('RECOVERY PORTAL / +1 SHIELD / -1 BOMB',100);
+  syncModeBar();return true;
+}
 function checkpointStage(){
   if(demoScope)return;
   stageCheckpoint=structuredClone({stageLootDrops,level,score,kills,bossKills,dashCount,runPeakCombo,ship,sats,asteroids,hunters,enemyBullets,bullets,powerups,bonus,bonusBag,lastBonus,bossState,bossStateT,bossPhase,cam:CAM,combo,comboTimer});
 }
-function restartStage(){clearTouchInput();if(beam){beamRestart();return;}
+function restartStage(){closeCampaignPortal();clearTouchInput();if(beam){beamRestart();return;}
   if(!stageCheckpoint||state==='menu')return;
   updateRecords();
   warpTravel=null;
@@ -1675,7 +1737,7 @@ function restartKey(){if(beam){const now=performance.now();if(now-beam.lastR<400
   if(now-lastR<400){lastR=-Infinity;startGame();}
   else{lastR=now;restartStage();}
 }
-function startGame(){clearTouchInput();for(const k in keys)keys[k]=false;if(beam){beamNew();return;}beamDemo=null;
+function startGame(){closeCampaignPortal();clearTouchInput();for(const k in keys)keys[k]=false;if(beam){beamNew();return;}beamDemo=null;
   beamPending=null;campaignFade=null;attractFade=null;demoSession=null;demoPhase=-1;demoDone=false;demoWarpCount=0;attractTrack=null;attractTrackBag=[];
   warpTravel=null;stageCheckpoint=null;lastR=-Infinity;superArsenalGranted=false;
   bonus=null;bonusBag=[];lastBonus=null;
@@ -2632,7 +2694,7 @@ function update(){
   if(beam&&!demoScope){if(state==='playing'){perf.simTicks++;simulationClock+=STEP;beamUpdate();}return;}
   if(state!=='playing'&&state!=='over')return;
   if(warpTravel){perf.simTicks++;simulationClock+=STEP;stepWarp();return;}
-  if(!demoScope&&state==='playing'&&beamPending){enterCampaignBeam();return;}
+  if(!demoScope&&state==='playing'&&beamPending){if(beamPending.accepted)enterCampaignBeam();else openCampaignPortal();return;}
   if(impactCooldown>0)impactCooldown--;
   if(hitStop > 0){ hitStop--;perf.freezeTicks++;return; }
   perf.simTicks++;
@@ -3853,6 +3915,12 @@ function toggleGod(){if(beam&&!demoScope){beamAction('god');return;}
 
 addEventListener('keydown', e => {
   if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(portalChoice){
+    const route=({'1':'continue','2':'beam','3':'recovery'})[e.key];
+    if(route){e.preventDefault();if(!e.repeat)chooseCampaignPortal(route);}
+    else if(e.repeat&&(e.key===' '||e.key==='Enter'))e.preventDefault();
+    return;
+  }
   const guide=document.getElementById('controlsDialog');if(guide.open){if(e.key==='?'||e.key==='Escape'){e.preventDefault();guide.close();}return;}
   if(e.key==='?'||e.key==='F4'){e.preventDefault();if(!e.repeat){if(e.key==='?')openControls();else toggleConsole();}return;}
   if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement)return;if(e.target instanceof HTMLButtonElement&&(e.key===' '||e.key==='Enter'))return;
@@ -3911,7 +3979,7 @@ addEventListener('keydown', e => {
 });
 
 function toggleJukebox(){jukebox=!jukebox;resetSequencer();syncModeBar();if(state==='playing')banner('JUKEBOX '+(jukebox?'ON':'OFF'),50);}
-function pauseToggle(){if(state==='playing')state='paused';else if(state==='paused')state='playing';else return;clearTouchInput();resetSequencer();syncModeBar();for(const k in keys)keys[k]=false;}
+function pauseToggle(){if(portalChoice)return;if(state==='playing')state='paused';else if(state==='paused')state='playing';else return;clearTouchInput();resetSequencer();syncModeBar();for(const k in keys)keys[k]=false;}
 addEventListener('keyup', e => { keys[e.key==='Spacebar'?' ':e.key.length===1?e.key.toLowerCase():e.key] = false; });
 addEventListener('blur', () => { lastR=-Infinity;for(const k in keys) keys[k] = false; if(state==='playing')pauseToggle(); });
 addEventListener('pagehide',()=>{if(beam)beamRecord(beam,true);else if(state==='over'){updateRecords();flushRecords(true);}});
@@ -4342,6 +4410,7 @@ setTrack(setting('sma_track','auto'));setTheme(setting('sma_theme','classic'),fa
 difficulty=setting('sma_difficulty','arcade');if(!DIFF[difficulty])difficulty='arcade';runDifficulty=difficulty;loadRecords();syncModeBar();
 const vol=document.getElementById('volume');musicVolume=1;vol.value=100;
 function requestMainMenu(){
+  if(portalChoice)return;
   // Save genuine records before discarding a run; never save attract-demo scores.
   if(state==='playing')pauseToggle();
   if(state==='paused'&&!window.confirm('Return to the main menu? Current run progress will be lost.'))return;
@@ -4363,11 +4432,15 @@ function requestMainMenu(){
   state='menu';runDifficulty=difficulty;activeRun=runType;assisted=godMode;loadRecords();
   acc=0;perf.freezeTicks=perf.simTicks=perf.late=perf.lostMs=0;resetPerfWindow();resetThemeClock();resetSequencer();syncModeBar();
 }
-function requestNewRun(){if(state==='playing')pauseToggle();if(state==='paused'&&!window.confirm('Start a new run? Current progress will be lost.'))return;startGame();}
-function openControls(){if(state==='playing')pauseToggle();for(const k in keys)keys[k]=false;document.getElementById('controlsDialog').showModal();}
+function requestNewRun(){if(portalChoice)return;if(state==='playing')pauseToggle();if(state==='paused'&&!window.confirm('Start a new run? Current progress will be lost.'))return;startGame();}
+function openControls(){if(portalChoice)return;if(state==='playing')pauseToggle();for(const k in keys)keys[k]=false;document.getElementById('controlsDialog').showModal();}
 function toggleConsole(){showSuperConsole=!showSuperConsole;const b=document.getElementById('consoleToggle');b.textContent='CONSOLE '+(showSuperConsole?'ON':'OFF');b.setAttribute('aria-pressed',String(showSuperConsole));}
 for(const [type,label] of Object.entries({shield:'Shield - protection',rapid:'Rapid fire - 15s',weapon:'Multishot - 30s per tier',satellite:'Satellite - 45s',arsenal:'Cannon cycle - 25s (special cannons)',bomb:'Bomb - one charge',star:'Bonus star - points'})){const item=document.createElement('div');item.className='pickup';const icon=document.createElement('canvas');icon.width=icon.height=32;icon.setAttribute('aria-hidden','true');const saved=ctx;try{ctx=icon.getContext('2d');ctx.translate(16,16);drawPickupIcon(type,PU_COLOR[type]);}finally{ctx=saved;}item.append(icon,document.createTextNode(label));document.getElementById('pickupGuide').append(item);}
 for(const [id,fn] of [['controlsButton',openControls],['pauseControls',openControls],['controlsClose',()=>document.getElementById('controlsDialog').close()],['consoleToggle',toggleConsole],['pauseResume',pauseToggle],['pauseRestart',restartStage],['pauseBeamReturn',beamToggle],['pauseNew',requestNewRun],['pauseMainMenu',requestMainMenu],['mainMenuButton',requestMainMenu]])document.getElementById(id).addEventListener('click',e=>{audioInit();fn();e.currentTarget.blur();});
+const portalDialog=document.getElementById('portalDialog');
+portalDialog.addEventListener('cancel',e=>e.preventDefault());
+portalDialog.addEventListener('close',()=>{if(portalChoice&&!portalDialog.open)chooseCampaignPortal('continue');});
+for(const button of portalDialog.querySelectorAll('[data-route]'))button.addEventListener('click',()=>chooseCampaignPortal(button.dataset.route));
 const fullTools=document.getElementById('fullTools'),fullToggle=document.getElementById('fullToggle');
  const mobileSettings=document.getElementById('mobileSettings'),mobileFull=document.getElementById('mobileFull'),mobileNotice=document.getElementById('mobileNotice');
  const touchLayout=matchMedia('(any-pointer:coarse)');
@@ -4476,7 +4549,7 @@ for(const type of ['pointerup','touchend','click','keydown'])document.addEventLi
 document.getElementById('soundUnlock').addEventListener('click',e=>{audioInit(true);e.currentTarget.blur();});
 let toolbarTap=null;
 function validToolbarTap(start,e){return !!start&&start.id===e.pointerId&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=12&&e.timeStamp>=start.time&&e.timeStamp-start.time<=550;}
-function canTapPause(){return (state==='playing'||state==='paused')&&!touchOwners.size&&thumbId===null&&!document.body.classList.contains('mobile-settings-open')&&!document.getElementById('controlsDialog').open;}
+function canTapPause(){return !portalChoice&&(state==='playing'||state==='paused')&&!touchOwners.size&&thumbId===null&&!document.body.classList.contains('mobile-settings-open')&&!document.getElementById('controlsDialog').open;}
 cv.addEventListener('pointerdown',e=>{
   audioInit();
   if(state==='menu'||state==='over'&&(beam||overTimer>45)){toolbarTap=null;startGame();return;}

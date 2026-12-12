@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.27</title>
+<title>Asteroids Multiverse - 1.4.28</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -228,14 +228,14 @@
 </head>
 <body>
 <div id="mobileBar" role="group" aria-label="Mobile game controls"><button id="mobileStart">START</button><button id="mobileSettings" aria-controls="modebar" aria-expanded="false">SETTINGS</button><button id="mobileFull">FULLSCREEN</button><span id="mobileNotice" role="status" hidden></span></div>
-<div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Space to start. Arrow keys to steer and thrust."></canvas>
-<div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><p id="pauseHelp">Space or Enter to resume</p></div></div>
+<div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Enter to start or resume. Space fires. Arrow keys to steer and thrust. Home returns to the main menu."></canvas>
+<div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><button id="pauseMainMenu">MAIN MENU</button><p id="pauseHelp">Enter to resume</p></div></div>
 <div id="modebar" role="group" aria-label="Game settings">
   <button id="mobileSettingsClose">CLOSE SETTINGS</button>
   <div class="controlrow world-row" role="group" aria-label="World selection"><span>WORLD</span><div class="choices"><button id="worldButton" aria-label="Cycle visual world" title="Cycle visual world"></button><button id="shuffleButton" aria-label="Toggle world shuffle" aria-pressed="false">WORLD SHUFFLE OFF</button><button id="randomButton" title="Choose a random world">RANDOM WORLD</button></div></div>
   <div class="controlrow music-row" role="group" aria-label="Music selection"><span>MUSIC</span><div class="choices"><button id="trackPrev" title="Previous music" aria-label="Previous music">◀</button><button id="trackButton" title="Cycle music" aria-label="Cycle music"></button><button id="trackNext" title="Next music" aria-label="Next music">▶</button><button id="trackShuffle" title="Toggle music shuffle" aria-label="Toggle music shuffle" aria-pressed="false">MUSIC SHUFFLE OFF</button></div></div>
   <div class="controlrow run-row" role="group" aria-label="Next run settings"><span>NEXT RUN</span><div class="choices"><button id="difficultyButton" aria-label="Cycle next run difficulty"></button><button id="runButton" aria-label="Cycle next run game type"></button><button id="restartButton">NEW RUN</button><span id="runStatus" role="status"></span></div></div>
-  <div class="primary-actions" role="group" aria-label="Play controls"><button id="startButton">START</button><button id="fullButton">FULLSCREEN</button><button id="controlsButton" title="Keyboard, gamepad and pickup guide (?)">CONTROLS</button></div>
+  <div class="primary-actions" role="group" aria-label="Play controls"><button id="startButton">START</button><button id="mainMenuButton">MAIN MENU</button><button id="fullButton">FULLSCREEN</button><button id="controlsButton" title="Keyboard, gamepad and pickup guide (?)">CONTROLS</button></div>
   <div class="controlrow audio-row" role="group" aria-label="Audio settings"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite" hidden></span><label>VOLUME <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
   <div class="secondary-actions" role="group" aria-label="Display and playback settings"><button id="specialFxButton" aria-pressed="true" title="Toggle lighting and cinematic effects">SPECIAL FX ON</button><button id="qualityButton" title="Adaptive or fixed rendering quality">AUTO FX</button><button id="playfieldButton" title="Change playfield aspect ratio" aria-label="Change playfield aspect ratio">ADAPTIVE FIELD</button><button id="jukeboxButton" aria-pressed="false" title="Keep music playing while paused">JUKEBOX OFF</button></div>
 </div>
@@ -257,7 +257,7 @@
     <button data-k="god" aria-label="God mode">GOD</button>
   </div>
 </div>
-<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire / resume<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter or Space Resume</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume</p></div><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start pause.</p><h3>BEAMRIDER</h3><p>L switches dimensions outside campaign sectors. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Losing a ship forfeits all collected Asteroids equipment if you entered from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
+<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter Start or Resume</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions outside campaign sectors. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Losing a ship forfeits all collected Asteroids equipment if you entered from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
 
 <script>
 (() => {
@@ -1032,7 +1032,6 @@ function readGamepad(){
  const x=pad.axes[0]||0,y=pad.axes[1]||0;
  padKeys.ArrowLeft=x<-.25||pressed(14);padKeys.ArrowRight=x>.25||pressed(15);padKeys.ArrowUp=y<-.35||pressed(12)||pressed(7);padKeys[' ']=pressed(0);padKeys.Shift=pressed(6);
  if(edge(9)){if(actx)audioInit();if(state==='menu'||state==='over')startGame();else pauseToggle();}
- if(edge(0)&&state==='menu'){if(actx)audioInit();startGame();}else if(edge(0)&&state==='paused'){if(actx)audioInit();pauseToggle();}
  if(edge(1))dash();if(edge(2))teleport();if(edge(3))screenBomb();if(edge(5))cycleWeapon();if(edge(4))toggleGod();if(edge(11))emergencyShield();
  previousPad=pad.buttons.map(b=>b.pressed);
 }
@@ -1267,7 +1266,7 @@ function restartKey(){if(beam){const now=performance.now();if(now-beam.lastR<400
   if(now-lastR<400){lastR=-Infinity;startGame();}
   else{lastR=now;restartStage();}
 }
-function startGame(){clearTouchInput();if(beam){beamNew();return;}beamDemo=null;
+function startGame(){clearTouchInput();for(const k in keys)keys[k]=false;if(beam){beamNew();return;}beamDemo=null;
   beamPending=null;campaignFade=null;attractFade=null;demoSession=null;demoPhase=-1;demoDone=false;demoWarpCount=0;attractTrack=null;attractTrackBag=[];
   warpTravel=null;stageCheckpoint=null;lastR=-Infinity;superArsenalGranted=false;
   bonus=null;bonusBag=[];lastBonus=null;
@@ -3035,7 +3034,7 @@ function drawDemo(now){
   drawStoryBurst();
   ctx.save();ctx.textAlign='center';const bottom=H-footerInset();hudPanel(W/2-135,bottom-52,270,44,'#ffd166');
   ctx.fillStyle='#ffd166';ctx.font='bold 13px ui-monospace,monospace';paintText('DEMO / '+demoLabel,W/2,bottom-34);
-  ctx.fillStyle='#e8e8f0';ctx.font='12px ui-monospace,monospace';paintText(touchDevice()?'TAP FIRE TO START':'PRESS SPACE TO START',W/2,bottom-17);ctx.restore();
+  ctx.fillStyle='#e8e8f0';ctx.font='12px ui-monospace,monospace';paintText(touchDevice()?'TAP SCREEN TO START':'PRESS ENTER TO START',W/2,bottom-17);ctx.restore();
 }
 function storyFinal(t){
  const scale=1+.18*easeInOut(clamp(t,0,1)),y=lerp(H/2+142,H/2,easeInOut(clamp(t,0,1)));
@@ -3058,7 +3057,7 @@ function drawStory(){
      paintText(line,0,0);ctx.restore();
    }else{ctx.font=(i===1?'bold ':'')+size+'px ui-monospace,monospace';paintText(line,W/2,ys[i]+dy);}
  }
- ctx.globalAlpha=1-fade;ctx.font='bold 17px ui-monospace,monospace';ctx.fillStyle='#ffd166';paintText(touchDevice()?'TAP FIRE TO START':'PRESS SPACE TO START',W/2,Math.min(H/2+223,H-footerInset()-42));
+ ctx.globalAlpha=1-fade;ctx.font='bold 17px ui-monospace,monospace';ctx.fillStyle='#ffd166';paintText(touchDevice()?'TAP SCREEN TO START':'PRESS ENTER TO START',W/2,Math.min(H/2+223,H-footerInset()-42));
  ctx.font='12px ui-monospace,monospace';ctx.fillStyle='#b4b4ca';paintText(THEME_NAMES[theme]+' | '+TRACKS[activeTrack()].title,W/2,Math.min(H/2+249,H-footerInset()-16));ctx.restore();
 }
 function drawMenu(){
@@ -3079,7 +3078,7 @@ function drawMenu(){
   text(WORLDS[theme].name.toUpperCase(),247,'700 17px '+mono,'#ffd166');
   text(WORLDS[theme].title,271,'15px '+display,'#d6d8e9');
 
-  const prompt=touchDevice()?'TAP TO START':'PRESS SPACE / A TO START';
+  const prompt=touchDevice()?'TAP TO START':'ENTER / GAMEPAD START';
   const pW=340,pY=top+304;
   ctx.fillStyle='rgba(13,18,34,.92)';ctx.strokeStyle=accent;ctx.lineWidth=1.5;
   ctx.beginPath();ctx.roundRect(x-pW/2,pY,pW,53,9);ctx.fill();ctx.stroke();
@@ -3129,13 +3128,14 @@ function drawOver(){
   ctx.font = 'bold 20px ui-monospace,monospace';
   ctx.fillStyle = '#ffd166';
   ctx.globalAlpha = lightsOn?.7+.3*Math.sin(performance.now()/260):1;
-  paintText(matchMedia('(pointer:coarse)').matches?'TAP FIRE FOR NEW RUN':'R RETRY LEVEL / R R NEW RUN', W/2,H/2+110);
+  paintText(touchDevice()?'TAP SCREEN FOR NEW RUN':'R RETRY LEVEL / ENTER NEW RUN', W/2,H/2+110);
+  ctx.font='13px ui-monospace,monospace';paintText(touchDevice()?'MAIN MENU IN SETTINGS':'HOME / MAIN MENU',W/2,H/2+136);
   ctx.restore();
 }
 
 function draw(now=performance.now()){
   if(beam&&!demoScope){beamDraw(beam,now);return;}
-  if(state==='menu'&&beamDemo){const savedTheme=theme,savedTrack=track,playingTrack=activeTrack();try{theme=beamDemo.visualTheme||theme;track=playingTrack;beamDraw(beamDemo,now,true);}finally{theme=savedTheme;track=savedTrack;}ctx.fillStyle='#ffd166';ctx.textAlign='center';ctx.font='bold 14px ui-monospace,monospace';paintText('DEMO / BEAM DIMENSION / PRESS SPACE TO START',W/2,H-footerInset()-15);return;}
+  if(state==='menu'&&beamDemo){const savedTheme=theme,savedTrack=track,playingTrack=activeTrack();try{theme=beamDemo.visualTheme||theme;track=playingTrack;beamDraw(beamDemo,now,true);}finally{theme=savedTheme;track=savedTrack;}ctx.fillStyle='#ffd166';ctx.textAlign='center';ctx.font='bold 14px ui-monospace,monospace';paintText(touchDevice()?'DEMO / BEAM DIMENSION / TAP SCREEN TO START':'DEMO / BEAM DIMENSION / PRESS ENTER TO START',W/2,H-footerInset()-15);return;}
   if(state==='menu'&&demoSession&&!demoScope){drawDemo(now);return;}
   if(AST_SPRITES.density!==rockDensity()||AST_SPRITES.cacheTheme!==theme)bakeAsteroidSprites();
   const sx=shake&&lightsOn?rand(-shake,shake):0,sy=shake&&lightsOn?rand(-shake,shake):0;
@@ -3341,8 +3341,10 @@ addEventListener('keydown', e => {
   if(e.key==='?'||e.key==='F4'){e.preventDefault();if(!e.repeat){if(e.key==='?')openControls();else toggleConsole();}return;}
   if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement)return;if(e.target instanceof HTMLButtonElement&&(e.key===' '||e.key==='Enter'))return;
   const k = e.key.length===1?e.key.toLowerCase():e.key;
-  if(PREVENT.has(k)||k==='F2'||k==='F3') e.preventDefault();
+  if(PREVENT.has(k)||k==='F2'||k==='F3'||k==='Enter'||k==='Home') e.preventDefault();
   audioInit();
+  // A held fire key in the menu cannot start or resume a run.
+  if(k===' '||k==='Spacebar'){if(!e.repeat&&state==='playing')keys[' ']=true;return;}
   keys[k] = true;
   if(e.repeat) return;
 
@@ -3380,17 +3382,18 @@ addEventListener('keydown', e => {
     case 'r': case 'R': restartKey(); break;
     case 't': case 'T': if(state==='playing') teleport(); break;
     case 'b': case 'B': if(state==='playing') screenBomb(); break;
-    case ' ': case 'Enter':
+    case 'Enter':
       if(state==='menu') startGame();
-      else if(state==='paused'){pauseToggle();if(k===' ')keys[' ']=true;}
+      else if(state==='paused')pauseToggle();
       else if(state==='over' && (beam||overTimer>45)) startGame();
       break;
+    case 'Home': requestMainMenu();break;
   }
 });
 
 function toggleJukebox(){jukebox=!jukebox;resetSequencer();syncModeBar();if(state==='playing')banner('JUKEBOX '+(jukebox?'ON':'OFF'),50);}
 function pauseToggle(){if(state==='playing')state='paused';else if(state==='paused')state='playing';else return;clearTouchInput();resetSequencer();syncModeBar();for(const k in keys)keys[k]=false;}
-addEventListener('keyup', e => { keys[e.key.length===1?e.key.toLowerCase():e.key] = false; });
+addEventListener('keyup', e => { keys[e.key==='Spacebar'?' ':e.key.length===1?e.key.toLowerCase():e.key] = false; });
 addEventListener('blur', () => { lastR=-Infinity;for(const k in keys) keys[k] = false; if(state==='playing')pauseToggle(); });
 addEventListener('pagehide',()=>{if(beam)beamRecord(beam,true);else if(state==='over'){updateRecords();flushRecords(true);}});
 document.addEventListener('visibilitychange', () => {
@@ -3429,21 +3432,14 @@ function pressTouch(id,btn){
   const code=touchMap[btn.dataset.k];if(!code)return;
   audioInit();
   const alreadyHeld=Array.from(touchOwners.values()).includes(btn);
-  if(!alreadyHeld){
-    // Starting/resuming can reset old touches; register this fresh finger afterwards.
-    if(code===' '){
-      if(state==='menu')startGame();
-      else if(state==='paused')pauseToggle();
-      else if(state==='over'&&(beam||overTimer>45))startGame();
-    }
-  }
+  if(code===' '&&state!=='playing')return;
   touchOwners.set(id,btn);syncHeldButton(btn);
   if(alreadyHeld)return;
   if(code==='c')cycleWeapon();
   else if(code==='p')pauseToggle();
   else if(code==='z')dash();
   else if(code==='e')emergencyShield();
-  else if(code==='t'){if(state==='playing')teleport();else if(state==='menu')startGame();}
+  else if(code==='t'){if(state==='playing')teleport();}
   else if(code==='b'){if(state==='playing')screenBomb();}
   else if(code==='g')toggleGod();
 }
@@ -3704,7 +3700,7 @@ function beamDraw(b,now,demo=false){setRenderTransform();ctx.globalAlpha=1;const
  ctx.restore();if(b.phase==='combat'&&b.tick-(b.lastLaserTick??-Infinity)<4){ctx.save();ctx.globalAlpha=1-(b.tick-b.lastLaserTick)/4;ctx.fillStyle='#fff38a';ctx.beginPath();ctx.arc(0,-32,6,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-32,3,0,TAU);ctx.fill();ctx.restore();}if(b.god)drawGodRing(b.super,b.super?38:34);drawEmergencyRing(s,39);}ctx.restore();
  withHud(()=>{
  hudPanel(8,8,204,124,'#65eaff');hudPanel(W-212,8,204,124,world.accent);
- const txt=(t,x,y,c='#e8e8f0',size=13,align='left')=>{ctx.font=`bold ${size}px ui-monospace,monospace`;ctx.textAlign=align;ctx.fillStyle=c;paintText(t,x,y);};txt('SCORE '+b.score,16,29,'#fff',21);txt('BEST '+b.best,16,49);txt('SECTOR '+b.sector,W-16,29,world.accent,18,'right');txt(b.difficulty.toUpperCase()+' / '+(b.campaign?RUNS[b.run].toUpperCase():'BEAMRIDER'),W-16,49,'#aaaac6',12,'right');txt('BEAM DIMENSION',W/2,30,world.accent,20,'center');txt('SHIPS '+b.lives,16,72,'#ffe05b');txt('E-SHIELD [E] '+emergencyLabel(s),16,92,'#65eaff',12);txt('SAUCERS LEFT '+b.remaining,16,112,'#fff');for(let i=0;i<15;i++){ctx.fillStyle=i<15-b.remaining?world.accent:'#ffffff20';ctx.fillRect(16+i*8,119,6,4);}txt(b.move?'LANE SHIFT / ALIGNING':'LASER / SINGLE BEAM',W-16,92,'#a0ecff',11,'right');txt('TORPEDO [B] x'+b.torpedoes,W-16,72,'#65eaff',13,'right');if(b.god)txt(b.super?'SUPER GOD MODE':'GOD MODE',W-16,112,'#ffd166',12,'right');if(b.noticeT>0)txt(b.notice,W/2,135,'#ffd166',16,'center');if(b.phase==='clear')drawWarpPreparation(b.timer,0,'SECTOR COMPLETE');if(!demo)txt(b.campaign?'CAMPAIGN / COMPLETE SECTOR TO RETURN':'L / RETURN TO 2D SPACE',W/2,H-footerInset()-14,'#aaaac6',12,'center');if(b.dead){ctx.fillStyle='#05050bb8';ctx.fillRect(0,0,W,H);txt('FLEET LOST',W/2,H/2-40,'#ff5959',32,'center');if(b.campaign){txt('R / RESTART SECTOR',W/2,H/2,'#fff',15,'center');txt('SPACE, ENTER, OR RR / NEW CAMPAIGN RUN',W/2,H/2+24,'#fff',15,'center');}else txt('SPACE / NEW RUN     L / RETURN',W/2,H/2,'#fff',15,'center');}if(b.phase==='travel'){const t=1-b.timer/b.travelDuration;ctx.save();ctx.globalAlpha=.8*Math.sin(t*Math.PI);ctx.fillStyle='#05050b';ctx.fillRect(0,0,W,H);if(warpMotion()){for(let i=0;i<12;i++){const z=(i/12+t*2)%1,r=12+z*z*420;ctx.strokeStyle=pal[i%pal.length];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.65,0,0,TAU);ctx.stroke();}}ctx.restore();txt(b.destination==='return'?'RESTORING TWO-DIMENSIONAL SPACE':'APPROACHING SECTOR '+(b.sector+1),W/2,H*.43,'#ffd166',21,'center');}if(!demo&&state==='paused')drawPause();if(!demo&&beamTransition){const tr=beamTransition,t=tr.tick/tr.duration,f=tr.out?t:1-t;if(tr.snap){ctx.globalAlpha=f;if(warpMotion()){const fold=1-f;for(let y=0;y<H;y+=8){const w=W*(1-fold*(.77-.5*y/H)),dy=lerp(y,beamHorizon()+y*.73,fold);drawFrameStrip(tr.snap,y,Math.min(8,H-y),(W-w)/2,dy,w,Math.max(1,8*(1-fold*.27)+1));}}else ctx.drawImage(tr.snap,0,0,W,H);ctx.globalAlpha=1;}else{ctx.fillStyle=`rgba(5,5,15,${f*.92})`;ctx.fillRect(0,0,W,H);}if(warpMotion()){ctx.globalAlpha=Math.sin(t*Math.PI);ctx.strokeStyle=world.accent;for(let i=0;i<12;i++){const r=(i*36+tr.tick*6)%430;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.6,0,0,TAU);ctx.stroke();}ctx.globalAlpha=1;}beamPanel(tr.out?'Returning to an unnecessarily crowded universe.':BEAM_MSG[0],tr.out?'Restoring two-dimensional space.':BEAM_MSG[1],world.accent);}if(diagnostics&&!demo)drawDiagnostics(b);});}
+ const txt=(t,x,y,c='#e8e8f0',size=13,align='left')=>{ctx.font=`bold ${size}px ui-monospace,monospace`;ctx.textAlign=align;ctx.fillStyle=c;paintText(t,x,y);};txt('SCORE '+b.score,16,29,'#fff',21);txt('BEST '+b.best,16,49);txt('SECTOR '+b.sector,W-16,29,world.accent,18,'right');txt(b.difficulty.toUpperCase()+' / '+(b.campaign?RUNS[b.run].toUpperCase():'BEAMRIDER'),W-16,49,'#aaaac6',12,'right');txt('BEAM DIMENSION',W/2,30,world.accent,20,'center');txt('SHIPS '+b.lives,16,72,'#ffe05b');txt('E-SHIELD [E] '+emergencyLabel(s),16,92,'#65eaff',12);txt('SAUCERS LEFT '+b.remaining,16,112,'#fff');for(let i=0;i<15;i++){ctx.fillStyle=i<15-b.remaining?world.accent:'#ffffff20';ctx.fillRect(16+i*8,119,6,4);}txt(b.move?'LANE SHIFT / ALIGNING':'LASER / SINGLE BEAM',W-16,92,'#a0ecff',11,'right');txt('TORPEDO [B] x'+b.torpedoes,W-16,72,'#65eaff',13,'right');if(b.god)txt(b.super?'SUPER GOD MODE':'GOD MODE',W-16,112,'#ffd166',12,'right');if(b.noticeT>0)txt(b.notice,W/2,135,'#ffd166',16,'center');if(b.phase==='clear')drawWarpPreparation(b.timer,0,'SECTOR COMPLETE');if(!demo)txt(b.campaign?'CAMPAIGN / COMPLETE SECTOR TO RETURN':'L / RETURN TO 2D SPACE',W/2,H-footerInset()-14,'#aaaac6',12,'center');if(b.dead){ctx.fillStyle='#05050bb8';ctx.fillRect(0,0,W,H);txt('FLEET LOST',W/2,H/2-40,'#ff5959',32,'center');if(b.campaign){txt('R / RESTART SECTOR',W/2,H/2,'#fff',15,'center');txt(touchDevice()?'TAP SCREEN / NEW CAMPAIGN RUN':'ENTER OR RR / NEW CAMPAIGN RUN',W/2,H/2+24,'#fff',15,'center');}else txt(touchDevice()?'TAP SCREEN / NEW RUN':'ENTER / NEW RUN     L / RETURN',W/2,H/2,'#fff',15,'center');txt(touchDevice()?'MAIN MENU IN SETTINGS':'HOME / MAIN MENU',W/2,H/2+50,'#aaaac6',13,'center');}if(b.phase==='travel'){const t=1-b.timer/b.travelDuration;ctx.save();ctx.globalAlpha=.8*Math.sin(t*Math.PI);ctx.fillStyle='#05050b';ctx.fillRect(0,0,W,H);if(warpMotion()){for(let i=0;i<12;i++){const z=(i/12+t*2)%1,r=12+z*z*420;ctx.strokeStyle=pal[i%pal.length];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.65,0,0,TAU);ctx.stroke();}}ctx.restore();txt(b.destination==='return'?'RESTORING TWO-DIMENSIONAL SPACE':'APPROACHING SECTOR '+(b.sector+1),W/2,H*.43,'#ffd166',21,'center');}if(!demo&&state==='paused')drawPause();if(!demo&&beamTransition){const tr=beamTransition,t=tr.tick/tr.duration,f=tr.out?t:1-t;if(tr.snap){ctx.globalAlpha=f;if(warpMotion()){const fold=1-f;for(let y=0;y<H;y+=8){const w=W*(1-fold*(.77-.5*y/H)),dy=lerp(y,beamHorizon()+y*.73,fold);drawFrameStrip(tr.snap,y,Math.min(8,H-y),(W-w)/2,dy,w,Math.max(1,8*(1-fold*.27)+1));}}else ctx.drawImage(tr.snap,0,0,W,H);ctx.globalAlpha=1;}else{ctx.fillStyle=`rgba(5,5,15,${f*.92})`;ctx.fillRect(0,0,W,H);}if(warpMotion()){ctx.globalAlpha=Math.sin(t*Math.PI);ctx.strokeStyle=world.accent;for(let i=0;i<12;i++){const r=(i*36+tr.tick*6)%430;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.6,0,0,TAU);ctx.stroke();}ctx.globalAlpha=1;}beamPanel(tr.out?'Returning to an unnecessarily crowded universe.':BEAM_MSG[0],tr.out?'Restoring two-dimensional space.':BEAM_MSG[1],world.accent);}if(diagnostics&&!demo)drawDiagnostics(b);});}
 
 /* BOOT + FIXED LOOP */
 initStars();
@@ -3722,11 +3718,33 @@ setTrack(setting('sma_track','auto'));setTheme(setting('sma_theme','classic'),fa
  if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),activeTrack(),trackBag));bakeAsteroidSprites();
 difficulty=setting('sma_difficulty','arcade');if(!DIFF[difficulty])difficulty='arcade';runDifficulty=difficulty;loadRecords();syncModeBar();
 const vol=document.getElementById('volume');musicVolume=1;vol.value=100;
+function requestMainMenu(){
+  // Save genuine records before discarding a run; never save attract-demo scores.
+  if(state==='playing')pauseToggle();
+  if(state==='paused'&&!window.confirm('Return to the main menu? Current run progress will be lost.'))return;
+  if(beam){
+    const campaign=!!beam.campaign;beamRecord(beam,true);beam=null;
+    if(!campaign&&(beamBaseState==='playing'||beamBaseState==='paused')){state=beamBaseState;updateRecords();flushRecords(true);}
+  }else if(state!=='menu'){updateRecords();flushRecords(true);}
+  clearTouchInput();for(const k in keys)keys[k]=false;for(const k in padKeys)padKeys[k]=false;
+  beamSaved=beamBaseState=beamBaseImage=beamTransition=beamPending=campaignFade=null;
+  beamDemo=demoSession=attractFade=attractTrack=null;attractTrackBag=[];
+  demoPhase=-1;demoCycle=demoTicks=demoAccumulator=demoWarpCount=attractTime=0;demoDone=false;demoControls={};
+  warpTravel=stageCheckpoint=bonus=lastBonus=null;bonusBag=[];warpLineBag=[];
+  score=level=kills=bossKills=dashCount=runPeakCombo=stageLootDrops=0;
+  shake=levelClearTimer=overTimer=bannerT=combo=comboTimer=hitStop=slowmo=flashT=damageVig=impactCooldown=simulationClock=0;
+  lastR=-Infinity;superArsenalGranted=false;freezeWorld=false;timeScale=1;
+  bossState=null;bossStateT=0;bossPhase=1;bossTrail=[];dyingBoss=null;
+  Object.assign(CAM,{z:0,targetZ:0,fov:CAM.neutralFov,targetFov:CAM.neutralFov,roll:0,targetRoll:0});
+  bullets=[];asteroids=[];hunters=[];enemyBullets=[];particles=[];powerups=[];popups=[];sats=[];ship=makeShip();
+  state='menu';runDifficulty=difficulty;activeRun=runType;assisted=godMode;loadRecords();
+  acc=0;perf.freezeTicks=perf.simTicks=perf.late=perf.lostMs=0;resetPerfWindow();resetThemeClock();resetSequencer();syncModeBar();
+}
 function requestNewRun(){if(state==='playing')pauseToggle();if(state==='paused'&&!window.confirm('Start a new run? Current progress will be lost.'))return;startGame();}
 function openControls(){if(state==='playing')pauseToggle();for(const k in keys)keys[k]=false;document.getElementById('controlsDialog').showModal();}
 function toggleConsole(){showSuperConsole=!showSuperConsole;const b=document.getElementById('consoleToggle');b.textContent='CONSOLE '+(showSuperConsole?'ON':'OFF');b.setAttribute('aria-pressed',String(showSuperConsole));}
 for(const [type,label] of Object.entries({shield:'Shield - protection',rapid:'Rapid fire - 15s',weapon:'Multishot - 30s per tier',satellite:'Satellite - 45s',arsenal:'Cannon cycle - 25s (special cannons)',bomb:'Bomb - one charge',star:'Bonus star - points'})){const item=document.createElement('div');item.className='pickup';const icon=document.createElement('canvas');icon.width=icon.height=32;icon.setAttribute('aria-hidden','true');const saved=ctx;try{ctx=icon.getContext('2d');ctx.translate(16,16);drawPickupIcon(type,PU_COLOR[type]);}finally{ctx=saved;}item.append(icon,document.createTextNode(label));document.getElementById('pickupGuide').append(item);}
-for(const [id,fn] of [['controlsButton',openControls],['pauseControls',openControls],['controlsClose',()=>document.getElementById('controlsDialog').close()],['consoleToggle',toggleConsole],['pauseResume',pauseToggle],['pauseRestart',restartStage],['pauseNew',requestNewRun]])document.getElementById(id).addEventListener('click',e=>{audioInit();fn();e.currentTarget.blur();});
+for(const [id,fn] of [['controlsButton',openControls],['pauseControls',openControls],['controlsClose',()=>document.getElementById('controlsDialog').close()],['consoleToggle',toggleConsole],['pauseResume',pauseToggle],['pauseRestart',restartStage],['pauseNew',requestNewRun],['pauseMainMenu',requestMainMenu],['mainMenuButton',requestMainMenu]])document.getElementById(id).addEventListener('click',e=>{audioInit();fn();e.currentTarget.blur();});
 const fullTools=document.getElementById('fullTools'),fullToggle=document.getElementById('fullToggle');
  const mobileSettings=document.getElementById('mobileSettings'),mobileFull=document.getElementById('mobileFull'),mobileNotice=document.getElementById('mobileNotice');
  const touchLayout=matchMedia('(any-pointer:coarse)');

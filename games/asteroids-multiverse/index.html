@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.43</title>
+<title>Asteroids Multiverse - 1.4.44</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -689,7 +689,7 @@ function recordFrame(raw,drew,work){
     r.next=now+500;
   }
   r.rows.push([raw,drew,work,mainTextCalls,cacheHits,cacheMisses,cv.width,cv.height,renderDpr,
-    QUALITY[quality],theme,state==='menu'?(beamDemo?'beam-demo':demoSession?'demo':'title'):beam?'beam':warpTravel?'warp':bossState||'flight',lightsOn,diagnostics,textMode||(useTextCache()?'cached':'direct'),
+    QUALITY[quality],theme,state==='menu'?(beamDemo?'beam-demo':demoSession?'demo':'title'):beam?(beamTransition?(beamTransition.out?'beam-exit':'beam-entry'):beam.phase==='travel'?'beam-travel':'beam'):campaignFade?'beam-return':warpTravel?'warp':bossState||'flight',lightsOn,diagnostics,textMode||(useTextCache()?'cached':'direct'),
     qualityMode,!!document.fullscreenElement,...timings,glVisible?(glRocks?'gl-rocks':'gl-sky'):'canvas',state]);
   if(r.rows.length===512){
     r.chunks.push(JSON.stringify(r.rows).slice(1,-1));r.rows.length=0;
@@ -3618,7 +3618,7 @@ function draw(now=performance.now()){
   // warnings, all lights and the HUD on the original Canvas foreground.
   const bossSky=bossState!==null;
   const opaqueWarp=useFlightCache()&&warpHidesWorld(warpTravel,warpMotion());
-  const tryGL=glEnabled&&gpu&&useFlightCache()&&!opaqueWarp&&(!bonus||warpTravel)&&!beamTransition&&!campaignFade;
+  const tryGL=glEnabled&&gpu&&useFlightCache()&&!opaqueWarp&&(!bonus||warpTravel)&&!beamTransition;
   if(!tryGL)showGL(false);
   glRocks=false;
   if(beam&&!demoScope){beamDraw(beam,now);if(recording)endPass(6);return;}
@@ -3641,7 +3641,7 @@ function draw(now=performance.now()){
   setRenderTransform();ctx.globalAlpha=1;
   if(tryGL){
     try{
-      glRocks=!bossSky&&!warpTravel&&powerups.length===0;
+      glRocks=!bossSky&&!warpTravel&&!campaignFade&&powerups.length===0;
       gpu.render(now,sx,sy,glRocks,bossState,bossSky?CAM.roll:0);
       showGL(true);
       ctx.save();ctx.resetTransform();ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();
@@ -4250,7 +4250,7 @@ function beamPanel(title,message,accent){
   if(message){ctx.font='13px ui-monospace,monospace';ctx.fillStyle='#b9c7e6';paintText(message,W/2,y+81);}
   ctx.restore();
 }
-function beamDraw(b,now,demo=false){setRenderTransform();ctx.globalAlpha=1;const world=WORLDS[theme],pal=world.palette||[world.accent,world.rock];const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,world.bg[0]);bg.addColorStop(1,world.bg[1]);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);const planet=ctx.createRadialGradient(W*.85-34,H*.308-27,5,W*.85,H*.308,72);planet.addColorStop(0,world.accent+'50');planet.addColorStop(.65,world.bg[1]);planet.addColorStop(1,world.bg[0]+'00');ctx.fillStyle=planet;ctx.beginPath();ctx.arc(W*.85,H*.308,72,0,TAU);ctx.fill();ctx.strokeStyle=world.accent+'28';ctx.beginPath();ctx.ellipse(W*.85,H*.308,100,21,-.32,0,TAU);ctx.stroke();
+function drawBeamWorld(b){setRenderTransform();ctx.globalAlpha=1;const world=WORLDS[theme],pal=world.palette||[world.accent,world.rock];const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,world.bg[0]);bg.addColorStop(1,world.bg[1]);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);const planet=ctx.createRadialGradient(W*.85-34,H*.308-27,5,W*.85,H*.308,72);planet.addColorStop(0,world.accent+'50');planet.addColorStop(.65,world.bg[1]);planet.addColorStop(1,world.bg[0]+'00');ctx.fillStyle=planet;ctx.beginPath();ctx.arc(W*.85,H*.308,72,0,TAU);ctx.fill();ctx.strokeStyle=world.accent+'28';ctx.beginPath();ctx.ellipse(W*.85,H*.308,100,21,-.32,0,TAU);ctx.stroke();
  for(let i=0;i<[45,70,100][quality];i++){const a=i*2.399963,z=(i*.173+b.tick*.0014)%1,r=18+z*z*Math.max(W,H)*.675,x=W/2+Math.cos(a)*r,y=beamHorizon()+Math.sin(a)*r*.9;ctx.strokeStyle=i%7===0?world.accent:'#ffffff';ctx.globalAlpha=.14+z*.48;ctx.lineWidth=.7+z*1.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-Math.cos(a)*(2+z*z*10),y-Math.sin(a)*(2+z*z*10));ctx.stroke();}ctx.globalAlpha=1;
  for(let l=0;l<BEAM_LANES;l++){const a=beamPoint(l,0),p=beamPoint(l,1.1),c=pal[(l+(theme==='pride'?Math.floor(b.tick/(lightsOn?12:120)):0))%pal.length];const g=ctx.createLinearGradient(0,a.y,0,p.y);g.addColorStop(0,c+'22');g.addColorStop(1,c+'b0');ctx.strokeStyle=g;ctx.lineWidth=lightsOn?9:5;ctx.globalAlpha=.25;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=2;ctx.stroke();}
  // A luminous depth runway. Keep all five lanes equally legible; bright streaks are projectiles.
@@ -4283,6 +4283,44 @@ function beamDraw(b,now,demo=false){setRenderTransform();ctx.globalAlpha=1;const
  ctx.fillStyle='#a0ecff';ctx.beginPath();ctx.ellipse(0,-6,5,12,0,0,TAU);ctx.fill();
  for(const x of [-13,13]){const jet=ctx.createLinearGradient(0,16,0,47);jet.addColorStop(0,'#fff');jet.addColorStop(.25,world.accent);jet.addColorStop(1,world.accent+'00');ctx.fillStyle=jet;ctx.beginPath();ctx.moveTo(x-5,17);ctx.lineTo(x,40+Math.sin(b.tick*.22+x)*6);ctx.lineTo(x+5,17);ctx.fill();}
  ctx.restore();if(b.phase==='combat'&&b.tick-(b.lastLaserTick??-Infinity)<4){ctx.save();ctx.globalAlpha=1-(b.tick-b.lastLaserTick)/4;ctx.fillStyle='#fff38a';ctx.beginPath();ctx.arc(0,-32,6,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-32,3,0,TAU);ctx.fill();ctx.restore();}if(b.god)drawGodRing(b.super,b.super?38:34);if(b.campaign&&!b.god&&s.invuln>0){ctx.save();ctx.strokeStyle='#a0ecff';ctx.globalAlpha=.65;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,36,0,TAU);ctx.stroke();ctx.restore();}drawEmergencyRing(s,39);}ctx.restore();
+}
+// During the folding transition the Beam simulation is frozen. Reuse only
+// its opaque world, at the original backing resolution. HUD, snapshot strips
+// and animated portal rings remain live and retain their original order.
+function drawBeamTransitionWorld(b,demo){
+  const tr=!demo&&b===beam&&ctx===mainCtx&&firefoxDesktop&&cv.width*cv.height>=4000000?beamTransition:null;
+  if(!tr||tr.worldCacheFailed)return drawBeamWorld(b);
+  // Avoid allocating an extra native surface on the already expensive entry
+  // frame. A short or interrupted transition can use the ordinary path.
+  if(!tr.worldSeen){tr.worldSeen=true;return drawBeamWorld(b);}
+  const key=[theme,quality,lightsOn,W,H,cv.width,cv.height,renderScale,renderScaleY,b.tick,b.pos,b.move,b.lastDir,b.dead,b.god,b.super,b.ship.invuln,b.ship.emergencyActive].join('/');
+  let cached=tr.worldCache;
+  try{
+    if(!cached||cached.key!==key||cached.painter.isContextLost?.()){
+      tr.worldCache=null;
+      const layer=document.createElement('canvas');
+      layer.width=cv.width;layer.height=cv.height;
+      const painter=layer.getContext('2d',{alpha:false});
+      if(!painter||painter.isContextLost?.())throw Error('Beam transition cache unavailable');
+      // Match the main surface's capped shadow scale, not sprite defaults.
+      spriteWidths.set(layer,layer.width/Math.min(renderScale,renderScaleY,1.6));
+      copyHudState(mainCtx,painter);
+      ctx=painter;
+      try{drawBeamWorld(b);}finally{ctx=mainCtx;}
+      cached={key,painter};tr.worldCache=cached;
+    }
+    ctx.save();
+    try{ctx.resetTransform();ctx.globalAlpha=1;ctx.drawImage(cached.painter.canvas,0,0);}finally{ctx.restore();}
+    copyHudState(cached.painter,mainCtx);
+  }catch(e){
+    ctx=mainCtx;tr.worldCache=null;tr.worldCacheFailed=true;
+    drawBeamWorld(b);
+  }
+}
+function beamDraw(b,now,demo=false){
+ setRenderTransform();ctx.globalAlpha=1;
+ drawBeamTransitionWorld(b,demo);
+ const world=WORLDS[theme],pal=world.palette||[world.accent,world.rock],s=b.ship;
  withHud(()=>{
  hudPanel(8,8,204,124,'#65eaff');hudPanel(W-212,8,204,124,world.accent);
  const txt=(t,x,y,c='#e8e8f0',size=13,align='left')=>{ctx.font=`bold ${size}px ui-monospace,monospace`;ctx.textAlign=align;ctx.fillStyle=c;paintText(t,x,y);};txt('SCORE '+b.score,16,29,'#fff',21);txt('BEST '+b.best,16,49);txt('SECTOR '+b.sector,W-16,29,world.accent,18,'right');txt(b.difficulty.toUpperCase()+' / '+(b.campaign?RUNS[b.run].toUpperCase():'BEAMRIDER'),W-16,49,'#aaaac6',12,'right');txt('BEAM DIMENSION',W/2,30,world.accent,20,'center');txt('SHIPS '+b.lives,16,72,'#ffe05b');txt('E-SHIELD [E] '+emergencyLabel(s),16,92,'#65eaff',12);txt('SAUCERS LEFT '+b.remaining,16,112,'#fff');for(let i=0;i<15;i++){ctx.fillStyle=i<15-b.remaining?world.accent:'#ffffff20';ctx.fillRect(16+i*8,119,6,4);}txt(b.move?'LANE SHIFT / ALIGNING':'LASER / SINGLE BEAM',W-16,92,'#a0ecff',11,'right');txt('TORPEDO [B] x'+b.torpedoes,W-16,72,'#65eaff',13,'right');if(b.god)txt(b.super?'SUPER GOD MODE':'GOD MODE',W-16,112,'#ffd166',12,'right');if(b.noticeT>0)txt(b.notice,W/2,135,'#ffd166',16,'center');if(b.phase==='clear')drawWarpPreparation(b.timer,0,'SECTOR COMPLETE');if(!demo)txt(b.campaign?(touchDevice()?'PAUSE / RETURN TO ASTEROIDS':'L / RETURN TO ASTEROIDS'):'L / RETURN TO 2D SPACE',W/2,H-footerInset()-14,'#aaaac6',12,'center');if(b.dead){ctx.fillStyle='#05050bb8';ctx.fillRect(0,0,W,H);txt('FLEET LOST',W/2,H/2-40,'#ff5959',32,'center');if(b.campaign){txt('R / RESTART SECTOR',W/2,H/2,'#fff',15,'center');txt(touchDevice()?'TAP SCREEN / NEW CAMPAIGN RUN':'ENTER OR RR / NEW CAMPAIGN RUN',W/2,H/2+24,'#fff',15,'center');}else txt(touchDevice()?'TAP SCREEN / NEW RUN':'ENTER / NEW RUN     L / RETURN',W/2,H/2,'#fff',15,'center');txt(touchDevice()?'MAIN MENU IN SETTINGS':'HOME / MAIN MENU',W/2,H/2+50,'#aaaac6',13,'center');}if(b.phase==='travel'){const t=1-b.timer/b.travelDuration;ctx.save();ctx.globalAlpha=.8*Math.sin(t*Math.PI);ctx.fillStyle='#05050b';ctx.fillRect(0,0,W,H);if(warpMotion()){for(let i=0;i<12;i++){const z=(i/12+t*2)%1,r=12+z*z*420;ctx.strokeStyle=pal[i%pal.length];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.65,0,0,TAU);ctx.stroke();}}ctx.restore();txt(b.destination==='return'?'RESTORING TWO-DIMENSIONAL SPACE':'APPROACHING SECTOR '+(b.sector+1),W/2,H*.43,'#ffd166',21,'center');}if(!demo&&state==='paused')drawPause();if(!demo&&beamTransition){const tr=beamTransition,t=tr.tick/tr.duration,f=tr.out?t:1-t;if(tr.snap){ctx.globalAlpha=f;if(warpMotion()){const fold=1-f;for(let y=0;y<H;y+=8){const w=W*(1-fold*(.77-.5*y/H)),dy=lerp(y,beamHorizon()+y*.73,fold);drawFrameStrip(tr.snap,y,Math.min(8,H-y),(W-w)/2,dy,w,Math.max(1,8*(1-fold*.27)+1));}}else ctx.drawImage(tr.snap,0,0,W,H);ctx.globalAlpha=1;}else{ctx.fillStyle=`rgba(5,5,15,${f*.92})`;ctx.fillRect(0,0,W,H);}if(warpMotion()){ctx.globalAlpha=Math.sin(t*Math.PI);ctx.strokeStyle=world.accent;for(let i=0;i<12;i++){const r=(i*36+tr.tick*6)%430;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*.6,0,0,TAU);ctx.stroke();}ctx.globalAlpha=1;}beamPanel(tr.out?'Returning to an unnecessarily crowded universe.':BEAM_MSG[0],tr.out?'Restoring two-dimensional space.':BEAM_MSG[1],world.accent);}if(diagnostics&&!demo)drawDiagnostics(b);});}
@@ -4486,7 +4524,7 @@ function loop(now){
   // ordering (cached text). Capture happens before clearing the previous HUD.
   if(flightBack&&(!useFlightCache()||glVisible))flightBack=null;
   beginHudFrame(!labSkip('RAF ONLY')&&!beamTransition&&!campaignFade&&!attractFade&&!(state==='menu'&&(demoSession||beamDemo)));
-  lastDraw=now;const labRafOnly=labSkip('RAF ONLY');if(!labRafOnly)draw(now);const fade=state==='menu'?attractFade:state==='playing'&&!beam?campaignFade:null;if(fade){ctx.save();setRenderTransform();ctx.globalAlpha=1-easeInOut(clamp(fade.age/fade.duration,0,1));ctx.drawImage(fade.snap,0,0,W,H);ctx.restore();}flushRecords();
+  lastDraw=now;const labRafOnly=labSkip('RAF ONLY');if(!labRafOnly)draw(now);const fade=state==='menu'?attractFade:state==='playing'&&!beam?campaignFade:null;if(fade){ctx.save();setRenderTransform();ctx.globalAlpha=1-easeInOut(clamp(fade.age/fade.duration,0,1));ctx.drawImage(fade.snap,0,0,W,H);ctx.restore();if(recording)endPass(4);}flushRecords();
   const work=performance.now()-start;
   if(recording)recordFrame(raw,true,work);
   if(titleLab)labReport(now,raw,!labRafOnly,work);

@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.29</title>
+<title>Asteroids Multiverse - 1.4.30</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -224,6 +224,37 @@
   html.touch-game #modebar .controlrow>span{text-align:left;font-size:12px}
   html.touch-game #modebar .primary-actions button,html.touch-game #modebar .secondary-actions button,html.touch-game #modebar .audio-row button,html.touch-game #modebar #randomButton,html.touch-game #modebar #shuffleButton,html.touch-game #modebar #trackShuffle,html.touch-game #modebar #restartButton{min-height:44px;font-size:12px}
   html.touch-game #modebar .primary-actions button{flex:1 1 auto}
+  /* Full-playfield touch overlay; original button panels remain selectable. */
+  #thumbStick,#touchLayoutButton{display:none}
+  html.touch-game #touchLayoutButton{display:inline-block}
+  html.touch-game.overlay-controls body{display:block;padding:0}
+  html.touch-game.overlay-controls #stage{position:absolute;inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);width:auto;height:auto;max-width:none;max-height:none}
+  html.touch-game.overlay-controls #c{border:0;border-radius:0;box-shadow:none}
+  html.touch-game.overlay-controls #mobileBar{position:absolute;top:var(--safe-top);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - var(--safe-left) - var(--safe-right));z-index:4;gap:4px;pointer-events:none}
+  html.touch-game.overlay-controls #mobileBar button{pointer-events:auto;min-height:44px;padding:4px 9px;background:#17172bd9;font-size:10px}
+  html.touch-game.overlay-controls #mobileNotice{pointer-events:auto;width:min(320px,90vw);left:50%;right:auto;transform:translateX(-50%)}
+  html.touch-game.overlay-controls #touch{position:absolute;z-index:3;left:var(--safe-left);right:var(--safe-right);bottom:var(--safe-bottom);display:flex;justify-content:space-between;align-items:flex-end;width:auto;max-width:none;gap:8px;pointer-events:none}
+  html.touch-game.overlay-controls body:not([data-game-state="playing"]) #touch,html.touch-game.overlay-controls body.mobile-settings-open #touch{display:none}
+  html.touch-game.overlay-controls .touchCluster{pointer-events:none;align-self:flex-end;gap:4px;width:clamp(104px,34vw,176px);grid-template-columns:repeat(2,minmax(44px,1fr))}
+  html.touch-game.overlay-controls #touchMove{width:clamp(104px,30vw,152px)}
+  html.touch-game.overlay-controls #touch button{pointer-events:auto;min-height:44px;height:44px;border-radius:14px;background:#11182b80;border-color:#8da3c390;color:#f4f5ff;text-shadow:0 1px 2px #000;font-size:11px}
+  html.touch-game.overlay-controls #touch button[data-k^="Arrow"]{display:none}
+  html.touch-game.overlay-controls #touch button[data-k="fire"]{background:#24564c80;border-color:var(--accent,#7fffd4);font-size:15px;height:56px}
+  html.touch-game.overlay-controls #touch button[data-k="emergency"]{height:56px;font-size:10px;background:#15405290;border-color:#65eaff}
+  html.touch-game.overlay-controls #touch button[data-k="emergency"][data-status="active"]{background:#185568}
+  html.touch-game.overlay-controls #touch button[data-k="emergency"][data-status="charging"]{background:#17172b90;color:#ccc}
+  html.touch-game.overlay-controls #touch button.is-held{background:var(--accent,#7fffd4);color:#080811;text-shadow:none}
+  html.touch-game.overlay-controls #thumbStick{position:relative;display:block;grid-column:1/-1;justify-self:center;width:clamp(96px,29vw,140px);aspect-ratio:1;border-radius:50%;border:1.5px solid #a4c4de9e;background:radial-gradient(circle,#a4c4de19 0 25%,#131b2f65 26% 69%,#a4c4de22 70%);touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  #thumbStick::before,#thumbStick::after{content:'';position:absolute;pointer-events:none;background:#d0e2fa30;left:50%;top:50%;transform:translate(-50%,-50%)}
+  #thumbStick::before{width:72%;height:1px}#thumbStick::after{height:72%;width:1px}
+  #thumbKnob{position:absolute;left:50%;top:50%;width:43%;height:43%;border-radius:50%;border:1px solid #d8f4ffb0;background:#9ac9dd70;box-shadow:0 0 12px #a0ecff30;transform:translate(-50%,-50%);pointer-events:none;z-index:1}
+  html.touch-game.overlay-controls #thumbStick.is-held #thumbKnob{background:#7fffd49e;border-color:#ddfff2}
+  html.touch-game.overlay-controls #pausePanel{z-index:2;padding-top:44px}
+  @media(max-height:420px) and (orientation:landscape){
+    html.touch-game.overlay-controls #thumbStick{width:100px}
+    html.touch-game.overlay-controls #touchMove{width:112px}
+    html.touch-game.overlay-controls #touchAction{width:156px}
+  }
   </style>
 </head>
 <body>
@@ -237,11 +268,11 @@
   <div class="controlrow run-row" role="group" aria-label="Next run settings"><span>NEXT RUN</span><div class="choices"><button id="difficultyButton" aria-label="Cycle next run difficulty"></button><button id="runButton" aria-label="Cycle next run game type"></button><button id="restartButton">NEW RUN</button><span id="runStatus" role="status"></span></div></div>
   <div class="primary-actions" role="group" aria-label="Play controls"><button id="startButton">START</button><button id="mainMenuButton">MAIN MENU</button><button id="fullButton">FULLSCREEN</button><button id="controlsButton" title="Keyboard, gamepad and pickup guide (?)">CONTROLS</button></div>
   <div class="controlrow audio-row" role="group" aria-label="Audio settings"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite" hidden></span><label>VOLUME <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
-  <div class="secondary-actions" role="group" aria-label="Display and playback settings"><button id="specialFxButton" aria-pressed="true" title="Toggle lighting and cinematic effects">SPECIAL FX ON</button><button id="qualityButton" title="Adaptive or fixed rendering quality">AUTO FX</button><button id="playfieldButton" title="Change playfield aspect ratio" aria-label="Change playfield aspect ratio">ADAPTIVE FIELD</button><button id="jukeboxButton" aria-pressed="false" title="Keep music playing while paused">JUKEBOX OFF</button></div>
+  <div class="secondary-actions" role="group" aria-label="Display and playback settings"><button id="specialFxButton" aria-pressed="true" title="Toggle lighting and cinematic effects">SPECIAL FX ON</button><button id="qualityButton" title="Adaptive or fixed rendering quality">AUTO FX</button><button id="playfieldButton" title="Change playfield aspect ratio" aria-label="Change playfield aspect ratio">ADAPTIVE FIELD</button><button id="touchLayoutButton" aria-label="Change mobile control layout">THUMBSTICK OVERLAY</button><button id="jukeboxButton" aria-pressed="false" title="Keep music playing while paused">JUKEBOX OFF</button></div>
 </div>
 <div id="fullTools" hidden><button id="fullToggle">HIDE SETTINGS</button><button id="fullExit">EXIT FULLSCREEN</button></div>
 <div id="touch" role="group" aria-label="Touch flight controls">
-  <div id="touchMove" class="touchCluster" role="group" aria-label="Movement">
+  <div id="touchMove" class="touchCluster" role="group" aria-label="Movement"><div id="thumbStick" role="group" aria-label="Thumbstick: drag left or right to rotate, up to thrust. Button controls available in Settings."><span id="thumbKnob" aria-hidden="true"></span></div>
     <button data-k="ArrowUp" aria-label="Thrust">▲</button>
     <button data-k="ArrowLeft" aria-label="Rotate left">◀</button>
     <button data-k="ArrowRight" aria-label="Rotate right">▶</button>
@@ -257,7 +288,7 @@
     <button data-k="god" aria-label="God mode">GOD</button>
   </div>
 </div>
-<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter Start or Resume</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions outside campaign sectors. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Losing a ship forfeits all collected Asteroids equipment if you entered from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
+<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter Start or Resume</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>MOBILE</h3><p>Drag the left thumbstick sideways to rotate and upwards to thrust; release to centre. In Beam Dimension, move it left or right to switch lanes. Settings can switch to the original separate button controls. Use FULLSCREEN where supported, or HOME SCREEN on iPhone.</p><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions outside campaign sectors. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Losing a ship forfeits all collected Asteroids equipment if you entered from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
 
 <script>
 (() => {
@@ -401,6 +432,7 @@ function paintText(value,x,y,maxWidth){
 let W=800,H=600;
 const PLAYFIELDS=['adaptive','classic','wide'];
 let playfieldMode=setting('sma_playfield','adaptive');
+let touchLayoutMode=setting('sma_touch_layout','overlay')==='buttons'?'buttons':'overlay';
 if(!PLAYFIELDS.includes(playfieldMode))playfieldMode='adaptive';
 let renderScale=1,renderScaleY=1,renderDpr=0,renderQuality=-1,renderTouch=null,renderSizeDirty=true;
 let renderCssW=W,renderCssH=H;
@@ -544,7 +576,8 @@ function cycleTrack(delta=1){setTrack(TRACK_IDS[(TRACK_IDS.indexOf(track)+delta+
 function selectDifficulty(next){difficulty=next;storeSetting('sma_difficulty',next);if(state==='menu'){runDifficulty=next;loadRecords();}syncModeBar();}
 function selectRun(next){runType=next;storeSetting('sma_run_type',next);if(state==='menu'){activeRun=next;loadRecords();}syncModeBar();}
 function syncModeBar(){
- document.body.dataset.theme=theme;document.body.style.setProperty('--accent',WORLDS[theme].accent);
+ document.body.dataset.theme=theme;document.body.dataset.gameState=state;document.body.style.setProperty('--accent',WORLDS[theme].accent);
+ const touchLayoutButton=document.getElementById('touchLayoutButton');touchLayoutButton.textContent=touchLayoutMode==='overlay'?'THUMBSTICK OVERLAY':'BUTTON PANELS';touchLayoutButton.setAttribute('aria-label','Mobile controls: '+touchLayoutButton.textContent+'. Click to switch layout.');
  for(const [id,label,value] of [['worldButton','World',WORLDS[theme].name],['difficultyButton','Next difficulty',difficulty.toUpperCase()],['runButton','Next run type',RUNS[runType]]]){const b=document.getElementById(id);b.textContent=value;b.setAttribute('aria-label',label+': '+value+'. Click to cycle.');}
  const musicChoice=document.getElementById('trackButton');musicChoice.textContent=(track==='auto'?'MATCH WORLD: ':'')+TRACKS[track==='auto'?theme:track].title;musicChoice.setAttribute('aria-label','Music: '+musicChoice.textContent+'. Click to cycle.');
  for(const [id,on,label] of [['shuffleButton',shuffleWorld,'WORLD SHUFFLE'],['trackShuffle',shuffleTrack,'MUSIC SHUFFLE']]){const b=document.getElementById(id);b.textContent=label+' '+(on?'ON':'OFF');b.setAttribute('aria-pressed',String(on));}
@@ -2293,15 +2326,15 @@ function update(){
   const up = demoScope?demoControls.up:(keys['ArrowUp']||keys['w']||keys['W']||padKeys.ArrowUp);
   const fire = demoScope?demoControls.fire:(keys[' ']||keys['x']||keys['X']||padKeys[' ']);
 
-  if(left) s.angle -= 0.09;
-  if(right) s.angle += 0.09;
-
-  s.thrusting = !!up;
+  const turn=Number(!!right)-Number(!!left),stickTurn=demoScope?0:thumbX;
+  s.angle+=0.09*(turn||stickTurn);
+  const thrust=up?1:demoScope?0:Math.max(0,-thumbY);
+  s.thrusting = thrust>0;
   const cinematic = bossState === 'intro' || bossState === 'transition' || bossState === 'death';
-  if(up){
+  if(thrust>0){
     const pScale = freezeWorld ? 0.4 : Math.max(0.6, timeScale);
-    s.vx += Math.cos(s.angle)*0.26*pScale;
-    s.vy += Math.sin(s.angle)*0.26*pScale;
+    s.vx += Math.cos(s.angle)*0.26*pScale*thrust;
+    s.vy += Math.sin(s.angle)*0.26*pScale*thrust;
     if(Math.random()<0.62 && !cinematic){
       const bx = s.x - Math.cos(s.angle)*14;
       const by = s.y - Math.sin(s.angle)*14;
@@ -2882,7 +2915,9 @@ function drawHUD(){
     const satTimes=sats.map(s=>s.remaining);
     add('SAT '+sats.length,sats.length>0,sats.length?Math.min(...satTimes):0,UPGRADE_TIME.satellite,sats.length?satTimes.map(t=>Math.ceil(t)).join('/')+'s':undefined);
     ctx.save();ctx.textAlign='left';ctx.font='11px ui-monospace,monospace';
-    const y=H-23-rows.length*16-(diagnostics?136:0);
+    const baseY=H-23-rows.length*16-(diagnostics?136:0);
+    const overlayInset=touchDevice()&&touchLayoutMode==='overlay'&&!demoScope?Math.min(150*H/Math.max(1,renderCssH),Math.max(0,baseY-180)):0;
+    const y=baseY-overlayInset;
     hudPanel(8,y-17,204,rows.length*16+27,'#a78bfa');
     const timersFrozen=!combatTimersRunning();ctx.fillStyle='#b4b4ca';ctx.font='bold 11px ui-monospace,monospace';paintText('ARSENAL',16,y-2);ctx.font='11px ui-monospace,monospace';
     rows.forEach(({label,active,time,max,display},i)=>{
@@ -3455,6 +3490,33 @@ const touchMap = {
 // element-level pointer capture during system gestures or layout changes.
 const touchOwners=new Map(),continuousTouch=new Set(['ArrowLeft','ArrowRight','ArrowUp',' ','Shift']);
 const useNativeTouch='ontouchstart' in window;
+const thumbStick=document.getElementById('thumbStick'),thumbKnob=document.getElementById('thumbKnob');
+let thumbId=null,thumbX=0,thumbY=0;
+function thumbAxes(dx,dy,radius){
+  const distance=Math.hypot(dx,dy),r=Math.max(1,radius),scale=distance>r?r/distance:1;
+  const x=dx*scale/r,y=dy*scale/r,dead=.16;
+  const axis=v=>Math.sign(v)*Math.max(0,(Math.abs(v)-dead)/(1-dead));
+  return {x:axis(x),y:axis(y),dx:dx*scale,dy:dy*scale};
+}
+function moveThumb(e){
+  if(e.pointerId!==thumbId)return;
+  const rect=thumbStick.getBoundingClientRect();
+  const p=thumbAxes(e.clientX-rect.left-rect.width/2,e.clientY-rect.top-rect.height/2,Math.min(rect.width,rect.height)*.32);
+  thumbX=p.x;thumbY=p.y;thumbKnob.style.transform='translate(-50%,-50%) translate('+p.dx+'px,'+p.dy+'px)';
+}
+function clearThumb(){
+  const id=thumbId;thumbId=null;thumbX=thumbY=0;
+  thumbKnob.style.transform='translate(-50%,-50%)';thumbStick.classList.remove('is-held');
+  if(id!==null&&thumbStick.hasPointerCapture?.(id))try{thumbStick.releasePointerCapture(id);}catch(_){}
+}
+thumbStick.addEventListener('pointerdown',e=>{
+  if(thumbId!==null||state!=='playing'||touchLayoutMode!=='overlay')return;
+  e.preventDefault();audioInit();thumbId=e.pointerId;thumbStick.classList.add('is-held');
+  try{thumbStick.setPointerCapture(e.pointerId);}catch(_){}moveThumb(e);
+});
+document.addEventListener('pointermove',e=>{if(e.pointerId===thumbId){if(e.buttons===0)clearThumb();else moveThumb(e);}},true);
+for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,e=>{if(e.pointerId===thumbId)clearThumb();},true);
+
 function syncHeldButton(btn){
   const held=Array.from(touchOwners.values()).some(owner=>owner===btn);
   btn.classList.toggle('is-held',held);
@@ -3466,6 +3528,7 @@ function releaseTouch(id){
   touchOwners.delete(id);syncHeldButton(btn);
 }
 function clearTouchInput(){
+  clearThumb();
   const buttons=new Set(touchOwners.values());touchOwners.clear();
   for(const btn of buttons)syncHeldButton(btn);
   for(const btn of document.querySelectorAll('#touch .is-held'))syncHeldButton(btn);
@@ -3620,7 +3683,7 @@ function beamStep(b,auto=false){
  for(const p of b.sparks){p.x+=p.vx;p.y+=p.vy;p.life--;}retain(b.sparks,p=>p.life>0);
  if(b.phase==='clear'){if(--b.timer<=0)beamNext(b);return;}
  const s=b.ship;if(beamCombatPresent(b)){s.cool=Math.max(0,s.cool-1);s.invuln=Math.max(0,s.invuln-1);}
- const moveLeft=!auto&&(keys.ArrowLeft||keys.a||padKeys.ArrowLeft),moveRight=!auto&&(keys.ArrowRight||keys.d||padKeys.ArrowRight);
+ const moveLeft=!auto&&(keys.ArrowLeft||keys.a||padKeys.ArrowLeft||thumbX<-.28),moveRight=!auto&&(keys.ArrowRight||keys.d||padKeys.ArrowRight||thumbX>.28);
  let dir=Number(!!moveRight)-Number(!!moveLeft);
  if(auto&&b.tick%24===0){const target=b.enemies.filter(a=>!a.dead&&['saucer','sentinel'].includes(a.kind)).sort((a,c)=>c.z-a.z)[0];if(target)dir=Math.sign(clamp(Math.round(target.lane),0,BEAM_LAST)-b.lane);}
  // Hostile magnetic mines pull the ship, never the collectibles.
@@ -3804,6 +3867,10 @@ const fullTools=document.getElementById('fullTools'),fullToggle=document.getElem
    root.style.setProperty('--canvas-height',next.height+'px');
    renderSizeDirty=true;
  }
+ function cycleTouchLayout(){
+   clearTouchInput();if(state==='playing')pauseToggle();
+   touchLayoutMode=touchLayoutMode==='overlay'?'buttons':'overlay';storeSetting('sma_touch_layout',touchLayoutMode);syncViewport();syncModeBar();
+ }
  function cyclePlayfield(){
    playfieldMode=PLAYFIELDS[(PLAYFIELDS.indexOf(playfieldMode)+1)%PLAYFIELDS.length];
    storeSetting('sma_playfield',playfieldMode);clearTouchInput();
@@ -3816,6 +3883,7 @@ const fullTools=document.getElementById('fullTools'),fullToggle=document.getElem
    const width=Math.floor(useVisual?Math.min(innerWidth,vv.width):innerWidth);
    const height=Math.floor(useVisual?Math.min(innerHeight,vv.height):innerHeight);
    root.classList.toggle('touch-game',touch);
+   root.classList.toggle('overlay-controls',touch&&touchLayoutMode==='overlay');
    root.classList.toggle('wide-game',touch&&width>height);
    root.classList.toggle('compact-game',touch&&height<400);
    if(touch){
@@ -3867,7 +3935,7 @@ document.addEventListener('fullscreenchange',()=>{fullTools.hidden=!document.ful
 fullToggle.addEventListener('click',()=>setFullTools(!document.body.classList.contains('tools-hidden')));
 document.getElementById('fullExit').addEventListener('click',()=>document.exitFullscreen?.().catch(()=>{}));
 vol.addEventListener('change',()=>vol.blur());vol.addEventListener('input',()=>{audioInit();musicVolume=Number(vol.value)/100;document.getElementById('volValue').value=vol.value+'%';updateMusicGain();});
-for(const [id,action] of [['worldButton',cycleWorld],['difficultyButton',cycleDifficulty],['runButton',cycleRun],['trackButton',()=>cycleTrack()],['trackPrev',()=>cycleTrack(-1)],['trackNext',()=>cycleTrack()],['shuffleButton',toggleWorldShuffle],['trackShuffle',toggleTrackShuffle],['randomButton',randomWorld],['restartButton',requestNewRun],['musicButton',toggleMusic],['specialFxButton',toggleSpecialFx],['qualityButton',cycleQuality],['playfieldButton',cyclePlayfield],['jukeboxButton',toggleJukebox],['startButton',()=>{if(state==='playing'||state==='paused')pauseToggle();else startGame();}],['fullButton',toggleFullscreen]])document.getElementById(id).addEventListener('click',e=>{audioInit();action();e.currentTarget.blur();});
+for(const [id,action] of [['worldButton',cycleWorld],['difficultyButton',cycleDifficulty],['runButton',cycleRun],['trackButton',()=>cycleTrack()],['trackPrev',()=>cycleTrack(-1)],['trackNext',()=>cycleTrack()],['shuffleButton',toggleWorldShuffle],['trackShuffle',toggleTrackShuffle],['randomButton',randomWorld],['restartButton',requestNewRun],['musicButton',toggleMusic],['specialFxButton',toggleSpecialFx],['qualityButton',cycleQuality],['playfieldButton',cyclePlayfield],['touchLayoutButton',cycleTouchLayout],['jukeboxButton',toggleJukebox],['startButton',()=>{if(state==='playing'||state==='paused')pauseToggle();else startGame();}],['fullButton',toggleFullscreen]])document.getElementById(id).addEventListener('click',e=>{audioInit();action();e.currentTarget.blur();});
 // Touch pointerdown is not always an activation event in Safari. Retry on release
 // and click, in the trusted event itself, without changing gameplay controls.
 function unlockFromGesture(e){

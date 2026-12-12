@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.20</title>
+<title>Asteroids Multiverse - 1.4.21</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -203,7 +203,7 @@
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Space to start. Arrow keys to steer and thrust."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><p id="pauseHelp">Space or Enter to resume</p></div></div>
 <div id="modebar" role="group" aria-label="Game settings">
-  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.20</button>
+  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.21</button>
   <div class="controlrow world-row" role="group" aria-label="World selection"><span>WORLD</span><div class="choices"><button id="worldButton" aria-label="Cycle visual world" title="Cycle visual world"></button><button id="shuffleButton" aria-label="Toggle world shuffle" aria-pressed="false">WORLD SHUFFLE OFF</button><button id="randomButton" title="Choose a random world">RANDOM WORLD</button></div></div>
   <div class="controlrow music-row" role="group" aria-label="Music selection"><span>MUSIC</span><div class="choices"><button id="trackPrev" title="Previous music" aria-label="Previous music">◀</button><button id="trackButton" title="Cycle music" aria-label="Cycle music"></button><button id="trackNext" title="Next music" aria-label="Next music">▶</button><button id="trackShuffle" title="Toggle music shuffle" aria-label="Toggle music shuffle" aria-pressed="false">MUSIC SHUFFLE OFF</button></div></div>
   <div class="controlrow audio-row" role="group" aria-label="Audio settings"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite" hidden></span><label>VOLUME <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
@@ -313,7 +313,7 @@ function syncRenderSize(){
 function renderInfo(){
   return 'WORLD '+Math.round(W)+'x'+Math.round(H)+' | PX '+cv.width+'x'+cv.height+' | DPR '+renderDpr.toFixed(2);
 }
-const STEP = 1000/60, MAX_STEPS = 5, TAU = Math.PI * 2;
+const STEP = 1000/60, MAX_STEPS = 12, MAX_FRAME_MS=200, TAU = Math.PI * 2;
 
 const wrap = (v,m) => v>=0 && v<m ? v : ((v%m)+m)%m;
 const rand  = (a,b) => a + Math.random()*(b-a);
@@ -331,12 +331,13 @@ const alive = o=>o.life>0, notDead=o=>!o.dead, hasHP=o=>o.hp>0;
 const PATTERNS=[[0],[-0.09,0.09],[-0.20,0,0.20],[-0.32,-0.16,0,0.16,0.32]];
 const QUALITY=['LOW','MEDIUM','HIGH'];
 let qualityMode='AUTO', quality=1, diagnostics=false, impactEnabled=true;
-const perf={fps:60,drawFps:60,work:0,steps:0,late:0,frames:0,slowFor:0,fastFor:0,freezeTicks:0,simTicks:0,lateTimes:[],samples:[],sampleMs:0,sampleSim:0};
-function resetPerfWindow(){perf.lateTimes.length=0;perf.samples.length=0;perf.sampleMs=perf.sampleSim=0;}
-function sampleSimulation(now,wall,sim){
+const perf={fps:60,drawFps:60,work:0,steps:0,late:0,frames:0,slowFor:0,fastFor:0,freezeTicks:0,simTicks:0,lateTimes:[],samples:[],sampleMs:0,sampleSim:0,sampleDraws:0,lostMs:0};
+function resetPerfWindow(){perf.lateTimes.length=0;perf.samples.length=0;perf.sampleMs=perf.sampleSim=perf.sampleDraws=0;perf.fps=perf.drawFps=60;}
+function sampleSimulation(now,wall,sim,drew){
   while(perf.lateTimes.length&&perf.lateTimes[0]<=now-5000)perf.lateTimes.shift();
-  if(wall>0){perf.samples.push({now,wall,sim});perf.sampleMs+=wall;perf.sampleSim+=sim;}
-  while(perf.samples.length&&perf.samples[0].now<=now-1000){const old=perf.samples.shift();perf.sampleMs-=old.wall;perf.sampleSim-=old.sim;}
+  if(wall>0){perf.samples.push({now,wall,sim,drew});perf.sampleMs+=wall;perf.sampleSim+=sim;perf.sampleDraws+=Number(drew);}
+  while(perf.samples.length>1&&perf.samples[0].now<=now-1000){const old=perf.samples.shift();perf.sampleMs-=old.wall;perf.sampleSim-=old.sim;perf.sampleDraws-=Number(old.drew);}
+  if(perf.sampleMs>=250){perf.fps=1000*perf.samples.length/perf.sampleMs;perf.drawFps=1000*perf.sampleDraws/perf.sampleMs;}
 }
 let impactCooldown=0, simulationClock=0;
 const RAINBOW=['#ff506d','#ffac43','#ffe66d','#54f2a1','#50cfff','#bc80ff'];
@@ -1157,7 +1158,7 @@ function startGame(){clearTouchInput();if(beam){beamNew();return;}beamDemo=null;
   freezeWorld=false;timeScale=1;impactCooldown=0;simulationClock=0;resetThemeClock();
   CAM.z=0;CAM.targetZ=0;CAM.fov=CAM.neutralFov;CAM.targetFov=CAM.neutralFov;CAM.roll=0;CAM.targetRoll=0;
   bossState=null;bossStateT=0;bossPhase=1;bossTrail.length=0;dyingBoss=null;
-  perf.freezeTicks=perf.simTicks=perf.late=0;resetPerfWindow();
+  perf.freezeTicks=perf.simTicks=perf.late=perf.lostMs=0;resetPerfWindow();
   overTimer=0; levelClearTimer=0; bannerT=0;
   flashT=0; slowmo=0; damageVig=0; hitStop=0;
   combo=0; comboTimer=0;
@@ -2233,6 +2234,21 @@ function drawWrapped(x,y,r,paint){
 }
 const particleGroups=new Map();
 let starLayer=null,starAt=-Infinity,starQuality=-1;
+let atmosphereLayer=null,atmosphereKey='',atmosphereAt=-Infinity;
+function drawAtmosphere(now){
+  // The background and twinkling stars change much more slowly than combat.
+  // Precompose them into one opaque buffer; retain native-resolution foreground.
+  if(bossState==='intro'){drawThemeBackground();drawStars(now);return;}
+  const density=Math.min(renderScale,renderScaleY,Math.sqrt(1500000/(W*H)));
+  const w=Math.max(1,Math.floor(W*density)),h=Math.max(1,Math.floor(H*density)),key=theme+':'+quality+':'+W+':'+H+':'+w+':'+h;
+  if(!atmosphereLayer||atmosphereLayer.width!==w||atmosphereLayer.height!==h){atmosphereLayer=document.createElement('canvas');atmosphereLayer.width=w;atmosphereLayer.height=h;atmosphereKey='';}
+  if(atmosphereKey!==key||now-atmosphereAt>=[160,100,66][quality]){
+    const old=ctx;ctx=atmosphereLayer.getContext('2d',{alpha:false});
+    try{ctx.setTransform(w/W,0,0,h/H,0,0);ctx.globalAlpha=1;if(theme==='classic'){ctx.fillStyle='#0b0b14';ctx.fillRect(0,0,W,H);}else drawThemeBackground();drawStars(now);}finally{ctx=old;}
+    atmosphereKey=key;atmosphereAt=now;
+  }
+  ctx.drawImage(atmosphereLayer,0,0,W,H);
+}
 
 function drawThemeBackground(){
   if(theme==='classic')return;
@@ -2326,6 +2342,14 @@ function drawStars(now){
   }
   ctx.drawImage(starLayer,0,0,W,H);
 }
+const hullCache=new Map();
+function shipHull(){
+  const density=Math.max(1,Math.ceil(Math.min(renderScale,renderScaleY,3)*2)/2),fill=godMode?'#3a2c00':theme==='classic'?'#0e2a26':'#1b1234',stroke=['pride','festival'].includes(theme)?themeAccent:godMode?'#ffd700':themeAccent;
+  const key=fill+':'+stroke+':'+quality+':'+density;
+  let sprite=hullCache.get(key);if(sprite)return sprite;
+  sprite=makeSprite(88,88,()=>{ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-11,10);ctx.lineTo(-6,0);ctx.lineTo(-11,-10);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=stroke;ctx.shadowColor=stroke;ctx.shadowBlur=Math.min(density,1.6)*(quality===2?14:quality===1?6:0);ctx.stroke();ctx.shadowBlur=0;},density);
+  hullCache.set(key,sprite);while(hullCache.size>16)hullCache.delete(hullCache.keys().next().value);return sprite;
+}
 function drawShip(){
   const s = ship;
   const blink = !bonus && !godMode && s.dashSafe<=0 && s.invuln>0 && (!lightsOn||Math.floor(s.invuln/4)%2===0);
@@ -2353,15 +2377,7 @@ function drawShip(){
     ctx.fill(); ctx.shadowBlur = 0;
   }
 
-  ctx.beginPath();
-  ctx.moveTo(18,0); ctx.lineTo(-11,10); ctx.lineTo(-6,0); ctx.lineTo(-11,-10);
-  ctx.closePath();
-  ctx.fillStyle = godMode ? '#3a2c00' : theme==='classic'?'#0e2a26':'#1b1234';
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = ['pride','festival'].includes(theme)?themeAccent:godMode ? '#ffd700' : themeAccent;
-  ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur=shadowScale()*(quality===2?14:quality===1?6:0);
-  ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.drawImage(shipHull(),-44,-44,88,88);
 
   for(let i=0;i<s.weapon-1;i++){
     ctx.beginPath();
@@ -3011,7 +3027,7 @@ function draw(now=performance.now()){
   if(AST_SPRITES.density!==rockDensity()||AST_SPRITES.cacheTheme!==theme)bakeAsteroidSprites();
   const sx=shake&&lightsOn?rand(-shake,shake):0,sy=shake&&lightsOn?rand(-shake,shake):0;
   setRenderTransform();ctx.globalAlpha=1;
-  ctx.fillStyle='#0b0b14';ctx.fillRect(0,0,W,H);
+  if(sx||sy||bossState==='intro'||(bossState!==null&&CAM.roll!==0)){ctx.fillStyle='#0b0b14';ctx.fillRect(0,0,W,H);}
 
   ctx.save();
   ctx.translate(sx,sy);
@@ -3023,8 +3039,7 @@ function draw(now=performance.now()){
     ctx.translate(-W/2, -H/2);
   }
 
-  drawThemeBackground();
-  drawStars(now);
+  drawAtmosphere(now);
   drawThemeLights();
 
   // Boss afterimage trail (drawn under boss but above background).
@@ -3152,8 +3167,8 @@ function drawDiagnostics(){
   if(active&&slowmo>0&&cinemaOn)modes.push('CINEMA 65%');
   if(active&&hitStop>0)modes.push('IMPACT FREEZE');
   const simRate=active&&perf.sampleMs>0?Math.round(100*perf.sampleSim/perf.sampleMs)+'%':'0%';
-  ctx.fillText(`RAF ${Math.round(perf.fps)} Hz | Draw ${Math.round(perf.drawFps)} FPS | Work ${perf.work.toFixed(1)} ms`,22,H-120);
-  ctx.fillText(`Overruns: ${perf.lateTimes.length} / 5s | ${perf.late} total since run start`,22,H-102);
+  ctx.fillText(`RAF ${Math.round(perf.fps)} Hz | Submit ${Math.round(perf.drawFps)} FPS | JS ${perf.work.toFixed(1)} ms`,22,H-120);
+  ctx.fillText(`Overruns: ${perf.lateTimes.length} / 5s | Lost clock ${(perf.lostMs/1000).toFixed(2)}s`,22,H-102);
   ctx.fillText(`Sim clock (1s): ${simRate} | ${modes.join(' + ')}`,22,H-84);
   ctx.fillText(`Impact ticks ${perf.freezeTicks} | Sim ticks ${perf.simTicks} | FX ${qualityMode}/${QUALITY[quality]}`,22,H-66);
   ctx.fillText(`Rocks ${asteroids.length} | Shots ${bullets.length+enemyBullets.length} | Particles ${particles.length}`,22,H-48);
@@ -3674,24 +3689,23 @@ function loop(now){
   requestAnimationFrame(loop);
   const raw=Math.max(0,now-lastTime);lastTime=now;
   if(document.hidden){acc=0;return;}
-  const frame=Math.min(raw,100),start=performance.now();
+  const frame=Math.min(raw,MAX_FRAME_MS),start=performance.now();
   syncRenderSize();
   if(state==='menu')advanceAttract(frame);if(campaignFade&&state==='playing'){campaignFade.age+=frame;if(campaignFade.age>=campaignFade.duration)campaignFade=null;}
-  if(raw>0&&raw<250)perf.fps=perf.fps*0.95+(1000/raw)*0.05;
   const wasPlaying=state==='playing';readGamepad();
   if(wasPlaying&&state==='playing'){if(beam){if(!beamTransition)beamTimers(beam,frame/1000);}else stepTimedArsenal(frame/1000);}
   const active=state==='playing'||state==='over';
   const scale=!beam&&!bonus&&!warpTravel&&slowmo>0&&active&&cinemaOn?0.65:1;
   if(active)acc+=frame*scale;else acc=0;
   let steps=0;const simBefore=simulationClock;
-  while(acc>=STEP&&steps<MAX_STEPS){update();acc-=STEP;steps++;}
-  if(acc>=STEP){perf.late++;perf.lateTimes.push(now);acc%=STEP;}
-  sampleSimulation(now,raw,Math.max(0,simulationClock-simBefore));
+  while(acc+1e-7>=STEP&&steps<MAX_STEPS){update();acc=Math.max(0,acc-STEP);steps++;}
+  if(active){const lost=Math.max(0,raw-frame)*scale+(acc>=STEP?acc-acc%STEP:0);if(lost>0){perf.late++;perf.lateTimes.push(now);perf.lostMs+=lost;if(acc>=STEP)acc%=STEP;}}
   themeMusicFrame(frame);syncEmergencyTouch();
-  // Maintain a 60 Hz render deadline independent of fixed simulation and input.
-  if(now+.5<nextDraw)return;
-  nextDraw=Number.isFinite(nextDraw)?Math.max(now-STEP,nextDraw)+STEP:now+STEP;
-  if(Number.isFinite(lastDraw)&&now>lastDraw)perf.drawFps=perf.drawFps*.9+(1000/(now-lastDraw))*.1;
+  // Count actual callbacks and submitted draws over wall time, including stalls.
+  const drew=now+.5>=nextDraw;
+  sampleSimulation(now,raw,Math.max(0,simulationClock-simBefore),drew);
+  if(!drew)return;
+  nextDraw=Number.isFinite(nextDraw)?nextDraw+STEP*Math.max(1,Math.floor((now-nextDraw)/STEP)+1):now+STEP;
   lastDraw=now;draw(now);const fade=state==='menu'?attractFade:state==='playing'&&!beam?campaignFade:null;if(fade){ctx.save();setRenderTransform();ctx.globalAlpha=1-easeInOut(clamp(fade.age/fade.duration,0,1));ctx.drawImage(fade.snap,0,0,W,H);ctx.restore();}flushRecords();
   const work=performance.now()-start;
   perf.work=perf.work*0.92+work*0.08;perf.steps=steps;perf.frames++;

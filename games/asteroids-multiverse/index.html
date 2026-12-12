@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.9</title>
+<title>Asteroids Multiverse - 1.5.10</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -280,7 +280,7 @@
 <div id="mobileBar" role="group" aria-label="Mobile game controls"><button id="mobileStart">START</button><button id="mobileSettings" aria-controls="modebar" aria-expanded="false">SETTINGS</button><button id="mobileFull">FULLSCREEN</button><span id="mobileNotice" role="status" hidden></span></div>
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Enter or Space to start. Enter, P or Escape pauses and resumes. Space fires during play. Arrow keys to steer and thrust. Home returns to the main menu."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseBeamReturn" hidden>RETURN TO ASTEROIDS</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><button id="pauseMainMenu">MAIN MENU</button><p id="pauseHelp">Enter / P / Esc to resume</p></div></div>
-<dialog id="portalDialog" aria-labelledby="portalTitle" aria-describedby="portalMeta"><h2 id="portalTitle" tabindex="-1">DIMENSIONAL CROSSROADS</h2><p id="portalMeta"></p><button type="button" data-route="continue"><strong>1 / CONTINUE FLIGHT</strong><span>Stay in two-dimensional space. Keep your arsenal.</span></button><button type="button" data-route="beam"><strong>2 / BEAM DIMENSION</strong><span id="portalBeamDetail"></span></button><button type="button" data-route="recovery"><strong>3 / RECOVERY PORTAL</strong><span id="portalRecoveryDetail"></span></button><button type="button" data-route="gravity"><strong>4 / GRAVITY WELL</strong><span>Optional anomaly: gravity bends flight, asteroids and shots. No contact damage or bonus points.</span></button><small>Keyboard 1 / 2 / 3 / 4 or Tab and Enter. Gamepad A / X / Y / B. Tap a route on mobile. No time limit.</small></dialog>
+<dialog id="portalDialog" aria-labelledby="portalTitle" aria-describedby="portalMeta"><h2 id="portalTitle" tabindex="-1">DIMENSIONAL CROSSROADS</h2><p id="portalMeta"></p><button type="button" data-route="continue"><strong>1 / CONTINUE FLIGHT</strong><span>Stay in two-dimensional space. Keep your arsenal.</span></button><button type="button" data-route="beam"><strong>2 / BEAM DIMENSION</strong><span id="portalBeamDetail"></span></button><button type="button" data-route="recovery"><strong>3 / RECOVERY PORTAL</strong><span id="portalRecoveryDetail"></span></button><button type="button" data-route="gravity"><strong>4 / GRAVITY WELL</strong><span>Strong anomaly: gravity bends flight, asteroids and shots across most of space. Use momentum, dash or teleport to escape. No contact damage.</span></button><small>Keyboard 1 / 2 / 3 / 4 or Tab and Enter. Gamepad A / X / Y / B. Tap a route on mobile. No time limit.</small></dialog>
 <div id="modebar" role="group" aria-label="Game settings">
   <button id="mobileSettingsClose">CLOSE SETTINGS</button>
   <div class="controlrow world-row" role="group" aria-label="World selection"><span>WORLD</span><div class="choices"><button id="worldButton" aria-label="Cycle visual world" title="Cycle visual world"></button><button id="shuffleButton" aria-label="Toggle world shuffle" aria-pressed="false">WORLD SHUFFLE OFF</button><button id="randomButton" title="Choose a random world">RANDOM WORLD</button></div></div>
@@ -1473,7 +1473,7 @@ let timeScale = 1, freezeWorld = false;
 let lastG = -Infinity;
 let bonus=null, bonusBag=[], lastBonus=null;
 let warpTravel=null, attractTime=0;
-let stageCheckpoint=null,lastR=-Infinity,superArsenalGranted=false,stageLootDrops=0;
+let stageCheckpoint=null,lastR=-Infinity,superArsenalGranted=false,stageLootDrops=0,stageWave=1,stageWaveTotal=1;
 
 const keys = {},padKeys={};let previousPad=[],showSuperConsole=true;
 function readGamepad(){
@@ -1714,9 +1714,10 @@ let portalChoice=null,gravityWell=null;
 // Normalised centre survives adaptive field resizing without migrating coordinates.
 // One soft, finite-radius field; no singularity, damage, collision or reward.
 function makeGravityWell(n){return {u:n%16===0?.75:.25,v:.25};}
-const GRAVITY_STRENGTH={ship:.20,rock:.09,shot:.42};
-function gravityGeometry(w,width,height){return {x:w.u*width,y:w.v*height,r:.32*Math.min(width,height)};}
-function gravityLoad(o,g,width,height){const q=Math.hypot(torD(g.x-o.x,width),torD(g.y-o.y,height))/g.r;return q>=1?0:4*q*(1-q);}
+const GRAVITY_STRENGTH={ship:.62,rock:.28,shot:1.40};
+function gravityGeometry(w,width,height){return {x:w.u*width,y:w.v*height,r:.88*Math.hypot(width/2,height/2)};}
+function gravityProfile(q){return q>=1?0:Math.min(1,q/.18)*(1-q*q);}
+function gravityLoad(o,g,width,height){return gravityProfile(Math.hypot(torD(g.x-o.x,width),torD(g.y-o.y,height))/g.r);}
 function gravityVisible(){return !!gravityWell&&!demoScope&&!beam&&!bonus&&!warpTravel&&bossState===null&&state!=='menu';}
 function gravityRunning(){return gravityVisible()&&state==='playing'&&!freezeWorld&&timeScale>0&&combatPresent();}
 function pullGravity(o,g,width,height,strength,dt,keepSpeed=false){
@@ -1724,11 +1725,11 @@ function pullGravity(o,g,width,height,strength,dt,keepSpeed=false){
   const dx=torD(g.x-o.x,width),dy=torD(g.y-o.y,height),d2=dx*dx+dy*dy;
   if(d2<=1e-8||d2>=g.r*g.r)return false;
   const d=Math.sqrt(d2),q=d/g.r;
-  // Zero at centre and boundary; maximum acceleration is strength.
-  const a=strength*4*q*(1-q)*dt/d;
+  // Soft core, sustained strong interior pull, smooth falloff at the true edge.
+  const a=strength*gravityProfile(q)*dt/d;
   const oldSpeed=Math.hypot(o.vx,o.vy);
   let vx=o.vx+dx*a,vy=o.vy+dy*a;
-  const speed=Math.hypot(vx,vy),limit=keepSpeed?oldSpeed:Math.max(oldSpeed,5);
+  const speed=Math.hypot(vx,vy),limit=keepSpeed?oldSpeed:Math.max(oldSpeed,7);
   if(speed>1e-9&&(keepSpeed||speed>limit)){vx*=limit/speed;vy*=limit/speed;}
   else if(keepSpeed&&speed<=1e-9)return false;
   o.vx=vx;o.vy=vy;return true;
@@ -1745,14 +1746,18 @@ function drawGravityWell(){
   const g=gravityGeometry(gravityWell,W,H);
   // Ring is the actual force boundary, always visible even with FX off.
   // Bounded, low-cost geometry: no full-screen filters or new surface.
-  drawWrapped(g.x,g.y,g.r,(x,y)=>{
-    ctx.save();ctx.lineWidth=1.6;ctx.strokeStyle='#c8a5ff';ctx.globalAlpha=.8;
+  // Clip each periodic image to its nearest-centre cell, so oversized rings
+  // cannot overlap misleadingly across the toroidal force boundary.
+  for(const ox of [-W,0,W])for(const oy of [-H,0,H]){
+    const x=g.x+ox,y=g.y+oy;
+    if(x+W/2<=0||x-W/2>=W||y+H/2<=0||y-H/2>=H)continue;
+    ctx.save();ctx.beginPath();ctx.rect(x-W/2,y-H/2,W,H);ctx.clip();ctx.lineWidth=1.6;ctx.strokeStyle='#c8a5ff';ctx.globalAlpha=.8;
     ctx.setLineDash([7,6]);ctx.beginPath();ctx.arc(x,y,g.r,0,TAU);ctx.stroke();ctx.setLineDash([]);
     ctx.globalAlpha=1;ctx.fillStyle='#090816';ctx.strokeStyle='#d5b3ff';ctx.lineWidth=2;
-    const core=Math.max(7,g.r*.075);ctx.beginPath();ctx.arc(x,y,core,0,TAU);ctx.fill();ctx.stroke();
+    const core=clamp(g.r*.075,12,32);ctx.beginPath();ctx.arc(x,y,core,0,TAU);ctx.fill();ctx.stroke();
     if(lightsOn){ctx.globalAlpha=.52;ctx.strokeStyle='#a880ff';ctx.lineWidth=1.5;for(let i=0;i<3;i++){const r=g.r*(.20+i*.17),a=simulationClock*.001+i*2.1;ctx.beginPath();ctx.arc(x,y,r,a,a+Math.PI*1.25);ctx.stroke();}}
     ctx.restore();
-  });
+  }
 }
 function canRecoverAtPortal(s){return !!s&&s.bombs>=1&&s.shield<5;}
 function campaignPortalPad(choice,pressed,edge){
@@ -1803,14 +1808,14 @@ function chooseCampaignPortal(route){
 }
 function checkpointStage(){
   if(demoScope)return;
-  stageCheckpoint=structuredClone({gravityWell,stageLootDrops,level,score,kills,bossKills,dashCount,runPeakCombo,ship,sats,asteroids,hunters,enemyBullets,bullets,powerups,bonus,bonusBag,lastBonus,bossState,bossStateT,bossPhase,cam:CAM,combo,comboTimer});
+  stageCheckpoint=structuredClone({gravityWell,stageLootDrops,stageWave,stageWaveTotal,level,score,kills,bossKills,dashCount,runPeakCombo,ship,sats,asteroids,hunters,enemyBullets,bullets,powerups,bonus,bonusBag,lastBonus,bossState,bossStateT,bossPhase,cam:CAM,combo,comboTimer});
 }
 function restartStage(){closeCampaignPortal();clearTouchInput();if(beam){beamRestart();return;}
   if(!stageCheckpoint||state==='menu')return;
   updateRecords();
   warpTravel=null;
   const c=structuredClone(stageCheckpoint);
-  ({stageLootDrops,level,score,kills,bossKills,dashCount,runPeakCombo,ship,sats,asteroids,hunters,enemyBullets,bullets,powerups,bonus,bonusBag,lastBonus,bossState,bossStateT,bossPhase,combo,comboTimer}=c);
+  ({stageLootDrops,stageWave,stageWaveTotal,level,score,kills,bossKills,dashCount,runPeakCombo,ship,sats,asteroids,hunters,enemyBullets,bullets,powerups,bonus,bonusBag,lastBonus,bossState,bossStateT,bossPhase,combo,comboTimer}=c);
   gravityWell=c.gravityWell||null;
   beamPending=bonus?null:campaignBeamPlan(activeRun,level,c.beamEncounterDone||c.beamInterludeDone);
   Object.assign(CAM,c.cam);bossTrail.length=0;dyingBoss=null;
@@ -1849,9 +1854,26 @@ function startGame(){closeCampaignPortal();clearTouchInput();for(const k in keys
   ship.shield=DIFF[runDifficulty].shield;nextLevel();syncModeBar();
 }
 
+// Reinforcements scale with progression, never with equipped weapons.
+function waveCount(n,difficulty,demo=false){
+  if(demo)return 1;
+  if(difficulty==='chill')return n>=12?2:1;
+  const second=difficulty==='mayhem'?5:8,third=difficulty==='mayhem'?12:20;
+  return n>=third?3:n>=second?2:1;
+}
+function spawnStageWave(){
+  const base=3+Math.min(level,6)+DIFF[runDifficulty].rocks;
+  const n=Math.max(1,Math.round(base*Math.min(2.2,Math.sqrt(W*H/480000))));
+  for(let i=0;i<n;i++)spawnLarge();
+  if(level>=2){
+    const h=Math.min(6,Math.max(0,Math.floor(level/2)+(runDifficulty==='mayhem'?2:runDifficulty==='chill'?-1:0)));
+    for(let i=0;i<h;i++)spawnHunter();
+  }
+  banner('LEVEL '+level+(stageWaveTotal>1?' / WAVE '+stageWave+'/'+stageWaveTotal:''),90);
+}
 function nextLevel(){
   if(!demoScope)gravityWell=null;
-  bonus=null;stageLootDrops=0;
+  bonus=null;stageLootDrops=0;stageWave=stageWaveTotal=1;
   level++;
   if(!demoScope){if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),selectedTrack(),trackBag));}
   asteroids=[]; hunters=[]; enemyBullets=[];
@@ -1866,14 +1888,8 @@ function nextLevel(){
     bossState=cinemaOn?'intro':'combat'; bossStateT=0;
     CAM.z=cinemaOn?500:0;if(!cinemaOn)asteroids[0].visualZ=0;
   } else {
-    banner('LEVEL '+level,70);
-    const base=3+Math.min(level,6)+DIFF[runDifficulty].rocks;
-    const n=Math.max(1,Math.round(base*Math.min(2.2,Math.sqrt(W*H/480000))));
-    for(let i=0;i<n;i++) spawnLarge();
-    if(level >= 2){
-      const h = Math.min(6, Math.max(0,Math.floor(level/2)+(runDifficulty==='mayhem'?2:runDifficulty==='chill'?-1:0)));
-      for(let i=0;i<h;i++) spawnHunter();
-    }
+    stageWaveTotal=waveCount(level,runDifficulty,demoScope);
+    spawnStageWave();
   }
   checkpointStage();
   if(!demoScope)beamPending=campaignBeamPlan(activeRun,level);
@@ -3044,6 +3060,10 @@ function update(){
   if(bonus){stepBonus();updateRecords();shake=shake>0.2?shake*.9:0;return;}
 
   if(asteroids.length===0 && hunters.length===0 && levelClearTimer===0 && bossState === null){
+    if(stageWave<stageWaveTotal){
+      stageWave++;enemyBullets=[];bullets=[];ship.invuln=Math.max(ship.invuln,60);
+      spawnStageWave();updateRecords();return;
+    }
     levelClearTimer = demoScope?360:powerups.length?240:120;
     enemyBullets=[];
     banner('LEVEL '+level+' CLEAR',levelClearTimer);
@@ -3780,8 +3800,8 @@ const ATTRACT_SPEED=.65;
 let attractTrack=null,attractTrackBag=[],attractFade=null;
 let demoScope=false,demoSession=null,demoPhase=-1,demoCycle=0,demoControls={},demoTicks=0,demoAccumulator=0,demoLabel='',demoWarpCount=0,demoDone=false;
 
-function captureDemoState(){return {stageLootDrops,state,theme,track,themeAccent,themeBack,themeBackKey,AST_SPRITES,shotTint,runDifficulty,activeRun,assisted,kills,bossKills,dashCount,ship,bullets,asteroids,hunters,enemyBullets,particles,powerups,popups,sats,score,level,shake,levelClearTimer,overTimer,bannerT,bannerText,combo,comboTimer,godMode,superGod,hitStop,slowmo,flashT,damageVig,timeScale,freezeWorld,bonus,bonusBag,lastBonus,warpTravel,stageCheckpoint,superArsenalGranted,impactCooldown,simulationClock,bossState,bossStateT,bossPhase,bossTrail,dyingBoss,runPeakCombo,warpLineBag,lastWarpLine,cam:{...CAM}};}
-function restoreDemoState(v){({stageLootDrops,state,theme,track,themeAccent,themeBack,themeBackKey,AST_SPRITES,shotTint,runDifficulty,activeRun,assisted,kills,bossKills,dashCount,ship,bullets,asteroids,hunters,enemyBullets,particles,powerups,popups,sats,score,level,shake,levelClearTimer,overTimer,bannerT,bannerText,combo,comboTimer,godMode,superGod,hitStop,slowmo,flashT,damageVig,timeScale,freezeWorld,bonus,bonusBag,lastBonus,warpTravel,stageCheckpoint,superArsenalGranted,impactCooldown,simulationClock,bossState,bossStateT,bossPhase,bossTrail,dyingBoss,runPeakCombo,warpLineBag,lastWarpLine}=v);Object.assign(CAM,v.cam);}
+function captureDemoState(){return {stageLootDrops,stageWave,stageWaveTotal,state,theme,track,themeAccent,themeBack,themeBackKey,AST_SPRITES,shotTint,runDifficulty,activeRun,assisted,kills,bossKills,dashCount,ship,bullets,asteroids,hunters,enemyBullets,particles,powerups,popups,sats,score,level,shake,levelClearTimer,overTimer,bannerT,bannerText,combo,comboTimer,godMode,superGod,hitStop,slowmo,flashT,damageVig,timeScale,freezeWorld,bonus,bonusBag,lastBonus,warpTravel,stageCheckpoint,superArsenalGranted,impactCooldown,simulationClock,bossState,bossStateT,bossPhase,bossTrail,dyingBoss,runPeakCombo,warpLineBag,lastWarpLine,cam:{...CAM}};}
+function restoreDemoState(v){({stageLootDrops,stageWave,stageWaveTotal,state,theme,track,themeAccent,themeBack,themeBackKey,AST_SPRITES,shotTint,runDifficulty,activeRun,assisted,kills,bossKills,dashCount,ship,bullets,asteroids,hunters,enemyBullets,particles,powerups,popups,sats,score,level,shake,levelClearTimer,overTimer,bannerT,bannerText,combo,comboTimer,godMode,superGod,hitStop,slowmo,flashT,damageVig,timeScale,freezeWorld,bonus,bonusBag,lastBonus,warpTravel,stageCheckpoint,superArsenalGranted,impactCooldown,simulationClock,bossState,bossStateT,bossPhase,bossTrail,dyingBoss,runPeakCombo,warpLineBag,lastWarpLine}=v);Object.assign(CAM,v.cam);}
 function withDemo(fn){
   const menu=captureDemoState();const selectedTrack=activeTrack();demoScope=true;
   try{if(demoSession)restoreDemoState(demoSession);track=selectedTrack;fn();demoSession=captureDemoState();}
@@ -4747,7 +4767,7 @@ function requestMainMenu(){
   beamDemo=demoSession=attractFade=attractTrack=null;attractTrackBag=[];
   demoPhase=-1;demoCycle=demoTicks=demoAccumulator=demoWarpCount=attractTime=0;demoDone=false;demoControls={};
   gravityWell=null;warpTravel=stageCheckpoint=bonus=lastBonus=null;bonusBag=[];warpLineBag={};lastWarpLine=null;
-  score=level=kills=bossKills=dashCount=runPeakCombo=stageLootDrops=0;
+  score=level=kills=bossKills=dashCount=runPeakCombo=stageLootDrops=0;stageWave=stageWaveTotal=1;
   shake=levelClearTimer=overTimer=bannerT=combo=comboTimer=hitStop=slowmo=flashT=damageVig=impactCooldown=simulationClock=0;
   lastR=-Infinity;superArsenalGranted=false;freezeWorld=false;timeScale=1;
   bossState=null;bossStateT=0;bossPhase=1;bossTrail=[];dyingBoss=null;

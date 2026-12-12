@@ -1696,7 +1696,6 @@ function applyGravity(){
   const g=gravityGeometry(gravityWell,W,H),dt=timeScale;
   pullGravity(ship,g,W,H,.12,dt);
   for(const a of asteroids)if(!a.dead&&!a.boss&&!a.bonus)pullGravity(a,g,W,H,.045,dt);
-  for(const b of bullets)if(b.life>0&&pullGravity(b,g,W,H,.20,dt,true))b.dx=undefined;
   for(const b of enemyBullets)if(b.life>0&&!b.noWrap)pullGravity(b,g,W,H,.20,dt,true);
 }
 function drawGravityWell(){
@@ -1733,6 +1732,7 @@ function openCampaignPortal(){
   state='paused';acc=0;resetSequencer();syncModeBar();
   const dialog=document.getElementById('portalDialog'),plan=portalChoice.plan;
   document.getElementById('portalMeta').textContent='LEVEL '+level+' / CHOOSE YOUR ROUTE';
+  dialog.querySelector('small').textContent=plan.mode==='stage'?'Keyboard 1 / 2 / 3 / 4 or Tab and Enter. Gamepad A / X / Y / B. Tap a route on mobile. No time limit.':'Keyboard 1 / 2 / 3 or Tab and Enter. Gamepad A / X / Y. Tap a route on mobile. No time limit.';
   document.getElementById('portalBeamDetail').textContent='Optional sector '+plan.sector+' / four ships, four torpedoes. Complete for +'+campaignBeamReward(plan)+' points and one shield (max 5). Return safely if lost or withdrawn.';
   dialog.querySelector('[data-route="gravity"]').hidden=plan.mode!=='stage';
   const recovery=dialog.querySelector('[data-route="recovery"]');
@@ -2823,8 +2823,10 @@ function update(){
   if(combatClock){if(s.invuln>0)s.invuln--;if(s.teleCool>0)s.teleCool--;if(s.dashCool>0)s.dashCool--;stepCannonHeat(fire&&!cinematic);}
   if(fire&&(combatClock||bonusFire))shoot();
 
+  const shotGravity=gravityRunning()?gravityGeometry(gravityWell,W,H):null;
   for(const b of bullets){
     guideMissile(b);
+    if(shotGravity&&b.life>0&&pullGravity(b,shotGravity,W,H,.20,timeScale,true))b.dx=undefined;
     b.x = wrap(b.x + b.vx*(freezeWorld?1:timeScale), W);
     b.y = wrap(b.y + b.vy*(freezeWorld?1:timeScale), H);
     b.life--;

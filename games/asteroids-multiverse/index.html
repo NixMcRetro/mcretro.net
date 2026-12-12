@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.3</title>
+<title>Asteroids Multiverse - 1.4.4</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -89,63 +89,72 @@
   @media(pointer:coarse){#c{width:min(1100px,96vw,max(190px,calc((100dvh - 295px)*4/3)))} .controlrow>span{min-width:0}}
   @media(pointer:coarse) and (max-height:500px){#stage{grid-column:1;grid-row:1} #c,:fullscreen #c,:fullscreen body.tools-hidden #c{width:min(64vw,calc((100dvh - 105px)*4/3))} #pausePanel{gap:3px} #pauseHelp{display:none} #fullTools{grid-column:1/-1}}
   @media(max-height:320px){#c{width:min(90vw,320px)}}
-  /* Immersive touch layout: fixed play area, thumb controls and a separate settings panel. */
+  /* The touch layout is enabled by actual touch capability, not just the primary pointer. */
   #mobileBar,#mobileSettingsClose,#mobileNotice{display:none}
-  #modebar [hidden]{display:none!important}
-  @media(pointer:coarse){
-    html{overflow:hidden;overscroll-behavior:none}
-    body{
-      --touch-gap:6px;--touch-height:clamp(44px,8dvh,64px);
-      display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
-      align-content:stretch;align-items:stretch;justify-items:stretch;gap:5px;
-      width:100%;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;overscroll-behavior:none;
-      padding:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
-    }
-    #mobileBar{display:flex;grid-column:1/-1;grid-row:1;align-items:center;justify-content:space-between;gap:6px;min-width:0;position:relative;z-index:2}
-    #mobileBar button,#mobileSettingsClose{font:600 12px ui-monospace,monospace;min-height:44px;padding:6px 12px;border:1px solid #55536e;border-radius:9px;background:#17172b;color:#e8e8f0;touch-action:manipulation}
-    #mobileStart{flex:1;color:var(--accent,#7fffd4)!important;border-color:var(--accent,#7fffd4)!important}
-    #mobileNotice:not([hidden]){display:block;position:absolute;top:100%;left:0;right:0;padding:9px;background:#17172b;border:1px solid #55536e;border-radius:8px;font-size:12px;line-height:1.4;z-index:5}
-    #stage{grid-column:1;grid-row:2;width:100%;height:100%;min-width:0;min-height:0;max-width:none;display:grid;place-items:center;container-type:size}
-    #c,:fullscreen #c,:fullscreen body.tools-hidden #c{width:min(100%,calc((100dvh - 220px)*4/3))!important;max-width:100%;height:auto;border-radius:4px;box-shadow:none;margin:0}
-    @supports(width:1cqw){#c,:fullscreen #c,:fullscreen body.tools-hidden #c{width:min(100cqw,133.333cqh)!important}}
-    #pausePanel{width:100%;height:100%;gap:4px}
-    #pausePanel button{min-height:36px;width:min(65%,240px);font-size:12px}
-    #pauseHelp{display:none}
-    #touch{display:grid;grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,5vw,32px);width:100%;max-width:100%;margin:0;padding:0;align-self:end;touch-action:none}
-    .touchCluster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--touch-gap);align-content:center;min-width:0;touch-action:none}
-    #touch button{width:100%;height:var(--touch-height);min-width:0;min-height:44px;font-size:clamp(11px,3.4vw,16px);font-weight:700;line-height:1;padding:4px;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-    #touch button[data-k="ArrowUp"],#touch button[data-k="fire"]{grid-column:1/-1}
-    #touch button[data-k="fire"]{color:#fff;background:#26364a;border-color:var(--accent,#7fffd4);font-size:clamp(16px,4vw,22px)}
-    #touch button[data-k="teleport"]{font-size:clamp(10px,2.8vw,14px)}
-    #touch button[data-k^="Arrow"]{font-size:22px}
-    #touch button.is-held,#touch button:active{background:var(--accent,#7fffd4);color:#080811}
-    #modebar,:fullscreen body.tools-hidden #modebar{display:none!important}
-    body.mobile-settings-open #modebar,:fullscreen body.mobile-settings-open #modebar{
-      position:fixed;z-index:10;display:flex!important;align-content:flex-start;justify-content:center;align-items:center;gap:9px;
-      inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
-      width:auto;max-width:620px;max-height:none;height:auto;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
-      margin:auto;padding:14px;background:#10101ff7;border:1px solid var(--accent,#7fffd4);border-radius:12px;
-    }
-    #modebar .controlrow{gap:7px}
-    #modebar button{min-height:44px;padding:8px 10px;font-size:12px;white-space:normal}
-    #modebar .controlrow>span{font-size:12px}
-    #modebar input[type=range]{width:100px;min-height:44px}
-    #mobileSettingsClose{display:block;width:100%}
-    #fullTools{display:none!important}
-    #controlsDialog{max-height:85dvh;touch-action:pan-y}
-    #controlsDialog button{min-height:44px}
+  #modebar [hidden],#mobileBar [hidden]{display:none!important}
+  html{background:#05050b}
+  html.touch-game{overflow:hidden;overscroll-behavior:none;background:#05050b}
+  html.touch-game body{
+    --touch-gap:6px;--touch-height:clamp(44px,7.5dvh,60px);
+    --safe-top:max(6px,env(safe-area-inset-top));
+    --safe-right:max(10px,calc(env(safe-area-inset-right) + 4px));
+    --safe-bottom:max(22px,calc(env(safe-area-inset-bottom) + 8px));
+    --safe-left:max(10px,calc(env(safe-area-inset-left) + 4px));
+    position:fixed;top:0;left:0;display:grid;
+    grid-template-columns:minmax(0,1fr);grid-template-rows:44px minmax(0,1fr) auto;
+    align-content:stretch;align-items:stretch;justify-items:stretch;gap:5px;
+    width:var(--game-vw,100vw);height:var(--game-vh,100dvh);min-height:0;max-height:none;
+    overflow:hidden;overscroll-behavior:none;padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
   }
-  @media(pointer:coarse) and (orientation:landscape){
-    body{--touch-height:clamp(44px,15dvh,66px);grid-template-columns:minmax(100px,1fr) minmax(0,4fr) minmax(100px,1fr);grid-template-rows:auto minmax(0,1fr)}
-    #stage{grid-column:2;grid-row:2}
-    #touch{display:contents}
-    #touchMove{grid-column:1;grid-row:2;align-self:center}
-    #touchAction{grid-column:3;grid-row:2;align-self:center}
-    #touch button{font-size:clamp(10px,1.6vw,15px)}
-    #touch button[data-k="teleport"]{font-size:clamp(9px,1.4vw,13px)}
-    #c,:fullscreen #c,:fullscreen body.tools-hidden #c{width:min(100%,calc((100dvh - 60px)*4/3))!important}
-    @supports(width:1cqw){#c,:fullscreen #c,:fullscreen body.tools-hidden #c{width:min(100cqw,133.333cqh)!important}}
+  html.touch-game #mobileBar{display:flex;grid-column:1/-1;grid-row:1;align-items:center;justify-content:center;gap:6px;min-width:0;position:relative;z-index:3}
+  html.touch-game #mobileBar button,html.touch-game #mobileSettingsClose{font:600 12px ui-monospace,monospace;min-height:44px;padding:6px 10px;border:1px solid #55536e;border-radius:9px;background:#17172b;color:#e8e8f0;touch-action:manipulation}
+  html.touch-game #mobileStart{flex:1;max-width:240px;color:var(--accent,#7fffd4);border-color:var(--accent,#7fffd4)}
+  html.touch-game #mobileNotice:not([hidden]){display:block;position:absolute;top:calc(100% + 4px);left:0;right:0;max-width:480px;margin:auto;padding:12px;background:#17172b;border:1px solid #55536e;border-radius:8px;font-size:13px;line-height:1.5;z-index:5;box-shadow:0 4px 20px #000b}
+  html.touch-game #stage{grid-column:1;grid-row:2;width:100%;height:100%;min-width:0;min-height:0;max-width:none;display:grid;place-items:center;container-type:size;overflow:hidden}
+  html.touch-game #c{width:var(--canvas-width,min(100%,calc((var(--game-vh,100dvh) - 235px)*4/3)))!important;max-width:100%;height:auto;max-height:100%;border-radius:3px;box-shadow:none;margin:0;object-fit:contain}
+  html.touch-game #pausePanel{width:100%;height:100%;gap:3px;overflow:auto}
+  html.touch-game #pausePanel h2{font-size:clamp(18px,4dvh,32px)}
+  html.touch-game #pausePanel button{min-height:32px;width:min(75%,240px);font-size:12px;padding:4px 6px}
+  html.touch-game #pauseHelp{display:none}
+  html.touch-game #touch{display:grid;grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,5vw,32px);width:100%;max-width:100%;margin:0;padding:0;align-self:end;touch-action:none}
+  html.touch-game .touchCluster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--touch-gap);align-content:center;min-width:0;touch-action:none}
+  html.touch-game #touch button{width:100%;height:var(--touch-height);min-width:0;min-height:44px;font-size:clamp(11px,3.4vw,16px);font-weight:700;line-height:1;padding:3px;border-radius:10px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  html.touch-game #touch button[data-k="ArrowUp"],html.touch-game #touch button[data-k="fire"]{grid-column:1/-1}
+  html.touch-game #touch button[data-k="fire"]{color:#fff;background:#26364a;border-color:var(--accent,#7fffd4);font-size:clamp(16px,4vw,22px)}
+  html.touch-game #touch button[data-k="teleport"]{font-size:clamp(10px,2.8vw,14px)}
+  html.touch-game #touch button[data-k^="Arrow"]{font-size:22px}
+  html.touch-game #touch button.is-held,html.touch-game #touch button:active{background:var(--accent,#7fffd4);color:#080811}
+  html.touch-game #modebar{display:none!important}
+  html.touch-game body.mobile-settings-open #modebar{
+    position:absolute;z-index:10;display:flex!important;align-content:flex-start;justify-content:center;align-items:center;gap:9px;
+    inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+    width:auto;max-width:620px;max-height:none;height:auto;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+    margin:0 auto;padding:14px;background:#10101ff7;border:1px solid var(--accent,#7fffd4);border-radius:12px;
   }
+  html.touch-game #modebar .controlrow{gap:7px}
+  html.touch-game #modebar button{min-height:44px;padding:8px 10px;font-size:12px;white-space:normal}
+  html.touch-game #modebar .controlrow>span{font-size:12px}
+  html.touch-game #modebar input[type=range]{width:100px;min-height:44px}
+  html.touch-game #mobileSettingsClose{display:block;width:100%;position:sticky;top:0;z-index:2}
+  html.touch-game #fullTools,html.touch-game #fullButton,html.touch-game #startButton{display:none!important}
+  html.touch-game #controlsDialog{max-height:calc(var(--game-vh,100dvh) - 50px);touch-action:pan-y}
+  html.touch-game #controlsDialog button{min-height:44px}
+  html.touch-game.wide-game body{
+    --touch-height:clamp(44px,13dvh,60px);
+    grid-template-columns:minmax(108px,1fr) minmax(0,3.5fr) minmax(108px,1fr);
+    grid-template-rows:44px minmax(0,1fr);
+  }
+  html.touch-game.wide-game #stage{grid-column:2;grid-row:2}
+  html.touch-game.wide-game #touch{display:contents}
+  html.touch-game.wide-game #touchMove{grid-column:1;grid-row:2;align-self:center}
+  html.touch-game.wide-game #touchAction{grid-column:3;grid-row:2;align-self:center}
+  html.touch-game.wide-game #touch button{font-size:clamp(10px,1.6vw,15px)}
+  html.touch-game.wide-game #touch button[data-k="teleport"]{font-size:clamp(9px,1.4vw,13px)}
+  html.touch-game.wide-game #c{width:var(--canvas-width,min(100%,calc((var(--game-vh,100dvh) - 80px)*4/3)))!important}
+  html.touch-game.compact-game #pausePanel{gap:2px}
+  html.touch-game.compact-game #pausePanel h2{font-size:18px}
+  html.touch-game.compact-game #pauseMeta{font-size:9px}
+  html.touch-game.compact-game #pausePanel button{min-height:26px;font-size:11px}
   </style>
 </head>
 <body>
@@ -153,7 +162,7 @@
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Space to start. Arrow keys to steer and thrust."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><p id="pauseHelp">Space or Enter to resume</p></div></div>
 <div id="modebar" role="group" aria-label="Game settings">
-  <button id="mobileSettingsClose">CLOSE SETTINGS</button>
+  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.4</button>
   <div class="controlrow" aria-label="Visual worlds"><span>WORLD</span><button id="worldButton" aria-label="Cycle visual world" title="Click to cycle through all 9 worlds"></button><button id="shuffleButton" aria-pressed="false">SHUFFLE OFF</button><button id="randomButton">RANDOM</button></div>
   <div class="controlrow"><span>TRACK</span><button id="trackPrev" aria-label="Previous soundtrack">◀</button><button id="trackButton" aria-label="Cycle soundtrack"></button><button id="trackNext" aria-label="Next soundtrack">▶</button><button id="trackShuffle" aria-pressed="false">TRACK SHUFFLE OFF</button></div>
   <div class="controlrow audio-row"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite" hidden></span><label>VOL <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
@@ -3025,33 +3034,66 @@ for(const [type,label] of Object.entries({shield:'Shield - protection',rapid:'Ra
 for(const [id,fn] of [['controlsButton',openControls],['pauseControls',openControls],['controlsClose',()=>document.getElementById('controlsDialog').close()],['consoleToggle',toggleConsole],['pauseResume',pauseToggle],['pauseRestart',restartStage],['pauseNew',requestNewRun]])document.getElementById(id).addEventListener('click',e=>{audioInit();fn();e.currentTarget.blur();});
 const fullTools=document.getElementById('fullTools'),fullToggle=document.getElementById('fullToggle');
  const mobileSettings=document.getElementById('mobileSettings'),mobileFull=document.getElementById('mobileFull'),mobileNotice=document.getElementById('mobileNotice');
- const touchLayout=matchMedia('(pointer:coarse)');
+ const touchLayout=matchMedia('(any-pointer:coarse)');
+ const root=document.documentElement,stage=document.getElementById('stage');
+ const touchDevice=()=>touchLayout.matches||navigator.maxTouchPoints>0;
+ const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+ const nativeFullscreen=()=>document.fullscreenEnabled===true&&typeof root.requestFullscreen==='function';
+ function fitTouchCanvas(){
+   if(!root.classList.contains('touch-game')){root.style.removeProperty('--canvas-width');return;}
+   const width=Math.floor(Math.min(stage.clientWidth,stage.clientHeight*4/3));
+   if(width>0)root.style.setProperty('--canvas-width',width+'px');
+ }
+ function syncViewport(){
+   const touch=touchDevice(),vv=window.visualViewport;
+   const useVisual=vv&&Math.abs(vv.scale-1)<.01;
+   const width=Math.floor(useVisual?Math.min(innerWidth,vv.width):innerWidth);
+   const height=Math.floor(useVisual?Math.min(innerHeight,vv.height):innerHeight);
+   root.classList.toggle('touch-game',touch);
+   root.classList.toggle('wide-game',touch&&width>height);
+   root.classList.toggle('compact-game',touch&&height<400);
+   if(touch){
+     root.style.setProperty('--game-vw',width+'px');
+     root.style.setProperty('--game-vh',height+'px');
+   }else{
+     root.style.removeProperty('--game-vw');root.style.removeProperty('--game-vh');
+     document.body.classList.remove('mobile-settings-open');
+   }
+   mobileFull.hidden=standalone()&&!document.fullscreenElement;
+   mobileFull.textContent=document.fullscreenElement?'EXIT FULL':nativeFullscreen()?'FULLSCREEN':'HOME SCREEN';
+   mobileFull.setAttribute('aria-label',nativeFullscreen()?'Toggle fullscreen':'How to open the game from the Home Screen');
+   fitTouchCanvas();
+ }
+ addEventListener('resize',syncViewport,{passive:true});
+ window.visualViewport?.addEventListener('resize',syncViewport,{passive:true});
+ if(typeof ResizeObserver==='function')new ResizeObserver(fitTouchCanvas).observe(stage);
  function setMobileSettings(open){
    if(open&&state==='playing')pauseToggle();
    document.body.classList.toggle('mobile-settings-open',open);
    mobileSettings.setAttribute('aria-expanded',String(open));
    if(open)document.getElementById('mobileSettingsClose').focus({preventScroll:true});
-   else if(touchLayout.matches)mobileSettings.focus({preventScroll:true});
+   else if(touchDevice())mobileSettings.focus({preventScroll:true});
  }
  function mobileFullscreenHint(){
-   mobileNotice.textContent='This browser cannot enter native fullscreen here. The game already fills the available screen. On iPhone, use Share → Add to Home Screen, then open the game from there.';
+   mobileNotice.textContent='On iPhone, tap Safari’s Share menu → Add to Home Screen, enable Open as Web App if offered, then launch the new icon. Safari cannot reliably make this game native fullscreen inside a tab. Tap HOME SCREEN again to close this message.';
    mobileNotice.hidden=false;
  }
  function toggleFullscreen(){
    mobileNotice.hidden=true;
    if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});return;}
-   if(!document.documentElement.requestFullscreen){if(touchLayout.matches)mobileFullscreenHint();return;}
-   try{document.documentElement.requestFullscreen().catch(()=>{if(touchLayout.matches)mobileFullscreenHint();});}
-   catch(_){if(touchLayout.matches)mobileFullscreenHint();}
+   if(!nativeFullscreen()){if(touchDevice())mobileFullscreenHint();return;}
+   try{root.requestFullscreen().catch(()=>{if(touchDevice())mobileFullscreenHint();});}
+   catch(_){if(touchDevice())mobileFullscreenHint();}
  }
  mobileSettings.addEventListener('click',()=>{audioInit();mobileNotice.hidden=true;setMobileSettings(!document.body.classList.contains('mobile-settings-open'));});
  document.getElementById('mobileSettingsClose').addEventListener('click',()=>setMobileSettings(false));
  document.getElementById('mobileStart').addEventListener('click',e=>{audioInit();mobileNotice.hidden=true;setMobileSettings(false);if(state==='playing'||state==='paused')pauseToggle();else startGame();e.currentTarget.blur();});
  mobileFull.addEventListener('click',()=>{audioInit();if(!mobileNotice.hidden){mobileNotice.hidden=true;return;}toggleFullscreen();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mobile-settings-open'))setMobileSettings(false);});
- touchLayout.addEventListener?.('change',e=>{if(!e.matches)setMobileSettings(false);});
+ touchLayout.addEventListener?.('change',syncViewport);
+ syncViewport();
 function setFullTools(hidden){document.body.classList.toggle('tools-hidden',hidden);fullToggle.textContent=hidden?'SHOW SETTINGS':'HIDE SETTINGS';}
-document.addEventListener('fullscreenchange',()=>{fullTools.hidden=!document.fullscreenElement;setFullTools(!!document.fullscreenElement);mobileFull.textContent=document.fullscreenElement?'EXIT FULL':'FULLSCREEN';});
+document.addEventListener('fullscreenchange',()=>{fullTools.hidden=!document.fullscreenElement;setFullTools(!!document.fullscreenElement);syncViewport();});
 fullToggle.addEventListener('click',()=>setFullTools(!document.body.classList.contains('tools-hidden')));
 document.getElementById('fullExit').addEventListener('click',()=>document.exitFullscreen?.().catch(()=>{}));
 vol.addEventListener('change',()=>vol.blur());vol.addEventListener('input',()=>{audioInit();musicVolume=Number(vol.value)/100;document.getElementById('volValue').value=vol.value+'%';updateMusicGain();});

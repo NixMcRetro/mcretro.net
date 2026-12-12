@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.4</title>
+<title>Asteroids Multiverse - 1.5.5</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -2601,6 +2601,34 @@ function stepBossAttack(a,ts){
  if(t.reinforce&&!demoScope&&a.phase>a.reinforcedPhase&&(level>=6||runDifficulty==='mayhem')&&hunters.length<2){a.reinforcedPhase=a.phase;spawnHunter();}
  sfx.bossFire();
 }
+// Assisted-only panic: long arena crossings interrupted by brief, sharp feints.
+function stepBossPanic(a,ts,width,height,superMode,rng=Math.random){
+  if(ts<=0)return;
+  const c=a.panic||(a.panic={u:null,v:null,feintIn:22,feintLeft:0,turn:0,pace:1});
+  const m=a.r+12,ix=Math.min(1,Math.max(0,(a.x-m)/(width-2*m))),iy=Math.min(1,Math.max(0,(a.y-m)/(height-2*m)));
+  if(c.u===null||Math.hypot(m+c.u*(width-2*m)-a.x,m+c.v*(height-2*m)-a.y)<32){
+    c.u=ix<.5?.68+rng()*.20:.12+rng()*.20;
+    c.v=iy<.5?.68+rng()*.20:.12+rng()*.20;
+    c.pace=.88+rng()*.24;c.feintIn=22+rng()*24;c.feintLeft=0;
+  }
+  c.feintIn-=ts;
+  if(c.feintIn<=0&&c.feintLeft<=0){
+    c.turn=rng()<.40?Math.PI:(rng()<.5?-1:1)*Math.PI*.5;
+    c.feintLeft=9+rng()*10;c.feintIn=30+rng()*34;
+  }
+  let angle=Math.atan2(m+c.v*(height-2*m)-a.y,m+c.u*(width-2*m)-a.x);
+  if(c.feintLeft>0){angle+=c.turn;c.feintLeft=Math.max(0,c.feintLeft-ts);}
+  const speed=(superMode?12.5:9.5)*c.pace;
+  let dx=Math.cos(angle),dy=Math.sin(angle);
+  // Override outward feints near a wall; aim into the arena, not along a corner.
+  const edge=Math.min(65,(Math.min(width,height)-2*m)*.18);
+  if((a.x<m+edge&&dx<.25)||(a.x>width-m-edge&&dx>-.25)||(a.y<m+edge&&dy<.25)||(a.y>height-m-edge&&dy>-.25)){
+    const ex=width*.5-a.x,ey=height*.5-a.y,d=Math.hypot(ex,ey)||1;
+    dx=ex/d;dy=ey/d;c.feintLeft=0;
+  }
+  const mix=1-Math.pow(.70,ts);
+  a.vx+=(dx*speed-a.vx)*mix;a.vy+=(dy*speed-a.vy)*mix;
+}
 function moveAsteroids(fire){
   const ts = freezeWorld ? 0 : timeScale;
   for(const a of asteroids){
@@ -2609,12 +2637,10 @@ function moveAsteroids(fire){
     if(a.boss){
       const scared=fire&&bossState==='combat'&&godMode&&!demoScope;
       if(scared&&!a.scared){a.attack=null;a.coreOpen=120;a.fireCool=120;}
-      if(!scared&&a.scared){a.fireCool=24;a.coreOpen=30;}
+      if(!scared&&a.scared){a.fireCool=24;a.coreOpen=30;delete a.panic;}
       a.scared=scared;
       if(scared&&!freezeWorld){
-        const dx=a.x-ship.x,dy=a.y-ship.y,d=Math.hypot(dx,dy)||1;
-        const speed=superGod?4.2:3.1;
-        a.vx=lerp(a.vx,dx/d*speed,.075*ts);a.vy=lerp(a.vy,dy/d*speed,.075*ts);
+        stepBossPanic(a,ts,W,H,superGod);
         a.coreOpen=120;
       }else if(fire&&!freezeWorld&&bossState==='combat'){
         // Approach in real screen coordinates, maintaining a standoff rather than ramming.
@@ -3203,12 +3229,13 @@ function drawSatellites(){
     ctx.translate(p.x,p.y);
     ctx.rotate(a + Math.PI/2);
     ctx.scale(p.s,p.s);
-    ctx.fillStyle = '#ff8fa3';
-    ctx.shadowColor = '#ff8fa3'; ctx.shadowBlur=shadowScale()*(quality===2?10:quality===1?4:0);
-    ctx.beginPath();
-    ctx.moveTo(0,-5); ctx.lineTo(4,4); ctx.lineTo(-4,4);
-    ctx.closePath(); ctx.fill();
-    ctx.shadowBlur = 0;
+    // Rounded jewellery-like escort drone; cyan wings, gold setting, white jewel.
+    ctx.fillStyle='#65eaff';
+    ctx.beginPath();ctx.ellipse(0,0,8,3.5,0,0,TAU);ctx.fill();
+    ctx.fillStyle='#092b43';ctx.strokeStyle='#ffd166';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.ellipse(0,0,3.8,5.5,0,0,TAU);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#eaffff';ctx.beginPath();ctx.arc(0,-1.5,1.8,0,TAU);ctx.fill();
+    ctx.fillStyle='#ffd166';ctx.fillRect(-1.5,4,3,2);
     ctx.restore();
   }
 }
@@ -3226,7 +3253,7 @@ function drawBossMechanics(a){
    for(const t of a.turrets||[]){const p=turretPoint(a,t);ctx.fillStyle=t.hp>0?'#ffb857':'#38303a';ctx.strokeStyle=t.hp>0?'#fff1cb':'#61515a';ctx.beginPath();ctx.arc(p.x,p.y,12,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#111122';paintText(String(t.hp),p.x,p.y+4);}
    ctx.fillStyle='#ffb857';paintText((a.turrets||[]).filter(t=>t.hp>0).length+' TURRETS ONLINE',a.x,a.y+a.r+24);
  }else{ctx.strokeStyle='#b9a2ff';ctx.globalAlpha=.23;ctx.setLineDash([8,12]);ctx.beginPath();ctx.arc(a.x,a.y,250+a.phase*35,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
- if(a.scared){ctx.fillStyle='#ffd166';paintText(superGod?'PANIC / RETREAT':'GOD SIGNATURE / RETREAT',a.x,a.y+a.r+42);}
+ if(a.scared){ctx.fillStyle='#ffd166';paintText(superGod?'PANIC / FULL SEND':'GOD SIGNATURE / CHAOS',a.x,a.y+a.r+42);}
  if(q){
    const active=q.stage==='active';ctx.strokeStyle=active?'#ff5959':'#ffd166';ctx.fillStyle=ctx.strokeStyle;
    if(q.type==='sweep'){
@@ -3405,13 +3432,16 @@ function drawHunter(h){
   ctx.rotate(h.angle);
   const pulse = 1 + Math.sin(h.pulse)*0.12;
   ctx.scale(pulse*p.s,pulse*p.s);
-  ctx.fillStyle = h.hitFlash>0 ? '#fff' : '#ff8fa3';
-  ctx.shadowColor = '#ff8fa3';
-  ctx.shadowBlur=shadowScale()*(quality===2?14:quality===1?6:0);
+  // Hostile serrated silhouette, deliberately unlike the rounded escort.
+  ctx.fillStyle=h.hitFlash>0?'#fff':'#a32052';
+  ctx.strokeStyle='#ff6279';ctx.lineWidth=1.35;
   ctx.beginPath();
-  ctx.moveTo(10,0); ctx.lineTo(-8,-7); ctx.lineTo(-4,0); ctx.lineTo(-8,7);
-  ctx.closePath(); ctx.fill();
-  ctx.shadowBlur = 0;
+  ctx.moveTo(12,0);ctx.lineTo(3,-4);ctx.lineTo(6,-10);ctx.lineTo(-3,-7);
+  ctx.lineTo(-10,-10);ctx.lineTo(-7,-3);ctx.lineTo(-11,0);
+  ctx.lineTo(-7,3);ctx.lineTo(-10,10);ctx.lineTo(-3,7);ctx.lineTo(6,10);ctx.lineTo(3,4);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff0ef';ctx.fillRect(1,-1.4,5,2.8);
+  ctx.fillStyle='#ff426e';ctx.fillRect(-7,-3,2,6);
   ctx.restore();
 }
 

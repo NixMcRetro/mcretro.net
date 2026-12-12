@@ -1441,7 +1441,7 @@ const keys = {},padKeys={};let previousPad=[],showSuperConsole=true;
 function readGamepad(){
  const pads=navigator.getGamepads?.();const pad=pads&&Array.from(pads).find(p=>p&&p.connected);
  for(const k in padKeys)padKeys[k]=false;
- if(!pad){previousPad=[];return;}
+ if(!pad){previousPad=[];if(portalChoice)portalChoice.padReady=false;return;}
  const pressed=i=>!!pad.buttons[i]?.pressed,edge=i=>pressed(i)&&!previousPad[i];
  if(portalChoice){
    const route=campaignPortalPad(portalChoice,pressed,edge);
@@ -3916,6 +3916,7 @@ function toggleGod(){if(beam&&!demoScope){beamAction('god');return;}
 addEventListener('keydown', e => {
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(portalChoice){
+    if(e.key==='F8'){e.preventDefault();if(!e.repeat)toggleRecording();return;}
     const route=({'1':'continue','2':'beam','3':'recovery'})[e.key];
     if(route){e.preventDefault();if(!e.repeat)chooseCampaignPortal(route);}
     else if(e.repeat&&(e.key===' '||e.key==='Enter'))e.preventDefault();

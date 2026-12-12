@@ -415,7 +415,7 @@ function impact(frames,major=false){
 function cycleQuality(){
   qualityMode=({AUTO:'HIGH',HIGH:'MEDIUM',MEDIUM:'LOW',LOW:'AUTO'})[qualityMode];
   quality=qualityMode==='AUTO'?1:QUALITY.indexOf(qualityMode);
-  perf.slowFor=perf.fastFor=0;
+  perf.slowFor=perf.fastFor=0;renderSizeDirty=true;
   storeSetting('sma_quality',qualityMode);syncModeBar();if(state==='playing')banner('EFFECTS '+qualityMode,65);
 }
 

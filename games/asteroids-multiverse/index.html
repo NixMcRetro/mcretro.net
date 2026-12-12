@@ -3385,6 +3385,7 @@ function beamMoveLane(b,dir){
  if(b.move>0){b.move--;b.pos=lerp(b.fromLane,b.lane,easeInOut(1-b.move/BEAM_LANE_FRAMES));if(!b.move)b.pos=b.lane;return;}
  if(dir){const next=clamp(b.lane+dir,0,BEAM_LAST);if(next!==b.lane){b.fromLane=b.lane;b.lane=next;b.lastDir=dir;b.move=BEAM_LANE_FRAMES;}}
 }
+function beamEnemyLane(a){return a.kind==='sentinel'?a.lane:(a.smoothLane??a.lane);}
 function beamStep(b,auto=false){
  if(b.dead)return;b.tick++;
  if(b.phase==='travel'){if(--b.timer<=0){if(b.destination==='return'){finishCampaignBeam(b);return;}b.sector++;if(!b.demo){if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),activeTrack(),trackBag));}beamSector(b);}return;}
@@ -3413,19 +3414,21 @@ function beamStep(b,auto=false){
    if(a.dead||!speed)continue;a.age++;
    if(a.kind==='sentinel'){a.lane+=.022;if(a.lane>BEAM_LAST+.8)a.dead=true;continue;}
    if(a.deflected>0){a.deflected--;a.z-=speed*.6;if(a.z<0)a.dead=true;continue;}
+   if(a.smoothLane===undefined)a.smoothLane=a.lane;
    let dz=speed;const stepLane=()=>{a.lane=clamp(a.lane+a.dir,0,BEAM_LAST);if(a.lane===0||a.lane===BEAM_LAST)a.dir*=-1;};
    switch(a.kind){
-    case 'saucer':if(a.age%55===0&&a.z<.73)stepLane();if(b.sector>=3&&a.z>.25&&a.z<.7&&--a.fire<=0){a.fire=100;beamSpawn(b,'shot',a.lane,a.z);}break;
-    case 'chirper':dz=speed*.35;if(a.age%18===0)stepLane();break;
-    case 'blocker':if(!a.locked){if(a.lane===b.lane)a.locked=true;else if(a.age%18===0)a.lane+=Math.sign(b.lane-a.lane);}dz=speed*(a.locked?1.7:.30);break;
-    case 'bounce':if(a.age%22===0)stepLane();dz=speed*1.2;break;
+    case 'saucer':if(a.age%72===0&&a.z<.73)stepLane();if(b.sector>=3&&a.z>.25&&a.z<.7&&--a.fire<=0){a.fire=100;beamSpawn(b,'shot',Math.round(beamEnemyLane(a)),a.z);}break;
+    case 'chirper':dz=speed*.35;if(a.age%26===0)stepLane();break;
+    case 'blocker':if(!a.locked){if(a.lane===b.lane)a.locked=true;else if(a.age%28===0)a.lane+=Math.sign(b.lane-a.lane);}dz=speed*(a.locked?1.7:.30);break;
+    case 'bounce':if(a.age%32===0)stepLane();dz=speed*1.2;break;
     case 'charger':dz=speed*1.65;if(a.z>=.97&&a.age%100<72){a.z=.97;dz=0;}break;
-    case 'tracker':if(a.age%27===0)a.lane+=Math.sign(b.lane-a.lane);dz=speed*.90;break;
-    case 'zig':if(a.age%19===0)a.lane+=Math.sign(b.lane-a.lane);dz=speed*1.35;break;
+    case 'tracker':if(a.age%36===0)a.lane+=Math.sign(b.lane-a.lane);dz=speed*.90;break;
+    case 'zig':if(a.age%29===0)a.lane+=Math.sign(b.lane-a.lane);dz=speed*1.35;break;
     case 'mine':dz=speed*.80;break;
     case 'shot':dz=speed*2.6;break;
     case 'rejuvenator':case 'wreck':dz=speed*.80;break;
    }
+   a.smoothLane=lerp(a.smoothLane,a.lane,.19);if(Math.abs(a.smoothLane-a.lane)<.025)a.smoothLane=a.lane;
    a.z+=dz;
  }
  // Resolve nearest projectile contacts first. Laser lariats have limited range;
@@ -3433,14 +3436,14 @@ function beamStep(b,auto=false){
  for(const p of b.shots){
    const old=p.z;p.z-=p.gun==='Torpedo'?.075:.055;
    const floor=p.gun==='Torpedo'?0:.24;
-   const hits=b.enemies.filter(a=>!a.dead&&a.kind!=='shot'&&a.z>=Math.max(floor,p.z-.035)&&a.z<=old+.035&&Math.abs(a.lane-p.lane)<(a.kind==='sentinel'?.42:.48)).sort((a,c)=>c.z-a.z);
+   const hits=b.enemies.filter(a=>!a.dead&&a.kind!=='shot'&&a.z>=Math.max(floor,p.z-.035)&&a.z<=old+.035&&Math.abs(beamEnemyLane(a)-p.lane)<(a.kind==='sentinel'?.42:.48)).sort((a,c)=>c.z-a.z);
    if(hits.length){beamHit(b,hits[0],p.gun==='Torpedo'?'torpedo':'laser');p.z=-1;}
    else if(p.z<floor)p.z=-1;
  }
  retain(b.shots,p=>p.z>=0);
  for(const a of b.enemies){
    if(a.dead||a.kind==='sentinel')continue;
-   if(a.z>=.97&&Math.abs(a.lane-b.pos)<.48){
+   if(a.z>=.97&&Math.abs(beamEnemyLane(a)-b.pos)<.48){
      if(a.kind==='rejuvenator'){b.lives++;a.dead=true;beamFX(b,a.lane,1,BEAM_COLOURS.rejuvenator);beamNotice(b,'REJUVENATOR / EXTRA SHIP');if(!b.demo)sfx.pickup();}
      else if(a.kind!=='chirper'){if(b.super)beamHit(b,a,'ram');else if(!b.god&&!b.demo&&s.invuln<=0&&s.emergencyActive<=0){if(beamDamage(b))a.dead=true;}if(b.dead)break;}
    }
@@ -3492,7 +3495,7 @@ function beamDraw(b,now,demo=false){setRenderTransform();ctx.globalAlpha=1;const
  for(let i=0;i<10;i++){const z=(i/10+b.tick*.006)%1.06,a=beamPoint(0,z),c=beamPoint(BEAM_LAST,z);ctx.globalAlpha=.12+.28*z;ctx.strokeStyle=world.accent;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.stroke();}ctx.globalAlpha=1;
  const entities=[...b.enemies].sort((a,c)=>a.z-c.z);
  for(const a of entities){
-   if(a.z<0)continue;const p=beamPoint(a.lane,a.z);ctx.save();ctx.translate(p.x,p.y);
+   if(a.z<0)continue;const p=beamPoint(beamEnemyLane(a),a.z);ctx.save();ctx.translate(p.x,p.y);
    const scale=Math.max(.40,p.s);ctx.scale(scale,scale);const c=BEAM_COLOURS[a.kind]||world.accent;
    ctx.strokeStyle=c;ctx.fillStyle=c+'38';ctx.lineWidth=2.8;if(lightsOn&&quality>0){ctx.shadowColor=c;ctx.shadowBlur=shadowScale()*7;}
    if(a.kind==='shot'){ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,0,6,0,TAU);ctx.fill();}

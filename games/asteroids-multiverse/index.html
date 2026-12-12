@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.5</title>
+<title>Asteroids Multiverse - 1.5.6</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -876,7 +876,22 @@ const DIFF={arcade:{rocks:0,speed:1,shield:2,boss:1},chill:{rocks:-1,speed:.72,s
 function setting(k,d){try{return localStorage.getItem(k)??d;}catch(_){return d;}}
 function storeSetting(k,v){try{localStorage.setItem(k,v);}catch(_){}}
 function resetThemeClock(){themeTime=0;themeBeat=0;}
-function activeTrack(){return state==='menu'&&attractTrack&&shuffleTrack?attractTrack:track==='auto'?theme:track;}
+function selectedTrack(){return state==='menu'&&attractTrack&&shuffleTrack?attractTrack:track==='auto'?theme:track;}
+function bossMusic(){
+  const encounter=state==='menu'?demoSession:(state==='playing'||state==='paused')&&(!beam||demoScope)?{bossState,level,activeRun}:null;
+  if(!encounter?.bossState)return null;
+  const ordinal=encounter.activeRun==='bossrush'?encounter.level:Math.floor(encounter.level/3);
+  return ['jungle','acid','festival'][(Math.max(1,ordinal)-1)%3];
+}
+function activeTrack(){return bossMusic()||selectedTrack();}
+let musicLabelKey='';
+function syncMusicLabel(){
+  const boss=bossMusic(),actual=activeTrack(),label=(boss?'BOSS: ':track==='auto'&&actual===theme?'MATCH WORLD: ':'')+TRACKS[actual].title;
+  const preference=(track==='auto'?'Match World':TRACKS[track].title);
+  const aria='Music: '+label+'. Selected setting: '+preference+'. Click to cycle.';
+  if(musicLabelKey===aria)return;
+  musicLabelKey=aria;const b=document.getElementById('trackButton');b.textContent=label;b.title=aria;b.setAttribute('aria-label',aria);
+}
 function takeRandom(ids,current,bag){
  if(!bag.length) {bag.push(...ids);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}}
  if(bag[bag.length-1]===current&&bag.length>1)[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];
@@ -898,7 +913,7 @@ function syncModeBar(){
  document.body.dataset.theme=theme;document.body.dataset.gameState=state;document.body.style.setProperty('--accent',WORLDS[theme].accent);
  const touchLayoutButton=document.getElementById('touchLayoutButton');touchLayoutButton.textContent=touchLayoutMode==='overlay'?'THUMBSTICK OVERLAY':'BUTTON PANELS';touchLayoutButton.setAttribute('aria-label','Mobile controls: '+touchLayoutButton.textContent+'. Click to switch layout.');
  for(const [id,label,value] of [['worldButton','World',WORLDS[theme].name],['difficultyButton','Next difficulty',difficulty.toUpperCase()],['runButton','Next run type',RUNS[runType]]]){const b=document.getElementById(id);b.textContent=value;b.setAttribute('aria-label',label+': '+value+'. Click to cycle.');}
- const musicChoice=document.getElementById('trackButton');musicChoice.textContent=(track==='auto'?'MATCH WORLD: ':'')+TRACKS[track==='auto'?theme:track].title;musicChoice.setAttribute('aria-label','Music: '+musicChoice.textContent+'. Click to cycle.');
+ syncMusicLabel();
  for(const [id,on,label] of [['shuffleButton',shuffleWorld,'WORLD SHUFFLE'],['trackShuffle',shuffleTrack,'MUSIC SHUFFLE']]){const b=document.getElementById(id);b.textContent=label+' '+(on?'ON':'OFF');b.setAttribute('aria-pressed',String(on));}
  document.getElementById('runStatus').textContent=(state==='playing'||state==='paused')&&(difficulty!==runDifficulty||runType!==activeRun)?'NEXT RUN QUEUED (CURRENT: '+runDifficulty.toUpperCase()+' / '+RUNS[activeRun]+')':'';
  document.getElementById('pauseHelp').textContent=document.documentElement.classList.contains('touch-game')?'Tap empty space to resume':'Enter / P / Esc to resume';
@@ -1200,7 +1215,7 @@ const SONGS={
 const hz=n=>440*2**((n-69)/12);
 function resetSequencer(){nextNote=0;noteIndex=0;lastTrack='';beatOrigin=0;for(const v of scheduledMusic){try{v.nodes[v.nodes.length-1].gain.setTargetAtTime(.0001,actx.currentTime,.005);v.source.stop(actx.currentTime+.025);}catch(_){}}}
 // Audio scheduling is independent of rendering, simulation, and cinematic slowdown.
-function musicWanted(){return !document.hidden&&!muted&&musicOn&&(state==='playing'||state==='menu'||(jukebox&&state==='paused'));}
+function musicWanted(){return !document.hidden&&!muted&&musicOn&&(state==='playing'||state==='menu'||(state==='paused'&&(jukebox||!!portalChoice)));}
 function syncMusicScheduler(){
   syncSoundUnlock();updateMusicGain();
   const wanted=musicWanted()&&actx&&actx.state==='running';
@@ -1276,7 +1291,7 @@ function arrangeAmplified(id,index,at){
  const w=TRACKS[id],style=w.style,p=AMP[style],i=index%16,bar=Math.floor(index/16)%32,section=Math.floor(bar/8),d=60/w.bpm/4;
  const root=p.roots[bar%8],third=p.minor[bar%8]?3:4,delay=Math.max(0,at-actx.currentTime);
  const ambient=style==='ambient',dream=style==='dream',club=['house','trance','acid','disco'].includes(style),breaks=style==='dnb';
- const playing=state==='playing',battle=playing&&bossState==='combat',arrival=playing&&(bossState==='intro'||bossState==='transition'),victory=playing&&(bossState==='death'||levelClearTimer>0),comboHot=playing&&combo>=5;
+ const playing=state==='playing',battle=!!bossMusic(),arrival=playing&&!beam&&(bossState==='intro'||bossState==='transition'),victory=playing&&!beam&&(bossState==='death'||levelClearTimer>0),comboHot=playing&&combo>=5;
  const breakdown=section===2&&!battle&&!arrival,drop=section===3||battle,energy=drop?1.08:breakdown?.77:1;
  const n=(m,len,kind,vol,pan=0,wet=0,accent=1,slide=null)=>amplifiedTone(m,len*d,kind,vol*energy,at,pan,wet,accent,slide);
  const kick=()=>tone({freq:breaks?175:style==='dark'?110:145,freq2:36,dur:Math.min(.19,d*2),type:'sine',vol:.17*energy,delay,music:true});
@@ -1301,7 +1316,7 @@ function arrangeAmplified(id,index,at){
   if(pad||style!=='acid'&&style!=='dnb'&&style!=='chip')for(let j=0;j<(pad?4:3);j++)n(root+12+chord[j],pad?13:style==='house'?2.7:5,kind,pad?.024:.019,(j-1.5)*.29,pad?.75:.35);
  }
  if(style==='disco'&&i%4===2&&!breakdown)for(const v of [third,7,12])n(root+24+v,.65,'pluck',.018,v===7?.55:-.4,.15);
- if(p.mel.includes(i)&&!(breakdown&&i%4!==0)&&!(section===0&&bar<2&&i%4!==0)){
+ if(p.mel.includes(i)&&!(breakdown&&i%4!==0)&&!(section===0&&bar<2&&i%4!==0&&!battle)){
   const j=(p.mel.indexOf(i)+(bar%4)*2+(section===3?2:0))%p.lead.length;
   let note=p.lead[j];if(note===3||note===4)note=third;if(note===10||note===11)note=p.minor[bar%8]?10:11;
   n(root+(style==='chip'?12:24)+note,ambient?4:style==='dream'?2.8:style==='trance'?1.05:.78,p.instrument,style==='trance'?.038:.035,i%4<2?-.22:.22,ambient?.9:style==='chip'?.07:.45);
@@ -1392,7 +1407,7 @@ function arrangeDark(index,at){
 function arrangeNote(id,index,at){const style=TRACKS[id].style;if(style==='legacy'||style==='oldcyber')arrangeClassic(id,index,at);else if(style==='arcade')arrangeVector(index,at);else if(style==='house')arrangePride(index,at);else if(style==='dark')arrangeDark(index,at);else arrangeAmplified(id,index,at);}
 
 function themeMusicFrame(dt){
- updateMusicGain();const active=state==='playing'||state==='menu'||jukebox&&state==='paused';if(!active)return;
+ updateMusicGain();syncMusicLabel();const active=state==='playing'||state==='menu'||state==='paused'&&(jukebox||!!portalChoice);if(!active)return;
  const w=TRACKS[activeTrack()],beatMs=60000/w.bpm;themeTime+=Math.min(dt,100);themeBeat=(themeTime/beatMs)%1;
  const palette=WORLDS[theme].palette;themeAccent=palette&&lightsOn?palette[Math.floor(themeTime/beatMs)%palette.length]:WORLDS[theme].accent;
  if(actx&&nextNote&&musicOn&&!muted)themeBeat=(Math.max(0,actx.currentTime-beatOrigin)/(60/w.bpm))%1;
@@ -1405,8 +1420,9 @@ function scheduleMusicSafely(){
 }
 function scheduleMusic(){
  if(!musicWanted()||!actx||actx.state!=='running')return;
- const id=activeTrack(),w=TRACKS[id],now=actx.currentTime,step=60/w.bpm/4;
- if(lastTrack!==id||!nextNote){nextNote=now+.055;noteIndex=0;lastTrack=id;beatOrigin=nextNote;}
+ const id=activeTrack(),w=TRACKS[id],now=actx.currentTime,step=60/w.bpm/4,key=id+(bossMusic()?':boss':'');
+ if(lastTrack!==key&&lastTrack)resetSequencer();
+ if(lastTrack!==key||!nextNote){nextNote=now+.055;noteIndex=0;lastTrack=key;beatOrigin=nextNote;}
  if(nextNote<now-.02){const missed=Math.ceil((now-nextNote)/step);nextNote+=missed*step;noteIndex+=missed;}
  for(let count=0;nextNote<now+.15&&count<6;count++){arrangeNote(id,noteIndex++,nextNote);nextNote+=step;}
 }
@@ -1751,7 +1767,7 @@ function openCampaignPortal(){
   if(portalChoice||!beamPending||beamPending.accepted||demoScope||state!=='playing')return;
   portalChoice={plan:beamPending,padReady:false};
   clearTouchInput();for(const k in keys)keys[k]=false;for(const k in padKeys)padKeys[k]=false;
-  state='paused';acc=0;resetSequencer();syncModeBar();
+  state='paused';acc=0;syncModeBar();
   const dialog=document.getElementById('portalDialog'),plan=portalChoice.plan;
   document.getElementById('portalMeta').textContent='LEVEL '+level+' / CHOOSE YOUR ROUTE';
   dialog.querySelector('small').textContent=plan.mode==='stage'?'Keyboard 1 / 2 / 3 / 4 or Tab and Enter. Gamepad A / X / Y / B. Tap a route on mobile. No time limit.':'Keyboard 1 / 2 / 3 or Tab and Enter. Gamepad A / X / Y. Tap a route on mobile. No time limit.';
@@ -1776,7 +1792,7 @@ function chooseCampaignPortal(route){
     if(stageCheckpoint)stageCheckpoint.beamEncounterDone=true;
   }
   closeCampaignPortal();clearTouchInput();for(const k in keys)keys[k]=false;for(const k in padKeys)padKeys[k]=false;
-  state='playing';acc=0;resetSequencer();
+  state='playing';acc=0;
   if(route==='recovery')banner('RECOVERY PORTAL / +1 SHIELD / -1 BOMB',100);
   if(route==='gravity')banner('GRAVITY WELL / FLIGHT PATHS WILL BEND',120);
   syncModeBar();return true;
@@ -1833,7 +1849,7 @@ function nextLevel(){
   if(!demoScope)gravityWell=null;
   bonus=null;stageLootDrops=0;
   level++;
-  if(!demoScope){if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),activeTrack(),trackBag));}
+  if(!demoScope){if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),selectedTrack(),trackBag));}
   asteroids=[]; hunters=[]; enemyBullets=[];
   ship.invuln = Math.max(ship.invuln, 110);
   levelClearTimer = 0;
@@ -1897,18 +1913,46 @@ const WARP_LINES=[
  'Space is vast. Somehow we keep hitting things.',
  'Thank you for travelling with questionable physics.'
 ];
-let warpLineBag=[],lastWarpLine=null;
-function takeWarpLine(){
-  if(!warpLineBag.length)warpLineBag=[...WARP_LINES];
-  let index=Math.floor(Math.random()*warpLineBag.length);
-  if(warpLineBag.length>1&&warpLineBag[index]===lastWarpLine)index=(index+1)%warpLineBag.length;
-  return lastWarpLine=warpLineBag.splice(index,1)[0];
+const BONUS_WARP_LINES=[
+ 'The universe has sent you a little something.',
+ 'Your complimentary chaos has been upgraded to presents.',
+ 'No rocks. Just an irresponsible quantity of loot.',
+ 'Party supplies have entered the chat.',
+ 'Proceeding to the Department of Free Stuff.',
+ 'Please prepare for unnecessary generosity.',
+ 'The universe is treating itself. And you.',
+ 'Warning: excessive fabulousness ahead.',
+ 'A suspiciously generous intermission.',
+ 'We found the gift shop at the end of spacetime.'
+];
+const BOSS_WARP_LINES=[
+ 'The sun is having a perfectly normal meltdown.',
+ 'Somebody has upset the local astronomy.',
+ 'Management would like a word.',
+ 'The asteroids have summoned their supervisor.',
+ 'Approaching a very large complaint.',
+ 'Please remain calm. The star will not.',
+ 'An astronomical temper tantrum awaits.',
+ 'Your complaint has been escalated to a celestial body.'
+];
+let warpLineBag={},lastWarpLine=null;
+function warpDestinationKind(destination,run,n){
+  return destination==='bonus'?'bonus':run==='bossrush'||(run==='standard'&&(n+1)%3===0)?'boss':'combat';
+}
+function takeWarpLine(destination){
+  const kind=warpDestinationKind(destination,activeRun,level);
+  const pool=kind==='bonus'?BONUS_WARP_LINES:kind==='boss'?BOSS_WARP_LINES:WARP_LINES;
+  let bag=warpLineBag[kind];
+  if(!bag?.length)bag=warpLineBag[kind]=[...pool];
+  let index=Math.floor(Math.random()*bag.length);
+  if(bag.length>1&&bag[index]===lastWarpLine)index=(index+1)%bag.length;
+  return lastWarpLine=bag.splice(index,1)[0];
 }
 function warpMotion(){return cinemaOn&&!matchMedia('(prefers-reduced-motion: reduce)').matches;}
 function beginWarp(destination){
   if(!demoScope)clearTouchInput();
   if(warpTravel)return;
-  const message=takeWarpLine();
+  const message=takeWarpLine(destination);
   warpTravel={destination,tick:0,duration:warpMotion()?240:120,arrived:false,x:ship.x,y:ship.y,angle:ship.angle,colour:themeAccent,palette:[...(WORLDS[theme].palette||[themeAccent,'#b8d8fa','#ffffff'])],fromTheme:theme,toTheme:theme,message};
   enemyBullets=[];bullets=[];levelClearTimer=0;bannerT=0;
   shake=hitStop=slowmo=flashT=damageVig=impactCooldown=0;freezeWorld=false;timeScale=1;
@@ -2000,7 +2044,7 @@ function drawWarpMessage(w,p,accent){
   // Content-sized caption, not a broad banner. Cache measurements per field width.
   if(!w.messageLayout||w.messageLayout.maxWidth!==maxWidth)w.messageLayout=warpCaptionLayout(w.message,maxWidth,t=>ctx.measureText(t).width);
   const {width,lines,height}=w.messageLayout;
-  ctx.fillStyle='rgba(8,8,22,.70)';ctx.beginPath();ctx.roundRect(W/2-width/2,y-height/2,width,height,7);ctx.fill();
+  ctx.fillStyle='rgba(8,8,22,.70)';ctx.beginPath();ctx.roundRect(W/2-width/2,y-height/2,width,height,7);ctx.fill();ctx.strokeStyle='rgba(232,232,240,.58)';ctx.lineWidth=1;ctx.stroke();
   ctx.fillStyle='#e8e8f0';for(let i=0;i<lines.length;i++)paintText(lines[i],W/2,y-(lines.length-1)*9.5+i*19-4,width-24);
   const bar=Math.min(120,width-24),by=y+height/2-7;ctx.fillStyle='#ffffff24';ctx.fillRect(W/2-bar/2,by,bar,2);ctx.fillStyle=accent;ctx.fillRect(W/2-bar/2,by,bar*p,2);ctx.restore();
 }
@@ -3093,6 +3137,31 @@ function paintWorldBackdrop(){
  else if(theme==='gothic'){ctx.globalAlpha=.19;for(let x=60;x<W;x+=136){ctx.beginPath();ctx.moveTo(x-48,H);ctx.lineTo(x-48,200);ctx.quadraticCurveTo(x-48,130,x,85);ctx.quadraticCurveTo(x+48,130,x+48,200);ctx.lineTo(x+48,H);ctx.stroke();ctx.beginPath();ctx.arc(x,230,28,0,TAU);ctx.stroke();ctx.moveTo(x-28,230);ctx.lineTo(x+28,230);ctx.moveTo(x,202);ctx.lineTo(x,258);ctx.stroke();}}
  ctx.restore();
 }
+// A star having an astronomical tantrum. Cache only the small transparent
+// sprite; no full-field buffer, no new physics, no rapid flashes.
+let angrySun=null;
+function drawAngrySun(){
+  if(bossState===null)return;
+  if(!angrySun)angrySun=makeSprite(480,480,()=>{
+    const g=ctx.createRadialGradient(0,0,22,0,0,238);
+    g.addColorStop(0,'#fff3bf');g.addColorStop(.32,'#ffb54b');g.addColorStop(.48,'rgba(255,86,24,.60)');g.addColorStop(.72,'rgba(220,45,50,.17)');g.addColorStop(1,'rgba(220,45,50,0)');
+    ctx.fillStyle=g;ctx.fillRect(-240,-240,480,480);
+    for(let i=0;i<18;i++){
+      const a=i*TAU/18+.12,r=100+(i*37%25),end=152+(i*47%62);
+      ctx.fillStyle=i%3===0?'rgba(255,222,111,.48)':'rgba(255,93,43,.35)';
+      ctx.beginPath();ctx.moveTo(Math.cos(a-.12)*r,Math.sin(a-.12)*r);
+      ctx.quadraticCurveTo(Math.cos(a+.23)*end,Math.sin(a+.23)*end,Math.cos(a+.15)*r,Math.sin(a+.15)*r);ctx.closePath();ctx.fill();
+    }
+    const core=ctx.createRadialGradient(-32,-28,5,0,0,104);
+    core.addColorStop(0,'#fff6ce');core.addColorStop(.42,'#ffd36b');core.addColorStop(1,'#e44324');
+    ctx.fillStyle=core;ctx.beginPath();ctx.arc(0,0,104,0,TAU);ctx.fill();
+    ctx.strokeStyle='rgba(125,25,27,.60)';ctx.lineWidth=3;
+    for(let i=0;i<9;i++){const a=i*TAU/9;ctx.beginPath();ctx.moveTo(Math.cos(a)*32,Math.sin(a)*32);ctx.lineTo(Math.cos(a+.16)*68,Math.sin(a+.16)*68);ctx.lineTo(Math.cos(a)*99,Math.sin(a)*99);ctx.stroke();}
+  },1);
+  const motion=lightsOn&&warpMotion(),t=motion?themeTime/1000:0;
+  const size=Math.min(W,H)*(.81+(motion?.035*Math.sin(t*1.2):0));
+  ctx.save();ctx.globalAlpha=.57;ctx.drawImage(angrySun,W*.76-size/2,H*.31-size/2,size,size);ctx.restore();
+}
 function drawThemeLights(){
   if(theme==='classic'||!lightsOn)return;
   const t=themeTime/1000, pulse=(1+Math.cos(themeBeat*TAU))/2;
@@ -3687,13 +3756,13 @@ function withDemo(fn){
 }
 function initDemo(phase){
   beamDemo=null;demoSession=null;demoTicks=0;demoAccumulator=0;demoPhase=phase;demoWarpCount=0;demoDone=false;demoControls={};
-  if(shuffleTrack&&phase===1){attractTrack=takeRandom(Object.keys(TRACKS),activeTrack(),attractTrackBag);resetSequencer();}
+  if(shuffleTrack&&phase===1){attractTrack=takeRandom(Object.keys(TRACKS),selectedTrack(),attractTrackBag);resetSequencer();}
   if(phase===1&&(demoCycle%5===2||demoCycle%5===4)){beamDemo=beamMake(null,true);beamDemo.difficulty='arcade';beamDemo.run='standard';beamDemo.sector=2;beamSector(beamDemo);beamDemo.visualTheme=THEMES[(demoCycle*2+3)%THEMES.length];demoLabel='BEAM DIMENSION';return;}
   withDemo(()=>{
     state='playing';theme=THEMES[(demoCycle*2+(phase===0?2:7))%THEMES.length];themeAccent=WORLDS[theme].accent;themeBack=null;bakeAsteroidSprites();
     runDifficulty='arcade';activeRun='standard';assisted=true;godMode=superGod=false;score=level=kills=bossKills=dashCount=runPeakCombo=0;
     shake=levelClearTimer=overTimer=bannerT=combo=comboTimer=hitStop=slowmo=flashT=damageVig=impactCooldown=simulationClock=0;
-    freezeWorld=false;timeScale=1;bonus=null;bonusBag=[];lastBonus=null;warpTravel=null;warpLineBag=[];lastWarpLine=null;stageCheckpoint=null;superArsenalGranted=false;
+    freezeWorld=false;timeScale=1;bonus=null;bonusBag=[];lastBonus=null;warpTravel=null;warpLineBag={};lastWarpLine=null;stageCheckpoint=null;superArsenalGranted=false;
     bossState=null;bossStateT=0;bossPhase=1;bossTrail=[];dyingBoss=null;Object.assign(CAM,{z:0,targetZ:0,fov:CAM.neutralFov,targetFov:CAM.neutralFov,roll:0,targetRoll:0});
     ship=makeShip();ship.shield=5;bullets=[];asteroids=[];hunters=[];enemyBullets=[];particles=[];powerups=[];popups=[];sats=[];
     ship.unlocked=[...WEAPONS];ship.gun=preferredCannon(ship);for(const w of WEAPONS.slice(1))ship.cannonTime[w]=25;ship.weapon=3;ship.multiTime=30;ship.rapid=900;ship.bombs=2;
@@ -3793,7 +3862,7 @@ function drawMenu(){
   text('M U L T I V E R S E',194,'800 31px '+display,'#f2f4ff');
   ctx.fillStyle=accent;ctx.fillRect(x-118,212,236,2);
   text(WORLDS[theme].name.toUpperCase(),247,'700 17px '+mono,'#ffd166');
-  text(WORLDS[theme].title,271,'15px '+display,'#d6d8e9');
+  // The world name is not a soundtrack title; NOW PLAYING is authoritative.
 
   const prompt=touchDevice()?'TAP TO START':'ENTER / SPACE / GAMEPAD START';
   const pW=340,pY=top+304;
@@ -3901,6 +3970,7 @@ function draw(now=performance.now()){
   else if(bossState==='intro')drawStars(now);
   if(recording&&(!glVisible||bossSky))endPass(0);
   if((!glVisible||bossSky)&&!labSkip('NO LIGHTS'))drawThemeLights();
+  if(bossSky)drawAngrySun();
 
   if(recording&&(!glVisible||bossSky))endPass(1);
   drawGravityWell();
@@ -4400,7 +4470,7 @@ function beamMoveLane(b,dir){
 function beamEnemyLane(a){return a.kind==='sentinel'?a.lane:(a.smoothLane??a.lane);}
 function beamStep(b,auto=false){
  if(b.dead)return;b.tick++;
- if(b.phase==='travel'){if(--b.timer<=0){if(!b.demo)warpCue('arrive',.65);if(b.destination==='return'){finishCampaignBeam(b);return;}b.sector++;if(!b.demo){if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),activeTrack(),trackBag));}beamSector(b);}return;}
+ if(b.phase==='travel'){if(--b.timer<=0){if(!b.demo)warpCue('arrive',.65);if(b.destination==='return'){finishCampaignBeam(b);return;}b.sector++;if(!b.demo){if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),selectedTrack(),trackBag));}beamSector(b);}return;}
  if(b.noticeT>0)b.noticeT--;
  for(const p of b.sparks){p.x+=p.vx;p.y+=p.vy;p.life--;}retain(b.sparks,p=>p.life>0);
  if(b.phase==='clear'){if(--b.timer<=0)beamNext(b);return;}
@@ -4583,7 +4653,7 @@ lightsOn=setting('sma_special_fx',setting('sma_lights',lightsOn?'1':'0')==='0'||
  shuffleWorld=true;shuffleTrack=true;
 runType=setting('sma_run_type','standard');if(!RUNS[runType])runType='standard';activeRun=runType;
 setTrack(setting('sma_track','auto'));setTheme(setting('sma_theme','classic'),false);
- if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),activeTrack(),trackBag));bakeAsteroidSprites();
+ if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),selectedTrack(),trackBag));bakeAsteroidSprites();
 difficulty=setting('sma_difficulty','arcade');if(!DIFF[difficulty])difficulty='arcade';runDifficulty=difficulty;loadRecords();syncModeBar();
 const vol=document.getElementById('volume');musicVolume=1;vol.value=100;
 function requestMainMenu(){
@@ -4599,7 +4669,7 @@ function requestMainMenu(){
   beamSaved=beamBaseState=beamBaseImage=beamTransition=beamPending=campaignFade=null;
   beamDemo=demoSession=attractFade=attractTrack=null;attractTrackBag=[];
   demoPhase=-1;demoCycle=demoTicks=demoAccumulator=demoWarpCount=attractTime=0;demoDone=false;demoControls={};
-  gravityWell=null;warpTravel=stageCheckpoint=bonus=lastBonus=null;bonusBag=[];warpLineBag=[];lastWarpLine=null;
+  gravityWell=null;warpTravel=stageCheckpoint=bonus=lastBonus=null;bonusBag=[];warpLineBag={};lastWarpLine=null;
   score=level=kills=bossKills=dashCount=runPeakCombo=stageLootDrops=0;
   shake=levelClearTimer=overTimer=bannerT=combo=comboTimer=hitStop=slowmo=flashT=damageVig=impactCooldown=simulationClock=0;
   lastR=-Infinity;superArsenalGranted=false;freezeWorld=false;timeScale=1;

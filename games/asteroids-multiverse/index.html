@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.22</title>
+<title>Asteroids Multiverse - 1.4.23</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -265,6 +265,8 @@
 /* CONSTANTS & MATH */
 // The document title is the single release-version source.
 const VERSION=document.title.split(' - ').pop();
+// Opt-in diagnostic: compare individual short strokes with existing wide batches.
+const isolatedProjectiles=new URLSearchParams(location.search).get('projectiles')==='isolated';
 document.getElementById('mobileSettingsClose').textContent='CLOSE SETTINGS · v'+VERSION;
 const cv = document.getElementById('c');
 const mainCtx = cv.getContext('2d', {alpha:false});
@@ -3094,32 +3096,55 @@ function draw(now=performance.now()){
     }
   }
 
-  // Player bullets
-  const palette=WORLDS[theme].palette;
-  if(palette){
-    for(const b of bullets){if(b.tint===undefined)b.tint=shotTint++%6;}
-  }
-  const groups=palette?palette.length+1:2;
-  for(let group=0;group<groups;group++){
-    const sat=group===groups-1;let any=false;ctx.beginPath();
-    for(const b of bullets){
-      if(!!b.sat!==sat||(!sat&&palette&&b.tint%palette.length!==group))continue;
-      if(b.dx===undefined){const d=Math.hypot(b.vx,b.vy)||1;b.dx=b.vx/d*6;b.dy=b.vy/d*6;}
-      if(bossState !== null){
-        const p = project(b.x, b.y, 0);
-        const dx = b.dx * p.s, dy = b.dy * p.s;
-        ctx.moveTo(p.x-dx, p.y-dy);
-        ctx.lineTo(p.x+dx, p.y+dy);
-      } else {
-        ctx.moveTo(b.x-b.dx,b.y-b.dy);
-        ctx.lineTo(b.x+b.dx,b.y+b.dy);
+  // Keep colour grouping and halo-before-core order, but bound each stroke to one
+  // projectile. This is opt-in because backend performance differs by browser.
+  if(isolatedProjectiles){
+    const palette=WORLDS[theme].palette;
+    if(palette)for(const b of bullets)if(b.tint===undefined)b.tint=shotTint++%6;
+    const groups=palette?palette.length+1:2;
+    for(let group=0;group<groups;group++){
+      const sat=group===groups-1,segments=[];
+      for(const b of bullets){
+        if(!!b.sat!==sat||(!sat&&palette&&b.tint%palette.length!==group))continue;
+        if(b.dx===undefined){const d=Math.hypot(b.vx,b.vy)||1;b.dx=b.vx/d*6;b.dy=b.vy/d*6;}
+        const p=bossState!==null?project(b.x,b.y,0):{x:b.x,y:b.y,s:1};
+        segments.push([p.x-b.dx*p.s,p.y-b.dy*p.s,p.x+b.dx*p.s,p.y+b.dy*p.s]);
       }
-      any=true;
+      if(!segments.length)continue;
+      const col=sat?'#ff8fa3':palette?palette[group]:godMode?'#ffd700':'#aef6ff';
+      const strokeEach=()=>{for(const [x1,y1,x2,y2] of segments){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}};
+      if(quality>0){ctx.strokeStyle=col;ctx.globalAlpha=.15;ctx.lineWidth=quality===2?9:6;strokeEach();ctx.globalAlpha=1;}
+      ctx.strokeStyle=sat||palette?col:'#fff';ctx.lineWidth=3.2;strokeEach();
     }
-    if(!any)continue;
-    const col=sat?'#ff8fa3':palette?palette[group]:godMode?'#ffd700':'#aef6ff';
-    if(quality>0){ctx.strokeStyle=col;ctx.globalAlpha=0.15;ctx.lineWidth=quality===2?9:6;ctx.stroke();ctx.globalAlpha=1;}
-    ctx.strokeStyle=sat||palette?col:'#fff';ctx.lineWidth=3.2;ctx.stroke();
+  }else{
+    // Player bullets
+    const palette=WORLDS[theme].palette;
+    if(palette){
+      for(const b of bullets){if(b.tint===undefined)b.tint=shotTint++%6;}
+    }
+    const groups=palette?palette.length+1:2;
+    for(let group=0;group<groups;group++){
+      const sat=group===groups-1;let any=false;ctx.beginPath();
+      for(const b of bullets){
+        if(!!b.sat!==sat||(!sat&&palette&&b.tint%palette.length!==group))continue;
+        if(b.dx===undefined){const d=Math.hypot(b.vx,b.vy)||1;b.dx=b.vx/d*6;b.dy=b.vy/d*6;}
+        if(bossState !== null){
+          const p = project(b.x, b.y, 0);
+          const dx = b.dx * p.s, dy = b.dy * p.s;
+          ctx.moveTo(p.x-dx, p.y-dy);
+          ctx.lineTo(p.x+dx, p.y+dy);
+        } else {
+          ctx.moveTo(b.x-b.dx,b.y-b.dy);
+          ctx.lineTo(b.x+b.dx,b.y+b.dy);
+        }
+        any=true;
+      }
+      if(!any)continue;
+      const col=sat?'#ff8fa3':palette?palette[group]:godMode?'#ffd700':'#aef6ff';
+      if(quality>0){ctx.strokeStyle=col;ctx.globalAlpha=0.15;ctx.lineWidth=quality===2?9:6;ctx.stroke();ctx.globalAlpha=1;}
+      ctx.strokeStyle=sat||palette?col:'#fff';ctx.lineWidth=3.2;ctx.stroke();
+    }
+  
   }
 
   // Special weapon silhouettes, batched independently of the world's palette.
@@ -3196,7 +3221,7 @@ function drawDiagnostics(){
   ctx.fillText(`Impact ticks ${perf.freezeTicks} | Sim ticks ${perf.simTicks} | FX ${qualityMode}/${QUALITY[quality]}`,22,H-66);
   ctx.fillText(`Rocks ${asteroids.length} | Shots ${bullets.length+enemyBullets.length} | Particles ${particles.length}`,22,H-48);
   ctx.fillText(`Boss ${bossState||'-'} | CAM z ${CAM.z.toFixed(0)} fov ${CAM.fov.toFixed(0)} | Voices ${voices}`,22,H-30);
-  ctx.fillText(renderInfo(),22,H-16);
+  ctx.fillText(renderInfo()+' | SHOTS '+(isolatedProjectiles?'ISO':'BATCH'),22,H-16);
   ctx.restore();
 }
 

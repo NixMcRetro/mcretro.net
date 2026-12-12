@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.32</title>
+<title>Asteroids Multiverse - 1.4.33</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -116,7 +116,8 @@
   html.touch-game #pausePanel{width:100%;height:100%;gap:3px;overflow:auto}
   html.touch-game #pausePanel h2{font-size:clamp(18px,4dvh,32px)}
   html.touch-game #pausePanel button{min-height:32px;width:min(75%,240px);font-size:12px;padding:4px 6px}
-  html.touch-game #pauseHelp{display:none}
+  html.touch-game #pauseHelp{display:block;font-size:11px}
+  html.touch-game.compact-game #pauseHelp{display:none}
   html.touch-game #touch{display:grid;grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,5vw,32px);width:100%;max-width:100%;margin:0;padding:0;align-self:end;touch-action:none}
   html.touch-game .touchCluster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--touch-gap);align-content:center;min-width:0;touch-action:none}
   html.touch-game #touch button{width:100%;height:var(--touch-height);min-width:0;min-height:44px;font-size:clamp(11px,3.4vw,16px);font-weight:700;line-height:1;padding:3px;border-radius:10px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -292,7 +293,7 @@
     <button data-k="god" aria-label="God mode">GOD</button>
   </div>
 </div>
-<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter Start or Resume</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>MOBILE</h3><p>Drag the left thumbstick in the direction you want to fly; it turns towards that heading and applies proportional thrust. Release to coast. The original directional buttons also turn and thrust towards their arrows. In thumbstick mode all action buttons are on the right. Tap an empty area of the playfield during gameplay to show or hide the top toolbar. In Beam Dimension, move it left or right to switch lanes. Settings can switch to the original separate button controls. Use FULLSCREEN in the toolbar or Settings. On iPhone without native fullscreen, it explains how to launch from the Home Screen.</p><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions outside campaign sectors. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Losing a ship forfeits all collected Asteroids equipment if you entered from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
+<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ Thrust<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P Pause / Enter Start or Resume</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>MOBILE</h3><p>Drag the left thumbstick in the direction you want to fly; it turns towards that heading and applies proportional thrust. Release to coast. The original directional buttons also turn and thrust towards their arrows. In thumbstick mode all action buttons are on the right. Tap an empty area of the playfield to pause and reveal the menu; tap an empty area again to resume and hide it. In Beam Dimension, move it left or right to switch lanes. Settings can switch to the original separate button controls. Use FULLSCREEN in the toolbar or Settings. On iPhone without native fullscreen, it explains how to launch from the Home Screen.</p><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions outside campaign sectors. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Losing a ship forfeits all collected Asteroids equipment if you entered from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
 
 <script>
 (() => {
@@ -588,6 +589,7 @@ function syncModeBar(){
  const musicChoice=document.getElementById('trackButton');musicChoice.textContent=(track==='auto'?'MATCH WORLD: ':'')+TRACKS[track==='auto'?theme:track].title;musicChoice.setAttribute('aria-label','Music: '+musicChoice.textContent+'. Click to cycle.');
  for(const [id,on,label] of [['shuffleButton',shuffleWorld,'WORLD SHUFFLE'],['trackShuffle',shuffleTrack,'MUSIC SHUFFLE']]){const b=document.getElementById(id);b.textContent=label+' '+(on?'ON':'OFF');b.setAttribute('aria-pressed',String(on));}
  document.getElementById('runStatus').textContent=(state==='playing'||state==='paused')&&(difficulty!==runDifficulty||runType!==activeRun)?'NEXT RUN QUEUED (CURRENT: '+runDifficulty.toUpperCase()+' / '+RUNS[activeRun]+')':'';
+ document.getElementById('pauseHelp').textContent=document.documentElement.classList.contains('touch-game')?'Tap empty space to resume':'Enter to resume';
  const panel=document.getElementById('pausePanel');panel.hidden=state!=='paused';if(state==='paused')document.getElementById('pauseMeta').textContent=beam?'BEAM DIMENSION / SECTOR '+beam.sector+' / SCORE '+beam.score:'LEVEL '+level+' / '+runDifficulty.toUpperCase()+' / '+RUNS[activeRun].toUpperCase()+' / SCORE '+score;
  const field=document.getElementById('playfieldButton');field.textContent=({adaptive:'ADAPTIVE FIELD',classic:'CLASSIC 4:3',wide:'WIDESCREEN 16:9'})[playfieldMode];field.setAttribute('aria-label','Playfield: '+field.textContent+'. Click to cycle.');
  document.getElementById('qualityButton').textContent=qualityMode+' FX';document.getElementById('jukeboxButton').textContent='JUKEBOX '+(jukebox?'ON':'OFF');document.getElementById('jukeboxButton').setAttribute('aria-pressed',String(jukebox));
@@ -3914,6 +3916,7 @@ const fullTools=document.getElementById('fullTools'),fullToggle=document.getElem
    const width=Math.floor(useVisual?Math.min(innerWidth,vv.width):innerWidth);
    const height=Math.floor(useVisual?Math.min(innerHeight,vv.height):innerHeight);
    root.classList.toggle('touch-game',touch);
+   document.getElementById('pauseHelp').textContent=touch?'Tap empty space to resume':'Enter to resume';
    root.classList.toggle('overlay-controls',touch&&touchLayoutMode==='overlay');
    syncTouchClusters();
    root.classList.toggle('wide-game',touch&&width>height);
@@ -3983,21 +3986,25 @@ function unlockFromGesture(e){
 for(const type of ['pointerup','touchend','click','keydown'])document.addEventListener(type,unlockFromGesture,{capture:true,passive:true});
 document.getElementById('soundUnlock').addEventListener('click',e=>{audioInit(true);e.currentTarget.blur();});
 let toolbarTap=null;
-function validToolbarTap(start,e){return !!start&&start.id===e.pointerId&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=12&&e.timeStamp-start.time<=550;}
+function validToolbarTap(start,e){return !!start&&start.id===e.pointerId&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=12&&e.timeStamp>=start.time&&e.timeStamp-start.time<=550;}
+function canTapPause(){return (state==='playing'||state==='paused')&&!touchOwners.size&&thumbId===null&&!document.body.classList.contains('mobile-settings-open')&&!document.getElementById('controlsDialog').open;}
 cv.addEventListener('pointerdown',e=>{
   audioInit();
   if(state==='menu'||state==='over'&&(beam||overTimer>45)){toolbarTap=null;startGame();return;}
-  if(touchDevice()&&state==='playing'&&e.isPrimary&&e.button===0&&!touchOwners.size&&thumbId===null&&!document.body.classList.contains('mobile-settings-open'))toolbarTap={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp};
+  toolbarTap=null;
+  if(touchDevice()&&canTapPause()&&e.isPrimary&&e.button===0)toolbarTap={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,state};
 });
 cv.addEventListener('pointermove',e=>{if(toolbarTap?.id===e.pointerId&&Math.hypot(e.clientX-toolbarTap.x,e.clientY-toolbarTap.y)>12)toolbarTap=null;});
 cv.addEventListener('pointerup',e=>{
   if(toolbarTap?.id!==e.pointerId)return;
-  const tap=validToolbarTap(toolbarTap,e);toolbarTap=null;
-  if(tap&&state==='playing'&&!touchOwners.size&&thumbId===null&&!document.body.classList.contains('mobile-settings-open')){
-    mobileNotice.hidden=true;document.body.classList.toggle('mobile-toolbar-hidden');
+  const tap=validToolbarTap(toolbarTap,e)&&toolbarTap.state===state;toolbarTap=null;
+  if(tap&&canTapPause()){
+    mobileNotice.hidden=true;pauseToggle();
   }
 });
-for(const type of ['pointercancel','lostpointercapture'])cv.addEventListener(type,e=>{if(toolbarTap?.id===e.pointerId)toolbarTap=null;});
+document.addEventListener('pointerdown',e=>{if(toolbarTap&&toolbarTap.id!==e.pointerId)toolbarTap=null;},true);
+for(const type of ['pointercancel','lostpointercapture'])document.addEventListener(type,e=>{if(toolbarTap?.id===e.pointerId)toolbarTap=null;},true);
+document.addEventListener('pointerup',e=>{if(toolbarTap?.id===e.pointerId&&e.target!==cv)toolbarTap=null;},true);
 for(const type of ['blur','pagehide','orientationchange'])addEventListener(type,()=>{toolbarTap=null;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)toolbarTap=null;});
 

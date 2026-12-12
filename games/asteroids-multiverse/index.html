@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.8</title>
+<title>Asteroids Multiverse - 1.5.9</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -1504,6 +1504,10 @@ function collectCannon(s){const specials=CANNON_PRIORITY.filter(w=>w!=='Laser');
 // A combat clock is not a scene clock: travel, loot collection, spawning and visuals must continue.
 function combatPresent(){return asteroids.some(a=>!a.dead&&!a.bonus)||hunters.some(h=>h.hp>0)||enemyBullets.some(b=>b.life>0);}
 function combatTimersRunning(){return state==='playing'&&!bonus&&!warpTravel&&!['intro','transition','death'].includes(bossState)&&combatPresent();}
+// Separate the trigger/cooldown from combat-only inventory and shield clocks.
+function flightFireAllowed(){
+  return state==='playing'&&!warpTravel&&!portalChoice&&!['intro','transition'].includes(bossState);
+}
 function beamCombatPresent(b){return ['combat','sentinel'].includes(b.phase)&&b.enemies.some(a=>!a.dead&&a.kind!=='rejuvenator');}
 const UPGRADE_TIME={rapid:15,multishot:30,cannon:25,satellite:45};
 const EMERGENCY_DURATION=2.5,EMERGENCY_RECHARGE=18;
@@ -2189,10 +2193,10 @@ function drawBonusHUD(){
 function shoot(){
   const s = ship;
   const cool = (s.rapid>0 ? 3.4 : 7.4)*(s.gun==='Plasma'?1.45:s.gun==='Homing'?1.25:s.gun==='Arc'?1.5:1);
-  if(s.cool > 0 || state !== 'playing'||(bonus&&bonus.phase!=='shoot')||(!bonus&&!superGod&&s.overheated)) return;
-  if(bossState === 'intro' || bossState === 'transition' || bossState === 'death') return;
+  const combat=combatTimersRunning();
+  if(s.cool>0||!flightFireAllowed()||(combat&&!superGod&&s.overheated))return;
   s.cool = cool;
-  if(!bonus&&!superGod){const cost=({Laser:.047,Plasma:.073,Homing:.060,Arc:.080})[s.gun]*(1+(s.weapon-1)*.14)*.5;s.heat=Math.min(1,s.heat+cost);if(s.heat>=1){s.overheated=true;banner('CANNON OVERHEATED',70);tone({freq:310,freq2:100,dur:.20,type:'triangle',vol:.045});}}
+  if(combat&&!superGod){const cost=({Laser:.047,Plasma:.073,Homing:.060,Arc:.080})[s.gun]*(1+(s.weapon-1)*.14)*.5;s.heat=Math.min(1,s.heat+cost);if(s.heat>=1){s.overheated=true;banner('CANNON OVERHEATED',70);tone({freq:310,freq2:100,dur:.20,type:'triangle',vol:.045});}}
 
   const pat = PATTERNS[s.weapon-1];
   for(const off of pat){
@@ -3008,9 +3012,10 @@ function update(){
   s.y = wrap(s.y + s.vy*pScale, H);
 
   const combatClock=combatTimersRunning(),bonusFire=!!(bonus&&bonus.phase==='shoot'&&asteroids.some(a=>!a.dead));
-  if(combatClock||bonusFire){if(s.cool>0)s.cool--;}
+  const canFire=flightFireAllowed();
+  if(canFire&&s.cool>0)s.cool--;
   if(combatClock){if(s.invuln>0)s.invuln--;if(s.teleCool>0)s.teleCool--;if(s.dashCool>0)s.dashCool--;stepCannonHeat(fire&&!cinematic);}
-  if(fire&&(combatClock||bonusFire))shoot();
+  if(fire&&canFire)shoot();
 
   const shotGravity=gravityRunning()?gravityGeometry(gravityWell,W,H):null;
   for(const b of bullets){
@@ -4543,8 +4548,8 @@ function beamStep(b,auto=false){
  if(b.phase==='travel'){if(--b.timer<=0){if(!b.demo)warpCue('arrive',.65);if(b.destination==='return'){finishCampaignBeam(b);return;}b.sector++;if(!b.demo){if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),selectedTrack(),trackBag));}beamSector(b);}return;}
  if(b.noticeT>0)b.noticeT--;
  for(const p of b.sparks){p.x+=p.vx;p.y+=p.vy;p.life--;}retain(b.sparks,p=>p.life>0);
- if(b.phase==='clear'){if(--b.timer<=0)beamNext(b);return;}
- const s=b.ship;if(beamCombatPresent(b)){s.cool=Math.max(0,s.cool-1);s.invuln=Math.max(0,s.invuln-1);}
+ const clearing=b.phase==='clear';
+ const s=b.ship,combat=beamCombatPresent(b);if(combat||clearing)s.cool=Math.max(0,s.cool-1);if(combat)s.invuln=Math.max(0,s.invuln-1);
  const touchDir=auto?null:mobileButtons();
  const moveLeft=!auto&&(keys.ArrowLeft||keys.a||padKeys.ArrowLeft||touchDir.left||thumbX<-.28),moveRight=!auto&&(keys.ArrowRight||keys.d||padKeys.ArrowRight||touchDir.right||thumbX>.28);
  let dir=Number(!!moveRight)-Number(!!moveLeft);
@@ -4554,7 +4559,7 @@ function beamStep(b,auto=false){
  if(mine&&!b.freeze&&!dir)dir=Math.sign(mine.lane-b.lane);
  beamMoveLane(b,dir);
  const firing=auto?b.tick%100<48:keys[' ']||keys.x||padKeys[' '];
- if(firing&&s.cool===0&&b.phase==='combat'&&b.move===0&&beamCombatPresent(b)){s.cool=b.campaign?9:12;b.lastLaserTick=b.tick;b.shots.push({lane:b.lane,z:1,gun:'Laser'});if(!auto)sfx.shoot();}
+ if(firing&&s.cool===0&&b.move===0&&(clearing||(b.phase==='combat'&&combat))){s.cool=b.campaign?9:12;b.lastLaserTick=b.tick;b.shots.push({lane:b.lane,z:1,gun:'Laser'});if(!auto)sfx.shoot();}
  const sentinel=b.enemies.find(a=>a.kind==='sentinel'&&!a.dead);
  if(auto&&sentinel&&b.torpedoes>0&&!b.shots.some(p=>p.gun==='Torpedo')&&b.move===0&&Math.abs(sentinel.lane+.30-b.lane)<.38)beamTorpedo(b);
  const speed=(.0032+Math.min(b.sector,22)*.00020)*DIFF[b.difficulty].speed*(b.campaign ? .8 : 1)*(b.freeze?0:1);
@@ -4594,6 +4599,8 @@ function beamStep(b,auto=false){
    else if(p.z<floor)p.z=-1;
  }
  retain(b.shots,p=>p.z>=0);
+ // Victory flight remains interactive; no new hazards or extra rewards.
+ if(clearing){if(--b.timer<=0)beamNext(b);return;}
  for(const a of b.enemies){
    if(a.dead||a.kind==='sentinel')continue;
    if(a.z>=.97&&Math.abs(beamEnemyLane(a)-b.pos)<.48){

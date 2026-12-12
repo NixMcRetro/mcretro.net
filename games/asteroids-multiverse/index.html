@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.1</title>
+<title>Asteroids Multiverse - 1.5.2</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -1097,7 +1097,7 @@ function audioInit(retry=false){
     reportAudioError('Initialisation',error);return Promise.resolve(false);
   }
 }
-function updateMusicGain(){if(musicBus){const target=musicWanted()?musicVolume:0;if(target!==updateMusicGain.last){musicBus.gain.setTargetAtTime(target,actx.currentTime,.025);updateMusicGain.last=target;}}}
+function updateMusicGain(){if(musicBus){const travelling=state==='playing'&&(warpTravel||beamTransition||beam?.phase==='travel'||campaignFade);const target=musicWanted()?musicVolume*(travelling?.48:1):0;if(target!==updateMusicGain.last){musicBus.gain.setTargetAtTime(target,actx.currentTime,.025);updateMusicGain.last=target;}}}
 function toggleMute(){ muted=!muted;resetSequencer(); if(master)master.gain.setTargetAtTime(muted?0:0.85,actx.currentTime,0.015);syncMusicScheduler(); }
 function soundReady(id,interval){
   if(!actx||muted||actx.state!=='running')return false;
@@ -1110,14 +1110,16 @@ function trackVoice(source,nodes,music=false){
   const entry={source,nodes};if(music)scheduledMusic.add(entry);
   source.onended=()=>{voices--;if(music){musicVoices--;scheduledMusic.delete(entry);}else sfxVoices--;for(const node of nodes)node.disconnect();source.disconnect();};
 }
-function tone({freq=440,freq2=null,dur=0.1,type='square',vol=0.05,delay=0,music=false,acid=false}){
+function tone({freq=440,freq2=null,dur=0.1,type='square',vol=0.05,delay=0,music=false,acid=false,attack=.008,hold=0}){
   if(!actx||muted||actx.state!=='running'||(voices>=MAX_VOICES||(music?musicVoices>=22:sfxVoices>=10))) return;
   const t0=actx.currentTime+delay;
   const o=actx.createOscillator(),g=actx.createGain();
   o.type=type; o.frequency.setValueAtTime(freq,t0);
   if(freq2)o.frequency.exponentialRampToValueAtTime(Math.max(20,freq2),t0+dur);
   g.gain.setValueAtTime(0.0001,t0);
-  g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t0+Math.min(.008,dur/3));
+  const peakAt=Math.min(Math.max(.001,attack),dur/3),peak=Math.max(.0002,vol);
+  g.gain.exponentialRampToValueAtTime(peak,t0+peakAt);
+  if(hold>0)g.gain.setValueAtTime(peak,t0+Math.min(dur*.85,peakAt+hold));
   g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
   if(acid){const f=actx.createBiquadFilter();f.type='lowpass';f.Q.value=5;f.frequency.setValueAtTime(1800,t0);f.frequency.exponentialRampToValueAtTime(220,t0+dur);o.connect(f);f.connect(g);trackVoice(o,[f,g],music);}else{o.connect(g);trackVoice(o,[g],music);}g.connect(music&&musicBus?musicBus:master);o.start(t0);o.stop(t0+dur+0.03);
 }
@@ -1136,6 +1138,22 @@ function noise(dur=0.25,vol=0.09,cutoff=1500,music=false,delay=0,high=false){
   src.connect(f);f.connect(g);g.connect(music&&musicBus?musicBus:master);trackVoice(src,[f,g],music);src.start(actx.currentTime+delay);
 }
 
+ // Original synthesized warp soundscape, using the existing bounded SFX bus.
+ // Trigger only on simulation milestones, never on a render callback.
+ function warpCue(kind,seconds=1){
+   const d=Math.max(.25,Math.min(1.6,seconds));
+   if(kind==='depart'){
+     tone({freq:82,freq2:620,dur:d,type:'triangle',vol:.105,attack:d*.22,hold:d*.34});
+     tone({freq:165,freq2:990,dur:d*.88,type:'sine',vol:.064,attack:d*.18,hold:d*.28});
+     noise(.55,.055,1150);
+   }else if(kind==='arrive'){
+     tone({freq:820,freq2:125,dur:d*.82,type:'triangle',vol:.09,attack:.025,hold:d*.19});
+     tone({freq:200,freq2:65,dur:d,type:'sine',vol:.075,attack:.04,hold:d*.17});
+     noise(.35,.05,850);
+   }else if(kind==='settle'){
+     tone({freq:330,freq2:660,dur:.22,type:'sine',vol:.068,attack:.015});
+   }
+ }
 const sfx = {
   shoot()   { if(!soundReady('shoot',0.055))return; tone({freq:900,freq2:340,dur:0.05,type:'square',vol:0.022}); },
   boom()    { if(!soundReady('boom',0.075))return; noise(0.22,0.07,900); tone({freq:130,freq2:42,dur:0.16,type:'sine',vol:0.05}); },
@@ -1673,8 +1691,10 @@ function campaignBeamPlan(run,n,consumed=false){
 let portalChoice=null,gravityWell=null;
 // Normalised centre survives adaptive field resizing without migrating coordinates.
 // One soft, finite-radius field; no singularity, damage, collision or reward.
-function makeGravityWell(n){return {u:n%16===0?.73:.27,v:.29};}
-function gravityGeometry(w,width,height){return {x:w.u*width,y:w.v*height,r:.24*Math.min(width,height)};}
+function makeGravityWell(n){return {u:n%16===0?.75:.25,v:.25};}
+const GRAVITY_STRENGTH={ship:.20,rock:.09,shot:.42};
+function gravityGeometry(w,width,height){return {x:w.u*width,y:w.v*height,r:.32*Math.min(width,height)};}
+function gravityLoad(o,g,width,height){const q=Math.hypot(torD(g.x-o.x,width),torD(g.y-o.y,height))/g.r;return q>=1?0:4*q*(1-q);}
 function gravityVisible(){return !!gravityWell&&!demoScope&&!beam&&!bonus&&!warpTravel&&bossState===null&&state!=='menu';}
 function gravityRunning(){return gravityVisible()&&state==='playing'&&!freezeWorld&&timeScale>0&&combatPresent();}
 function pullGravity(o,g,width,height,strength,dt,keepSpeed=false){
@@ -1694,9 +1714,9 @@ function pullGravity(o,g,width,height,strength,dt,keepSpeed=false){
 function applyGravity(){
   if(!gravityRunning())return;
   const g=gravityGeometry(gravityWell,W,H),dt=timeScale;
-  pullGravity(ship,g,W,H,.12,dt);
-  for(const a of asteroids)if(!a.dead&&!a.boss&&!a.bonus)pullGravity(a,g,W,H,.045,dt);
-  for(const b of enemyBullets)if(b.life>0&&!b.noWrap)pullGravity(b,g,W,H,.20,dt,true);
+  pullGravity(ship,g,W,H,GRAVITY_STRENGTH.ship,dt);
+  for(const a of asteroids)if(!a.dead&&!a.boss&&!a.bonus)pullGravity(a,g,W,H,GRAVITY_STRENGTH.rock,dt);
+  for(const b of enemyBullets)if(b.life>0&&!b.noWrap)pullGravity(b,g,W,H,GRAVITY_STRENGTH.shot,dt,true);
 }
 function drawGravityWell(){
   if(!gravityVisible())return;
@@ -1859,7 +1879,8 @@ function beginWarp(destination){
   warpTravel={destination,tick:0,duration:warpMotion()?240:120,arrived:false,x:ship.x,y:ship.y,angle:ship.angle,colour:themeAccent,palette:[...(WORLDS[theme].palette||[themeAccent,'#b8d8fa','#ffffff'])],fromTheme:theme,toTheme:theme,message};
   enemyBullets=[];bullets=[];levelClearTimer=0;bannerT=0;
   shake=hitStop=slowmo=flashT=damageVig=impactCooldown=0;freezeWorld=false;timeScale=1;
-  if(warpMotion())tone({freq:85,freq2:420,dur:.75,type:'sine',vol:.032});
+  if(demoScope){if(warpMotion())tone({freq:85,freq2:420,dur:.75,type:'sine',vol:.032});}
+  else warpCue('depart',warpTravel.duration/120);
 }
 function stepWarp(){
   const w=warpTravel;
@@ -1870,9 +1891,11 @@ function stepWarp(){
     particles=[];popups=[];bullets=[];enemyBullets=[];
     if(w.destination==='bonus'){startBonus();w.message=BONUS_ARRIVALS[bonus.kind];}
     else nextLevel();
-    w.toTheme=theme;if(warpMotion())tone({freq:620,freq2:180,dur:.48,type:'triangle',vol:.028});
+    w.toTheme=theme;
+    if(demoScope){if(warpMotion())tone({freq:620,freq2:180,dur:.48,type:'triangle',vol:.028});}
+    else warpCue('arrive',w.duration/120);
   }
-  if(w.tick>=w.duration)warpTravel=null;
+  if(w.tick>=w.duration){warpTravel=null;if(!demoScope)warpCue('settle');}
 }
 function warpShipPose(w,p){
   const cx=W/2,cy=H*.43,dx=w.x-cx,dy=w.y-cy,base=Math.hypot(dx,dy),a0=Math.atan2(dy,dx);
@@ -2826,7 +2849,7 @@ function update(){
   const shotGravity=gravityRunning()?gravityGeometry(gravityWell,W,H):null;
   for(const b of bullets){
     guideMissile(b);
-    if(shotGravity&&b.life>0&&pullGravity(b,shotGravity,W,H,.20,timeScale,true))b.dx=undefined;
+    if(shotGravity&&b.life>0&&pullGravity(b,shotGravity,W,H,GRAVITY_STRENGTH.shot,timeScale,true))b.dx=undefined;
     b.x = wrap(b.x + b.vx*(freezeWorld?1:timeScale), W);
     b.y = wrap(b.y + b.vy*(freezeWorld?1:timeScale), H);
     b.life--;
@@ -3913,7 +3936,7 @@ function drawScreenHud(){
   withHud(()=>{
   if(state!=='menu'){
     drawHUD();
-    if(gravityVisible()&&levelClearTimer===0){ctx.save();ctx.textAlign='center';ctx.font='bold 12px ui-monospace,monospace';ctx.fillStyle='#d5b3ff';paintText('GRAVITY WELL / BOUNDED FIELD',W/2,52);ctx.restore();}
+    if(gravityVisible()&&levelClearTimer===0){ctx.save();ctx.textAlign='center';ctx.font='bold 12px ui-monospace,monospace';ctx.fillStyle='#d5b3ff';const pull=Math.round(gravityLoad(ship,gravityGeometry(gravityWell,W,H),W,H)*100);paintText(pull?'GRAVITY WELL / PULL '+pull+'%':'GRAVITY WELL / OUTSIDE ACTIVE PULL',W/2,52);ctx.restore();}
     if(!bonus&&levelClearTimer>0)drawWarpPreparation(levelClearTimer,powerups.length);
     if(!warpTravel&&state!=='paused')drawBanner();
     drawSuperOverlay();
@@ -4170,7 +4193,7 @@ document.querySelectorAll('#touch button').forEach(btn=>{
 let beam=null,beamSaved=null,beamBaseState=null,beamBaseImage=null,beamTransition=null,beamDemo=null,beamPending=null,campaignFade=null;
 function captureFrame(){const snap=document.createElement('canvas');snap.width=cv.width;snap.height=cv.height;const c=snap.getContext('2d');if(glVisible)c.drawImage(gpu.surface,0,0);c.drawImage(cv,0,0);captureHud(c);return snap;}
 function drawFrameStrip(snap,y,h,x,dy,w,dh){const sy=snap.height/H;ctx.drawImage(snap,0,y*sy,snap.width,h*sy,x,dy,w,dh);}
-function enterCampaignBeam(){clearTouchInput();const plan=beamPending;beamPending=null;updateRecords();flushRecords(true);beam=beamMake(ship);beam.campaign=plan.mode;beam.sector=plan.sector;beam.lives=4;beam.score=score;beam.best=highScore;beam.assisted=assisted;beam.god=godMode;beam.super=superGod;beam.granted=superArsenalGranted;beamSector(beam);beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap:captureFrame()};for(const k in keys)keys[k]=false;syncModeBar();sfx.teleport();}
+function enterCampaignBeam(){clearTouchInput();const plan=beamPending;beamPending=null;updateRecords();flushRecords(true);beam=beamMake(ship);beam.campaign=plan.mode;beam.sector=plan.sector;beam.lives=4;beam.score=score;beam.best=highScore;beam.assisted=assisted;beam.god=godMode;beam.super=superGod;beam.granted=superArsenalGranted;beamSector(beam);beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap:captureFrame()};for(const k in keys)keys[k]=false;syncModeBar();warpCue('depart',beamTransition.duration/60);}
 function campaignRecord(b,commit=false){if(b.assisted&&!assisted){assisted=true;loadRecords();}if(!b.assisted){if(b.score>highScore){highScore=b.score;recordsDirty=true;}b.best=highScore;if(commit){save(recordKey()+'_best',highScore);save(recordKey()+'_combo',bestComboEver);recordsDirty=false;}}}
 function campaignBeamReward(b){return Math.min(1500,500+100*(b.sector-1));}
 function finishCampaignBeam(b){
@@ -4219,7 +4242,7 @@ function beamNext(b,outcome='complete'){
  if(b.campaign&&b.phase==='travel')return;
  if(b.campaign)b.outcome=outcome;
  if(!b.demo)clearTouchInput();b.destination=b.campaign?'return':'combat';b.phase='travel';b.timer=b.travelDuration=warpMotion()?120:60;b.enemies=[];b.shots=[];b.loot=[];
- if(!b.demo&&warpMotion())tone({freq:85,freq2:420,dur:.75,type:'sine',vol:.032});
+ if(!b.demo)warpCue('depart',b.travelDuration/60);
 }
 function beamFX(b,l,z,c){for(let i=0;i<10&&b.sparks.length<220;i++){const p=beamPoint(l,z);b.sparks.push({x:p.x,y:p.y,vx:rand(-3,3),vy:rand(-3,3),life:28,c});}}
 function beamHit(b,a,weapon){
@@ -4280,7 +4303,7 @@ function beamMoveLane(b,dir){
 function beamEnemyLane(a){return a.kind==='sentinel'?a.lane:(a.smoothLane??a.lane);}
 function beamStep(b,auto=false){
  if(b.dead)return;b.tick++;
- if(b.phase==='travel'){if(--b.timer<=0){if(b.destination==='return'){finishCampaignBeam(b);return;}b.sector++;if(!b.demo){if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),activeTrack(),trackBag));}beamSector(b);}return;}
+ if(b.phase==='travel'){if(--b.timer<=0){if(!b.demo)warpCue('arrive',.65);if(b.destination==='return'){finishCampaignBeam(b);return;}b.sector++;if(!b.demo){if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),activeTrack(),trackBag));}beamSector(b);}return;}
  if(b.noticeT>0)b.noticeT--;
  for(const p of b.sparks){p.x+=p.vx;p.y+=p.vy;p.life--;}retain(b.sparks,p=>p.life>0);
  if(b.phase==='clear'){if(--b.timer<=0)beamNext(b);return;}
@@ -4363,8 +4386,8 @@ function beamAction(action){
 }
 function beamRestart(){if(!beam||!beam.checkpoint||beam.campaign&&beam.phase==='travel')return;const b=beam,c=b.checkpoint,best=b.best,assisted=b.assisted,god=b.god,superMode=b.super,granted=b.granted,lastR=b.lastR;beam={...structuredClone(c),checkpoint:c,best,assisted,god,super:superMode,granted,lastR};state='playing';beamTransition=null;for(const k in keys)keys[k]=false;syncModeBar();}
 function beamNew(){const old=beam;beamRecord(old,true);if(old.campaign){beam=null;beamTransition=null;godMode=old.god;superGod=old.super;assisted=old.assisted;startGame();return;}beam=beamMake(null);beam.returnShip=old.returnShip;beam.returnSats=old.returnSats;beam.god=old.god;beam.super=old.super;beam.assisted=old.god;beam.best=load(beamKey(beam),0);beamSector(beam);state='playing';beamTransition=null;for(const k in keys)keys[k]=false;syncModeBar();}
-function beamToggle(){if(beamTransition)return;clearTouchInput();attractFade=null;if(beam?.campaign){if(beam.phase==='travel')return;const outcome=beam.phase==='clear'?'complete':'withdrawn';beamNext(beam,outcome);state='playing';for(const k in keys)keys[k]=false;syncModeBar();return;}if(beam){beamRecord(beam,true);beamSaved=beam;beamTransition={out:true,tick:0,duration:warpMotion()?120:30,snap:beamBaseImage};state='playing';syncModeBar();return;}if(state==='over')return;beamBaseState=state;const snap=captureFrame();beamBaseImage=snap;beam=beamSaved||beamMake(state==='playing'||state==='paused'?ship:null);beam.returnShip=state==='playing'||state==='paused'?structuredClone(ship):null;beam.returnSats=beam.returnShip?structuredClone(sats):[];if(beam.checkpoint){beam.checkpoint.returnShip=beam.returnShip?structuredClone(beam.returnShip):null;beam.checkpoint.returnSats=structuredClone(beam.returnSats);}if(!beamSaved){beam.best=load(beamKey(beam),0);beamSector(beam);}beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap};state='playing';for(const k in keys)keys[k]=false;acc=0;syncModeBar();sfx.teleport();}
-function beamUpdate(){if(beamTransition){if(++beamTransition.tick>=beamTransition.duration){if(beamTransition.out){beam=null;state=beamBaseState;beamBaseState=null;beamBaseImage=null;for(const k in keys)keys[k]=false;syncModeBar();}else if(beam.dead){state='over';syncModeBar();}beamTransition=null;}return;}beamStep(beam);}
+function beamToggle(){if(beamTransition)return;clearTouchInput();attractFade=null;if(beam?.campaign){if(beam.phase==='travel')return;const outcome=beam.phase==='clear'?'complete':'withdrawn';beamNext(beam,outcome);state='playing';for(const k in keys)keys[k]=false;syncModeBar();return;}if(beam){beamRecord(beam,true);beamSaved=beam;beamTransition={out:true,tick:0,duration:warpMotion()?120:30,snap:beamBaseImage};state='playing';syncModeBar();warpCue('depart',beamTransition.duration/60);return;}if(state==='over')return;beamBaseState=state;const snap=captureFrame();beamBaseImage=snap;beam=beamSaved||beamMake(state==='playing'||state==='paused'?ship:null);beam.returnShip=state==='playing'||state==='paused'?structuredClone(ship):null;beam.returnSats=beam.returnShip?structuredClone(sats):[];if(beam.checkpoint){beam.checkpoint.returnShip=beam.returnShip?structuredClone(beam.returnShip):null;beam.checkpoint.returnSats=structuredClone(beam.returnSats);}if(!beamSaved){beam.best=load(beamKey(beam),0);beamSector(beam);}beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap};state='playing';for(const k in keys)keys[k]=false;acc=0;syncModeBar();warpCue('depart',beamTransition.duration/60);}
+function beamUpdate(){if(beamTransition){if(++beamTransition.tick>=beamTransition.duration){warpCue('arrive',.65);if(beamTransition.out){beam=null;state=beamBaseState;beamBaseState=null;beamBaseImage=null;for(const k in keys)keys[k]=false;syncModeBar();}else if(beam.dead){state='over';syncModeBar();}beamTransition=null;}return;}beamStep(beam);}
 function beamPanel(title,message,accent){
   const w=Math.min(648,W-40),h=104,x=(W-w)/2,y=H/2-h/2;
   ctx.save();ctx.globalAlpha=1;const g=ctx.createLinearGradient(x,y,x+w,y+h);

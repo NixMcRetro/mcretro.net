@@ -4309,7 +4309,8 @@ function drawBeamTransitionWorld(b,demo){
       try{drawBeamWorld(b);}finally{ctx=mainCtx;}
       cached={key,painter};tr.worldCache=cached;
     }
-    ctx.save();ctx.resetTransform();ctx.globalAlpha=1;ctx.drawImage(cached.painter.canvas,0,0);ctx.restore();
+    ctx.save();
+    try{ctx.resetTransform();ctx.globalAlpha=1;ctx.drawImage(cached.painter.canvas,0,0);}finally{ctx.restore();}
     copyHudState(cached.painter,mainCtx);
   }catch(e){
     ctx=mainCtx;tr.worldCache=null;tr.worldCacheFailed=true;

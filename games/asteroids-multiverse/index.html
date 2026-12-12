@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.4.19</title>
+<title>Asteroids Multiverse - 1.4.20</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -203,7 +203,7 @@
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Space to start. Arrow keys to steer and thrust."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><p id="pauseHelp">Space or Enter to resume</p></div></div>
 <div id="modebar" role="group" aria-label="Game settings">
-  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.19</button>
+  <button id="mobileSettingsClose">CLOSE SETTINGS · v1.4.20</button>
   <div class="controlrow world-row" role="group" aria-label="World selection"><span>WORLD</span><div class="choices"><button id="worldButton" aria-label="Cycle visual world" title="Cycle visual world"></button><button id="shuffleButton" aria-label="Toggle world shuffle" aria-pressed="false">WORLD SHUFFLE OFF</button><button id="randomButton" title="Choose a random world">RANDOM WORLD</button></div></div>
   <div class="controlrow music-row" role="group" aria-label="Music selection"><span>MUSIC</span><div class="choices"><button id="trackPrev" title="Previous music" aria-label="Previous music">◀</button><button id="trackButton" title="Cycle music" aria-label="Cycle music"></button><button id="trackNext" title="Next music" aria-label="Next music">▶</button><button id="trackShuffle" title="Toggle music shuffle" aria-label="Toggle music shuffle" aria-pressed="false">MUSIC SHUFFLE OFF</button></div></div>
   <div class="controlrow audio-row" role="group" aria-label="Audio settings"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite" hidden></span><label>VOLUME <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
@@ -1412,18 +1412,23 @@ function shoot(){
   sfx.shoot();
 }
 
-function teleport(){if(beam&&!demoScope){beamAction('teleport');return;}
+function teleport(automatic=false,sweepBoss=null){if(beam&&!demoScope){if(!automatic)beamAction('teleport');return false;}
   const s = ship;
-  if(s.teleCool>0||state!=='playing'||warpTravel||(!bonus&&!combatTimersRunning()))return;
-  if(bossState === 'intro' || bossState === 'transition' || bossState === 'death') return;
+  if(s.teleCool>0||state!=='playing'||warpTravel||(!bonus&&!combatTimersRunning()))return false;
+  if(bossState === 'intro' || bossState === 'transition' || bossState === 'death') return false;
+  if(automatic&&(godMode||demoScope||s.invuln>0||s.dashSafe>0||s.emergencyActive>0))return false;
   const oldX = s.x, oldY = s.y;
 
   const cand = [
     {x:70,y:70},{x:W-70,y:70},{x:70,y:H-70},{x:W-70,y:H-70},
     {x:W/2,y:90},{x:W/2,y:H-90},{x:110,y:H/2},{x:W-110,y:H/2}
   ];
-  let best = cand[0], bestClear = -1;
+  if(sweepBoss)for(const x of [.15,.35,.65,.85])for(const y of [.18,.45,.78])cand.push({x:x*W,y:y*H});
+  const sweeping=sweepBoss?[sweepBoss]:asteroids.filter(a=>!a.dead&&a.boss&&a.attack?.type==='sweep');
+  let best = null, bestClear = -Infinity;
   for(const c of cand){
+    if(sweeping.some(a=>bossSweepZone(a,c.x,c.y,35)))continue;
+    if(automatic&&Math.hypot(c.x-oldX,c.y-oldY)<80)continue;
     let min = 9999;
     for(const a of asteroids){
       const d = a.boss ? Math.hypot(c.x-a.x,c.y-a.y)-a.r : dist(c.x,c.y,a.x,a.y)-a.r;
@@ -1433,8 +1438,10 @@ function teleport(){if(beam&&!demoScope){beamAction('teleport');return;}
       const d = dist(c.x,c.y,h.x,h.y);
       if(d<min) min = d;
     }
+    for(const b of enemyBullets){if(b.life<=0)continue;const d=b.noWrap?Math.hypot(c.x-b.x,c.y-b.y):dist(c.x,c.y,b.x,b.y);min=Math.min(min,d-16);}
     if(min>bestClear){ bestClear=min; best=c; }
   }
+  if(!best||automatic&&bestClear<28)return false;
 
   explode(oldX,oldY,'#ffd166',22,3);
   s.x=best.x; s.y=best.y; s.vx=0; s.vy=0;
@@ -1442,6 +1449,8 @@ function teleport(){if(beam&&!demoScope){beamAction('teleport');return;}
   shake=Math.max(shake,8);
   explode(s.x,s.y,'#7fffd4',28,3.5);
   sfx.teleport();
+  if(automatic)banner('AI EMERGENCY TELEPORT',65);
+  return true;
 }
 
 function dash(){if(beam&&!demoScope){beamAction('dash');return;}if(state!=='playing'||warpTravel||(!bonus&&!combatTimersRunning())||ship.dashCool>0||bossState==='intro'||bossState==='transition'||bossState==='death')return;const s=ship;const dx=Math.cos(s.angle),dy=Math.sin(s.angle);for(let i=0;i<12;i++)addParticle(s.x-dx*i*3,s.y-dy*i*3,-dx*2,-dy*2,18,themeAccent,2.6);s.vx=dx*15;s.vy=dy*15;s.dashSafe=18;s.dashCool=180;dashCount++;sfx.teleport();}
@@ -1577,7 +1586,7 @@ function dropPowerup(x,y,guaranteed){
 
 // Boss geometry and all attack clocks belong to the asteroid, so checkpoints,
  // demo isolation and resize preserve phase state without extra global timers.
-const BOSS_TUNING={chill:{warning:78,rest:126,speed:2.8,lead:4,reinforce:false,pull:.035},arcade:{warning:60,rest:96,speed:3.8,lead:13,reinforce:true,pull:.065},mayhem:{warning:44,rest:72,speed:4.6,lead:19,reinforce:true,pull:.09}};
+const BOSS_TUNING={chill:{warning:92,rest:126,speed:2.8,lead:4,reinforce:false,pull:.035,approach:2.5,range:460,sweep:.24,beamTicks:76},arcade:{warning:76,rest:96,speed:3.8,lead:10,reinforce:true,pull:.065,approach:3.3,range:540,sweep:.32,beamTicks:68},mayhem:{warning:60,rest:72,speed:4.6,lead:15,reinforce:true,pull:.09,approach:4.1,range:620,sweep:.40,beamTicks:62}};
 function turretPoint(a,t){const ang=a.rot+t.angle;return {x:a.x+Math.cos(ang)*53,y:a.y+Math.sin(ang)*53};}
 function sentinelGap(a){return a.rot*1.65;}
 function sentinelOpen(a,x,y){return a.coreOpen>0||Math.abs(Math.atan2(Math.sin(Math.atan2(y-a.y,x-a.x)-sentinelGap(a)),Math.cos(Math.atan2(y-a.y,x-a.x)-sentinelGap(a))))<(runDifficulty==='chill'?1.10:runDifficulty==='mayhem'?.57:.80);}
@@ -1780,10 +1789,10 @@ function updateSats(){
 
 /* MOVEMENT + COLLISIONS */
 function aResetBossAttack(a){a.attack=null;a.fireCool=55;a.coreOpen=45;}
-function bossAim(x,y,t){return Math.atan2(torD(ship.y+ship.vy*t.lead-y,H),torD(ship.x+ship.vx*t.lead-x,W));}
+function bossAim(x,y,t){return Math.atan2(clamp(ship.y+ship.vy*t.lead,0,H)-y,clamp(ship.x+ship.vx*t.lead,0,W)-x);}
 function bossShot(x,y,angle,speed,life=205){
  if(enemyBullets.length>=180)return;
- enemyBullets.push({x:wrap(x,W),y:wrap(y,H),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life});
+ enemyBullets.push({x:clamp(x,0,W),y:clamp(y,0,H),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life,noWrap:true});
 }
 function bossFan(x,y,aim,count,spread,speed){
  for(let i=0;i<count;i++)bossShot(x,y,aim+(i-(count-1)/2)*spread,speed);
@@ -1791,9 +1800,22 @@ function bossFan(x,y,aim,count,spread,speed){
 function bossRadial(a,t,count){for(let i=0;i<count;i++)bossShot(a.x,a.y,a.rot+i*TAU/count,t.speed*.83);}
 function bossPortal(q){return {x:q.edge===0?12:q.edge===1?W-12:q.u*W,y:q.edge===2?12:q.edge===3?H-12:q.u*H};}
 function bossBeamAngle(a){const q=a.attack;return q.angle-q.sweep/2+q.sweep*clamp(1-q.left/q.duration,0,1);}
+function bossBeamRange(a){return a.attack?.range??BOSS_TUNING[runDifficulty].range;}
+function bossBeamContains(a,x,y,ang,pad=12){
+ const dx=x-a.x,dy=y-a.y,along=dx*Math.cos(ang)+dy*Math.sin(ang),across=Math.abs(-dx*Math.sin(ang)+dy*Math.cos(ang));
+ return along>a.r-pad&&along<bossBeamRange(a)+pad&&across<pad;
+}
+function bossSweepZone(a,x,y,pad=30){
+ const q=a.attack;if(q?.type!=='sweep')return false;
+ const dx=x-a.x,dy=y-a.y,d=Math.hypot(dx,dy);if(d<a.r-pad||d>bossBeamRange(a)+pad)return false;
+ const diff=Math.abs(Math.atan2(Math.sin(Math.atan2(dy,dx)-q.angle),Math.cos(Math.atan2(dy,dx)-q.angle)));
+ return diff<=q.sweep/2+Math.asin(Math.min(1,pad/Math.max(1,d)));
+}
 function bossSweepHit(a,ang){
- const dx=ship.x-a.x,dy=ship.y-a.y,along=dx*Math.cos(ang)+dy*Math.sin(ang),across=Math.abs(-dx*Math.sin(ang)+dy*Math.cos(ang));
- if(state==='playing'&&along>a.r&&along<Math.hypot(W,H)&&across<16)damageShip(null);
+ if(state!=='playing'||godMode||demoScope||a.attack.hitShip||!bossBeamContains(a,ship.x,ship.y,ang))return;
+ if(ship.invuln>0||ship.dashSafe>0||ship.emergencyActive>0)return;
+ if(teleport(true,a)){a.attack.hitShip=true;return;}
+ damageShip(null);a.attack.hitShip=true;
 }
 function stepBossAttack(a,ts){
  const t=BOSS_TUNING[runDifficulty],kind=a.archetype.pattern;
@@ -1807,7 +1829,7 @@ function stepBossAttack(a,ts){
    a.fireCool-=ts;if(a.fireCool>0)return;
    const n=a.attackIndex++,warning=t.warning,aim=bossAim(a.x,a.y,t);
    if(kind===0){
-     a.attack={type:n%2===0?'sweep':'radial',stage:'warn',left:warning,duration:warning,angle:aim,sweep:Math.PI*(a.phase===1?.45:.68)};
+     a.attack={type:n%2===0?'sweep':'radial',stage:'warn',left:warning,duration:warning,angle:aim,sweep:Math.PI*t.sweep*(a.phase===1?1:1.15),range:t.range,hitShip:false};
    }else if(kind===1){
      a.attack={type:'crossfire',stage:'warn',left:warning,duration:warning,angle:aim};
    }else{
@@ -1823,7 +1845,7 @@ function stepBossAttack(a,ts){
    if(q.left>0)return;a.attack=null;a.coreOpen=kind===0?t.rest:0;a.fireCool=t.rest;return;
  }
  if(q.left>0)return;
- if(q.type==='sweep'){q.stage='active';q.duration=q.left=runDifficulty==='chill'?42:52;}
+ if(q.type==='sweep'){q.stage='active';q.duration=q.left=t.beamTicks;}
  else if(q.type==='radial'){bossRadial(a,t,6+a.phase*2);a.coreOpen=t.rest;a.attack=null;a.fireCool=t.rest;}
  else if(q.type==='crossfire'){
    const living=(a.turrets||[]).filter(t=>t.hp>0);
@@ -1845,16 +1867,23 @@ function moveAsteroids(fire){
     if(a.boss){
       const scared=fire&&bossState==='combat'&&godMode&&!demoScope;
       if(scared&&!a.scared){a.attack=null;a.coreOpen=120;a.fireCool=120;}
-      if(!scared&&a.scared){a.fireCool=90;a.coreOpen=60;}
+      if(!scared&&a.scared){a.fireCool=24;a.coreOpen=30;}
       a.scared=scared;
       if(scared&&!freezeWorld){
         const dx=a.x-ship.x,dy=a.y-ship.y,d=Math.hypot(dx,dy)||1;
         const speed=superGod?4.2:3.1;
         a.vx=lerp(a.vx,dx/d*speed,.075*ts);a.vy=lerp(a.vy,dy/d*speed,.075*ts);
         a.coreOpen=120;
+      }else if(fire&&!freezeWorld&&bossState==='combat'){
+        // Approach in real screen coordinates, maintaining a standoff rather than ramming.
+        const t=BOSS_TUNING[runDifficulty],dx=ship.x-a.x,dy=ship.y-a.y,d=Math.hypot(dx,dy)||1;
+        const range=Math.max(a.r+110,Math.min(290,t.range*.52)),radial=clamp((d-range)/85,-.75,1)*t.approach;
+        const orbit=(a.archetype.pattern===1?1.0:.65)*Math.sin(simulationClock/1100+a.archetype.pattern);
+        if(a.attack?.type==='sweep'){a.vx=0;a.vy=0;}
+        else{a.vx=lerp(a.vx,dx/d*radial-dy/d*orbit,Math.min(1,.10*ts));a.vy=lerp(a.vy,dy/d*radial+dx/d*orbit,Math.min(1,.10*ts));}
       }
       a.x += a.vx*ts; a.y += a.vy*ts;
-      const lo = a.r+12, hiX = W-a.r-12, hiY = a.scared?H-a.r-12:H*0.42;
+      const lo = a.r+12, hiX = W-a.r-12, hiY = H-a.r-12;
       if(a.x<lo){ a.x=lo; a.vx=Math.abs(a.vx); }
       if(a.x>hiX){ a.x=hiX; a.vx=-Math.abs(a.vx); }
       if(a.y<lo){ a.y=lo; a.vy=Math.abs(a.vy); }
@@ -1862,9 +1891,6 @@ function moveAsteroids(fire){
       a.rot += a.vr*ts;
 
       if(fire&&!freezeWorld&&bossState==='combat'&&!a.scared){
-        // Hydra pursues horizontally after losing turrets; Void shifts laterally.
-        if(a.archetype.pattern===1&&a.turrets?.every(t=>t.hp<=0))a.vx=clamp(a.vx+Math.sign(ship.x-a.x)*.035*ts,-3.2,3.2);
-        if(a.archetype.pattern===2&&a.phase>=2)a.vy=clamp(a.vy+Math.sin(simulationClock/900)*.025*ts,-1.5,1.5);
         stepBossAttack(a,ts);
       }
     } else {
@@ -1879,8 +1905,8 @@ function stepEnemyBullets(){
   const ts = freezeWorld ? 0 : timeScale;
   if(freezeWorld)return;
   for(const b of enemyBullets){
-    b.x = wrap(b.x + b.vx*ts, W);
-    b.y = wrap(b.y + b.vy*ts, H);
+    if(b.noWrap){b.x+=b.vx*ts;b.y+=b.vy*ts;if(b.x<0||b.x>W||b.y<0||b.y>H)b.life=0;}
+    else{b.x=wrap(b.x+b.vx*ts,W);b.y=wrap(b.y+b.vy*ts,H);}
     b.life-=ts;
   }
   retain(enemyBullets,alive);
@@ -1985,7 +2011,7 @@ function resolveCollisions(){
   if(!bonus && !godMode && ship.invuln<=0 && ship.dashSafe<=0 && ship.emergencyActive<=0){
     for(const b of enemyBullets){
       if(b.life<=0) continue;
-      if(dist2(b.x,b.y,ship.x,ship.y) < 14*14){ if(damageShip(null))b.life=0; break; }
+      if((b.noWrap?(b.x-ship.x)**2+(b.y-ship.y)**2:dist2(b.x,b.y,ship.x,ship.y)) < 14*14){ if(damageShip(null))b.life=0; break; }
     }
   }
   retain(enemyBullets,alive);
@@ -2410,9 +2436,9 @@ function drawBossMechanics(a){
  if(q){
    const active=q.stage==='active';ctx.strokeStyle=active?'#ff5959':'#ffd166';ctx.fillStyle=ctx.strokeStyle;
    if(q.type==='sweep'){
-     const ang=active?bossBeamAngle(a):q.angle-q.sweep/2,L=Math.hypot(W,H);
-     ctx.globalAlpha=active?.8:.65;ctx.lineWidth=active?18:2;ctx.setLineDash(active?[]:[10,10]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+Math.cos(ang)*L,a.y+Math.sin(ang)*L);ctx.stroke();
-     if(!active){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+Math.cos(q.angle+q.sweep/2)*L,a.y+Math.sin(q.angle+q.sweep/2)*L);ctx.stroke();}
+     const ang=active?bossBeamAngle(a):q.angle-q.sweep/2,L=bossBeamRange(a);
+     ctx.globalAlpha=active?.85:.65;ctx.lineWidth=active?14:2;ctx.setLineDash(active?[]:[10,10]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+Math.cos(ang)*L,a.y+Math.sin(ang)*L);ctx.stroke();
+     if(!active){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+Math.cos(q.angle+q.sweep/2)*L,a.y+Math.sin(q.angle+q.sweep/2)*L);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.10;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.arc(a.x,a.y,L,q.angle-q.sweep/2,q.angle+q.sweep/2);ctx.closePath();ctx.fill();}
    }else if(q.type==='portal'){const p=bossPortal(q);ctx.beginPath();ctx.arc(p.x,p.y,24,0,TAU);ctx.stroke();ctx.setLineDash([7,9]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ship.x,ship.y);ctx.stroke();}
    else if(q.type==='singularity'){const x=q.ux*W,y=q.uy*H;ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(x,y,active?30:45,0,TAU);ctx.stroke();ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(x,y,130,0,TAU);ctx.stroke();}
    else if(q.type==='crossfire'){ctx.setLineDash([6,10]);ctx.globalAlpha=.48;for(const t of (a.turrets||[]).filter(t=>t.hp>0)){const p=turretPoint(a,t);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ship.x,ship.y);ctx.stroke();}}
@@ -2701,7 +2727,7 @@ function drawHUD(){
 
   const ready = ship.teleCool<=0;
   ctx.fillStyle = ready?'#7fffd4':'#77778e';
-  ctx.fillText(ready?'TELEPORT [T]':'TELEPORT [T] '+Math.ceil(ship.teleCool/60)+'s',right,row(1));
+  ctx.fillText(ready?(bossState==='combat'?'TELEPORT [T] AUTO':'TELEPORT [T]'):'TELEPORT [T] '+Math.ceil(ship.teleCool/60)+'s',right,row(1));
   if(!ready){
     ctx.fillStyle = 'rgba(127,255,212,0.18)';
     ctx.fillRect(right-90,row(1)+4,90,3);
@@ -3519,7 +3545,7 @@ function beamDraw(b,now,demo=false){setRenderTransform();ctx.globalAlpha=1;const
    else {ctx.beginPath();ctx.moveTo(-28,-13);ctx.lineTo(-8,-20);ctx.lineTo(0,-8);ctx.lineTo(8,-20);ctx.lineTo(28,-13);ctx.lineTo(18,18);ctx.lineTo(-18,18);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.fillRect(-7,-4,14,7);}
    ctx.restore();
  }
- for(const a of b.shots){const p=beamPoint(a.lane,a.z),q=beamPoint(a.lane,Math.min(1,a.z+.055));ctx.strokeStyle=a.gun==='Torpedo'?'#65eaff':world.accent;ctx.lineWidth=(a.gun==='Torpedo'?4:2)+3*p.s;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}for(const p of b.sparks){ctx.globalAlpha=p.life/28;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,3,3);}ctx.globalAlpha=1;
+ for(const a of b.shots){const p=beamPoint(a.lane,a.z),q=beamPoint(a.lane,Math.min(1,a.z+.14)),torpedo=a.gun==='Torpedo';ctx.save();ctx.lineCap='round';ctx.strokeStyle='#07101d';ctx.lineWidth=torpedo?12:9;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.strokeStyle=torpedo?'#65eaff':'#fff38a';ctx.lineWidth=torpedo?7:5;ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,torpedo?4:3,0,TAU);ctx.fill();ctx.restore();}for(const p of b.sparks){ctx.globalAlpha=p.life/28;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,3,3);}ctx.globalAlpha=1;
  const p=beamPoint(b.pos,1);ctx.save();ctx.translate(p.x,p.y);const s=b.ship;if(!b.dead){
  const bank=b.move?Math.sin(Math.PI*b.move/BEAM_LANE_FRAMES)*b.lastDir*.21:0;
  ctx.save();ctx.rotate(bank);const hull=ctx.createLinearGradient(-24,-20,24,25);hull.addColorStop(0,'#d7f1ff');hull.addColorStop(.44,'#354568');hull.addColorStop(1,'#10182d');

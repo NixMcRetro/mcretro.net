@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "archive_size": 8240027,
+  "archive_sha256": "f659b461d55d3256135067a1e2084edcb9eba5d5b4e33fa8c971d2f0b51ff651",
+  "receipt_sha256": "7f105da33d991bf51e189dced0ffaf5ad5929b65256bfcf378c9b1fcf27a088e",
+  "export_run": 49168313727,
+  "provenance": {
+    "version": 1,
+    "production_commit": "c48bf2ac086fe6af6b56776bcd14666689d1923d",
+    "production_run": 49167897994,
+    "cache_key": "soundborb-balanced-v1-Linux-X64-5fae137af03da6aa2565710121ab9e8e1c5124fbb1c16aea56254774ada9f159",
+    "inputs": {
+      ".github/tests/soundborb-cache.py": "4c72331cc7e08955350c841e2698bf844aee6ad7",
+      ".github/tests/soundborb-integrity.json": "b5cb668bd0c3e49dc03558aac3adf0426647b026",
+      ".github/tests/soundborb-loudness.py": "3d3b612f0617952d439df898b2029410621fed84",
+      "chirp/soundborb/audio": "ca019962bb0ea45e7afb85d182171bea9d76c67e",
+      "chirp/soundborb/clips.json": "b97c8791cc445ac4b6f3beca77e8b5d83b63009d",
+      "chirp/soundborb/tags.json": "4d7c7bff7b6c9c4e9d082ad035a4456aebf99dc2"
+    }
+  },
+  "parts": [
+    {
+      "name": "part-00",
+      "size": 786432,
+      "sha256": "969326378318c86cab50138cb9e105de8351fc0f5d11ebe02b6205c5136f0b9d",
+      "git_blob": "a86b812f039d4333df07beaf96d5afeb859ac62d"
+    },
+    {
+      "name": "part-01",
+      "size": 786432,
+      "sha256": "9aa729971193ee441fda2d22c425de176353b16c97304aa98511143e6dff10e2",
+      "git_blob": "b49154859ae3ba18b1547933d2d7efdcd0b99d7d"
+    },
+    {
+      "name": "part-02",
+      "size": 786432,
+      "sha256": "73e41fe3d53efa3232c4554768853389baa0c6e2189d4d369a2d14eda0c981fd",
+      "git_blob": "7b0f88be5ed788c632884bcd2a0e2d4fa028eaca"
+    },
+    {
+      "name": "part-03",
+      "size": 786432,
+      "sha256": "65f9950546dabeca2ed8ccd3b792febf97d372154c73aab3a825bd483344bda8",
+      "git_blob": "597c2c54f9abab970759d5da8f0a7c380e52ae4d"
+    },
+    {
+      "name": "part-04",
+      "size": 786432,
+      "sha256": "7de1ebae3222132f8bfd1407e2e54c6bddf6e79dad5e9b426d8164434afd70b6",
+      "git_blob": "2cf9760bd592d39500aa283809d9d7c1545f1d61"
+    },
+    {
+      "name": "part-05",
+      "size": 786432,
+      "sha256": "0b884fbe478f55acb7b6098e9c1d250c1a6b50ea351b94d941de807e00780cbf",
+      "git_blob": "09243bc407124ac7b71e486b5c28f2297a3195c8"
+    },
+    {
+      "name": "part-06",
+      "size": 786432,
+      "sha256": "85e760cbdb3acdf79e06bae7d8df17d547d885419cce7ace2974c274f6c5dbb0",
+      "git_blob": "1c322b7ee6fe591ea5df2ccdb719431c476e79db"
+    },
+    {
+      "name": "part-07",
+      "size": 786432,
+      "sha256": "3972790339aaf22da46c9cad78a762884d868686600015aba4ba81d368fce8c2",
+      "git_blob": "59fc378784c2e1febb287f03fce0226b5ec0cae5"
+    },
+    {
+      "name": "part-08",
+      "size": 786432,
+      "sha256": "8bef3a9ebc7a66c782061a389512141e9c4a3eb8173d8342633cba202bd8f8bb",
+      "git_blob": "e6ae61cae7febfa3c4b39542599f4f3f6a34fd23"
+    },
+    {
+      "name": "part-09",
+      "size": 786432,
+      "sha256": "6813055f50a45e811ea05b6245398925bca467f98ca99a2d4c85854cc8962dff",
+      "git_blob": "e55457f856a61fcbcd8c918971cb275b39ceffcc"
+    },
+    {
+      "name": "part-10",
+      "size": 375707,
+      "sha256": "727d6ab935b29a0d744e59074df9ff2721ad10278bbe1e3732b59a00c8361c83",
+      "git_blob": "d80dfc99128801a577815462935928288e3deea6"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"><title>Asteroids Clone</title>
+<style>body{margin:0;background:#0b0b14;color:#fff;font-family:monospace}canvas{display:block;margin:20px auto}</style>
+</head>
+<body>
+<canvas id="c" width="800" height="600"></canvas>
+<script>
+const cv=document.getElementById("c"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+const keys={}; let ship,bullets,asteroids,score,over,last;
+addEventListener("keydown",e=>keys[e.key]=true);
+addEventListener("keyup",e=>keys[e.key]=false);
+addEventListener("keydown",e=>{if(e.key==="r"||e.key==="R")reset();});
+function reset(){ship={x:W/2,y:H/2,vx:0,vy:0,a:-Math.PI/2,alive:true,cool:0};bullets=[];asteroids=[];score=0;over=false;for(let i=0;i<5;i++)spawnAsteroid();}
+function spawnAsteroid(){const r=20+Math.random()*35;asteroids.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,r,rot:Math.random()*6.28,vr:(Math.random()-.5)*.05});}
+function shoot(){if(ship.cool<=0){ship.cool=8;const nx=Math.cos(ship.a),ny=Math.sin(ship.a);bullets.push({x:ship.x+nx*18,y:ship.y+ny*18,vx:nx*8+ship.vx,vy:ny*8+ship.vy,life:60});}}
+function step(){
+  if(!over){
+    ship.a+=((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*0.08;
+    if(keys.ArrowUp){ship.vx+=Math.cos(ship.a)*0.25;ship.vy+=Math.sin(ship.a)*0.25;}
+    ship.vx*=0.985;ship.vy*=0.985;ship.x=(ship.x+ship.vx+W)%W;ship.y=(ship.y+ship.vy+H)%H;ship.cool--;
+    if(keys[" "])shoot();
+    for(const b of bullets){b.x+=b.vx;b.y+=b.vy;b.life--;}
+    bullets=bullets.filter(b=>b.life>0);
+    for(const a of asteroids){a.x=(a.x+a.vx+W)%W;a.y=(a.y+a.vy+H)%H;a.rot+=a.vr;}
+    for(const b of bullets)for(const a of asteroids){if(Math.hypot(b.x-a.x,b.y-a.y)<a.r){a.dead=true;b.life=0;score+=10;break;}}
+    bullets=bullets.filter(b=>b.life>0);asteroids=asteroids.filter(a=>!a.dead);
+    if(asteroids.length===0){score+=50;for(let i=0;i<4;i++)spawnAsteroid();}
+    for(const a of asteroids)if(Math.hypot(a.x-ship.x,a.y-ship.y)<a.r+12){over=true;}
+  }
+  draw();
+  requestAnimationFrame(step);
+}
+function drawShip(){ctx.save();ctx.translate(ship.x,ship.y);ctx.rotate(ship.a);ctx.strokeStyle="#7fffd4";ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-12,10);ctx.lineTo(-12,-10);ctx.closePath();ctx.stroke();ctx.restore();}
+function drawAsteroid(a){ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.rot);ctx.strokeStyle="#f4a261";ctx.beginPath();for(let i=0;i<=7;i++){const ang=i/7*Math.PI*2,rad=a.r*(0.75+0.35*Math.sin(ang*3+a.rot));const px=Math.cos(ang)*rad,py=Math.sin(ang)*rad;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();ctx.stroke();ctx.restore();}
+function draw(){ctx.fillStyle="#0b0b14";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.font="20px monospace";ctx.fillText("Score: "+score,10,25);if(over){ctx.fillStyle="#ff5959";ctx.font="40px monospace";ctx.fillText("GAME OVER",270,280);ctx.fillStyle="#fff";ctx.font="18px monospace";ctx.fillText("Press R to restart",285,320);}drawShip();for(const a of asteroids)drawAsteroid(a);for(const b of bullets){ctx.fillStyle="#fff";ctx.fillRect(b.x-2,b.y-2,4,4);}}
+reset();step();
+</script>
+</body>
+</html>

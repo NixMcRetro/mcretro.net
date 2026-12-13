@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.29</title>
+<title>Asteroids Multiverse - 1.5.30</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -4321,8 +4321,15 @@ function drawGlamourCapsule(p){
   paintGlamourPod(-16,-15,32,30,p.letter,GLAMOUR_COLOURS[p.slot%6],true);ctx.restore();
 }
 function glamourHudGeometry(w,h,n,top,bottom){
-  const cell=Math.min(25,Math.floor((bottom-top-8)/Math.max(1,n)));
-  return cell>=12?{x:w-44,y:top,cell,width:36}:null;
+  if(n<1)return null;
+  const room=Math.min(h,bottom)-top;
+  const cell=Math.min(25,Math.floor((room-8)/n));
+  if(cell>=18)return {x:w-44,y:top,cell,width:36,height:cell-3,across:false};
+  // Keep every mystery slot visible in the action panel's horizontal footprint
+  // when a tall rail would squeeze the glyphs or collide with the touch deck.
+  const step=Math.min(36,Math.floor(Math.min(198,w-22)/n));
+  if(room>=30&&step>=21)return {x:w-8-step*n,y:top,cell:step,width:step-3,height:22,across:true};
+  return cell>=12?{x:w-44,y:top,cell,width:36,height:cell-3,across:false}:null;
 }
 function drawGlamourHUD(layout){
   if(demoScope||beam||bonus||warpTravel||state!=='playing')return;
@@ -4332,10 +4339,10 @@ function drawGlamourHUD(layout){
   const bottom=mobile?mobileHudSpace().bottom:Math.min(H-16-footerInset(),superGod&&showSuperConsole?superConsoleLayout(W,H,diagnostics,footerInset()).y-8:H-16);
   const p=glamourHudGeometry(W,H,word.length,top,bottom);
   if(!p)return;
-  hudPanel(p.x-3,p.y-4,p.width+6,p.cell*word.length+6);
+  hudPanel(p.x-3,p.y-4,p.across?p.cell*word.length+3:p.width+6,p.across?p.height+6:p.cell*word.length+6);
   for(let i=0;i<word.length;i++){
     const lit=celebrating||!!(glamour.mask&(1<<i));
-    paintGlamourPod(p.x,p.y+i*p.cell,p.width,p.cell-3,lit?word[i]:'',GLAMOUR_COLOURS[i%6],lit);
+    paintGlamourPod(p.x+(p.across?i*p.cell:0),p.y+(p.across?0:i*p.cell),p.width,p.height,lit?word[i]:'',GLAMOUR_COLOURS[i%6],lit);
   }
 }
 function drawHUD(){

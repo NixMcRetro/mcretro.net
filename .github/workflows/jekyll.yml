@@ -116,8 +116,15 @@ jobs:
           fi
           python3 .github/tests/soundborb-release.py _site --audit
 
-      - name: Install only the approved EK-1 release into generated site
+      - name: Test immutable EK-1 release integrity and offline installation
+        run: python3 .github/tests/test-ek1-local-release.py
+
+      - name: Install only the approved local EK-1 release into generated site
         run: python3 .github/tests/ek1-package.py install _site
+
+      - name: Independently verify EK-1 upstream release during full audits
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 .github/tests/ek1-package.py audit-upstream _site
 
       - name: Ensure private R2 archive source files never enter public site
         run: |

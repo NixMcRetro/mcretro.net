@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Publish only a specifically approved EK-1 release, preserving exact bytes."""
 import hashlib
+import io
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -32,6 +33,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 def verify_release_asset(path):
+    require(path.is_file() and not path.is_symlink(), "Unsafe release asset: " + path.name)
     record = PIN["release_assets"][path.name]
     require(path.stat().st_size == record["size"], "Release asset size mismatch: " + path.name)
     require(digest(path.read_bytes()) == record["sha256"], "Release asset digest mismatch: " + path.name)
@@ -81,20 +83,83 @@ def verify_site(site):
         require(ref[2:] in expected, "Unpublished local dependency: " + ref)
     print(f"PASS: EK-1 v{VERSION}: {len(PIN['runtime'])} exact runtime/notice files and complete corresponding source.")
 
+def assemble_bundle(directory, pin):
+    require(directory.is_dir() and not directory.is_symlink(), "Missing or unsafe local release directory")
+    records = pin["parts"]
+    require(records and [r["name"] for r in records] == [f"part-{i:02}" for i in range(len(records))],
+            "Wrong bundle part sequence")
+    require({p.name for p in directory.iterdir()} == {r["name"] for r in records}, "Wrong bundle part inventory")
+    chunks = []
+    for record in records:
+        p = directory / record["name"]
+        require(p.is_file() and not p.is_symlink(), "Unsafe bundle part")
+        data = p.read_bytes()
+        require(len(data) == record["size"] and digest(data) == record["sha256"]
+                and blob(data) == record["git_blob"], "Bundle part differs: " + p.name)
+        chunks.append(data)
+    data = b"".join(chunks)
+    require(len(data) == pin["bundle_size"] and digest(data) == pin["bundle_sha256"], "Local release bundle differs")
+    return data
+
+
+def unpack_bundle(data, destination):
+    expected = PIN["release_assets"]
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        members = z.infolist()
+        require(len(members) == len(expected) and {m.filename for m in members} == set(expected),
+                "Unexpected, missing or duplicate bundle member")
+        for m in members:
+            require(not m.is_dir() and not stat.S_ISLNK(m.external_attr >> 16) and not (m.flag_bits & 1),
+                    "Unsafe bundle member")
+            require(m.file_size == expected[m.filename]["size"], "Wrong bundle member size")
+            data = z.read(m)
+            require(digest(data) == expected[m.filename]["sha256"], "Bundle member digest mismatch")
+            (destination / m.filename).write_bytes(data)
+
+
+def local_release(destination):
+    pin_path = Path(".github/ek1-local-release.json")
+    require(pin_path.is_file() and not pin_path.is_symlink(), "Missing local release pin")
+    pin = json.loads(pin_path.read_text())
+    require(pin["format"] == 1 and pin["version"] == VERSION and pin["source_commit"] == COMMIT,
+            "Local release pin does not match approved release")
+    require(re.fullmatch(r"\d+\.\d+\.\d+", VERSION) is not None, "Unsafe release version")
+    directory = Path(".github/assets") / f"ek1-v{VERSION}"
+    data = assemble_bundle(directory, pin)
+    unpack_bundle(data, destination)
+
+
+def verify_assets(directory):
+    for filename in (NAME, NAME + ".sha256"):
+        verify_release_asset(directory / filename)
+    archive = directory / NAME
+    checksum = digest(archive.read_bytes())
+    require((directory / (NAME + ".sha256")).read_text() == f"{checksum}  {NAME}\n", "Release checksum mismatch")
+    return verify_archive(archive)
+
+
+def audit_upstream(site):
+    # Check the independent public release without changing the built site.
+    verify_site(site)
+    with tempfile.TemporaryDirectory() as tmp:
+        directory = Path(tmp)
+        for filename in (NAME, NAME + ".sha256"):
+            fetch(BASE + filename, directory / filename)
+        verify_assets(directory)
+        for filename in (NAME, NAME + ".sha256"):
+            require((directory / filename).read_bytes() == (Path(site) / "homepages/ek-1" / filename).read_bytes(),
+                    "Public release differs from local package")
+    print(f"PASS: upstream EK-1 v{VERSION} assets match the immutable local release.")
+
+
 def install(site):
     dest = Path(site) / "homepages/ek-1"
     require(not dest.exists(), "Refusing to overwrite a pre-existing EK-1 directory")
     with tempfile.TemporaryDirectory() as tmp:
         temp = Path(tmp)
-        # The approved public release metadata was verified when its exact assets
-        # were pinned. Avoid anonymous REST API rate limits on every build.
-        for filename in (NAME, NAME + ".sha256"):
-            fetch(BASE + filename, temp / filename)
-            verify_release_asset(temp / filename)
-        archive = temp / NAME
-        checksum = digest(archive.read_bytes())
-        require((temp / (NAME + ".sha256")).read_text() == f"{checksum}  {NAME}\n", "Release checksum mismatch")
-        data = verify_archive(archive)
+        local_release(temp)
+        data = verify_assets(temp)
+        print(f"PASS: exact local EK-1 v{VERSION} release verified; no upstream download.")
         dest.mkdir(parents=True)
         for name in PIN["runtime"]:
             path = dest / name
@@ -105,6 +170,7 @@ def install(site):
     verify_site(site)
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("install", "verify"):
-        raise SystemExit("Usage: ek1-package.py install|verify SITE")
-    (install if sys.argv[1] == "install" else verify_site)(sys.argv[2])
+    commands = {"install": install, "verify": verify_site, "audit-upstream": audit_upstream}
+    if len(sys.argv) != 3 or sys.argv[1] not in commands:
+        raise SystemExit("Usage: ek1-package.py install|verify|audit-upstream SITE")
+    commands[sys.argv[1]](sys.argv[2])

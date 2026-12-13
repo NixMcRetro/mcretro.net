@@ -11,7 +11,14 @@ on:
   # changes, so it can be required by branch protection without pending checks.
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '23 17 * * 0' # Weekly full audit, no Pages publication.
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the verified site (otherwise audit only)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,6 +30,11 @@ concurrency:
 
 jobs:
   release-source:
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      scope: ${{ steps.scope.outputs.scope }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout the approved VRAMpage package and verification tools
@@ -34,9 +46,26 @@ jobs:
             /.github/tests/vrampage-release-asset.sh
             /.github/tests/vrampage-package.py
             /.github/vrampage-release.json
+            /.github/tests/release-verification-scope.mjs
+            /.github/tests/release-verification-scope.test.mjs
+            /games/asteroids-multiverse/index.html
+
+      - name: Test conservative release verification scope
+        run: node .github/tests/release-verification-scope.test.mjs
+
+      - name: Establish release verification scope
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/tests/release-verification-scope.mjs
 
       - name: Require the exact public corresponding-source release
+        if: steps.scope.outputs.scope != 'asteroids-only'
         run: bash .github/tests/vrampage-release-asset.sh
+
+      - name: Confirm approved package locally on scoped builds
+        if: steps.scope.outputs.scope == 'asteroids-only'
+        run: python3 .github/tests/vrampage-package.py homepages/vrampage-md
 
   build:
     permissions:
@@ -93,7 +122,7 @@ jobs:
 
       - name: Restore exact verified Soundborb derivatives
         id: soundborb-cache
-        if: github.event_name != 'workflow_dispatch'
+        if: github.event_name != 'workflow_dispatch' && github.event_name != 'schedule'
         uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/soundborb-balanced-cache-v1
@@ -256,11 +285,11 @@ jobs:
         run: node .github/tests/csp-built.mjs _site
 
       - name: Configure Pages
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish))
         uses: actions/configure-pages@v6
 
       - name: Upload artifact
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish))
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
@@ -278,7 +307,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish))
     needs: [build, release-source]
     runs-on: ubuntu-latest
     environment:
@@ -290,6 +319,38 @@ jobs:
         uses: actions/deploy-pages@v5
 
       - name: Checkout only the approved VRAMpage package for live verification
+        if: needs.release-source.outputs.scope != 'asteroids-only'
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /homepages/vrampage-md/
+            /.github/tests/vrampage-live.py
+            /.github/tests/ek1-live.py
+            /.github/ek1-release.json
+
+      - name: Verify live VRAMpage runtime, cartridges and source
+        if: needs.release-source.outputs.scope != 'asteroids-only'
+        run: python3 .github/tests/vrampage-live.py
+
+      - name: Verify live EK-1 runtime and corresponding-source download
+        if: needs.release-source.outputs.scope != 'asteroids-only'
+        run: python3 .github/tests/ek1-live.py
+
+      - name: Record reused external verification
+        if: needs.release-source.outputs.scope == 'asteroids-only'
+        run: echo 'External checks reused from a recent fully verified production baseline; full built-site integrity checks passed.'
+
+  audit:
+    # Run the same full build and source checks, then verify public files
+    # without uploading a Pages artifact or publishing a new deployment.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.publish))
+    needs: [build, release-source]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout approved packages and live verification tools
         uses: actions/checkout@v7
         with:
           sparse-checkout-cone-mode: false

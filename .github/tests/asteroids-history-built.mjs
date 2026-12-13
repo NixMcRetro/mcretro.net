@@ -23,6 +23,10 @@ assert.deepEqual(readdirSync(resolve(root,'play')).sort(),versions.map(v=>v.play
 assert.doesNotMatch(page,/<(?:iframe|script)\b/i);
 assert.ok(page.includes('href="../"'));
 assert.ok(page.includes('assigned retrospectively'));
+assert.doesNotMatch(page, /[\u2013\u2014]/);
+assert.doesNotMatch(page, /github\.com|Recovered timestamp|Development Museum/);
+assert.equal((page.match(/>Play<\/a>/g)||[]).length,42);
+assert.equal((page.match(/>Download<\/a>/g)||[]).length,42);
 assert.equal((page.match(/href="play\//g)||[]).length,42);
 const prototypes=versions.filter(r=>r.archive_version);
 assert.deepEqual(prototypes.map(r=>r.archive_version),['0.1.0','0.2.0','0.2.1','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.7.0','0.8.0','0.9.0']);
@@ -52,7 +56,7 @@ for(const row of versions){
  assert.ok(page.includes('href="snapshots/'+id+'.txt" download="'));
  if(row.origin==='git'){
   assert.match(row.commit,/^[a-f0-9]{40}$/);
-  assert.ok(page.includes('/blob/'+row.commit+'/games/asteroids-multiverse/index.html'));
+  // Historical commit provenance remains in versions.json, not the public listing.
  }else{
   assert.equal(data.length,row.size);
   assert.equal(createHash('sha256').update(data).digest('hex'),row.sha256);

@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.20</title>
+<title>Asteroids Multiverse - 1.5.21</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -4078,9 +4078,12 @@ function drawBossStatus(){
   ctx.restore();
 }
 function flightHudLayout(assisted,demo,slow,heatBar,sats,combo){
-  const best=!assisted&&!demo,first=best?47:28,weaponRow=slow?5:4,heatRow=weaponRow+1;
-  const last=first+heatRow*17;
-  return {best,first,weaponRow,heatRow,rightHeight:last+(heatBar?16:9)-8,leftHeight:combo? (sats?146:129):sats?117:99,comboY:sats?134:117};
+  const best=!assisted&&!demo,first=best?52:30,weaponRow=slow?5:4,heatRow=weaponRow+1;
+  // Reserve the same label and progress-bar space even while a cooldown is ready.
+  // Alphabetic baselines: up to 13px of ascent, 3px descent, and a 4px bar.
+  const rowStep=25,barOffset=5,barHeight=3;
+  const last=first+heatRow*rowStep;
+  return {best,first,weaponRow,heatRow,rowStep,barOffset,barHeight,rightHeight:last+(heatBar?17:11)-8,leftHeight:combo?(sats?151:132):sats?122:103,comboY:sats?138:119,escortY:117};
 }
 function drawHUD(){
   ctx.save();ctx.shadowBlur=0;
@@ -4129,7 +4132,7 @@ function drawHUD(){
   paintText('E-SHIELD [E] '+emergencyLabel(ship),16,shY+18);
   ctx.fillStyle='rgba(101,234,255,.18)';ctx.fillRect(16,shY+24,118,3);
   ctx.fillStyle='#65eaff';ctx.fillRect(16,shY+24,118*clamp(ship.emergencyActive>0?ship.emergencyActive/EMERGENCY_DURATION:1-ship.emergencyCool/EMERGENCY_RECHARGE,0,1),3);
-  if(sats.length>0){ctx.fillStyle='#ff8fa3';paintText('ESCORTS '+sats.length,16,shY+38);}
+  if(sats.length>0){ctx.fillStyle='#ff8fa3';paintText('ESCORTS '+sats.length,16,layout.escortY,188);}
 
   // Mobile arsenal is active-only and does not compete with warp captions.
   if(!(touchDevice()&&!demoScope&&warpTravel)){
@@ -4166,41 +4169,41 @@ function drawHUD(){
   if(layout.best)paintText('BEST '+highScore,W-16,30,188);
 
   ctx.font = '13px ui-monospace,monospace';
-  const right=W-16,row=i=>layout.first+i*17;
+  const right=W-16,row=i=>layout.first+i*layout.rowStep,barY=i=>row(i)+layout.barOffset;
   ctx.fillStyle='#a8a8c0';
-  paintText(runDifficulty.toUpperCase()+' / '+RUNS[activeRun].toUpperCase(),right,row(0));
+  paintText(runDifficulty.toUpperCase()+' / '+RUNS[activeRun].toUpperCase(),right,row(0),188);
 
   const ready = ship.teleCool<=0;
   ctx.fillStyle = ready?'#7fffd4':'#77778e';
-  paintText(ready?(bossState==='combat'?'TELEPORT [T] AUTO':'TELEPORT [T]'):'TELEPORT [T] '+Math.ceil(ship.teleCool/60)+'s',right,row(1));
+  paintText(ready?(bossState==='combat'?'TELEPORT [T] AUTO':'TELEPORT [T]'):'TELEPORT [T] '+Math.ceil(ship.teleCool/60)+'s',right,row(1),188);
   if(!ready){
     ctx.fillStyle = 'rgba(127,255,212,0.18)';
-    ctx.fillRect(right-90,row(1)+4,90,3);
+    ctx.fillRect(right-90,barY(1),90,layout.barHeight);
     ctx.fillStyle = '#7fffd4';
-    ctx.fillRect(right-90,row(1)+4,90*clamp(1-ship.teleCool/150,0,1),3);
+    ctx.fillRect(right-90,barY(1),90*clamp(1-ship.teleCool/150,0,1),layout.barHeight);
   }
 
   ctx.fillStyle = ship.bombs>0?'#ffd166':'#77778e';
-  paintText('BOMB [B] x'+ship.bombs,right,row(2));
+  paintText('BOMB [B] x'+ship.bombs,right,row(2),188);
 
   ctx.fillStyle = ship.dashSafe>0?'#65eaff':ship.dashCool>0?'#77778e':'#65eaff';
-  paintText(ship.dashSafe>0?'DASH SAFE [Z]':ship.dashCool>0?'DASH [Z] '+Math.ceil(ship.dashCool/60)+'s':'DASH [Z]',right,row(3));
+  paintText(ship.dashSafe>0?'DASH SAFE [Z]':ship.dashCool>0?'DASH [Z] '+Math.ceil(ship.dashCool/60)+'s':'DASH [Z]',right,row(3),188);
   if(ship.dashSafe>0){
     ctx.fillStyle='#65eaff';
-    ctx.fillRect(right-90,row(3)+4,90*clamp(ship.dashSafe/18,0,1),3);
+    ctx.fillRect(right-90,barY(3),90*clamp(ship.dashSafe/18,0,1),layout.barHeight);
   }
   // Keep the selected weapon, switch action and heat together on the right.
   ctx.font='12px ui-monospace,monospace';ctx.fillStyle='#a78bfa';
   paintText(ship.gun.toUpperCase()+' '+ship.weapon+'/4 [C]',right,row(layout.weaponRow),188);
-  if(bonus||superGod){ctx.fillStyle='#a0ecff';paintText('CANNON HEAT OFF',right,row(layout.heatRow));}
-  else{const h=clamp(ship.heat,0,1);ctx.fillStyle=ship.overheated?'#ff5959':h>.75?'#ffd166':'#7fffd4';paintText(ship.overheated?'COOLDOWN '+Math.ceil(h*1.5*10)/10+'s':'CANNON HEAT '+Math.round(h*100)+'%',right,row(layout.heatRow));ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(right-118,row(layout.heatRow)+4,118,4);ctx.fillStyle=ship.overheated?'#ff5959':h>.75?'#ffd166':'#7fffd4';ctx.fillRect(right-118,row(layout.heatRow)+4,118*h,4);}
+  if(bonus||superGod){ctx.fillStyle='#a0ecff';paintText('CANNON HEAT OFF',right,row(layout.heatRow),188);}
+  else{const h=clamp(ship.heat,0,1);ctx.fillStyle=ship.overheated?'#ff5959':h>.75?'#ffd166':'#7fffd4';paintText(ship.overheated?'COOLDOWN '+Math.ceil(h*1.5*10)/10+'s':'CANNON HEAT '+Math.round(h*100)+'%',right,row(layout.heatRow),188);ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(right-118,barY(layout.heatRow),118,layout.barHeight);ctx.fillStyle=ship.overheated?'#ff5959':h>.75?'#ffd166':'#7fffd4';ctx.fillRect(right-118,barY(layout.heatRow),118*h,layout.barHeight);}
   // General spawn/teleport protection belongs with the shield readout.
   if(!bonus&&!godMode&&ship.invuln>0&&ship.dashSafe<=0){
     ctx.save();ctx.textAlign='left';ctx.font='11px ui-monospace,monospace';
     ctx.fillStyle='#7fffd4';paintText('PROTECTED',124,shY,80);ctx.restore();
   }
   if(slow){
-    ctx.fillStyle='#a78bfa';paintText(freezeWorld?'WORLD FROZEN':'SLOW-MO',right,row(4));
+    ctx.fillStyle='#a78bfa';paintText(freezeWorld?'WORLD FROZEN':'SLOW-MO',right,row(4),188);
   }
   if(godMode){
     const t = performance.now()/300;
@@ -4216,20 +4219,24 @@ function drawHUD(){
   ctx.restore();drawBossStatus();
 }
 
+function superConsoleLayout(w,h,diag,footer=0){
+  const width=226,height=146;
+  return {x:w-width-16,y:h-height-16-footer-(diag?Math.max(0,w-width-16<524?142:0):0),w:width,h:height,keyX:12,keyWidth:65,descX:89,descWidth:125,rowStep:17};
+}
 function drawSuperOverlay(){
   if(!superGod||!showSuperConsole||touchDevice()) return;
   ctx.save();
   ctx.fillStyle = 'rgba(20,16,40,0.20)';
   ctx.strokeStyle = 'rgba(255,255,255,0.35)';
   ctx.lineWidth = 1;
-  const x = W-212, y = H-154, w = 196, h = 138;
+  const {x,y,w,h,keyX,keyWidth,descX,descWidth,rowStep}=superConsoleLayout(W,H,diagnostics,footerInset());
   ctx.fillRect(x,y,w,h);
   ctx.strokeRect(x+0.5,y+0.5,w-1,h-1);
 
   ctx.textAlign = 'left';
   ctx.font = 'bold 12px ui-monospace,monospace';
   ctx.fillStyle = '#fff';
-  paintText('SUPER GOD CONSOLE', x+12, y+20);
+  paintText('SUPER GOD CONSOLE', x+12, y+20,w-48);
   ctx.textAlign='right';ctx.font='10px ui-monospace,monospace';ctx.fillStyle='#a8a8c0';paintText('F4',x+w-6,y+20);ctx.textAlign='left';
 
   ctx.font = '11px ui-monospace,monospace';
@@ -4242,11 +4249,11 @@ function drawSuperOverlay(){
     ['G', 'exit super god'],
   ];
   for(let i=0;i<lines.length;i++){
-    const ly = y+36 + i*16;
+    const ly = y+36 + i*rowStep;
     ctx.fillStyle = '#ffd166';
-    paintText('['+lines[i][0]+']', x+12, ly);
+    paintText('['+lines[i][0]+']', x+keyX, ly,keyWidth);
     ctx.fillStyle = '#c8c8e0';
-    paintText(lines[i][1], x+63, ly);
+    paintText(lines[i][1], x+descX, ly,descWidth);
   }
   ctx.restore();
 }

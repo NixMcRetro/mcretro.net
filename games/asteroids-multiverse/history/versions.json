@@ -491,7 +491,8 @@
     "filename": "Asteroids-Multiverse-1.4.2.html",
     "preview_storage": false,
     "archive_version": null,
-    "play_id": "1.4.2"
+    "play_id": "1.4.2",
+    "git_commit_date": "2026-12-10T16:34:14Z"
   },
   {
     "version": "1.4.7",
@@ -505,7 +506,8 @@
     "filename": "Asteroids-Multiverse-1.4.7.html",
     "preview_storage": false,
     "archive_version": null,
-    "play_id": "1.4.7"
+    "play_id": "1.4.7",
+    "git_commit_date": "2026-12-12T01:25:04Z"
   },
   {
     "version": "1.4.9",
@@ -519,7 +521,8 @@
     "filename": "Asteroids-Multiverse-1.4.9.html",
     "preview_storage": false,
     "archive_version": null,
-    "play_id": "1.4.9"
+    "play_id": "1.4.9",
+    "git_commit_date": "2026-12-12T01:55:33Z"
   },
   {
     "version": "1.4.22",
@@ -533,7 +536,8 @@
     "filename": "Asteroids-Multiverse-1.4.22.html",
     "preview_storage": false,
     "archive_version": null,
-    "play_id": "1.4.22"
+    "play_id": "1.4.22",
+    "git_commit_date": "2026-12-12T03:22:42Z"
   },
   {
     "version": "1.4.33",
@@ -547,7 +551,8 @@
     "filename": "Asteroids-Multiverse-1.4.33.html",
     "preview_storage": false,
     "archive_version": null,
-    "play_id": "1.4.33"
+    "play_id": "1.4.33",
+    "git_commit_date": "2026-12-12T06:50:32Z"
   },
   {
     "id": "1.4.36",
@@ -609,7 +614,8 @@
     "filename": "Asteroids-Multiverse-1.4.40.html",
     "preview_storage": false,
     "archive_version": null,
-    "play_id": "1.4.40"
+    "play_id": "1.4.40",
+    "git_commit_date": "2026-12-12T17:47:27Z"
   },
   {
     "version": "1.5.0",
@@ -623,7 +629,8 @@
     "filename": "Asteroids-Multiverse-1.5.0.html",
     "preview_storage": false,
     "archive_version": null,
-    "play_id": "1.5.0"
+    "play_id": "1.5.0",
+    "git_commit_date": "2026-12-12T21:23:09Z"
   },
   {
     "version": "1.5.23",
@@ -637,7 +644,8 @@
     "filename": "Asteroids-Multiverse-1.5.23.html",
     "preview_storage": false,
     "archive_version": null,
-    "play_id": "1.5.23"
+    "play_id": "1.5.23",
+    "git_commit_date": "2026-12-13T04:26:14Z"
   },
   {
     "version": "1.5.29",
@@ -651,6 +659,7 @@
     "filename": "Asteroids-Multiverse-1.5.29.html",
     "preview_storage": false,
     "archive_version": null,
-    "play_id": "1.5.29"
+    "play_id": "1.5.29",
+    "git_commit_date": "2026-12-13T05:11:48Z"
   }
 ]

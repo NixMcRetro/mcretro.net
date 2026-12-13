@@ -1,0 +1,42 @@
+name: Export approved EK-1 release (migration only)
+on:
+  push:
+    branches: ['maintenance/ek1-immutable-package']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/ek1-release.json
+            /.github/tests/ek1-package.py
+      - name: Verify and export exact approved upstream release
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import importlib.util, os
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location('ek1','.github/tests/ek1-package.py')
+          m=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(m)
+          package=Path(os.environ['RUNNER_TEMP'])/'ek1-approved'
+          package.mkdir()
+          for name in (m.NAME,m.NAME+'.sha256'):
+              m.fetch(m.BASE+name,package/name)
+              m.verify_release_asset(package/name)
+          digest=m.digest((package/m.NAME).read_bytes())
+          m.require((package/(m.NAME+'.sha256')).read_text()==f'{digest}  {m.NAME}\n','Wrong checksum')
+          m.verify_archive(package/m.NAME)
+          print(f'PASS: exact EK-1 {m.VERSION} release, {len(m.PIN["files"])} corresponding-source files verified')
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ek1-approved
+          path: ${{ runner.temp }}/ek1-approved/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

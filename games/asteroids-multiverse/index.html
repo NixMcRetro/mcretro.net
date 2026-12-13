@@ -1774,7 +1774,7 @@ function spawnHunter(){
 // Semantics shared by flight banners and Beam notices; text remains meaningful
 // even without colour perception.
 function announcementColour(text){
-  if(/OFFLINE|OVERHEATED|EXPIRED|LOST|UNAVAILABLE|^NO BOMBS|^NO TORPEDOES/i.test(text))return '#ff5959';
+  if(/COOLDOWN|OFFLINE|OVERHEATED|EXPIRED|LOST|UNAVAILABLE|^NO BOMBS|^NO TORPEDOES/i.test(text))return '#ff5959';
   if(/ONLINE|^\+ SHIELD|^RAPID FIRE$|^WEAPON LV|^SATELLITE(S REFRESHED)?$|^BOMB \+|^BOMBS FULL \+|UNLOCKED|LEVEL \d+ CLEAR|SECTOR CLEAR|COMPLETE|FLEET BONUS|EXTRA SHIP|EMERGENCY (SHIELD ACTIVE|TELEPORT)|RECOVERY PORTAL|LOOT BEAM INCOMING/i.test(text))return '#7fffa0';
   return '#ffd166';
 }
@@ -2376,7 +2376,7 @@ function shoot(){
   const combat=combatTimersRunning();
   if(s.cool>0||!flightFireAllowed()||(combat&&!superGod&&s.overheated))return;
   s.cool = cool;
-  if(combat&&!superGod){const cost=({Laser:.047,Plasma:.073,Homing:.060,Arc:.080})[s.gun]*(1+(s.weapon-1)*.14)*.5;s.heat=Math.min(1,s.heat+cost);if(s.heat>=1){s.overheated=true;banner('CANNON OFFLINE',70);tone({freq:310,freq2:100,dur:.20,type:'triangle',vol:.045});}}
+  if(combat&&!superGod){const cost=({Laser:.047,Plasma:.073,Homing:.060,Arc:.080})[s.gun]*(1+(s.weapon-1)*.14)*.5;s.heat=Math.min(1,s.heat+cost);if(s.heat>=1){s.overheated=true;banner('CANNON COOLDOWN',70);tone({freq:310,freq2:100,dur:.20,type:'triangle',vol:.045});}}
 
   const pat = PATTERNS[s.weapon-1];
   for(const off of pat){
@@ -3993,7 +3993,7 @@ function drawHUD(){
   ctx.font='12px ui-monospace,monospace';ctx.fillStyle='#a78bfa';
   paintText(ship.gun.toUpperCase()+' '+ship.weapon+'/4 [C]',right,row(layout.weaponRow),188);
   if(bonus||superGod){ctx.fillStyle='#a0ecff';paintText('CANNON HEAT OFF',right,row(layout.heatRow));}
-  else{const h=clamp(ship.heat,0,1);ctx.fillStyle=ship.overheated?'#ff5959':h>.75?'#ffd166':'#7fffd4';paintText(ship.overheated?'OFFLINE '+Math.ceil(h*1.5*10)/10+'s':'CANNON HEAT '+Math.round(h*100)+'%',right,row(layout.heatRow));ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(right-118,row(layout.heatRow)+4,118,4);ctx.fillStyle=ship.overheated?'#ff5959':h>.75?'#ffd166':'#7fffd4';ctx.fillRect(right-118,row(layout.heatRow)+4,118*h,4);}
+  else{const h=clamp(ship.heat,0,1);ctx.fillStyle=ship.overheated?'#ff5959':h>.75?'#ffd166':'#7fffd4';paintText(ship.overheated?'COOLDOWN '+Math.ceil(h*1.5*10)/10+'s':'CANNON HEAT '+Math.round(h*100)+'%',right,row(layout.heatRow));ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(right-118,row(layout.heatRow)+4,118,4);ctx.fillStyle=ship.overheated?'#ff5959':h>.75?'#ffd166':'#7fffd4';ctx.fillRect(right-118,row(layout.heatRow)+4,118*h,4);}
   // General spawn/teleport protection belongs with the shield readout.
   if(!bonus&&!godMode&&ship.invuln>0&&ship.dashSafe<=0){
     ctx.save();ctx.textAlign='left';ctx.font='11px ui-monospace,monospace';

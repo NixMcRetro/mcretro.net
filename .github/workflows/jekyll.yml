@@ -97,6 +97,9 @@ jobs:
       - name: Build site with Jekyll
         run: bundle exec jekyll build --destination _site
 
+      - name: Generate standalone historical Asteroids games
+        run: node .github/tests/asteroids-history-play.mjs _site
+
       - name: Verify historical Asteroids snapshots and archive links
         run: node .github/tests/asteroids-history-built.mjs _site
 

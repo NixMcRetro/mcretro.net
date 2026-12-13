@@ -11,7 +11,9 @@
     "sha256": "d69bd1a3f0a34da76a73e32ee883e6a2af8647f8041b099e79ebef3f9af20634",
     "git_blob": "d424a36781152038483e75336eab3ffe9f22d34f",
     "preview_storage": false,
-    "description": "The original 2.6 KB JavaScript Snake game that inspired Asteroids. Arrow keys to move, Space to restart."
+    "description": "The original 2.6 KB JavaScript Snake game that inspired Asteroids. Arrow keys to move, Space to restart.",
+    "archive_version": null,
+    "play_id": "snake"
   },
   {
     "id": "clone",
@@ -25,7 +27,9 @@
     "sha256": "aed8d0fdf408281a34d23ddf3b6624fae916a5bc999acd1cf10840510af2f90f",
     "git_blob": "3e0238768ebc5b7cf1e3d17cbe7a8cef5a091236",
     "preview_storage": false,
-    "description": "The earliest recovered Asteroids prototype."
+    "description": "The earliest recovered Asteroids prototype.",
+    "archive_version": "0.1.0",
+    "play_id": "0.1.0"
   },
   {
     "id": "rizz",
@@ -39,7 +43,9 @@
     "sha256": "cf5a13d84623b2523839fea4519ea08b4e3664e7dad130202bb07ee8227eb23b",
     "git_blob": "004378f952ac9f44023f4a0de1775284a9dccdba",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": "0.2.0",
+    "play_id": "0.2.0"
   },
   {
     "id": "rizz-teleport",
@@ -53,7 +59,9 @@
     "sha256": "ffb9e306936b071d0154923e1f0b9305809af46d9f0f6e53810da3d257664474",
     "git_blob": "a4a4d1396c377fe5688fb82d67a75fff12ca9eb8",
     "preview_storage": true,
-    "description": "Original teleport prototype; isolated preview uses temporary in-memory scores."
+    "description": "Original teleport prototype; isolated preview uses temporary in-memory scores.",
+    "archive_version": "0.2.1",
+    "play_id": "0.2.1"
   },
   {
     "id": "super-mega",
@@ -67,7 +75,9 @@
     "sha256": "4b76c92186fb138f4a961eb06d40c6810e6f276132af6cfa0a3ff23d5294cb8c",
     "git_blob": "1ffda40456f1490079820b709365b4143b0a9d68",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": "0.3.0",
+    "play_id": "0.3.0"
   },
   {
     "id": "god",
@@ -81,7 +91,9 @@
     "sha256": "26ab2a12e901d7cd04934bf1e5d74a3df8cef86a0c85883d4ad0fcbbb6af8269",
     "git_blob": "464df1c9e01a380b805c6f4b03fee765138a9842",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": "0.4.0",
+    "play_id": "0.4.0"
   },
   {
     "id": "super-god",
@@ -95,7 +107,9 @@
     "sha256": "c90f27d92c9ad8b1f3d362c5e6cea0b260e03da6ce1b667ad5f8d9caf3ff80e0",
     "git_blob": "f859dfcff2cae9e4d9222035f553bcb92819230f",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": "0.5.0",
+    "play_id": "0.5.0"
   },
   {
     "id": "super-god-optimised",
@@ -109,7 +123,9 @@
     "sha256": "2cf67e02de90c3228fed3ee4c8bfafbf109d86ec253f944922802fedbf51f377",
     "git_blob": "eacd0448a5faa2b4ea41d5cf148e295b9ee060ba",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": "0.5.1",
+    "play_id": "0.5.1"
   },
   {
     "id": "neon-nights",
@@ -123,7 +139,9 @@
     "sha256": "c4b3451df859f72b8eac9b6de89bc37fa41c391943f58e2152279cebc50eb031",
     "git_blob": "32af18fc6512283a5d71a027477b432c3c986577",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": "0.6.0",
+    "play_id": "0.6.0"
   },
   {
     "id": "multiverse-arcade",
@@ -137,7 +155,9 @@
     "sha256": "577fac325deb7672c86b575452f8c7d230461ba6899093e585d663cfc3917376",
     "git_blob": "92f7437852006dbc1cf1cd3ce85cef8f85ddffee",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": "0.7.0",
+    "play_id": "0.7.0"
   },
   {
     "id": "neon-nights-alternate",
@@ -151,7 +171,9 @@
     "sha256": "01e61233765962664265ed8ab011fac19a24355c02e3a72e3eab442e50725d83",
     "git_blob": "f6435c91a3e6438afd7b408b76c4aa6329694f8f",
     "preview_storage": false,
-    "description": "A distinct recovered build with the same original title."
+    "description": "A distinct recovered build with the same original title.",
+    "archive_version": "0.8.0",
+    "play_id": "0.8.0"
   },
   {
     "id": "multiverse-encore",
@@ -165,7 +187,9 @@
     "sha256": "99a77a4cbda3f5eb447d6820aa88235287acb9f6b717a3fac2def88e6d224022",
     "git_blob": "f1460c9e5910170a4821b11eb13bb9728fbcfe9b",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": "0.9.0",
+    "play_id": "0.9.0"
   },
   {
     "id": "1.1",
@@ -179,7 +203,9 @@
     "sha256": "87b4e7c1060fe3ff4c08f166b4bc5303bbed8a2588122e9556ca3e217da39336",
     "git_blob": "24b7a9a45218d1ee62295c36f914b42feb22a581",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.1"
   },
   {
     "id": "1.2",
@@ -193,7 +219,9 @@
     "sha256": "9c72800738de0737ea01a0a1390323673f05b910220548ea6eae28bccc2dbb7a",
     "git_blob": "11b794310d613280751f524ff6f91d66e24a821f",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.2"
   },
   {
     "id": "1.2.1",
@@ -207,7 +235,9 @@
     "sha256": "d486ffc22596502f104e215dc9d6a466de1fa2f6686fa3c77d154c5c10a8648b",
     "git_blob": "9de32ba38f5daf86d2709ffadafbd4f3a1a4b88b",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.2.1"
   },
   {
     "id": "1.2.2",
@@ -221,7 +251,9 @@
     "sha256": "71b36c1484065bde2a3a0308e88dc89af49151608f14e7ac97693aaa7b06db84",
     "git_blob": "3da9cc47c1116d41f7ec092dd5834ae52ae388fb",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.2.2"
   },
   {
     "id": "1.2.3",
@@ -235,7 +267,9 @@
     "sha256": "662843450c4a210c3736db2b6b50d31732895f5c06e182b03c3b15f2b91da534",
     "git_blob": "46cb0a590e805d2f5325432180e951ca9caacd70",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.2.3"
   },
   {
     "id": "1.2.4",
@@ -249,7 +283,9 @@
     "sha256": "52c3d5069210306dbeae7127295e12b52fa079ba69f279cce18b13cbaa7a2ed6",
     "git_blob": "f3628c134a31618f2c713f332e9dfd5a6cf64ed1",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.2.4"
   },
   {
     "id": "1.2.5",
@@ -263,7 +299,9 @@
     "sha256": "3c84696e61a01bd8827582ffa2d23c257f88271ca76e499d86fc76e93dfa1c0f",
     "git_blob": "fa2e0eb57cbd2008efd4a59f37c5a0eb3faea503",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.2.5"
   },
   {
     "id": "1.2.6",
@@ -277,7 +315,9 @@
     "sha256": "73fee8f34f04825b60ded21edb4f258c66aae12de05fecd574a2d6dc456d6c06",
     "git_blob": "b862d7309ab1477bd06bab88c6135962f4107b3b",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.2.6"
   },
   {
     "id": "1.2.7",
@@ -291,7 +331,9 @@
     "sha256": "6c0acb553ec2718b70af01fd0479f7cac4d9ad69a3f6c21706806f3bad558375",
     "git_blob": "79428f1003505c7ae72349094f55907788e4a8a7",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.2.7"
   },
   {
     "id": "1.3.1",
@@ -305,7 +347,9 @@
     "sha256": "b437a1b797dd405be7ba42d66bd287e59f3e11d64c6c0dd6d48ad3996aef5d13",
     "git_blob": "4a5ec954eec990f35b766050cc450578d9ad49d3",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.3.1"
   },
   {
     "id": "1.3.2",
@@ -319,7 +363,9 @@
     "sha256": "8d0ad2afe0ea23e8f2681d6f9afabdb1883cb0d0986e12a2522d2479fa3dd1d5",
     "git_blob": "13562bd9b2a7ecc1fba87c9db064b0381a74f4fc",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.3.2"
   },
   {
     "id": "1.3.3",
@@ -333,7 +379,9 @@
     "sha256": "a0955bf2182141c73e792324fe73d855dcf24f07280ec00176af3651cd37deb5",
     "git_blob": "25f7be83f3407c1fd5d6db8c5b7b5c8f155a354d",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.3.3"
   },
   {
     "id": "1.3.4",
@@ -347,7 +395,9 @@
     "sha256": "42a9984d33ca6c000a6c793a8b2cda78504ee16fce8319e9417048cff9f11b15",
     "git_blob": "0315016081a30cb6750b92877358003d3a3a7f4d",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.3.4"
   },
   {
     "id": "1.3.5",
@@ -361,7 +411,9 @@
     "sha256": "f0f3556da69e2b66b40b68612c2beb5ceb2ef7381142ebdf6aed68227242f260",
     "git_blob": "4e9399eea8195d2c1da5e044301120b9d6ca7d8f",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.3.5"
   },
   {
     "id": "1.3.6",
@@ -375,7 +427,9 @@
     "sha256": "08f7bc221c0b0065cdf4225d526229644ca0cafc3ee4f8ac5b7473855b59527a",
     "git_blob": "e2e02fdaf940f4a14c579853fb9675cf72dc4480",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.3.6"
   },
   {
     "id": "1.3.7",
@@ -389,7 +443,9 @@
     "sha256": "512f328b58cb135c835a9aa9057baf8abcc66495cfd868bb7bab8e1df3174f15",
     "git_blob": "1e36d7ee021c5d3765e55c27489f5f8d3fb609df",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.3.7"
   },
   {
     "id": "1.4.0",
@@ -403,7 +459,9 @@
     "sha256": "94980073a22f50bb1ad9efa3a612c3966302c430b7fe2c89fc09ce353ded4903",
     "git_blob": "b11680d3beb6fb358f5c2455939fb2f8bee73a43",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.4.0"
   },
   {
     "id": "1.4.1",
@@ -417,7 +475,9 @@
     "sha256": "f056115f0b73a7f8242b8b6e56534dff00ef9814fc8cb7fd08adac358fec31a9",
     "git_blob": "1375fa3862710852bcc32e3d0887ccc8d7d81274",
     "preview_storage": false,
-    "description": "Original recovered local build."
+    "description": "Original recovered local build.",
+    "archive_version": null,
+    "play_id": "1.4.1"
   },
   {
     "version": "1.4.2",
@@ -429,7 +489,9 @@
     "source_title": "Asteroids Multiverse - 1.4.2",
     "origin": "git",
     "filename": "Asteroids-Multiverse-1.4.2.html",
-    "preview_storage": false
+    "preview_storage": false,
+    "archive_version": null,
+    "play_id": "1.4.2"
   },
   {
     "version": "1.4.7",
@@ -441,7 +503,9 @@
     "source_title": "Asteroids Multiverse - 1.4.7",
     "origin": "git",
     "filename": "Asteroids-Multiverse-1.4.7.html",
-    "preview_storage": false
+    "preview_storage": false,
+    "archive_version": null,
+    "play_id": "1.4.7"
   },
   {
     "version": "1.4.9",
@@ -453,7 +517,9 @@
     "source_title": "Asteroids Multiverse - 1.4.9",
     "origin": "git",
     "filename": "Asteroids-Multiverse-1.4.9.html",
-    "preview_storage": false
+    "preview_storage": false,
+    "archive_version": null,
+    "play_id": "1.4.9"
   },
   {
     "version": "1.4.22",
@@ -465,7 +531,9 @@
     "source_title": "Asteroids Multiverse - 1.4.22",
     "origin": "git",
     "filename": "Asteroids-Multiverse-1.4.22.html",
-    "preview_storage": false
+    "preview_storage": false,
+    "archive_version": null,
+    "play_id": "1.4.22"
   },
   {
     "version": "1.4.33",
@@ -477,7 +545,9 @@
     "source_title": "Asteroids Multiverse - 1.4.33",
     "origin": "git",
     "filename": "Asteroids-Multiverse-1.4.33.html",
-    "preview_storage": false
+    "preview_storage": false,
+    "archive_version": null,
+    "play_id": "1.4.33"
   },
   {
     "id": "1.4.36",
@@ -491,7 +561,9 @@
     "sha256": "1b0014d7af95a00f07ae6397f7b5bfc5f4de37b9619da589be897556061cbd75",
     "git_blob": "053831e8ebebc3af65623727ef2bc78bacff3965",
     "preview_storage": false,
-    "description": "Recovered local experimental build, not a public Git release."
+    "description": "Recovered local experimental build, not a public Git release.",
+    "archive_version": null,
+    "play_id": "1.4.36"
   },
   {
     "id": "1.4.37",
@@ -505,7 +577,9 @@
     "sha256": "77363f7575dd2412cb5090579e601078b67b6feba40871658a37ac5b0db9308a",
     "git_blob": "16f6ec19bc8c00a012d0e740957b4c75a46c90de",
     "preview_storage": false,
-    "description": "Recovered local experimental build, not a public Git release."
+    "description": "Recovered local experimental build, not a public Git release.",
+    "archive_version": null,
+    "play_id": "1.4.37"
   },
   {
     "id": "1.4.39",
@@ -519,7 +593,9 @@
     "sha256": "c7d38d7180bf876a88f137bd956b79772479e38d3d3d589aafd0cb686ad7196c",
     "git_blob": "8a34c21a02bb638638072d0fa003f57c262061f0",
     "preview_storage": false,
-    "description": "Recovered local experimental build, not a public Git release."
+    "description": "Recovered local experimental build, not a public Git release.",
+    "archive_version": null,
+    "play_id": "1.4.39"
   },
   {
     "version": "1.4.40",
@@ -531,7 +607,9 @@
     "source_title": "Asteroids Multiverse - 1.4.40",
     "origin": "git",
     "filename": "Asteroids-Multiverse-1.4.40.html",
-    "preview_storage": false
+    "preview_storage": false,
+    "archive_version": null,
+    "play_id": "1.4.40"
   },
   {
     "version": "1.5.0",
@@ -543,7 +621,9 @@
     "source_title": "Asteroids Multiverse - 1.5.0",
     "origin": "git",
     "filename": "Asteroids-Multiverse-1.5.0.html",
-    "preview_storage": false
+    "preview_storage": false,
+    "archive_version": null,
+    "play_id": "1.5.0"
   },
   {
     "version": "1.5.23",
@@ -555,7 +635,9 @@
     "source_title": "Asteroids Multiverse - 1.5.23",
     "origin": "git",
     "filename": "Asteroids-Multiverse-1.5.23.html",
-    "preview_storage": false
+    "preview_storage": false,
+    "archive_version": null,
+    "play_id": "1.5.23"
   },
   {
     "version": "1.5.29",
@@ -567,6 +649,8 @@
     "source_title": "Asteroids Multiverse - 1.5.29",
     "origin": "git",
     "filename": "Asteroids-Multiverse-1.5.29.html",
-    "preview_storage": false
+    "preview_storage": false,
+    "archive_version": null,
+    "play_id": "1.5.29"
   }
 ]

@@ -97,12 +97,6 @@ jobs:
       - name: Build site with Jekyll
         run: bundle exec jekyll build --destination _site
 
-      - name: Generate standalone historical Asteroids games
-        run: node .github/tests/asteroids-history-play.mjs _site
-
-      - name: Verify historical Asteroids snapshots and archive links
-        run: node .github/tests/asteroids-history-built.mjs _site
-
       - name: Test Soundborb immutable release integrity
         run: |
           python3 .github/tests/test-soundborb-cache.py
@@ -262,6 +256,12 @@ jobs:
 
       - name: Run Pagefind
         run: ./node_modules/.bin/pagefind --site _site --output-subdir pagefind --force-language en
+
+      - name: Generate standalone historical Asteroids games
+        run: node .github/tests/asteroids-history-play.mjs _site
+
+      - name: Verify historical Asteroids snapshots and archive links
+        run: node .github/tests/asteroids-history-built.mjs _site
 
       - name: Verify EK-1 runtime and complete source after indexing
         run: python3 .github/tests/ek1-package.py verify _site

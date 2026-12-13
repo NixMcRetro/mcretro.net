@@ -33,7 +33,8 @@ export function playable(source) {
  // The original games use unqualified localStorage only, never window.localStorage.
  assert.doesNotMatch(scripts[0][1],/\b(?:window|globalThis|self|document)\s*(?:\.\s*localStorage|\[\s*['"]localStorage['"]\s*\])/);
  new Script(keyboardAndStorage+'\n'+scripts[0][1]);
- return source.replace(/<head\b[^>]*>/i,tag=>tag+headAddition);
+ const charset=/<meta\s+charset\s*=\s*(?:"[^"]+"|'[^']+'|[^\s>]+)\s*\/?>/i;
+ return charset.test(source)?source.replace(charset,tag=>tag+headAddition):source.replace(/<head\b[^>]*>/i,tag=>tag+'<meta charset="utf-8">'+headAddition);
 }
 export function install(site) {
  const root=resolve(site,'games/asteroids-multiverse/history');

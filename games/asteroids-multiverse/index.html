@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.15</title>
+<title>Asteroids Multiverse - 1.5.16</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -2157,7 +2157,7 @@ function drawWarp(){
   ctx.globalAlpha=1;ctx.translate(pose.x,pose.y);ctx.rotate(pose.angle);ctx.scale(pose.scale,pose.scale);
   ctx.strokeStyle=colour(0);ctx.fillStyle='#17152f';ctx.lineWidth=2.5;
   if(motion){const len=35+130*Math.sin(Math.PI*p),g=ctx.createLinearGradient(-10,0,-len,0);g.addColorStop(0,'#ffffff');g.addColorStop(.22,colour(0));g.addColorStop(1,colour(1)+'00');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-10,-7);ctx.lineTo(-len,0);ctx.lineTo(-10,7);ctx.closePath();ctx.fill();ctx.fillStyle='#17152f';}
-  ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-11,10);ctx.lineTo(-6,0);ctx.lineTo(-11,-10);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  ctx.drawImage(shipHull(shipLuxuryProfile(ship,sats.length,godMode,superGod),w.arrived?dest.accent:w.colour),-44,-44,88,88);ctx.restore();
   drawWarpMessage(w,p,colour(0));
 }
 function warpCaptionLayout(message,maxWidth,measure,lineHeight=19){
@@ -3427,12 +3427,75 @@ function drawStars(now){
   ctx.drawImage(starLayer,0,0,W,H);
 }
 const hullCache=new Map();
-function shipHull(){
-  const density=Math.max(1,Math.ceil(Math.min(renderScale,renderScaleY,3)*2)/2),fill=godMode?'#3a2c00':theme==='classic'?'#0e2a26':'#1b1234',stroke=theme==='pride'?themeAccent:godMode?'#ffd700':themeAccent;
-  const key=fill+':'+stroke+':'+quality+':'+density;
+// Appearance is a pure function of currently owned equipment. The cosmetic
+// geometry deliberately does not change the ship's collision radius.
+const LUXURY_NAMES=['SCRAPPY','SPORT PACKAGE','PREMIUM NONSENSE','LUXURY CRUISER','UNNECESSARILY EXPENSIVE'];
+function shipLuxuryProfile(s,escortCount,god=false,superMode=false){
+  const multi=Math.max(1,Math.min(4,s.weapon|0)),rapid=s.rapid>0?1:0;
+  const unlocked=s.unlocked||[],plasma=unlocked.includes('Plasma')?1:0,homing=unlocked.includes('Homing')?1:0,arc=unlocked.includes('Arc')?1:0;
+  const escorts=Math.max(0,Math.min(3,escortCount|0)),shield=Math.max(0,Math.min(5,s.shield|0)),bombs=Math.max(0,Math.min(5,s.bombs|0));
+  const value=(multi-1)*2+rapid*2+(plasma+homing+arc)*2+escorts+Math.max(0,shield-2)+Math.min(2,bombs)+ (god?2:0)+(superMode?3:0);
+  const tier=value>=17?4:value>=11?3:value>=6?2:value>=2?1:0;
+  return {tier,multi,rapid,plasma,homing,arc,escorts,armour:shield>=4?1:0,ordnance:bombs>=2?1:0,gold:god||tier>=3};
+}
+function luxuryHullKey(p,fill,stroke,q,density){
+  return [p.tier,p.multi,p.rapid,p.plasma,p.homing,p.arc,p.escorts,p.armour,p.ordnance,+p.gold,fill,stroke,q,density].join(':');
+}
+function paintLuxuryHull(p,fill,stroke,q,density){
+  const gold=p.gold?'#ffd166':stroke,metal=p.gold?'#473313':'#24344c',dark='#101828';
+  const poly=(coords,col,edge=gold,line=1.4)=>{
+    ctx.beginPath();ctx.moveTo(coords[0],coords[1]);for(let i=2;i<coords.length;i+=2)ctx.lineTo(coords[i],coords[i+1]);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=line;ctx.stroke();
+  };
+  const jewel=(x,y,r,c)=>{ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=c;ctx.fill();};
+  for(const side of [-1,1]){
+    const shape=(coords,col,edge,line)=>poly(coords.map((v,i)=>i%2?v*side:v),col,edge,line);
+    if(p.tier>=1)shape([8,5,-6,15,-19,14,-12,5],metal,stroke);
+    if(p.tier>=2)shape([3,9,-13,22,-24,16,-17,7],metal,gold,1.6);
+    if(p.tier>=3){
+      shape([-7,14,-18,25,-27,21,-23,11],dark,gold);
+      shape([3,9,-2,18,-13,15], '#33566b','#a0ecff',1);
+    }
+    if(p.tier===4){
+      shape([9,9,-7,27,-24,25,-17,20,-6,12],metal,gold,1.5);
+      jewel(-14,23*side,2.5,'#fff4cb');jewel(-23,20*side,1.6,'#ff91ed');
+    }
+    if(p.armour)shape([11,3,1,9,-8,10,-3,4],metal,gold);
+    if(p.ordnance){shape([-7,8,-18,10,-18,14,-7,12],dark,'#ffb857',1);jewel(-7,10*side,1.6,'#ffd166');}
+    if(p.multi>1)for(let i=0;i<p.multi-1;i++){
+      const x=7-i*7,y=10+i*4;shape([x+3,y-2,x+3,y+2,x-5,y+2,x-5,y-2],dark,stroke,1);jewel(x+3,y*side,1.4,'#a78bfa');
+    }
+    if(p.rapid){shape([14,5,14,7,1,9,1,5],dark,'#65eaff',1);jewel(14,6*side,1.5,'#65eaff');}
+    if(p.plasma){ctx.strokeStyle='#ff91ed';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-16,8*side);ctx.lineTo(-8,12*side);ctx.lineTo(2,6*side);ctx.stroke();}
+    if(p.homing){shape([-11,13,-19,16,-14,19,-5,15],dark,'#ffd166',1);jewel(-5,15*side,1.3,'#fff4cb');}
+    if(p.arc){ctx.strokeStyle='#b9a2ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-3,12*side);ctx.lineTo(-8,16*side);ctx.lineTo(-11,13*side);ctx.lineTo(-16,18*side);ctx.stroke();}
+    if(p.escorts>0){for(let i=0;i<p.escorts;i++)jewel(-13-i*3,(7+i*2)*side,1.2,'#65eaff');}
+  }
+  // Preserve the recognisable classic protagonist silhouette above the fittings.
+  ctx.shadowColor=stroke;ctx.shadowBlur=Math.min(density,1.6)*(q===2?10:q===1?5:0);
+  poly([18,0,-11,10,-6,0,-11,-10],fill,stroke,2);ctx.shadowBlur=0;
+  if(p.tier>=1)poly([13,0,0,4,-5,0,0,-4],dark,gold,1);
+  if(p.tier>=2){jewel(5,0,2.6,'#a0ecff');jewel(-3,0,1.6,gold);}
+  if(p.tier>=3){ctx.strokeStyle=gold;ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(6,2);ctx.moveTo(16,0);ctx.lineTo(6,-2);ctx.stroke();}
+  if(p.tier===4){poly([4,0,0,3,-4,0,0,-3],'#fff4cb','#ffd166',1);jewel(4,0,1.1,'#fff');}
+}
+function shipHull(profile=shipLuxuryProfile(ship,sats.length,godMode,superGod),accent=themeAccent){
+  const density=Math.max(1,Math.ceil(Math.min(renderScale,renderScaleY,3)*2)/2);
+  const fill=godMode?'#3a2c00':theme==='classic'?'#0e2a26':'#1b1234',stroke=theme==='pride'?accent:godMode?'#ffd700':accent;
+  const key=luxuryHullKey(profile,fill,stroke,quality,density);
   let sprite=hullCache.get(key);if(sprite)return sprite;
-  sprite=makeSprite(88,88,()=>{ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-11,10);ctx.lineTo(-6,0);ctx.lineTo(-11,-10);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=stroke;ctx.shadowColor=stroke;ctx.shadowBlur=Math.min(density,1.6)*(quality===2?14:quality===1?6:0);ctx.stroke();ctx.shadowBlur=0;},density);
-  hullCache.set(key,sprite);while(hullCache.size>16)hullCache.delete(hullCache.keys().next().value);return sprite;
+  sprite=makeSprite(88,88,()=>paintLuxuryHull(profile,fill,stroke,quality,density),density);
+  hullCache.set(key,sprite);while(hullCache.size>24)hullCache.delete(hullCache.keys().next().value);return sprite;
+}
+function drawLuxuryExhaust(p,active,t,accent){
+  if(!active||p.tier<2)return;
+  const motion=warpMotion(),pulse=motion?Math.sin(t*.021)*3:0,len=8+p.tier*2+pulse;
+  ctx.save();ctx.globalAlpha*=.85;ctx.fillStyle=p.gold?'#ffd166':accent;
+  for(const side of [-1,1]){
+    const y=side*(p.tier>=3?17:11);
+    ctx.beginPath();ctx.moveTo(-19,y-2);ctx.lineTo(-19-len,y);ctx.lineTo(-19,y+2);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fff4cb';ctx.fillRect(-21,y-1,3,2);ctx.fillStyle=p.gold?'#ffd166':accent;
+  }
+  ctx.restore();
 }
 function drawShip(){
   const s = ship;
@@ -3461,7 +3524,9 @@ function drawShip(){
     ctx.fill(); ctx.shadowBlur = 0;
   }
 
-  ctx.drawImage(shipHull(),-44,-44,88,88);
+  const luxury=shipLuxuryProfile(s,sats.length,godMode,superGod);
+  drawLuxuryExhaust(luxury,s.thrusting&&(!bossState||bossState==='combat'),simulationClock,themeAccent);
+  ctx.drawImage(shipHull(luxury),-44,-44,88,88);
 
   for(let i=0;i<s.weapon-1;i++){
     ctx.beginPath();
@@ -3472,7 +3537,7 @@ function drawShip(){
 
   ctx.beginPath();
   ctx.arc(2,0,3,0,TAU);
-  ctx.fillStyle = godMode ? '#fff2a0' : themeAccent;
+  ctx.fillStyle = luxury.tier>=4||godMode ? '#fff2a0' : themeAccent;
   ctx.fill();
   ctx.globalAlpha = 1;
   ctx.restore();

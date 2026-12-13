@@ -1,0 +1,65 @@
+[
+  {
+    "version": "1.4.2",
+    "title": "Original website release",
+    "description": "The first public website build, before the subsequent visual, audio, and gameplay refinements.",
+    "commit": "449eca4a241eb47fed14b900bc1fd18b0d41232c",
+    "git_blob": "5aeb59bbfd6f0de4dad3da946e1581f8b01c36ed"
+  },
+  {
+    "version": "1.4.7",
+    "title": "High-resolution rendering",
+    "description": "Adaptive HiDPI canvas rendering for sharper flight on larger displays.",
+    "commit": "49f4e5484a97d696403f2f62e160586c1bc1ecd6",
+    "git_blob": "9a47caa720725935eefbc4e7495aac895191867f"
+  },
+  {
+    "version": "1.4.9",
+    "title": "Beam Dimension",
+    "description": "Beamrider-inspired rules, sector encounters, and limited torpedoes.",
+    "commit": "44e9c2d8f64ff72e9d07c0490c9994aa2662504a",
+    "git_blob": "75dd435b4ee3a4478fdc87d78e8dfcd9b35844a0"
+  },
+  {
+    "version": "1.4.22",
+    "title": "Arcade presentation",
+    "description": "A refreshed attract screen and more polished control deck.",
+    "commit": "e3cc7ae152245f0432f329ee236a980515b7ea1f",
+    "git_blob": "8a946fd612e44d55bd87f3df1ccd1c43765c2b4a"
+  },
+  {
+    "version": "1.4.33",
+    "title": "Mobile flight",
+    "description": "Tap the playfield to pause or resume, with the evolving mobile controls.",
+    "commit": "4b940903ff973c96aaad7b7b97f4cd3f5a45b1ce",
+    "git_blob": "6f084db8443e6dcbf0605592182eccac8bbc37dc"
+  },
+  {
+    "version": "1.4.40",
+    "title": "Rendering and recording",
+    "description": "Firefox rendering improvements and optional local frame recording.",
+    "commit": "22c7b3f5747a7c7dc85e4cd5b1eaf3ba802f2e12",
+    "git_blob": "0278bba713a659c1c635619da514c9ef7e946e43"
+  },
+  {
+    "version": "1.5.0",
+    "title": "Dimensional Crossroads",
+    "description": "The campaign opens up new routes between dimensions.",
+    "commit": "1d8e2ffe2d855e8520404240530a433a42b2a985",
+    "git_blob": "b6a005ad83c7d59ac70209cc5cc3165a938da1e4"
+  },
+  {
+    "version": "1.5.23",
+    "title": "Pride propulsion",
+    "description": "A wider range of pride exhaust palettes.",
+    "commit": "0d3b01d282d07ac3281c0bbbc621928d9c5f0c4a",
+    "git_blob": "254f3f5eebc8321b73b47afd367359790d340f4e"
+  },
+  {
+    "version": "1.5.29",
+    "title": "Mystery capsules",
+    "description": "Collect letter capsules and reveal a mystery word.",
+    "commit": "a9f67f8d00ac6e89e55b76b8cee4f7a163065099",
+    "git_blob": "41bdde042c65341d48d70a3ad71342ecdd26a064"
+  }
+]

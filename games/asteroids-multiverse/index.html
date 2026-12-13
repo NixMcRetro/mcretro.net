@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.21</title>
+<title>Asteroids Multiverse - 1.5.22</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -323,7 +323,7 @@
   <div class="controlrow run-row" role="group" aria-label="Next run settings"><span>NEXT RUN</span><div class="choices"><button id="difficultyButton" aria-label="Cycle next run difficulty"></button><button id="runButton" aria-label="Cycle next run game type"></button><button id="restartButton">NEW RUN</button><span id="runStatus" role="status"></span></div></div>
   <div class="primary-actions" role="group" aria-label="Play controls"><button id="startButton">START</button><button id="mainMenuButton">MAIN MENU</button><button id="fullButton">FULLSCREEN</button><button id="controlsButton" title="Keyboard, gamepad and pickup guide (?)">CONTROLS</button></div>
   <div class="controlrow audio-row" role="group" aria-label="Audio settings"><button id="musicButton" aria-pressed="true">MUSIC ON</button><button id="soundUnlock">ENABLE SOUND</button><span id="audioStatus" role="status" aria-live="polite" hidden></span><label>VOLUME <input type="range" id="volume" min="0" max="100" value="100" aria-label="Music volume"><output id="volValue" for="volume">100%</output></label></div>
-  <div class="secondary-actions" role="group" aria-label="Display and playback settings"><button id="specialFxButton" aria-pressed="true" title="Toggle lighting and cinematic effects">SPECIAL FX ON</button><button id="qualityButton" title="Adaptive or fixed rendering quality">AUTO FX</button><button id="playfieldButton" title="Change playfield aspect ratio" aria-label="Change playfield aspect ratio">ADAPTIVE FIELD</button><button id="touchLayoutButton" aria-label="Change mobile control layout">THUMBSTICK OVERLAY</button><button id="jukeboxButton" aria-pressed="false" title="Keep music playing while paused">JUKEBOX OFF</button></div>
+  <div class="secondary-actions" role="group" aria-label="Display and playback settings"><button id="specialFxButton" aria-pressed="true" title="Toggle lighting and cinematic effects">SPECIAL FX ON</button><button id="qualityButton" title="Adaptive or fixed rendering quality">AUTO FX</button><button id="prideTrailButton" title="Cycle pride exhaust palette" aria-label="Pride exhaust: Rainbow">TRAIL: RAINBOW</button><button id="playfieldButton" title="Change playfield aspect ratio" aria-label="Change playfield aspect ratio">ADAPTIVE FIELD</button><button id="touchLayoutButton" aria-label="Change mobile control layout">THUMBSTICK OVERLAY</button><button id="jukeboxButton" aria-pressed="false" title="Keep music playing while paused">JUKEBOX OFF</button></div>
 </div>
 <div id="fullTools" hidden><button id="fullToggle">HIDE SETTINGS</button><button id="fullExit">EXIT FULLSCREEN</button></div>
 <div id="touch" role="group" aria-label="Touch flight controls">
@@ -344,7 +344,7 @@
   </div>
 </div>
 <dialog id="glamourDialog" aria-labelledby="glamourTitle"><h2 id="glamourTitle">GALACTIC GLAMOUR PROGRAMME</h2><p>Collect equipment to reveal letters. Revealing every letter does not solve the phrase for you: submit the correct answer to earn a permanent decorative crest for this run. Wrong guesses cost nothing.</p><p id="glamourProgress"></p><p id="glamourPattern" aria-live="polite"></p><form id="glamourForm"><label for="glamourGuess">Guess the whole phrase</label><input id="glamourGuess" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="submit" id="glamourSubmit">SOLVE</button></form><p id="glamourFeedback" role="status"></p><button id="glamourClose" type="button">BACK TO PAUSE</button></dialog>
-<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ / W Thrust (W warps when ready)<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P / Esc / Enter Pause or resume<br>Enter / Space Start</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F8 Start recording / save local frame report<br><span id="glGuide" hidden>F9 Toggle experimental WebGL 2 flight and boss backgrounds (desktop Firefox, 4 MP or more)<br></span>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>MOBILE</h3><p>Drag the left thumbstick in the direction you want to fly; it turns towards that heading and applies proportional thrust. Release to coast. The original directional buttons also turn and thrust towards their arrows. In thumbstick mode all action buttons are on the right. Tap an empty area of the playfield to pause and reveal the menu; tap an empty area again to resume and hide it. In Beam Dimension, move it left or right to switch lanes. Settings can switch to the original separate button controls. Use FULLSCREEN in the toolbar or Settings. On iPhone without native fullscreen, it explains how to launch from the Home Screen.</p><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions or returns from a campaign encounter. On mobile or gamepad, pause and choose RETURN TO ASTEROIDS. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Crossroads recur every third eligible asteroid stage (every four bosses in Boss Rush). Mirror Universe (6 / LB / tap) adds a non-colliding horizontal reflection that fires a single standard laser every third accepted volley, except when too close to your ship. Controls stay normal. The optional Dimension of Questionable Spelling gives one letter and a clue for your current glamour phrase (5 / RB / tap). Return whenever you like; wrong guesses cost no lives. Campaign Beam encounters have their own sector progression, four ships and four torpedoes, faster lane changes and more protection. Campaign equipment is preserved, even if the fleet is lost. Complete the sector for a score bonus and one Asteroids shield (up to five); early return or fleet loss resumes the current Asteroids level without the completion reward. Standalone Beamrider keeps its original rules: losing a ship forfeits collected Asteroids equipment if entered manually from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
+<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ / W Thrust (W warps when ready)<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P / Esc / Enter Pause or resume<br>Enter / Space Start</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>TRAIL setting cycles Rainbow, Trans, Lesbian, Bi, Pan, Non-binary, and Off. Pride exhaust is cosmetic and follows your ship in every world.<br>H Impact freeze / F2 Diagnostics<br>F8 Start recording / save local frame report<br><span id="glGuide" hidden>F9 Toggle experimental WebGL 2 flight and boss backgrounds (desktop Firefox, 4 MP or more)<br></span>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>MOBILE</h3><p>Drag the left thumbstick in the direction you want to fly; it turns towards that heading and applies proportional thrust. Release to coast. The original directional buttons also turn and thrust towards their arrows. In thumbstick mode all action buttons are on the right. Tap an empty area of the playfield to pause and reveal the menu; tap an empty area again to resume and hide it. In Beam Dimension, move it left or right to switch lanes. Settings can switch to the original separate button controls. Use FULLSCREEN in the toolbar or Settings. On iPhone without native fullscreen, it explains how to launch from the Home Screen.</p><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions or returns from a campaign encounter. On mobile or gamepad, pause and choose RETURN TO ASTEROIDS. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Crossroads recur every third eligible asteroid stage (every four bosses in Boss Rush). Mirror Universe (6 / LB / tap) adds a non-colliding horizontal reflection that fires a single standard laser every third accepted volley, except when too close to your ship. Controls stay normal. The optional Dimension of Questionable Spelling gives one letter and a clue for your current glamour phrase (5 / RB / tap). Return whenever you like; wrong guesses cost no lives. Campaign Beam encounters have their own sector progression, four ships and four torpedoes, faster lane changes and more protection. Campaign equipment is preserved, even if the fleet is lost. Complete the sector for a score bonus and one Asteroids shield (up to five); early return or fleet loss resumes the current Asteroids level without the completion reward. Standalone Beamrider keeps its original rules: losing a ship forfeits collected Asteroids equipment if entered manually from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
 
 <script>
 (() => {
@@ -828,6 +828,7 @@ function resizeLogicalWorld(nextW,nextH){
    for(const p of b.sparks||[]){p.x*=rx;p.y*=ry;}
    if(b.checkpoint)for(const p of b.checkpoint.sparks||[]){p.x*=rx;p.y*=ry;}
  }
+ clearPrideWake(ship);if(demoSession?.ship)clearPrideWake(demoSession.ship);
  W=nextW;H=nextH;
  initStars();makeVignette();
  starLayer=null;starAt=-Infinity;themeBack=null;themeBackKey='';
@@ -888,6 +889,91 @@ function sampleSimulation(now,wall,sim,drew){
 let impactCooldown=0, simulationClock=0;
 const RAINBOW=['#ff506d','#ffac43','#ffe66d','#54f2a1','#50cfff','#bc80ff'];
 const NEON=['#00eaff','#ff3cbd','#a88bff'];
+// Independent cosmetic setting: world and soundtrack shuffling never change it.
+const PRIDE_TRAILS={
+  rainbow:{name:'Rainbow',colours:['#ff354e','#ff9138','#ffe45a','#40e88d','#3ac9ff','#ae70ff']},
+  trans:{name:'Trans',colours:['#5bcffa','#f5a9b8','#ffffff','#f5a9b8','#5bcffa']},
+  lesbian:{name:'Lesbian',colours:['#d52d00','#ff9a56','#ffffff','#d362a4','#a30262']},
+  bi:{name:'Bi',colours:['#d60270','#d60270','#9b4f96','#0038a8','#0038a8']},
+  pan:{name:'Pan',colours:['#ff218c','#ffda00','#21b1ff']},
+  nonbinary:{name:'Non-binary',colours:['#fff430','#ffffff','#9c59d1','#36323e']},
+  off:{name:'Off',colours:[]}
+};
+const PRIDE_TRAIL_IDS=Object.keys(PRIDE_TRAILS);
+let prideTrailMode='rainbow';
+// Purely visual state, keyed by the actual ship. Never stored in checkpoints,
+// copied into Beam return ships, or shared between gameplay and attract demos.
+const prideWakes=new WeakMap();
+function clearPrideWake(s){if(s)prideWakes.delete(s);}
+function prideWakeEnabled(){return prideTrailMode!=='off'&&lightsOn&&warpMotion()&&!demoScope&&!beam&&!warpTravel&&(bossState===null||bossState==='combat');}
+function cyclePrideTrail(){
+  prideTrailMode=PRIDE_TRAIL_IDS[(PRIDE_TRAIL_IDS.indexOf(prideTrailMode)+1)%PRIDE_TRAIL_IDS.length];
+  storeSetting('sma_pride_trail',prideTrailMode);clearPrideWake(ship);syncModeBar();
+}
+function prideWakeLimits(q){return [{points:16,life:36},{points:28,life:60},{points:44,life:90}][q];}
+function advancePrideWake(w,s,wid,hei,q,superMode,active){
+  const limit=prideWakeLimits(q);
+  w.tick++;
+  while(w.points.length&&(w.tick-w.points[0].tick>limit.life||w.points.length>limit.points))w.points.shift();
+  // At two-tick intervals, retain the actual position of the rear nozzle.
+  if(!active||w.tick%2)return;
+  const dx=Math.cos(s.angle),dy=Math.sin(s.angle);
+  const x=wrap(s.x-dx*17,wid),y=wrap(s.y-dy*17,hei);
+  const last=w.points.at(-1);
+  const broken=!last||w.tick-last.tick>4||Math.abs(x-last.x)>wid/2||Math.abs(y-last.y)>hei/2||Math.hypot(x-last.x,y-last.y)>52;
+  const width=s.dashSafe>0?(superMode?24:19):superMode?20:12;
+  w.points.push({x,y,nx:-dy,ny:dx,width,tick:w.tick,broken});
+  while(w.points.length>limit.points)w.points.shift();
+}
+function stepPrideWake(){
+  if(!prideWakeEnabled()){clearPrideWake(ship);return;}
+  let w=prideWakes.get(ship);if(!w){w={tick:0,points:[]};prideWakes.set(ship,w);}
+  advancePrideWake(w,ship,W,H,quality,superGod,ship.thrusting||ship.dashSafe>0||Math.hypot(ship.vx,ship.vy)>2.5);
+}
+// Precompute a bounded projected set of ribbon cross-sections. Draw each
+// colour/opacity group once, rather than issuing a stroke per history point.
+function prideWakeSections(w,q,projectPoint){
+  const life=prideWakeLimits(q).life;
+  return w.points.map(p=>{
+    const v=projectPoint(p.x,p.y),age=clamp(1-(w.tick-p.tick)/life,0,1);
+    const width=p.width*v.s*(.12+.88*age);
+    return {x:v.x,y:v.y,nx:p.nx*width,ny:p.ny*width,age,broken:p.broken};
+  });
+}
+function drawPrideWake(){
+  if(!prideWakeEnabled()||!['playing','paused'].includes(state)||labSkip('NO LIGHTS'))return;
+  const w=prideWakes.get(ship);if(!w||w.points.length<2)return;
+  const points=prideWakeSections(w,quality,(x,y)=>bossState===null?{x,y,s:1}:project(x,y,0));
+  const colours=PRIDE_TRAILS[prideTrailMode].colours;
+  const bands=colours.length;
+  ctx.save();ctx.shadowBlur=0;ctx.globalCompositeOperation='source-over';
+  // Three alpha bins avoid hundreds of individual fills and preserve legibility.
+  for(let c=0;c<bands;c++){
+    const lo=-.5+c/bands,hi=-.5+(c+1)/bands;
+    ctx.fillStyle=colours[c];
+    for(let b=0;b<3;b++){
+      ctx.globalAlpha=[.17,.34,.63][b];ctx.beginPath();let any=false;
+      for(let i=1;i<points.length;i++){
+        const a=points[i-1],p=points[i];if(p.broken||!p.age||!a.age||Math.min(2,Math.floor((p.age+a.age)*1.5))!==b)continue;
+        ctx.moveTo(a.x+a.nx*lo,a.y+a.ny*lo);ctx.lineTo(a.x+a.nx*hi,a.y+a.ny*hi);
+        ctx.lineTo(p.x+p.nx*hi,p.y+p.ny*hi);ctx.lineTo(p.x+p.nx*lo,p.y+p.ny*lo);ctx.closePath();any=true;
+      }
+      if(any)ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+function drawPrideNozzle(s){
+  if(!prideWakeEnabled()||(!s.thrusting&&s.dashSafe<=0))return;
+  const colours=PRIDE_TRAILS[prideTrailMode].colours,n=colours.length;
+  const len=s.dashSafe>0?48:superGod?34:23,width=superGod?18:11;
+  ctx.save();ctx.shadowBlur=0;
+  for(let i=0;i<n;i++){
+    const y=-width/2+i*width/n,dy=width/n;
+    ctx.fillStyle=colours[i];ctx.beginPath();ctx.moveTo(-13,y);ctx.lineTo(-13-len,y*.48);ctx.lineTo(-13-len,(y+dy)*.48);ctx.lineTo(-13,y+dy);ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+}
 const WORLDS={
  classic:{name:'Classic',title:'Vector Horizons',bpm:112,accent:'#7fffd4',rock:'#f4a261',bg:['#0b0b14','#10101f'],palette:null,style:'arcade'},
  cyber:{name:'Cyberpunk',title:'Night City Circuit',bpm:108,accent:'#00eaff',rock:'#ff4ac7',bg:['#090519','#200b32'],palette:NEON,style:'synth'},
@@ -951,6 +1037,7 @@ function syncModeBar(){
  const previousState=document.body.dataset.gameState;
  if(previousState!==state){document.body.classList.toggle('mobile-toolbar-hidden',state==='playing');renderSizeDirty=true;}
  document.body.dataset.theme=theme;document.body.dataset.gameState=state;document.body.style.setProperty('--accent',WORLDS[theme].accent);
+ const trailButton=document.getElementById('prideTrailButton');trailButton.textContent='TRAIL: '+PRIDE_TRAILS[prideTrailMode].name.toUpperCase();trailButton.setAttribute('aria-label','Pride exhaust: '+PRIDE_TRAILS[prideTrailMode].name+'. Click to cycle.');
  const touchLayoutButton=document.getElementById('touchLayoutButton');touchLayoutButton.textContent=touchLayoutMode==='overlay'?'THUMBSTICK OVERLAY':'BUTTON PANELS';touchLayoutButton.setAttribute('aria-label','Mobile controls: '+touchLayoutButton.textContent+'. Click to switch layout.');
  for(const [id,label,value] of [['worldButton','World',WORLDS[theme].name],['difficultyButton','Next difficulty',difficulty.toUpperCase()],['runButton','Next run type',RUNS[runType]]]){const b=document.getElementById(id);b.textContent=value;b.setAttribute('aria-label',label+': '+value+'. Click to cycle.');}
  syncMusicLabel();
@@ -974,7 +1061,7 @@ function setTheme(next,announce=true){
 }
 function setTrack(next){attractTrack=null;attractTrackBag=[];if(next==='vapor')next='cyber';track=TRACK_IDS.includes(next)?next:'auto';storeSetting('sma_track',track);resetSequencer();syncModeBar();}
 function toggleMusic(){musicOn=!musicOn;storeSetting('sma_music',musicOn?'1':'0');resetSequencer();syncModeBar();updateMusicGain();}
-function toggleSpecialFx(){lightsOn=!lightsOn;cinemaOn=lightsOn;storeSetting('sma_special_fx',lightsOn?'1':'0');if(!cinemaOn&&!beam){slowmo=0;flashT=0;shake=0;}syncModeBar();}
+function toggleSpecialFx(){lightsOn=!lightsOn;cinemaOn=lightsOn;clearPrideWake(ship);storeSetting('sma_special_fx',lightsOn?'1':'0');if(!cinemaOn&&!beam){slowmo=0;flashT=0;shake=0;}syncModeBar();}
 function themeColour(color){const p=WORLDS[theme].palette;return p?p[Math.floor(Math.random()*p.length)]:color;}
 
 function impact(frames,major=false){
@@ -2033,6 +2120,7 @@ function spawnStageWave(){
 function nextLevel(){
   if(!demoScope){gravityWell=null;mirrorWorld=null;}
   if(!demoScope)glamourNewStage(glamour);
+  clearPrideWake(ship);
   bonus=null;stageLootDrops=0;stageWave=stageWaveTotal=1;
   level++;
   if(!demoScope){if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),selectedTrack(),trackBag));}
@@ -2202,6 +2290,7 @@ function requestReadyWarp(){
 function beginWarp(destination){
   if(!demoScope)clearTouchInput();
   if(warpTravel)return;
+  clearPrideWake(ship);
   const message=takeWarpLine(destination);
   warpTravel={destination,tick:0,duration:warpMotion()?240:120,arrived:false,x:ship.x,y:ship.y,angle:ship.angle,colour:themeAccent,palette:[...(WORLDS[theme].palette||[themeAccent,'#b8d8fa','#ffffff'])],fromTheme:theme,toTheme:theme,message};
   enemyBullets=[];bullets=[];levelClearTimer=0;bannerT=0;
@@ -2359,6 +2448,7 @@ function keepDiscoClear(a,s,w,h){
   if(inward<0){a.vx-=2*inward*nx;a.vy-=2*inward*ny;}
 }
 function startBonus(){
+  clearPrideWake(ship);
   if(!demoScope){gravityWell=null;mirrorWorld=null;glamourNewStage(glamour);}
   if(!bonusBag.length){bonusBag=Object.keys(BONUS_TYPES);for(let i=bonusBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bonusBag[i],bonusBag[j]]=[bonusBag[j],bonusBag[i]];}if(bonusBag.at(-1)===lastBonus)[bonusBag[0],bonusBag[bonusBag.length-1]]=[bonusBag.at(-1),bonusBag[0]];}
   const kind=bonusBag.pop(), cfg=BONUS_TYPES[kind];lastBonus=kind;
@@ -2625,6 +2715,7 @@ function teleport(automatic=false,sweepBoss=null){if(beam&&!demoScope){if(!autom
   if(!best||automatic&&bestClear<28)return false;
 
   explode(oldX,oldY,'#ffd166',22,3);
+  clearPrideWake(s);
   s.x=best.x; s.y=best.y; s.vx=0; s.vy=0;
   s.invuln=55; s.teleCool=150;
   shake=Math.max(shake,8);
@@ -3429,6 +3520,7 @@ function update(){
   const maxSpeed=s.dashCool>164?15:9;if(sp>maxSpeed){s.vx=s.vx/sp*maxSpeed;s.vy=s.vy/sp*maxSpeed;}
   s.x = wrap(s.x + s.vx*pScale, W);
   s.y = wrap(s.y + s.vy*pScale, H);
+  stepPrideWake();
 
   const combatClock=combatTimersRunning(),bonusFire=!!(bonus&&bonus.phase==='shoot'&&asteroids.some(a=>!a.dead));
   const canFire=flightFireAllowed();
@@ -3773,6 +3865,7 @@ function drawShip(){
   ctx.scale(p.s,p.s);
   ctx.globalAlpha = blink?0.35:1;
 
+  drawPrideNozzle(s);
   if(s.thrusting && Math.random()<0.85 && bossState !== 'intro' && bossState !== 'transition' && bossState !== 'death'){
     const len = rand(8,22);
     ctx.beginPath();
@@ -4606,6 +4699,7 @@ function draw(now=performance.now()){
   if(recording&&(!glVisible||bossSky))endPass(1);
   drawGravityWell();
   drawDiscoStage();
+  drawPrideWake();
   // Boss afterimage trail (drawn under boss but above background).
   if(bossState !== null && bossTrail.length > 0) drawBossTrail();
 
@@ -5014,7 +5108,7 @@ document.querySelectorAll('#touch button').forEach(btn=>{
 let beam=null,beamSaved=null,beamBaseState=null,beamBaseImage=null,beamTransition=null,beamDemo=null,beamPending=null,campaignFade=null;
 function captureFrame(){const snap=document.createElement('canvas');snap.width=cv.width;snap.height=cv.height;const c=snap.getContext('2d');if(glVisible)c.drawImage(gpu.surface,0,0);c.drawImage(cv,0,0);captureHud(c);return snap;}
 function drawFrameStrip(snap,y,h,x,dy,w,dh){const sy=snap.height/H;ctx.drawImage(snap,0,y*sy,snap.width,h*sy,x,dy,w,dh);}
-function enterCampaignBeam(){clearTouchInput();const plan=beamPending;beamPending=null;updateRecords();flushRecords(true);beam=beamMake(ship);beam.campaign=plan.mode;beam.sector=plan.sector;beam.lives=4;beam.score=score;beam.best=highScore;beam.assisted=assisted;beam.god=godMode;beam.super=superGod;beam.granted=superArsenalGranted;beamSector(beam);beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap:captureFrame()};for(const k in keys)keys[k]=false;syncModeBar();warpCue('depart',beamTransition.duration/60);}
+function enterCampaignBeam(){clearPrideWake(ship);clearTouchInput();const plan=beamPending;beamPending=null;updateRecords();flushRecords(true);beam=beamMake(ship);beam.campaign=plan.mode;beam.sector=plan.sector;beam.lives=4;beam.score=score;beam.best=highScore;beam.assisted=assisted;beam.god=godMode;beam.super=superGod;beam.granted=superArsenalGranted;beamSector(beam);beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap:captureFrame()};for(const k in keys)keys[k]=false;syncModeBar();warpCue('depart',beamTransition.duration/60);}
 function campaignRecord(b,commit=false){if(b.assisted&&!assisted){assisted=true;loadRecords();}if(!b.assisted){if(b.score>highScore){highScore=b.score;recordsDirty=true;}b.best=highScore;if(commit){save(recordKey()+'_best',highScore);save(recordKey()+'_combo',bestComboEver);recordsDirty=false;}}}
 function campaignBeamReward(b){return absurdPoints(500+Math.min(10,b.sector-1)*100,b.sector,0,1);}
 function finishCampaignBeam(b){
@@ -5025,7 +5119,7 @@ function finishCampaignBeam(b){
   campaignRecord(b,true);
   campaignFade={snap:captureFrame(),age:0,duration:warpMotion()?900:350};beam=null;beamTransition=null;beamPending=null;
   score=b.score;ship=structuredClone(b.returnShip);sats=structuredClone(b.returnSats);godMode=b.god;superGod=b.super;superArsenalGranted=b.granted;assisted=b.assisted;
-  ship.x=W/2;ship.y=H/2;ship.vx=ship.vy=0;ship.angle=-Math.PI/2;ship.invuln=Math.max(110,ship.invuln);ship.dashSafe=0;
+  clearPrideWake(ship);ship.x=W/2;ship.y=H/2;ship.vx=ship.vy=0;ship.angle=-Math.PI/2;ship.invuln=Math.max(110,ship.invuln);ship.dashSafe=0;
   bullets=[];powerups=[];particles=[];popups=[];combo=comboTimer=0;state='playing';clearTouchInput();for(const k in keys)keys[k]=false;
   if(completed&&b.campaign==='stage')nextLevel();
   else{checkpointStage();stageCheckpoint.beamEncounterDone=true;}
@@ -5209,7 +5303,7 @@ function beamAction(action){
 }
 function beamRestart(){if(!beam||!beam.checkpoint||beam.campaign&&beam.phase==='travel')return;const b=beam,c=b.checkpoint,best=b.best,assisted=b.assisted,god=b.god,superMode=b.super,granted=b.granted,lastR=b.lastR;beam={...structuredClone(c),checkpoint:c,best,assisted,god,super:superMode,granted,lastR};state='playing';beamTransition=null;for(const k in keys)keys[k]=false;syncModeBar();}
 function beamNew(){const old=beam;beamRecord(old,true);if(old.campaign){beam=null;beamTransition=null;godMode=old.god;superGod=old.super;assisted=old.assisted;startGame();return;}beam=beamMake(null);beam.returnShip=old.returnShip;beam.returnSats=old.returnSats;beam.god=old.god;beam.super=old.super;beam.assisted=old.god;beam.best=load(beamKey(beam),0);beamSector(beam);state='playing';beamTransition=null;for(const k in keys)keys[k]=false;syncModeBar();}
-function beamToggle(){if(beamTransition)return;clearTouchInput();attractFade=null;if(beam?.campaign){if(beam.phase==='travel')return;const outcome=beam.phase==='clear'?'complete':'withdrawn';beamNext(beam,outcome);state='playing';for(const k in keys)keys[k]=false;syncModeBar();return;}if(beam){beamRecord(beam,true);beamSaved=beam;beamTransition={out:true,tick:0,duration:warpMotion()?120:30,snap:beamBaseImage};state='playing';syncModeBar();warpCue('depart',beamTransition.duration/60);return;}if(state==='over')return;beamBaseState=state;const snap=captureFrame();beamBaseImage=snap;beam=beamSaved||beamMake(state==='playing'||state==='paused'?ship:null);beam.returnShip=state==='playing'||state==='paused'?structuredClone(ship):null;beam.returnSats=beam.returnShip?structuredClone(sats):[];if(beam.checkpoint){beam.checkpoint.returnShip=beam.returnShip?structuredClone(beam.returnShip):null;beam.checkpoint.returnSats=structuredClone(beam.returnSats);}if(!beamSaved){beam.best=load(beamKey(beam),0);beamSector(beam);}beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap};state='playing';for(const k in keys)keys[k]=false;acc=0;syncModeBar();warpCue('depart',beamTransition.duration/60);}
+function beamToggle(){if(beamTransition)return;clearPrideWake(ship);clearTouchInput();attractFade=null;if(beam?.campaign){if(beam.phase==='travel')return;const outcome=beam.phase==='clear'?'complete':'withdrawn';beamNext(beam,outcome);state='playing';for(const k in keys)keys[k]=false;syncModeBar();return;}if(beam){beamRecord(beam,true);beamSaved=beam;beamTransition={out:true,tick:0,duration:warpMotion()?120:30,snap:beamBaseImage};state='playing';syncModeBar();warpCue('depart',beamTransition.duration/60);return;}if(state==='over')return;beamBaseState=state;const snap=captureFrame();beamBaseImage=snap;beam=beamSaved||beamMake(state==='playing'||state==='paused'?ship:null);beam.returnShip=state==='playing'||state==='paused'?structuredClone(ship):null;beam.returnSats=beam.returnShip?structuredClone(sats):[];if(beam.checkpoint){beam.checkpoint.returnShip=beam.returnShip?structuredClone(beam.returnShip):null;beam.checkpoint.returnSats=structuredClone(beam.returnSats);}if(!beamSaved){beam.best=load(beamKey(beam),0);beamSector(beam);}beamTransition={out:false,tick:0,duration:warpMotion()?120:30,snap};state='playing';for(const k in keys)keys[k]=false;acc=0;syncModeBar();warpCue('depart',beamTransition.duration/60);}
 function beamUpdate(){if(beamTransition){if(++beamTransition.tick>=beamTransition.duration){warpCue('arrive',.65);if(beamTransition.out){beam=null;state=beamBaseState;beamBaseState=null;beamBaseImage=null;for(const k in keys)keys[k]=false;syncModeBar();}else if(beam.dead){state='over';syncModeBar();}beamTransition=null;}return;}beamStep(beam);}
 function beamPanel(title,message,accent){
   const w=Math.min(648,W-40),h=104,x=(W-w)/2,y=H/2-h/2;
@@ -5308,6 +5402,7 @@ lightsOn=setting('sma_special_fx',setting('sma_lights',lightsOn?'1':'0')==='0'||
 // Start every page session with both shuffle modes on; toggles still work for this session.
  shuffleWorld=true;shuffleTrack=true;
 runType=setting('sma_run_type','standard');if(!RUNS[runType])runType='standard';activeRun=runType;
+prideTrailMode=setting('sma_pride_trail','rainbow');if(!PRIDE_TRAIL_IDS.includes(prideTrailMode))prideTrailMode='rainbow';
 setTrack(setting('sma_track','auto'));setTheme(setting('sma_theme','classic'),false);
  if(shuffleWorld)randomWorld();if(shuffleTrack)setTrack(takeRandom(Object.keys(TRACKS),selectedTrack(),trackBag));bakeAsteroidSprites();
 difficulty=setting('sma_difficulty','arcade');if(!DIFF[difficulty])difficulty='arcade';runDifficulty=difficulty;loadRecords();syncModeBar();
@@ -5474,7 +5569,7 @@ document.addEventListener('fullscreenchange',()=>{fullTools.hidden=!document.ful
 fullToggle.addEventListener('click',()=>setFullTools(!document.body.classList.contains('tools-hidden')));
 document.getElementById('fullExit').addEventListener('click',()=>document.exitFullscreen?.().catch(()=>{}));
 vol.addEventListener('change',()=>vol.blur());vol.addEventListener('input',()=>{audioInit();musicVolume=Number(vol.value)/100;document.getElementById('volValue').value=vol.value+'%';updateMusicGain();});
-for(const [id,action] of [['worldButton',cycleWorld],['difficultyButton',cycleDifficulty],['runButton',cycleRun],['trackButton',()=>cycleTrack()],['trackPrev',()=>cycleTrack(-1)],['trackNext',()=>cycleTrack()],['shuffleButton',toggleWorldShuffle],['trackShuffle',toggleTrackShuffle],['randomButton',randomWorld],['restartButton',requestNewRun],['musicButton',toggleMusic],['specialFxButton',toggleSpecialFx],['qualityButton',cycleQuality],['playfieldButton',cyclePlayfield],['touchLayoutButton',cycleTouchLayout],['jukeboxButton',toggleJukebox],['startButton',()=>{if(state==='playing'||state==='paused')pauseToggle();else startGame();}],['fullButton',toggleFullscreen]])document.getElementById(id).addEventListener('click',e=>{audioInit();action();e.currentTarget.blur();});
+for(const [id,action] of [['worldButton',cycleWorld],['difficultyButton',cycleDifficulty],['runButton',cycleRun],['trackButton',()=>cycleTrack()],['trackPrev',()=>cycleTrack(-1)],['trackNext',()=>cycleTrack()],['shuffleButton',toggleWorldShuffle],['trackShuffle',toggleTrackShuffle],['randomButton',randomWorld],['restartButton',requestNewRun],['musicButton',toggleMusic],['specialFxButton',toggleSpecialFx],['prideTrailButton',cyclePrideTrail],['qualityButton',cycleQuality],['playfieldButton',cyclePlayfield],['touchLayoutButton',cycleTouchLayout],['jukeboxButton',toggleJukebox],['startButton',()=>{if(state==='playing'||state==='paused')pauseToggle();else startGame();}],['fullButton',toggleFullscreen]])document.getElementById(id).addEventListener('click',e=>{audioInit();action();e.currentTarget.blur();});
 // Touch pointerdown is not always an activation event in Safari. Retry on release
 // and click, in the trusted event itself, without changing gameplay controls.
 function unlockFromGesture(e){

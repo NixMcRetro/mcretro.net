@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync,readdirSync,statSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {Script} from 'node:vm';
+import {Script,runInNewContext} from 'node:vm';
 import {execFileSync} from 'node:child_process';
+import {playable,keyboardAndStorage} from './asteroids-history-play.mjs';
 
 const relative='games/asteroids-multiverse/history';
 const root=resolve(process.argv[2]||'_site',relative);
@@ -16,20 +17,28 @@ assert.equal(versions.filter(r=>r.origin==='local').length,33);
 assert.equal(versions.filter(r=>r.origin==='git').length,9);
 assert.equal(new Set(versions.map(v=>v.id)).size,versions.length);
 assert.equal(new Set(versions.map(v=>v.git_blob)).size,versions.length);
+assert.equal(new Set(versions.map(v=>v.play_id)).size,versions.length);
 assert.deepEqual(readdirSync(resolve(root,'snapshots')).sort(),versions.map(v=>v.id+'.txt').sort());
-const script=s=>{const matches=[...s.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];assert.equal(matches.length,1);new Script(matches[0][1]);return matches[0][1];};
-const pageScript=script(page);
-assert.ok(page.includes("setAttribute('sandbox','allow-scripts allow-downloads')"));
-assert.ok(!page.includes('allow-same-origin'));
-assert.ok(page.includes("crypto.subtle.digest('SHA-1',all)"));
-assert.ok(page.includes("host.replaceChildren()"));
+assert.deepEqual(readdirSync(resolve(root,'play')).sort(),versions.map(v=>v.play_id+'.html').sort());
+assert.doesNotMatch(page,/<(?:iframe|script)\b/i);
 assert.ok(page.includes('href="../"'));
-assert.ok(page.includes('Snake — the inspiration'));
-assert.equal((page.match(/data-version="/g)||[]).length,versions.length);
-assert.ok(pageScript.includes("if(version==='rizz-teleport')"));
-assert.ok(pageScript.includes("const localStorage=(()=>{const values=new Map();"));
+assert.ok(page.includes('assigned retrospectively'));
+assert.equal((page.match(/href="play\//g)||[]).length,42);
+const prototypes=versions.filter(r=>r.archive_version);
+assert.deepEqual(prototypes.map(r=>r.archive_version),['0.1.0','0.2.0','0.2.1','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.7.0','0.8.0','0.9.0']);
+assert.deepEqual(prototypes.map(r=>r.archive_date),prototypes.map(r=>r.archive_date).sort());
+assert.ok(prototypes.every(r=>!r.version&&r.play_id===r.archive_version));
+assert.equal(versions[0].play_id,'snake');
+let handler;
+const context={window:{addEventListener(type,fn,options){assert.equal(type,'keydown');assert.equal(options.capture,true);handler=fn;}},localStorage:{getItem(){throw Error('Unexpected real storage read')},setItem(){throw Error('Unexpected real storage write')}}};
+runInNewContext(keyboardAndStorage+'\nlocalStorage.setItem("score", "123");if(localStorage.getItem("score")!=="123")throw Error("In-memory storage failed");',context);
+function prevented(key,options={}){let prevented=false;handler({key,target:null,preventDefault(){prevented=true},...options});return prevented;}
+for(const key of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '])assert.ok(prevented(key));
+assert.ok(!prevented('ArrowUp',{target:{closest:()=>true}}));
+assert.ok(!prevented('ArrowLeft',{altKey:true}));
+assert.ok(!prevented(' ',{target:{closest:selector=>selector.startsWith('button')}}));
 for(const row of versions){
- const {id,git_blob}=row;
+ const {id,git_blob,play_id}=row;
  assert.match(id,/^[a-z0-9][a-z0-9.-]*$/);assert.match(git_blob,/^[a-f0-9]{40}$/);
  const path=resolve(root,'snapshots',id+'.txt');assert.ok(statSync(path).isFile());
  const data=readFileSync(path);const actual=createHash('sha1').update('blob '+data.length+'\0').update(data).digest('hex');
@@ -37,9 +46,9 @@ for(const row of versions){
  const sourceBlob=execFileSync('git',['rev-parse','HEAD:'+relative+'/snapshots/'+id+'.txt'],{encoding:'utf8'}).trim();
  assert.equal(sourceBlob,git_blob,'Repository snapshot differs: '+id);
  const source=data.toString('utf8');assert.ok(source.includes('<title>'+row.source_title+'</title>'),'Original title differs: '+id);
- const originalScript=script(source);
- assert.doesNotMatch(source,/<script\b[^>]*\bsrc\s*=/i);
- assert.ok(page.includes('data-version="'+id+'" data-blob="'+git_blob+'"'));
+ const scripts=[...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];assert.equal(scripts.length,1);new Script(scripts[0][1]);
+ assert.equal(readFileSync(resolve(root,'play',play_id+'.html'),'utf8'),playable(source));
+ assert.ok(page.includes('href="play/'+play_id+'.html"'));
  assert.ok(page.includes('href="snapshots/'+id+'.txt" download="'));
  if(row.origin==='git'){
   assert.match(row.commit,/^[a-f0-9]{40}$/);
@@ -48,9 +57,5 @@ for(const row of versions){
   assert.equal(data.length,row.size);
   assert.equal(createHash('sha256').update(data).digest('hex'),row.sha256);
  }
- if(id==='rizz-teleport'){
-  assert.equal(row.preview_storage,true);
-  new Script("const localStorage=(()=>{const values=new Map();return Object.freeze({getItem(k){return values.get(String(k))??null;},setItem(k,v){values.set(String(k),String(v));}});})();\n"+originalScript);
- }
 }
-console.log('PASS: 42 exact historical games including Snake; original bytes, checksums, JavaScript syntax, archive links and sandbox configuration.');
+console.log('PASS: 42 exact originals, 42 standalone play pages, retrospective versions, keyboard scroll suppression, temporary storage and directory links.');

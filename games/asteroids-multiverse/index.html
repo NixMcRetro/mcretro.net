@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.17</title>
+<title>Asteroids Multiverse - 1.5.18</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -93,6 +93,12 @@
   #portalDialog button[data-route="beam"] strong{color:#ffd166}
   #portalDialog button[data-route="recovery"] strong{color:#a0ecff}
   #portalDialog button[data-route="gravity"] strong{color:#d5b3ff}
+  #portalDialog button[data-route="spelling"] strong{color:#ff9ee6}
+  #spellingPanel input{box-sizing:border-box;width:100%;min-height:44px;padding:9px;border:1px solid #74728d;border-radius:7px;background:#22243a;color:#fff;font:16px ui-monospace,monospace}
+  #spellingPanel label{display:block;margin-bottom:6px}
+  #spellingPattern{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(14px,3.5vw,19px);font-weight:bold;color:#ffd166;letter-spacing:.06em}
+  #spellingFeedback{min-height:2.5em;color:#ffcaec}
+  #spellingPanel button{text-align:center}
   #portalDialog button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   #portalDialog button:disabled{opacity:.48;cursor:default}
   #portalDialog button[hidden]{display:none!important}
@@ -308,7 +314,7 @@
 <div id="mobileBar" role="group" aria-label="Mobile game controls"><button id="mobileStart">START</button><button id="mobileSettings" aria-controls="modebar" aria-expanded="false">SETTINGS</button><button id="mobileFull">FULLSCREEN</button><span id="mobileNotice" role="status" hidden></span></div>
 <div id="stage"><canvas id="c" width="800" height="600" aria-label="Asteroids game. Press Enter or Space to start. Enter, P or Escape pauses and resumes. Space fires during play. Arrow keys to steer and thrust. Home returns to the main menu."></canvas>
 <div id="pausePanel" hidden role="group" aria-label="Pause menu"><h2>PAUSED</h2><p id="pauseMeta"></p><button id="pauseResume">RESUME</button><button id="pauseRestart">RESTART LEVEL</button><button id="pauseBeamReturn" hidden>RETURN TO ASTEROIDS</button><button id="pauseGlamour">GLAMOUR PUZZLE</button><button id="pauseControls">CONTROLS</button><button id="pauseNew">NEW RUN</button><button id="pauseMainMenu">MAIN MENU</button><p id="pauseHelp">↑ / ↓ Select · Enter Activate · P / Esc Resume</p></div></div>
-<dialog id="portalDialog" aria-labelledby="portalTitle" aria-describedby="portalMeta"><h2 id="portalTitle" tabindex="-1">DIMENSIONAL CROSSROADS</h2><p id="portalMeta"></p><button type="button" data-route="continue"><strong>1 / CONTINUE FLIGHT</strong><span>Stay in two-dimensional space. Keep your arsenal.</span></button><button type="button" data-route="beam"><strong>2 / BEAM DIMENSION</strong><span id="portalBeamDetail"></span></button><button type="button" data-route="recovery"><strong>3 / RECOVERY PORTAL</strong><span id="portalRecoveryDetail"></span></button><button type="button" data-route="gravity"><strong>4 / GRAVITY WELL</strong><span>Strong anomaly: gravity bends flight, asteroids and shots across most of space. Use momentum, dash or teleport to escape. No contact damage.</span></button><small>Keyboard 1 / 2 / 3 / 4 or Tab and Enter. Gamepad A / X / Y / B. Tap a route on mobile. No time limit.</small></dialog>
+<dialog id="portalDialog" aria-labelledby="portalTitle" aria-describedby="portalMeta"><h2 id="portalTitle" tabindex="-1">DIMENSIONAL CROSSROADS</h2><p id="portalMeta"></p><div id="portalRoutes"><button type="button" data-route="continue"><strong>1 / CONTINUE FLIGHT</strong><span>Stay in two-dimensional space. Keep your arsenal.</span></button><button type="button" data-route="beam"><strong>2 / BEAM DIMENSION</strong><span id="portalBeamDetail"></span></button><button type="button" data-route="recovery"><strong>3 / RECOVERY PORTAL</strong><span id="portalRecoveryDetail"></span></button><button type="button" data-route="gravity"><strong>4 / GRAVITY WELL</strong><span>Strong anomaly: gravity bends flight, asteroids and shots across most of space. Use momentum, dash or teleport to escape. No contact damage.</span></button><small>Keyboard 1 / 2 / 3 / 4 / 5 or Tab and Enter. Gamepad A / X / Y / B / RB. Tap a route on mobile. No time limit.</small><button type="button" data-route="spelling"><strong>5 / DIMENSION OF QUESTIONABLE SPELLING</strong><span id="portalSpellingDetail"></span></button></div><section id="spellingPanel" hidden><p id="spellingClue"></p><p id="spellingPattern" aria-live="polite"></p><form id="spellingForm"><label for="spellingGuess">Guess the entire phrase</label><input id="spellingGuess" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="submit" id="spellingSubmit">SUBMIT QUESTIONABLE SPELLING</button></form><p id="spellingFeedback" role="status"></p><button type="button" data-route="continue" id="spellingExit">RETURN TO QUESTIONABLE PHYSICS</button><small>No timer, no lost lives, and no refunds on grammar. Gamepad B returns to flight.</small></section></dialog>
 <div id="modebar" role="group" aria-label="Game settings">
   <button id="mobileSettingsClose">CLOSE SETTINGS</button>
   <div class="controlrow world-row" role="group" aria-label="World selection"><span>WORLD</span><div class="choices"><button id="worldButton" aria-label="Cycle visual world" title="Cycle visual world"></button><button id="shuffleButton" aria-label="Toggle world shuffle" aria-pressed="false">WORLD SHUFFLE OFF</button><button id="randomButton" title="Choose a random world">RANDOM WORLD</button></div></div>
@@ -337,7 +343,7 @@
   </div>
 </div>
 <dialog id="glamourDialog" aria-labelledby="glamourTitle"><h2 id="glamourTitle">GALACTIC GLAMOUR PROGRAMME</h2><p>Collect equipment to reveal letters. Solve the phrase to earn a permanent decorative crest for this run. Wrong guesses cost nothing.</p><p id="glamourProgress"></p><p id="glamourPattern" aria-live="polite"></p><form id="glamourForm"><label for="glamourGuess">Guess the whole phrase</label><input id="glamourGuess" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="submit" id="glamourSubmit">SOLVE</button></form><p id="glamourFeedback" role="status"></p><button id="glamourClose" type="button">BACK TO PAUSE</button></dialog>
-<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ / W Thrust (W warps when ready)<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P / Esc / Enter Pause or resume<br>Enter / Space Start</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F8 Start recording / save local frame report<br><span id="glGuide" hidden>F9 Toggle experimental WebGL 2 flight and boss backgrounds (desktop Firefox, 4 MP or more)<br></span>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>MOBILE</h3><p>Drag the left thumbstick in the direction you want to fly; it turns towards that heading and applies proportional thrust. Release to coast. The original directional buttons also turn and thrust towards their arrows. In thumbstick mode all action buttons are on the right. Tap an empty area of the playfield to pause and reveal the menu; tap an empty area again to resume and hide it. In Beam Dimension, move it left or right to switch lanes. Settings can switch to the original separate button controls. Use FULLSCREEN in the toolbar or Settings. On iPhone without native fullscreen, it explains how to launch from the Home Screen.</p><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions or returns from a campaign encounter. On mobile or gamepad, pause and choose RETURN TO ASTEROIDS. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Crossroads recur every third eligible asteroid stage (every four bosses in Boss Rush), with their own sector progression, four ships and four torpedoes, faster lane changes and more protection. Campaign equipment is preserved, even if the fleet is lost. Complete the sector for a score bonus and one Asteroids shield (up to five); early return or fleet loss resumes the current Asteroids level without the completion reward. Standalone Beamrider keeps its original rules: losing a ship forfeits collected Asteroids equipment if entered manually from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
+<dialog id="controlsDialog" aria-labelledby="controlsTitle"><h2 id="controlsTitle">CONTROLS</h2><h3>FLIGHT AND COMBAT</h3><div class="guide"><p>← / → Rotate<br>↑ / W Thrust (W warps when ready)<br>Space Fire<br>Shift Bullet-time<br>C Switch cannon</p><p>T Teleport<br>B Bomb<br>Z Dash<br>E Emergency shield (automatic on impact; manual override; 2.5s / 18s recharge)<br>G God Mode (GG Super God)<br>P / Esc / Enter Pause or resume<br>Enter / Space Start</p></div><h3>GAME AND SETTINGS</h3><div class="guide"><p>R Restart level / RR New run<br>O World / F3 Shuffle worlds<br>V MUSIC SELECTION / U MUSIC ON/OFF / M MUTE<br>For matching music, turn MUSIC SHUFFLE OFF and cycle music to MATCH WORLD.<br>Y Jukebox</p><p>J Special FX / Q Effects quality<br>H Impact freeze / F2 Diagnostics<br>F8 Start recording / save local frame report<br><span id="glGuide" hidden>F9 Toggle experimental WebGL 2 flight and boss backgrounds (desktop Firefox, 4 MP or more)<br></span>F Fullscreen / F4 Super God console<br>? Controls / Esc Pause or resume<br>Home Main menu</p></div><h3>MOBILE</h3><p>Drag the left thumbstick in the direction you want to fly; it turns towards that heading and applies proportional thrust. Release to coast. The original directional buttons also turn and thrust towards their arrows. In thumbstick mode all action buttons are on the right. Tap an empty area of the playfield to pause and reveal the menu; tap an empty area again to resume and hide it. In Beam Dimension, move it left or right to switch lanes. Settings can switch to the original separate button controls. Use FULLSCREEN in the toolbar or Settings. On iPhone without native fullscreen, it explains how to launch from the Home Screen.</p><h3>GAMEPAD</h3><p>Stick or D-pad steer, RT thrust, A fire, LT slow, B dash, X teleport, Y bomb, RB weapon, LB God Mode, R3 emergency shield, Start start / pause / resume.</p><h3>BEAMRIDER</h3><p>L switches dimensions or returns from a campaign encounter. On mobile or gamepad, pause and choose RETURN TO ASTEROIDS. Move with left/right, Space or A fires a single-beam laser, B / gamepad Y / TORP launches a limited torpedo. Collect yellow Rejuvenators for extra ships; avoid their wreckage. Destroy 15 white saucers, then torpedo the passing Sentinel for a fleet bonus. Crossroads recur every third eligible asteroid stage (every four bosses in Boss Rush). The optional Dimension of Questionable Spelling gives one letter and a clue for your current glamour phrase (5 / RB / tap). Return whenever you like; wrong guesses cost no lives. Campaign Beam encounters have their own sector progression, four ships and four torpedoes, faster lane changes and more protection. Campaign equipment is preserved, even if the fleet is lost. Complete the sector for a score bonus and one Asteroids shield (up to five); early return or fleet loss resumes the current Asteroids level without the completion reward. Standalone Beamrider keeps its original rules: losing a ship forfeits collected Asteroids equipment if entered manually from an active run. Protected hits and missed Sentinels do not forfeit equipment. The AI emergency shield activates before unprotected damage; E can activate it manually. God Mode remains an optional Multiverse feature.</p><h3>COLLECTIBLES (ASTEROIDS)</h3><div class="guide" id="pickupGuide"></div><h3>SUPER GOD CONSOLE</h3><p>K Kill all, N Skip level, 1-9 Jump to level, Shift+F Freeze world, G Exit Super God. Combat shortcuts are disabled during bonus rounds and warp.</p><footer><button id="consoleToggle" aria-pressed="true">CONSOLE ON</button><button id="controlsClose" autofocus>CLOSE</button></footer></dialog>
 
 <script>
 (() => {
@@ -1509,6 +1515,7 @@ let bonus=null, bonusBag=[], lastBonus=null;
 let warpTravel=null, attractTime=0;
 // Run-owned puzzle progress is independent of the rewound stage inventory.
 const GLAMOUR_PHRASES=['FABULOUS','DISCO FEVER','SPACE POTATO','ABSOLUTE NONSENSE','QUESTIONABLE PHYSICS','FINANCIAL MISTAKE','UNNECESSARILY FANCY'];
+const GLAMOUR_CLUES=['The official appearance of a very expensive spaceship','An acute condition caused by excessive mirrorballs','A root vegetable of astronomical importance','The scientific explanation for this game','What happens when the laws of nature go on holiday','An expensive decision made with tremendous confidence','Far more decorative than strictly required'];
 const GLAMOUR_COLOURS=['#65eaff','#ff91ed','#ffd166','#7fffd4','#b9a2ff','#ffb857','#fff4cb'];
 function makeGlamour(){return {index:0,revealed:'',crests:0,highWater:0,cursor:0,last:''};}
 let glamour=makeGlamour();
@@ -1527,6 +1534,9 @@ function glamourPickup(g,type){
   g.cursor++;
   if(g.cursor<=g.highWater)return null;
   g.highWater=g.cursor;
+  return glamourReveal(g);
+}
+function glamourReveal(g){
   const phrase=glamourPhrase(g);if(!phrase)return null;
   const letters=[...new Set(phrase.replace(/ /g,''))].filter(c=>!g.revealed.includes(c));
   if(!letters.length)return null;
@@ -1847,8 +1857,9 @@ function canRecoverAtPortal(s){return !!s&&s.bombs>=1&&s.shield<5;}
 function campaignPortalPad(choice,pressed,edge){
   // Require neutral controls before accepting a new route, so a held fire
   // button from the previous stage cannot select the default.
-  if(!choice.padReady){if(![0,1,2,3].some(pressed))choice.padReady=true;return null;}
-  return edge(0)?'continue':edge(2)?'beam':edge(3)?'recovery':edge(1)&&choice.plan.mode==='stage'?'gravity':null;
+  if(!choice.padReady){if(![0,1,2,3,5].some(pressed))choice.padReady=true;return null;}
+  if(choice.spelling)return edge(1)?'continue':null;
+  return edge(0)?'continue':edge(2)?'beam':edge(3)?'recovery':edge(1)&&choice.plan.mode==='stage'?'gravity':edge(5)?'spelling':null;
 }
 function closeCampaignPortal(){
   if(!portalChoice)return;
@@ -1862,8 +1873,14 @@ function openCampaignPortal(){
   clearTouchInput();for(const k in keys)keys[k]=false;for(const k in padKeys)padKeys[k]=false;
   state='paused';acc=0;syncModeBar();
   const dialog=document.getElementById('portalDialog'),plan=portalChoice.plan;
+  document.getElementById('portalTitle').textContent='DIMENSIONAL CROSSROADS';
+  document.getElementById('portalRoutes').hidden=false;
+  document.getElementById('spellingPanel').hidden=true;
+  const spelling=dialog.querySelector('[data-route="spelling"]');
+  spelling.disabled=!glamourPhrase(glamour)||!stageCheckpoint;
+  document.getElementById('portalSpellingDetail').textContent=spelling.disabled?'All available certificates have been issued.':'One complimentary letter, a ridiculous clue, and a chance to solve your current glamour phrase. No life penalty.';
   document.getElementById('portalMeta').textContent='LEVEL '+level+' / CHOOSE YOUR ROUTE';
-  dialog.querySelector('small').textContent=plan.mode==='stage'?'Keyboard 1 / 2 / 3 / 4 or Tab and Enter. Gamepad A / X / Y / B. Tap a route on mobile. No time limit.':'Keyboard 1 / 2 / 3 or Tab and Enter. Gamepad A / X / Y. Tap a route on mobile. No time limit.';
+  dialog.querySelector('small').textContent=plan.mode==='stage'?'Keyboard 1 / 2 / 3 / 4 / 5 or Tab and Enter. Gamepad A / X / Y / B / RB. Tap a route on mobile. No time limit.':'Keyboard 1 / 2 / 3 / 5 or Tab and Enter. Gamepad A / X / Y / RB. Tap a route on mobile. No time limit.';
   document.getElementById('portalBeamDetail').textContent='Optional sector '+plan.sector+' / four ships, four torpedoes. Complete for +'+campaignBeamReward(plan)+' points and one shield (max 5). Return safely if lost or withdrawn.';
   dialog.querySelector('[data-route="gravity"]').hidden=plan.mode!=='stage';
   const recovery=dialog.querySelector('[data-route="recovery"]');
@@ -1874,7 +1891,25 @@ function openCampaignPortal(){
 }
 function chooseCampaignPortal(route){
   const choice=portalChoice;
-  if(!choice||choice.plan!==beamPending||state!=='paused'||!['continue','beam','recovery','gravity'].includes(route))return false;
+  if(!choice||choice.plan!==beamPending||state!=='paused'||!['continue','beam','recovery','gravity','spelling'].includes(route))return false;
+  if(choice.spelling&&route!=='continue')return false;
+  if(route==='spelling'){
+    if(!stageCheckpoint||stageCheckpoint.beamEncounterDone||!glamourPhrase(glamour))return false;
+    // Consume this gate before revealing anything. The run-owned letter/crest
+    // survives stage rewind; no second portal reward can be claimed.
+    stageCheckpoint.beamEncounterDone=true;
+    choice.spelling={index:glamour.index,result:null,misses:0};choice.padReady=false;
+    const r=glamourReveal(glamour);choice.spelling.result=r?.solved?r:null;
+    document.getElementById('portalTitle').textContent='DIMENSION OF QUESTIONABLE SPELLING';
+    document.getElementById('portalMeta').textContent='INTERGALACTIC DEPARTMENT OF UNNECESSARY CERTIFICATION';
+    document.getElementById('portalRoutes').hidden=true;
+    document.getElementById('spellingPanel').hidden=false;
+    document.getElementById('spellingGuess').value='';
+    syncSpellingPanel(choice.spelling.result?'CERTIFICATE APPROVED / CREST '+r.crests+' UNLOCKED':'COMPLIMENTARY LETTER '+r.letter+' / PLEASE SPELL RESPONSIBLY');
+    document.getElementById('portalTitle').focus();
+    if(choice.spelling.result)sfx.levelUp();
+    return true;
+  }
   if(route==='recovery'&&!canRecoverAtPortal(ship))return false;
   if(route==='gravity'&&choice.plan.mode!=='stage')return false;
   if(route==='beam'){beamPending={...choice.plan,accepted:true};}
@@ -1888,6 +1923,7 @@ function chooseCampaignPortal(route){
   state='playing';acc=0;
   if(route==='recovery')banner('RECOVERY PORTAL / +1 SHIELD / -1 BOMB',100);
   if(route==='gravity')banner('GRAVITY WELL / FLIGHT PATHS WILL BEND',120);
+  if(choice.spelling?.result)banner('GLAMOUR CREST '+choice.spelling.result.crests+' UNLOCKED',100);
   syncModeBar();return true;
 }
 function checkpointStage(){
@@ -4615,7 +4651,8 @@ addEventListener('keydown', e => {
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(portalChoice){
     if(e.key==='F8'){e.preventDefault();if(!e.repeat)toggleRecording();return;}
-    const route=({'1':'continue','2':'beam','3':'recovery','4':'gravity'})[e.key];
+    if(portalChoice.spelling){if(e.key==='Escape'){e.preventDefault();if(!e.repeat)chooseCampaignPortal('continue');}return;}
+    const route=({'1':'continue','2':'beam','3':'recovery','4':'gravity','5':'spelling'})[e.key];
     if(route){e.preventDefault();if(!e.repeat)chooseCampaignPortal(route);}
     else if(e.repeat&&(e.key===' '||e.key==='Enter'))e.preventDefault();
     return;
@@ -5159,7 +5196,21 @@ document.getElementById('glamourForm').addEventListener('submit',e=>{
 document.getElementById('glamourClose').addEventListener('click',()=>glamourDialog.close());
 glamourDialog.addEventListener('close',()=>{if(state==='paused')document.getElementById('pauseGlamour').focus({preventScroll:true});});
 const portalDialog=document.getElementById('portalDialog');
-portalDialog.addEventListener('cancel',e=>e.preventDefault());
+function syncSpellingPanel(message){
+  const visit=portalChoice?.spelling;if(!visit)return;
+  document.getElementById('spellingClue').textContent='CLUE: '+GLAMOUR_CLUES[visit.index];
+  document.getElementById('spellingPattern').textContent=visit.result?visit.result.solved:glamourPattern(glamour);
+  document.getElementById('spellingFeedback').textContent=message;
+  document.getElementById('spellingGuess').disabled=document.getElementById('spellingSubmit').disabled=!!visit.result;
+}
+document.getElementById('spellingForm').addEventListener('submit',e=>{
+  e.preventDefault();const visit=portalChoice?.spelling;
+  if(!portalDialog.open||state!=='paused'||!visit||visit.result||visit.index!==glamour.index)return;
+  const input=document.getElementById('spellingGuess'),r=glamourGuess(glamour,input.value);input.value='';
+  if(r){visit.result=r;syncSpellingPanel('CERTIFICATE APPROVED / CREST '+r.crests+' UNLOCKED');sfx.levelUp();document.getElementById('spellingExit').focus();}
+  else{const jokes=['THE DICTIONARY HAS FILED A COMPLAINT','SPELLING NOT FOUND IN THIS UNIVERSE','PLEASE CONSULT YOUR LOCAL SPACE POTATO','GRAMMAR ENGINE REQUESTS ANOTHER ATTEMPT'];syncSpellingPanel(jokes[visit.misses++%jokes.length]+' / NO PENALTY');}
+});
+portalDialog.addEventListener('cancel',e=>{e.preventDefault();if(portalChoice?.spelling)chooseCampaignPortal('continue');});
 portalDialog.addEventListener('close',()=>{if(portalChoice&&!portalDialog.open)chooseCampaignPortal('continue');});
 for(const button of portalDialog.querySelectorAll('[data-route]'))button.addEventListener('click',()=>chooseCampaignPortal(button.dataset.route));
 const fullTools=document.getElementById('fullTools'),fullToggle=document.getElementById('fullToggle');

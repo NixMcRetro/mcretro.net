@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.25</title>
+<title>Asteroids Multiverse - 1.5.26</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -907,7 +907,7 @@ let prideTrailMode='rainbow';
 // copied into Beam return ships, or shared between gameplay and attract demos.
 const prideWakes=new WeakMap();
 function clearPrideWake(s){if(s)prideWakes.delete(s);}
-function prideWakeEnabled(){return prideTrailMode!=='off'&&lightsOn&&warpMotion()&&!demoScope&&!beam&&!warpTravel&&(bossState===null||bossState==='combat');}
+function prideWakeEnabled(){return prideTrailMode!=='off'&&lightsOn&&warpMotion()&&!beam&&!warpTravel&&(!demoScope||!bonus)&&(bossState===null||bossState==='combat');}
 function cyclePrideTrail(){
   prideTrailMode=PRIDE_TRAIL_IDS[(PRIDE_TRAIL_IDS.indexOf(prideTrailMode)+1)%PRIDE_TRAIL_IDS.length];
   storeSetting('sma_pride_trail',prideTrailMode);clearPrideWake(ship);syncModeBar();
@@ -1840,6 +1840,7 @@ function safePoint(minDist){
   return {x:wrap(ship.x+W/2,W), y:wrap(ship.y+H/2,H)};
 }
 
+function demoRockHP(size,showcase){return showcase?({large:4,medium:3,small:2}[size]||1):1;}
 function spawnAsteroid(size,x,y){
   const radii = {large:46, medium:27, small:15};
   const speed = Math.min(6,1.0+level*.20)*DIFF[runDifficulty].speed;
@@ -1850,7 +1851,7 @@ function spawnAsteroid(size,x,y){
     vx:Math.cos(ang)*speed*rand(0.55,1.35),
     vy:Math.sin(ang)*speed*rand(0.55,1.35),
     r, rot:Math.random()*TAU, vr:rand(-0.045,0.045),
-    size, hp:1, maxHp:1, boss:false, hitFlash:0,
+    size, hp:demoRockHP(size,demoScope), maxHp:demoRockHP(size,demoScope), boss:false, hitFlash:0,
     spriteIdx: Math.floor(Math.random()*AST_VARIANTS)
   });
 }
@@ -2729,7 +2730,7 @@ function shoot(){
   const combat=combatTimersRunning();
   if(s.cool>0||!flightFireAllowed()||(combat&&!superGod&&s.overheated))return;
   s.cool = cool;
-  if(combat&&!superGod){const cost=({Laser:.047,Plasma:.073,Homing:.060,Arc:.080})[s.gun]*(1+(s.weapon-1)*.14)*.5;s.heat=Math.min(1,s.heat+cost);if(s.heat>=1){s.overheated=true;banner('CANNON COOLDOWN',70);tone({freq:310,freq2:100,dur:.20,type:'triangle',vol:.045});}}
+  if(combat&&!superGod){const cost=({Laser:.047,Plasma:.073,Homing:.060,Arc:.080})[s.gun]*(1+(s.weapon-1)*.14)*(demoScope&&!bonus?.14:.5);s.heat=Math.min(1,s.heat+cost);if(s.heat>=1){s.overheated=true;banner('CANNON COOLDOWN',70);tone({freq:310,freq2:100,dur:.20,type:'triangle',vol:.045});}}
 
   const pat = PATTERNS[s.weapon-1];
   for(const off of pat){
@@ -2884,7 +2885,7 @@ function splitAsteroid(a){
       vx:Math.cos(ang)*base + a.vx*0.3,
       vy:Math.sin(ang)*base + a.vy*0.3,
       r:nextR, rot:Math.random()*TAU, vr:rand(-0.09,0.09),
-      size:next, hp:1, maxHp:1, boss:false, hitFlash:0,
+      size:next, hp:demoRockHP(next,demoScope), maxHp:demoRockHP(next,demoScope), boss:false, hitFlash:0,
       spriteIdx: Math.floor(Math.random()*AST_VARIANTS)
     });
   }
@@ -2915,7 +2916,16 @@ function drawPickupIcon(type,c){
 
 // Ordinary drops are scarce; bonus-round loot and guaranteed boss rewards are separate.
 function lootCap(){return runDifficulty==='chill'?4:runDifficulty==='mayhem'?2:3;}
+function demoLootType(n){return ['weapon','rapid','arsenal','satellite','weapon','rapid','satellite','bomb','arsenal','shield'][n%10];}
+function demoLootAllowed(n,active,roll){return n<24&&active<12&&roll<.85;}
 function dropPowerup(x,y,guaranteed){
+  if(demoScope&&!bonus&&!guaranteed){
+    if(demoLootAllowed(stageLootDrops,powerups.length,Math.random())){
+      const type=demoLootType(stageLootDrops++);
+      powerups.push({x,y,type,life:960,age:0,bob:Math.random()*TAU});
+    }
+    return;
+  }
   if(!guaranteed&&stageLootDrops>=lootCap())return;
   const r=Math.random(),chance=runDifficulty==='chill'?.18:runDifficulty==='mayhem'?.10:.14;
   let type=null;
@@ -2968,6 +2978,10 @@ function hitAsteroid(a,bx,by){
     shake = Math.max(shake,4);
     sfx.hit();
     if(a.hp<=0) killAsteroid(a);
+  } else if(demoScope&&a.hp>1){
+    a.hp--;a.hitFlash=5;
+    if(lightsOn&&warpMotion())explode(bx,by,'#ff91ed',5,2.4);
+    sfx.hit();
   } else killAsteroid(a);
 }
 
@@ -4486,27 +4500,38 @@ function initDemo(phase){
     bossState=null;bossStateT=0;bossPhase=1;bossTrail=[];dyingBoss=null;Object.assign(CAM,{z:0,targetZ:0,fov:CAM.neutralFov,targetFov:CAM.neutralFov,roll:0,targetRoll:0});
     ship=makeShip();ship.shield=5;bullets=[];asteroids=[];hunters=[];enemyBullets=[];particles=[];powerups=[];popups=[];sats=[];
     ship.unlocked=[...WEAPONS];ship.gun=preferredCannon(ship);for(const w of WEAPONS.slice(1))ship.cannonTime[w]=25;ship.weapon=3;ship.multiTime=30;ship.rapid=900;ship.bombs=2;
-    if(phase===0){demoLabel='LIVE GAMEPLAY';ship.weapon=1;ship.rapid=0;ship.gun='Laser';nextLevel();}
-    else if(demoCycle%3===0){demoLabel='BOSS BATTLE';activeRun='bossrush';level=Math.floor(demoCycle/3)%BOSSES.length;ship.weapon=1;ship.multiTime=0;ship.rapid=0;ship.unlocked=['Laser'];ship.gun='Laser';ship.cannonTime={};nextLevel();}
+    if(phase===0){demoLabel='LIVE GAMEPLAY';ship.weapon=3;ship.rapid=900;ship.gun='Laser';sats.push({remaining:45});nextLevel();banner('THE ROCKS HAVE REINFORCED THEIR FEELINGS',120);}
+    else if(demoCycle%3===0){demoLabel='BOSS BATTLE';activeRun='bossrush';level=Math.floor(demoCycle/3)%BOSSES.length;ship.weapon=3;ship.multiTime=30;ship.rapid=900;ship.gun='Laser';sats.push({remaining:45});nextLevel();}
     else if(demoCycle%3===1){demoLabel='BONUS ROUND';level=3;bonusBag=[Object.keys(BONUS_TYPES)[Math.floor(demoCycle/3)%5]];startBonus();}
-    else{demoLabel='ARSENAL SHOWCASE';level=4;nextLevel();ship.weapon=2;ship.multiTime=30;ship.gun='Arc';}
+    else{demoLabel='ARSENAL SHOWCASE';level=4;nextLevel();ship.weapon=4;ship.multiTime=30;ship.gun='Arc';sats.push({remaining:45},{remaining:45});}
   });
 }
+function demoFirePlan(boss,tick){return tick%(boss?150:120)<(boss?130:105);}
 function demoPilot(){
   demoTicks++;const s=ship;
   if(warpTravel){demoControls={};return;}
   const targets=[...asteroids.filter(a=>!a.dead),...hunters.filter(h=>h.hp>0)];
-  const loot=powerups.filter(p=>p.life>0);const collect=bonus?.phase==='collect'||(!targets.length&&loot.length)||(!bonus&&loot.length&&demoTicks%600<90);
+  const loot=powerups.filter(p=>p.life>0);const collect=bonus?.phase==='collect'||(!targets.length&&loot.length)||(!bonus&&loot.length&&demoTicks%300<80);
   const list=collect?loot:targets;
   let target=null,best=Infinity;for(const a of list){const d=dist2(s.x,s.y,a.x,a.y);if(d<best){best=d;target=a;}}
   const dx=target?(target.boss?target.x-s.x:torD(target.x-s.x,W)):Math.cos(demoTicks*.017)*100,dy=target?(target.boss?target.y-s.y:torD(target.y-s.y,H)):Math.sin(demoTicks*.017)*100;
   const distance=Math.hypot(dx,dy),lead=collect?0:Math.min(22,distance/12);
   const angle=Math.atan2(dy+(target?.vy||0)*lead,dx+(target?.vx||0)*lead),diff=Math.atan2(Math.sin(angle-s.angle),Math.cos(angle-s.angle));
-  const bossDemo=demoLabel==='BOSS BATTLE',burst=demoTicks%(bossDemo?230:200)<(bossDemo?95:75);
-  demoControls={left:diff<-.13,right:diff>.13,up:Math.abs(diff)<.32&&demoTicks%160<85&&(collect?distance>45:distance>(bossDemo?230:170)),fire:!!target&&!collect&&burst&&Math.abs(diff)<.28};
+  const bossDemo=demoLabel==='BOSS BATTLE',burst=bonus?demoTicks%(bossDemo?230:200)<(bossDemo?95:75):demoFirePlan(bossDemo,demoTicks);
+  demoControls={left:diff<-.13,right:diff>.13,up:Math.abs(diff)<(bonus?.32:.45)&&(bonus?demoTicks%160<85:demoTicks%150<125)&&(collect?distance>(bonus?45:35):distance>(bonus?(bossDemo?230:170):(bossDemo?210:125))),fire:!!target&&!collect&&burst&&Math.abs(diff)<(bonus?.28:.40)};
   if(levelClearTimer>0)demoControls.fire=false;
-  if(!bonus&&!bossDemo&&levelClearTimer===0&&demoTicks%900===0&&ship.unlocked.length>1)cycleWeapon();
-  // No automatic dash in attract mode.
+  if(!bonus&&levelClearTimer===0&&combatTimersRunning()){
+    if(demoTicks%240===0&&ship.unlocked.length>1)cycleWeapon();
+    if(demoTicks%420===0&&target&&distance>180&&Math.abs(diff)<.35&&warpMotion())dash();
+    if(demoTicks%300===0){
+      ship.rapid=Math.max(ship.rapid,600);
+      ship.weapon=Math.max(ship.weapon,3);ship.multiTime=Math.max(ship.multiTime,20);
+      for(const w of WEAPONS.slice(1)){if(!ship.unlocked.includes(w))ship.unlocked.push(w);ship.cannonTime[w]=Math.max(ship.cannonTime[w]||0,20);}
+      if(sats.length<3)sats.push({remaining:45});
+      for(const sat of sats)sat.remaining=Math.max(sat.remaining,30);
+      if(demoTicks%900===0)banner(['MILITARY-GRADE GLITTER DEPLOYED','UNREASONABLE FIREPOWER AUTHORISED','THE GLAMOUR BUDGET HAS BEEN EXCEEDED'][Math.floor(demoTicks/900)%3],95);
+    }
+  }
 }
 function advanceAttract(frame){
   const old=attractTime;

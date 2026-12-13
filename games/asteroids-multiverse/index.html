@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.18</title>
+<title>Asteroids Multiverse - 1.5.19</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -2279,7 +2279,7 @@ function wrapWarpMessage(message,width,measure){
 }
 
 /* BONUS ROUNDS */
-const BONUS_TYPES={crystals:{name:'Crystal Rush',count:12,hp:1},party:{name:'Party Pop',count:10,hp:1},stars:{name:'Star Shower',count:16,hp:1},disco:{name:'Disco Fever',count:1,hp:24},supply:{name:'Supply Drop',count:9,hp:1}};
+const BONUS_TYPES={crystals:{name:'Crystal Rush',count:12,hp:1},party:{name:'Party Pop',count:10,hp:1},stars:{name:'Star Shower',count:16,hp:1},disco:{name:'Disco Inferno',count:1,hp:24},supply:{name:'Supply Drop',count:9,hp:1}};
 function bonusReward(){
   // Use existing inventory caps and favour recovery over redundant upgrades.
   if(ship.shield<2)return 'shield';
@@ -2339,8 +2339,127 @@ function startBonus(){
   }
   checkpointStage();
   banner('SHOOT AND COLLECT',100);
-  // Original short ascending chime, without interrupting the selected soundtrack.
-  if(musicOn)[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone({freq:f,dur:.13,type:'triangle',vol:.035,delay:i*.085,music:true}));
+  // Disco cues leave the selected soundtrack running.
+  if(kind==='disco')discoCue('opening');
+  else if(musicOn)[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone({freq:f,dur:.13,type:'triangle',vol:.035,delay:i*.085,music:true}));
+}
+// A mirrorball is not a hazard. New effects use the existing audio caps
+// and bounded, deterministic drawing rather than collision entities.
+function discoMotion(){return lightsOn&&warpMotion();}
+function discoIntensity(hp,maxHp){return clamp(1-hp/Math.max(1,maxHp),0,1);}
+function discoCue(kind,hp=24){
+  if(kind==='tile'){
+    if(!soundReady('discoTile',.10))return;
+    const notes=[523.25,659.25,783.99,1046.5,1318.51,1567.98];
+    tone({freq:notes[(24-hp)%notes.length],dur:.085,type:'triangle',vol:.035});
+  }else if(kind==='opening'){
+    [523.25,659.25,783.99,1046.5].forEach((freq,i)=>tone({freq,dur:.20,type:'triangle',vol:.045,delay:i*.09}));
+    tone({freq:110,freq2:48,dur:.30,type:'sine',vol:.065});
+  }else if(kind==='escalate'){
+    if(!soundReady('discoStage',.25))return;
+    tone({freq:hp===6?180:110,freq2:38,dur:.36,type:'sine',vol:.085});
+    [784,1047,1568].forEach((freq,i)=>tone({freq,dur:.14,type:'triangle',vol:.036,delay:i*.065}));
+  }else if(kind==='finale'){
+    tone({freq:210,freq2:32,dur:.60,type:'sine',vol:.095});
+    [523.25,783.99,1046.5,1318.51,2093].forEach((freq,i)=>tone({freq,dur:.24,type:'triangle',vol:.048,delay:i*.095}));
+  }
+}
+const DISCO_REFLECTIONS=[[160,208,255],[255,193,239],[255,231,165],[172,255,230],[220,224,255]];
+// Orthographic projection of staggered latitude/longitude mirror tiles.
+// A complete rotational cycle uses twelve cached frames, bounded to 4 MiB
+// of RGBA pixels at 2x; no full-screen raster surfaces or dynamic blur.
+function discoFacetGeometry(phase){
+  const tiles=[],r=64,rows=9,cols=18,step=TAU/cols,offset=phase/12*TAU;
+  const project=(lat,lon)=>[r*Math.cos(lat)*Math.sin(lon),r*Math.sin(lat)];
+  for(let j=0;j<rows;j++){
+    const low=-Math.PI/2+j*Math.PI/rows,high=low+Math.PI/rows,lat=(low+high)/2;
+    for(let k=0;k<cols;k++){
+      const lon=((k*step+offset+(j%2)*step*.5+Math.PI)%TAU+TAU)%TAU-Math.PI;
+      const left=Math.max(-Math.PI/2,lon-step*.47),right=Math.min(Math.PI/2,lon+step*.47);
+      if(right-left<.015)continue;
+      const mid=(left+right)/2,nx=Math.cos(lat)*Math.sin(mid),ny=Math.sin(lat),nz=Math.cos(lat)*Math.cos(mid);
+      const light=Math.max(0,nx*(-.44)+ny*(-.38)+nz*.81),spec=Math.max(0,nx*.47+ny*(-.23)+nz*.85)**12;
+      const shade=.29+.48*light+.21*spec,variation=((j*37+k*19)%11)/10;
+      const tint=DISCO_REFLECTIONS[(k+2*j)%DISCO_REFLECTIONS.length];
+      const metal=shade*(.76+.24*variation);
+      const col=tint.map((v,i)=>Math.round(clamp((v*.38+250*.62)*metal+spec*72,0,255)));
+      const a=low+.018,b=high-.018;
+      tiles.push({points:[project(a,left),project(a,right),project(b,right),project(b,left)],col,spec,glint:light>.68&&variation>.7});
+    }
+  }
+  return tiles;
+}
+let discoFrames=new Map(),discoDensity=0;
+function discoFrame(phase){
+  const density=Math.min(renderTouch?1.5:2,Math.max(1,Math.ceil(Math.min(renderScale,renderScaleY)*2)/2));
+  if(density!==discoDensity){discoFrames.clear();discoDensity=density;}
+  if(!discoFrames.has(phase))discoFrames.set(phase,makeSprite(144,144,()=>{
+    const r=65;
+    ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle='#141c32';ctx.fill();
+    for(const t of discoFacetGeometry(phase)){
+      ctx.beginPath();t.points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
+      ctx.fillStyle='rgb('+t.col.join(',')+')';ctx.fill();
+      if(t.glint){const [a,b]=t.points;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle='rgba(255,255,255,.78)';ctx.lineWidth=.75;ctx.stroke();}
+    }
+    ctx.strokeStyle='#dbe8ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();
+  },density));
+  return discoFrames.get(phase);
+}
+function discoStar(x,y,size,colour){
+  ctx.fillStyle=colour;ctx.beginPath();ctx.moveTo(x-size,y);ctx.lineTo(x-size*.16,y-size*.16);ctx.lineTo(x,y-size);ctx.lineTo(x+size*.16,y-size*.16);ctx.lineTo(x+size,y);ctx.lineTo(x+size*.16,y+size*.16);ctx.lineTo(x,y+size);ctx.lineTo(x-size*.16,y+size*.16);ctx.closePath();ctx.fill();
+}
+function drawDiscoBall(a){
+  const motion=discoMotion(),intensity=discoIntensity(a.hp,a.maxHp),t=motion?simulationClock/1000:0;
+  const phase=motion?Math.floor(t*(5+intensity*2))%12:0;
+  const pulse=motion?.5+.5*Math.cos(themeBeat*TAU):.5;
+  const image=discoFrame(phase),r=a.r;
+  drawWrapped(a.x,a.y,r+16,(x,y)=>{
+    ctx.save();ctx.translate(x,y);ctx.shadowBlur=0;
+    ctx.drawImage(image,-r*72/65,-r*72/65,r*144/65,r*144/65);
+    // Sharp cross-shaped specular reflections, not screen-wide flashes.
+    const n=motion?[4,7,10][quality]+Math.floor(4*intensity):4;
+    for(let i=0;i<n;i++){
+      const angle=i*2.399963+t*.46,rad=r*(.18+.72*((i*31%17)/16));
+      const sparkle=motion?.55+.45*Math.sin(t*1.3+i*1.7)**2:.72;
+      ctx.globalAlpha=.55+.35*sparkle;
+      discoStar(Math.cos(angle)*rad,Math.sin(angle)*rad,(2.7+intensity*2.5+pulse*1.7)*sparkle,i%3===0?'#fff':RAINBOW[i%RAINBOW.length]);
+    }
+    ctx.globalAlpha=1;
+    if(a.gold){ctx.strokeStyle='#ffd166';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(0,0,r+5,0,TAU);ctx.stroke();ctx.setLineDash([]);}
+    ctx.restore();
+  });
+  ctx.save();ctx.fillStyle='#1a1830';ctx.fillRect(a.x-r,a.y+r+8,r*2,5);
+  ctx.fillStyle=intensity>.74?'#ff91ed':'#dcecff';ctx.fillRect(a.x-r,a.y+r+8,r*2*clamp(a.hp/a.maxHp,0,1),5);ctx.restore();
+}
+function discoBeamCount(q,intensity){return [2,4,6][q]+(intensity>=.75?2:0);}
+function drawDiscoStage(){
+  if(bonus?.kind!=='disco'||warpTravel||!discoMotion()||labSkip('NO LIGHTS'))return;
+  const a=asteroids.find(v=>v.bonus&&v.kind==='disco'&&!v.dead);
+  if(a){
+    const intensity=discoIntensity(a.hp,a.maxHp),t=simulationClock/1000,pulse=.5+.5*Math.cos(themeBeat*TAU);
+    const count=discoBeamCount(quality,intensity),length=Math.hypot(W,H),spread=.035+.045*intensity;
+    ctx.save();ctx.shadowBlur=0;
+    for(let i=0;i<count;i++){
+      const angle=t*(.30+.30*intensity)+i*TAU/count+Math.sin(t*.65+i)*.24;
+      ctx.globalAlpha=.055+.035*pulse+.035*intensity;ctx.fillStyle=RAINBOW[i%RAINBOW.length];
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+Math.cos(angle-spread)*length,a.y+Math.sin(angle-spread)*length);ctx.lineTo(a.x+Math.cos(angle+spread)*length,a.y+Math.sin(angle+spread)*length);ctx.closePath();ctx.fill();
+      const d=Math.min(W,H)*(.28+.14*Math.sin(t*.72+i));
+      ctx.globalAlpha=.35+.18*pulse;discoStar(a.x+Math.cos(angle)*d,a.y+Math.sin(angle)*d,3+intensity*3,RAINBOW[i%RAINBOW.length]);
+    }
+    ctx.restore();
+  }
+  const finale=bonus.discoFinale;if(!finale)return;
+  const age=clamp((simulationClock-finale.at)/2400,0,1);if(age>=1)return;
+  const x=finale.u*W,y=finale.v*H,n=[24,42,66][quality],r=Math.min(W,H)*.48;
+  ctx.save();ctx.shadowBlur=0;
+  // Three staggered, coloured rings of diamond glitter disperse and fade.
+  for(let i=0;i<n;i++){
+    const progress=clamp(age*1.25-(i%3)*.09,0,1),angle=i*2.399963+progress*.65;
+    const distance=12+r*Math.sqrt(progress)*(.45+.55*(i*23%19)/18);
+    ctx.globalAlpha=(1-progress)*(.58+.3*(i%4)/3);
+    discoStar(wrap(x+Math.cos(angle)*distance,W),wrap(y+Math.sin(angle)*distance,H),2.5+4*(1-progress),i%5===0?'#fff':RAINBOW[i%RAINBOW.length]);
+  }
+  ctx.restore();
 }
 function bonusColour(a){const p=WORLDS[theme].palette||RAINBOW;return a.gold?'#ffd166':p[(a.index+(theme==='pride'?Math.floor(themeTime/180):0))%p.length];}
 function hitBonusTarget(a){
@@ -2350,20 +2469,28 @@ function hitBonusTarget(a){
     const released=(a.maxHp-a.hp)/2,dir=released*2.39996;
     bonusDrop(a.x+Math.cos(dir)*90,a.y+Math.sin(dir)*90,released<=a.rewardCount?bonusReward():'star');
   }
-  if(a.hp>0){explode(a.x,a.y,c,5,2);sfx.hit();return;}
+  if(a.hp>0){
+    if(a.kind==='disco'){
+      if(discoMotion())explode(a.x,a.y,c,5,2);
+      if([18,12,6].includes(a.hp)){
+        discoCue('escalate',a.hp);banner(a.hp===18?'MIRRORBALL MALFUNCTION':a.hp===12?'MAXIMUM FABULOUSNESS':'DISCO EMERGENCY / BASS DROP',75);
+      }else discoCue('tile',a.hp);
+    }else{explode(a.x,a.y,c,5,2);sfx.hit();}return;
+  }
   a.dead=true;bonus.destroyed++;
   const points=credit(a.gold?150:20);addPopup(a.x,a.y,'+'+points,c);
   if(a.kind==='disco'){
+    bonus.discoFinale={u:a.x/W,v:a.y/H,at:simulationClock};
     for(let i=0;i<5;i++){const dir=i*TAU/5;bonusDrop(a.x+Math.cos(dir)*75,a.y+Math.sin(dir)*75,i<3?bonusReward():'star');}
   }else bonusDrop(a.x,a.y,a.reward?bonusReward():'star');
   if(a.gold){bonusDrop(a.x+32,a.y-20,bonusReward());addPopup(a.x,a.y-25,'GOLD!', '#ffd166');}
-  if(a.kind==='party'||a.kind==='disco'){for(const col of RAINBOW)explode(a.x,a.y,col,a.kind==='disco'?15:5,4.5);}else explode(a.x,a.y,c,18,3.5);
-  sfx.pickup();
+  if(a.kind==='disco'){if(discoMotion())for(const col of RAINBOW)explode(a.x,a.y,col,15,4.5);discoCue('finale');}
+  else{if(a.kind==='party'){for(const col of RAINBOW)explode(a.x,a.y,col,5,4.5);}else explode(a.x,a.y,c,18,3.5);sfx.pickup();}
 }
 function stepBonus(){
   const b=bonus;
   if(b.phase==='shoot'){
-    if(--b.ticks<=0||b.destroyed===b.total){b.phase='collect';b.autoBeam=b.destroyed===b.total;b.ticks=b.autoBeam?150:1500;asteroids=[];bullets=[];banner(b.autoBeam?'LOOT BEAM INCOMING':'COLLECT THE LOOT',75);}
+    if(--b.ticks<=0||b.destroyed===b.total){b.phase='collect';b.autoBeam=b.destroyed===b.total;b.ticks=b.autoBeam?150:1500;asteroids=[];bullets=[];banner(b.autoBeam?(b.kind==='disco'?'DISCO INFERNO / LOOT BEAM INCOMING':'LOOT BEAM INCOMING'):'COLLECT THE LOOT',75);}
   }else if(b.phase==='collect'){
     if(--b.ticks<=0||(!powerups.length&&!b.autoBeam)){
       if(b.autoBeam){for(const p of powerups){p.x=ship.x;p.y=ship.y;}resolveCollisions();}
@@ -2378,14 +2505,12 @@ function stepBonus(){
 }
 function bonusPolygon(n,r,inner=r){ctx.beginPath();for(let i=0;i<n*(inner===r?1:2);i++){const a=-Math.PI/2+i*TAU/(n*(inner===r?1:2)),v=i%2?inner:r;const x=Math.cos(a)*v,y=Math.sin(a)*v;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();}
 function drawBonusTarget(a){
+  if(a.kind==='disco'){drawDiscoBall(a);return;}
   const c=bonusColour(a),r=a.r;
   drawWrapped(a.x,a.y,r+16,(x,y)=>{
     ctx.save();ctx.translate(x,y);ctx.rotate(a.rot);ctx.strokeStyle=a.hitFlash?'#fff':c;ctx.fillStyle=c+'26';ctx.lineWidth=2;ctx.shadowColor=c;ctx.shadowBlur=shadowScale()*(lightsOn&&quality===2?9:0);
     if(a.kind==='stars'){bonusPolygon(5,r,r*.43);ctx.fill();ctx.stroke();}
-    else if(a.kind==='disco'){
-      ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.stroke();ctx.save();ctx.clip();ctx.lineWidth=1.2;
-      for(let y=-r;y<=r;y+=15){for(let x=-r;x<=r;x+=15){ctx.fillStyle=RAINBOW[(Math.abs(x+y)/15+Math.floor(themeTime/160))%6|0]+'55';ctx.fillRect(x,y,13,13);ctx.strokeStyle='#d8c9ff99';ctx.strokeRect(x,y,13,13);}}ctx.restore();
-    }else if(a.kind==='party'){
+    else if(a.kind==='party'){
       if(theme==='pride'){
         ctx.beginPath();ctx.moveTo(-22,-6);ctx.lineTo(-7,-17);ctx.lineTo(19,-14);ctx.lineTo(26,-4);ctx.lineTo(15,8);ctx.lineTo(16,23);ctx.lineTo(5,23);ctx.lineTo(0,8);ctx.lineTo(-10,8);ctx.lineTo(-13,23);ctx.lineTo(-23,23);ctx.lineTo(-19,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.save();ctx.clip();for(let i=0;i<6;i++){ctx.fillStyle=RAINBOW[i]+'99';ctx.fillRect(-30,-20+i*8,60,6);}ctx.restore();
       }else{ctx.fillRect(-20,-17,40,37);ctx.strokeRect(-20,-17,40,37);ctx.strokeRect(-23,-19,46,10);ctx.strokeStyle='#ffe66d';ctx.beginPath();ctx.moveTo(0,20);ctx.lineTo(0,-19);ctx.bezierCurveTo(-31,-26,-10,-39,0,-19);ctx.bezierCurveTo(10,-39,31,-26,0,-19);ctx.stroke();}
@@ -2397,7 +2522,6 @@ function drawBonusTarget(a){
     if(a.gold){ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(0,0,r+5,0,TAU);ctx.strokeStyle='#ffd166';ctx.stroke();}
     ctx.restore();
   });
-  if(a.kind==='disco'){ctx.fillStyle='#1a1830';ctx.fillRect(a.x-r,a.y+r+8,r*2,5);ctx.fillStyle=c;ctx.fillRect(a.x-r,a.y+r+8,r*2*a.hp/a.maxHp,5);}
 }
 function drawBonusHUD(){
   const b=bonus;ctx.save();ctx.textAlign='center';ctx.fillStyle='rgba(16,16,32,.20)';ctx.fillRect(W/2-143,78,286,77);ctx.font='bold 18px ui-monospace,monospace';ctx.fillStyle='#ffe66d';paintText('BONUS ROUND',W/2,98);
@@ -4434,6 +4558,7 @@ function draw(now=performance.now()){
 
   if(recording&&(!glVisible||bossSky))endPass(1);
   drawGravityWell();
+  drawDiscoStage();
   // Boss afterimage trail (drawn under boss but above background).
   if(bossState !== null && bossTrail.length > 0) drawBossTrail();
 

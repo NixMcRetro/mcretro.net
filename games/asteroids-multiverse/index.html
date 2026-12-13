@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.13</title>
+<title>Asteroids Multiverse - 1.5.14</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -2676,35 +2676,67 @@ function updateBoss(){
 }
 
 /* SATELLITES */
+// Local offsets make escorts follow warp, teleport and resize automatically.
+// No stored entity references, extra collision damage, or new score paths.
+const ESCORT_LEASH=190,ESCORT_RANGE=320;
+function escortPose(sat,s,i,count,w,h){
+  const a=s.satAngle+i/count*TAU,ox=Number.isFinite(sat.ox)?sat.ox:Math.cos(a)*44,oy=Number.isFinite(sat.oy)?sat.oy:Math.sin(a)*44;
+  return {x:wrap(s.x+ox,w),y:wrap(s.y+oy,h),ox,oy,angle:Number.isFinite(sat.heading)?sat.heading:a+Math.PI/2};
+}
+function escortTarget(p,s,rocks,foes,w,h,bossCombat){
+  let target=null,best=Infinity;
+  const consider=a=>{
+    if(a.dead||a.hp<=0||a.boss&&!bossCombat)return;
+    const dx=a.boss?a.x-s.x:torD(a.x-s.x,w),dy=a.boss?a.y-s.y:torD(a.y-s.y,h);
+    if(Math.hypot(dx,dy)-(a.r||0)>ESCORT_RANGE)return;
+    const sx=a.boss?a.x-p.x:torD(a.x-p.x,w),sy=a.boss?a.y-p.y:torD(a.y-p.y,h);
+    const d=Math.hypot(sx,sy)-(a.r||0);
+    if(d<best){target=a;best=d;}
+  };
+  for(const a of rocks)consider(a);for(const a of foes)consider(a);
+  return target;
+}
+function stepEscort(sat,s,i,count,w,h,target,dt){
+  const p=escortPose(sat,s,i,count,w,h),orbit=s.satAngle+i/count*TAU;
+  if(!(dt>0))return p;
+  let tx=Math.cos(orbit)*44,ty=Math.sin(orbit)*44,heading=orbit+Math.PI/2;
+  if(target){
+    const dx=target.boss?target.x-s.x:torD(target.x-s.x,w),dy=target.boss?target.y-s.y:torD(target.y-s.y,h);
+    const a=Math.atan2(dy,dx),d=Math.hypot(dx,dy),reach=clamp(d-(target.r||12)-48,55,ESCORT_LEASH-24);
+    const flank=(i-(count-1)/2)*36+18*Math.sin(orbit);
+    tx=Math.cos(a)*reach-Math.sin(a)*flank;ty=Math.sin(a)*reach+Math.cos(a)*flank;
+  }
+  const dx=tx-p.ox,dy=ty-p.oy,d=Math.hypot(dx,dy),step=Math.min(d,6.2*dt);
+  let ox=p.ox+(d>1e-8?dx/d*step:0),oy=p.oy+(d>1e-8?dy/d*step:0);
+  const r=Math.hypot(ox,oy);if(r>ESCORT_LEASH){ox*=ESCORT_LEASH/r;oy*=ESCORT_LEASH/r;}
+  sat.ox=ox;sat.oy=oy;
+  const x=wrap(s.x+ox,w),y=wrap(s.y+oy,h);
+  if(target)heading=Math.atan2(target.boss?target.y-y:torD(target.y-y,h),target.boss?target.x-x:torD(target.x-x,w));
+  else if(d>2)heading=Math.atan2(dy,dx);
+  sat.heading=heading;
+  return {x,y,ox,oy,angle:heading};
+}
 function updateSats(){
-  if(sats.length === 0) return;
-  if(bonus?bonus.phase!=='shoot'||!asteroids.some(a=>!a.dead):!combatTimersRunning())return;
-  ship.satAngle += 0.03;
-  ship.satCool--;
-  if(ship.satCool > 0 || freezeWorld) return;
-  if(bossState === 'intro' || bossState === 'transition' || bossState === 'death') return;
-
-  for(let i=0;i<sats.length;i++){
-    const a = ship.satAngle + (i/sats.length)*TAU;
-    const sx = wrap(ship.x + Math.cos(a)*44, W);
-    const sy = wrap(ship.y + Math.sin(a)*44, H);
-
-    let best = null, bestD = 340;
-    for(const ast of asteroids){
-      if(ast.dead)continue;
-      const d = Math.sqrt(asteroidDist2(ast,sx,sy)) - ast.r;
-      if(d < bestD){ bestD = d; best = ast; }
-    }
-    if(best){
-      const ang = Math.atan2(best.boss?best.y-sy:torD(best.y-sy,H),best.boss?best.x-sx:torD(best.x-sx,W));
-      bullets.push({
-        x:sx, y:sy,
-        vx:Math.cos(ang)*9, vy:Math.sin(ang)*9,
-        life:60, sat:true
-      });
-      ship.satCool = 22;
-      sfx.hit();
-      return;
+  if(!sats.length)return;
+  const dt=freezeWorld?0:timeScale;if(!(dt>0))return;
+  const active=bonus?bonus.phase==='shoot'&&asteroids.some(a=>!a.dead):combatTimersRunning();
+  const canAttack=active&&!['intro','transition','death'].includes(bossState);
+  ship.satAngle+=.03*dt;
+  if(canAttack)ship.satCool=Math.max(0,ship.satCool-dt);
+  let fired=false;
+  // Rotate priority after each shot, keeping the existing shared 22-tick
+  // fire interval rather than multiplying damage by escort count.
+  const first=(ship.satTurn||0)%sats.length;
+  for(let j=0;j<sats.length;j++){
+    const i=(first+j)%sats.length,sat=sats[i],p=escortPose(sat,ship,i,sats.length,W,H);
+    const target=canAttack?escortTarget(p,ship,asteroids,hunters,W,H,bossState==='combat'):null;
+    const pos=stepEscort(sat,ship,i,sats.length,W,H,target,dt);
+    if(target&&!fired&&ship.satCool<=0){
+      const dx=target.boss?target.x-pos.x:torD(target.x-pos.x,W),dy=target.boss?target.y-pos.y:torD(target.y-pos.y,H);
+      if(Math.hypot(dx,dy)-(target.r||0)<=340){
+        const a=Math.atan2(dy,dx);bullets.push({x:pos.x,y:pos.y,vx:Math.cos(a)*9,vy:Math.sin(a)*9,life:60,sat:true});
+        ship.satCool=22;ship.satTurn=(i+1)%sats.length;fired=true;sfx.hit();
+      }
     }
   }
 }
@@ -3438,9 +3470,7 @@ function drawShip(){
 function drawSatellites(){
   if(sats.length===0) return;
   for(let i=0;i<sats.length;i++){
-    const a = ship.satAngle + (i/sats.length)*TAU;
-    const x = wrap(ship.x + Math.cos(a)*44,W);
-    const y = wrap(ship.y + Math.sin(a)*44,H);
+    const {x,y,angle:a}=escortPose(sats[i],ship,i,sats.length,W,H);
     const p = bossState !== null ? project(x, y, 0) : {x, y, s:1};
     ctx.save();
     ctx.translate(p.x,p.y);
@@ -3448,11 +3478,11 @@ function drawSatellites(){
     ctx.scale(p.s,p.s);
     // Rounded jewellery-like escort drone; cyan wings, gold setting, white jewel.
     ctx.fillStyle='#65eaff';
-    ctx.beginPath();ctx.ellipse(0,0,8,3.5,0,0,TAU);ctx.fill();
+    ctx.beginPath();ctx.ellipse(0,0,9,3.5,0,0,TAU);ctx.fill();
     ctx.fillStyle='#092b43';ctx.strokeStyle='#ffd166';ctx.lineWidth=1.2;
     ctx.beginPath();ctx.ellipse(0,0,3.8,5.5,0,0,TAU);ctx.fill();ctx.stroke();
     ctx.fillStyle='#eaffff';ctx.beginPath();ctx.arc(0,-1.5,1.8,0,TAU);ctx.fill();
-    ctx.fillStyle='#ffd166';ctx.fillRect(-1.5,4,3,2);
+    ctx.fillStyle='#ffd166';ctx.fillRect(-1.5,4,3,3);
     ctx.restore();
   }
 }
@@ -3573,49 +3603,8 @@ function drawAsteroid(a){
   if(a.bonus){drawBonusTarget(a);return;}
   const in3D = bossState !== null;
   if(a.boss){
-    if(in3D){
-      const p = project(a.x, a.y, a.visualZ || 0);
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(a.rot);
-      ctx.scale(p.s, p.s);
-      paintBoss(a);
-      ctx.restore();
-
-      const bw = 120 * p.s, bx = p.x - bw/2, by = p.y - a.r*p.s - 24*p.s;
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.fillRect(bx-2,by-2,bw+4,12*p.s);
-      ctx.fillStyle = '#2a2a44'; ctx.fillRect(bx,by,bw,8*p.s);
-      ctx.fillStyle = a.phase===3?'#ff3030':a.phase===2?'#ff5959':'#ff8080';
-      ctx.fillRect(bx,by,bw*clamp(a.hp/a.maxHp,0,1),8*p.s);
-      ctx.strokeStyle = 'rgba(255,89,89,0.5)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(bx+0.5,by+0.5,bw-1,8*p.s-1);
-      ctx.fillStyle = '#ffd166';
-      ctx.font = `bold ${Math.max(9, 10*p.s)}px ui-monospace,monospace`;
-      ctx.textAlign = 'center';
-      paintText((a.archetype?.name||'BOSS')+' / PHASE '+a.phase, p.x, by-6);
-    } else {
-      ctx.save();
-      ctx.translate(a.x, a.y);
-      ctx.rotate(a.rot);
-      paintBoss(a);
-      ctx.restore();
-      const bw = 120, bx = a.x-bw/2, by = a.y-a.r-24;
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.fillRect(bx-2,by-2,bw+4,12);
-      ctx.fillStyle = '#2a2a44'; ctx.fillRect(bx,by,bw,8);
-      ctx.fillStyle = a.phase===3?'#ff3030':a.phase===2?'#ff5959':'#ff8080';
-      ctx.fillRect(bx,by,bw*clamp(a.hp/a.maxHp,0,1),8);
-      ctx.strokeStyle = 'rgba(255,89,89,0.5)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(bx+0.5,by+0.5,bw-1,7);
-      ctx.fillStyle = '#ffd166';
-      ctx.font = 'bold 10px ui-monospace,monospace';
-      ctx.textAlign = 'center';
-      paintText((a.archetype?.name||'BOSS')+' / PHASE '+a.phase, a.x, by-6);
-    }
-    return;
+    const p=in3D?project(a.x,a.y,a.visualZ||0):{x:a.x,y:a.y,s:1};
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a.rot);ctx.scale(p.s,p.s);paintBoss(a);ctx.restore();return;
   }
 
   const sprite=rockImage(a);
@@ -3715,30 +3704,53 @@ function hudPanel(x,y,w,h,accent=themeAccent){
   ctx.beginPath();ctx.roundRect(x,y,w,h,8);ctx.fill();ctx.stroke();ctx.fillStyle=accent;ctx.globalAlpha=.7;ctx.fillRect(x+10,y+1,26,2);ctx.restore();
 }
 function footerInset(){return document.fullscreenElement&&!touchDevice()?Math.max(32,38*H/Math.max(1,renderCssH)):0;}
+function bossHudLayout(w,god){
+  const width=Math.min(300,w-440),y=god?40:8;
+  return {x:(w-width)/2,y,width,height:42};
+}
+function drawBossStatus(){
+  if(!bossState||bossState==='death'||warpTravel)return;
+  const a=asteroids.find(v=>v.boss&&!v.dead);if(!a)return;
+  const p=bossHudLayout(W,godMode);
+  hudPanel(p.x,p.y,p.width,p.height,'#ff5959');
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font='bold 12px ui-monospace,monospace';ctx.fillStyle='#ffd166';
+  paintText((a.archetype?.name||'BOSS')+' / PHASE '+a.phase,W/2,p.y+16,p.width-16);
+  ctx.fillStyle='#2a2a44';ctx.fillRect(p.x+10,p.y+24,p.width-20,8);
+  ctx.fillStyle=a.phase===3?'#ff3030':a.phase===2?'#ff5959':'#ff8080';
+  ctx.fillRect(p.x+10,p.y+24,(p.width-20)*clamp(a.hp/a.maxHp,0,1),8);
+  ctx.restore();
+}
+function flightHudLayout(assisted,demo,slow,heatBar,sats,combo){
+  const best=!assisted&&!demo,first=best?47:28,weaponRow=slow?5:4,heatRow=weaponRow+1;
+  const last=first+heatRow*17;
+  return {best,first,weaponRow,heatRow,rightHeight:last+(heatBar?16:9)-8,leftHeight:combo? (sats?146:129):sats?117:99,comboY:sats?134:117};
+}
 function drawHUD(){
   ctx.save();ctx.shadowBlur=0;
-  hudPanel(8,8,204,combo>1?155:sats.length>0?126:108,'#65eaff');
-  hudPanel(W-212,8,204,assisted?184:203,'#a78bfa');
+  const slow=!!(freezeWorld||keys['Shift']||keys['shift']||padKeys.Shift),heatBar=!bonus&&!superGod;
+  const layout=flightHudLayout(assisted,demoScope,slow,heatBar,sats.length>0,combo>1);
+  hudPanel(8,8,204,layout.leftHeight,'#65eaff');
+  hudPanel(W-212,8,204,layout.rightHeight,'#a78bfa');
 
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.font = 'bold 18px ui-monospace,monospace';
   ctx.fillStyle = '#fff';
-  paintText('SCORE '+score, 16, 30);
+  paintText('SCORE '+score,16,30,188);
 
   if(combo>1){
     const m = comboMult();
     ctx.fillStyle = m>=5?'#ffd166':'#7fffd4';
     ctx.font = 'bold 15px ui-monospace,monospace';
-    paintText('COMBO ×'+m, 16, 145);
+    paintText('COMBO ×'+m,16,layout.comboY);
     ctx.fillStyle = 'rgba(255,209,102,0.2)';
-    ctx.fillRect(16,151,120,4);
+    ctx.fillRect(16,layout.comboY+5,120,4);
     ctx.fillStyle = '#ffd166';
-    ctx.fillRect(16,151,120*(comboTimer/120),4);
+    ctx.fillRect(16,layout.comboY+5,120*(comboTimer/120),4);
   }
 
   ctx.font = '14px ui-monospace,monospace';
   ctx.fillStyle = '#8a8aa8';
-  paintText('LEVEL '+level, 16, 53);
+  paintText('LEVEL '+level+(stageWaveTotal>1&&!bonus?' / WAVE '+stageWave+'/'+stageWaveTotal:''),16,53,188);
 
   const shY = 75; // Fixed shield row, independent of combo visibility.
   if(bonus||godMode){
@@ -3760,7 +3772,7 @@ function drawHUD(){
   paintText('E-SHIELD [E] '+emergencyLabel(ship),16,shY+18);
   ctx.fillStyle='rgba(101,234,255,.18)';ctx.fillRect(16,shY+24,118,3);
   ctx.fillStyle='#65eaff';ctx.fillRect(16,shY+24,118*clamp(ship.emergencyActive>0?ship.emergencyActive/EMERGENCY_DURATION:1-ship.emergencyCool/EMERGENCY_RECHARGE,0,1),3);
-  if(sats.length>0){ctx.fillStyle='#ff8fa3';paintText('SAT '+sats.length,16,shY+43);}
+  if(sats.length>0){ctx.fillStyle='#ff8fa3';paintText('ESCORTS '+sats.length,16,shY+38);}
 
   // Every upgrade has a countdown; the basic laser is permanent.
   {
@@ -3787,10 +3799,10 @@ function drawHUD(){
   ctx.textAlign = 'right';
   ctx.font = 'bold 18px ui-monospace,monospace';
   ctx.fillStyle = '#8a8aa8';
-  if(!assisted&&!demoScope)paintText('BEST '+highScore, W-16, 30);
+  if(layout.best)paintText('BEST '+highScore,W-16,30,188);
 
   ctx.font = '13px ui-monospace,monospace';
-  const right = W-16, row = i=>(assisted?30:49)+i*21;
+  const right=W-16,row=i=>layout.first+i*17;
   ctx.fillStyle='#a8a8c0';
   paintText(runDifficulty.toUpperCase()+' / '+RUNS[activeRun].toUpperCase(),right,row(0));
 
@@ -3815,16 +3827,15 @@ function drawHUD(){
   }
   // Keep the selected weapon, switch action and heat together on the right.
   ctx.font='12px ui-monospace,monospace';ctx.fillStyle='#a78bfa';
-  paintText(ship.gun.toUpperCase()+' '+ship.weapon+'/4',right,row(5));
-  paintText('[C] SWITCH CANNON',right,row(6));
-  if(bonus||superGod){ctx.fillStyle='#a0ecff';paintText('CANNON HEAT OFF',right,row(7));}
-  else{const h=clamp(ship.heat,0,1);ctx.fillStyle=ship.overheated?'#ff5959':h>.75?'#ffd166':'#7fffd4';paintText(ship.overheated?'OFFLINE '+Math.ceil(h*1.5*10)/10+'s':'CANNON HEAT '+Math.round(h*100)+'%',right,row(7));ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(right-118,row(7)+6,118,4);ctx.fillStyle=ship.overheated?'#ff5959':h>.75?'#ffd166':'#7fffd4';ctx.fillRect(right-118,row(7)+6,118*h,4);}
+  paintText(ship.gun.toUpperCase()+' '+ship.weapon+'/4 [C]',right,row(layout.weaponRow),188);
+  if(bonus||superGod){ctx.fillStyle='#a0ecff';paintText('CANNON HEAT OFF',right,row(layout.heatRow));}
+  else{const h=clamp(ship.heat,0,1);ctx.fillStyle=ship.overheated?'#ff5959':h>.75?'#ffd166':'#7fffd4';paintText(ship.overheated?'OFFLINE '+Math.ceil(h*1.5*10)/10+'s':'CANNON HEAT '+Math.round(h*100)+'%',right,row(layout.heatRow));ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(right-118,row(layout.heatRow)+4,118,4);ctx.fillStyle=ship.overheated?'#ff5959':h>.75?'#ffd166':'#7fffd4';ctx.fillRect(right-118,row(layout.heatRow)+4,118*h,4);}
   // General spawn/teleport protection belongs with the shield readout.
   if(!bonus&&!godMode&&ship.invuln>0&&ship.dashSafe<=0){
     ctx.save();ctx.textAlign='left';ctx.font='11px ui-monospace,monospace';
-    ctx.fillStyle='#7fffd4';paintText('PROTECTED',124,shY);ctx.restore();
+    ctx.fillStyle='#7fffd4';paintText('PROTECTED',124,shY,80);ctx.restore();
   }
-  if(freezeWorld||keys['Shift']||keys['shift']||padKeys.Shift){
+  if(slow){
     ctx.fillStyle='#a78bfa';paintText(freezeWorld?'WORLD FROZEN':'SLOW-MO',right,row(4));
   }
   if(godMode){
@@ -3838,7 +3849,7 @@ function drawHUD(){
     ctx.shadowBlur=shadowScale()*(18);
     paintText(superGod?'⚡⚡ SUPER GOD MODE ⚡⚡':'⚡ GOD MODE ⚡', W/2, 30);
   }
-  ctx.restore();
+  ctx.restore();drawBossStatus();
 }
 
 function drawSuperOverlay(){

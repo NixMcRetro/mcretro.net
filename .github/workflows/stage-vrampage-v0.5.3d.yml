@@ -1,0 +1,117 @@
+name: Stage approved VRAMpage MD v0.5.3d
+# One-off package transfer only. Never pushes main, modifies existing releases,
+# bypasses protection or merges/deploys the website.
+on:
+  push:
+    branches: [stage/vrampage-v0.5.3d]
+    paths: [.github/workflows/stage-vrampage-v0.5.3d.yml]
+permissions:
+  contents: write
+concurrency:
+  group: stage-vrampage-v0.5.3d
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.repository == 'NixMcRetro/mcretro.net' && github.ref == 'refs/heads/stage/vrampage-v0.5.3d'
+    runs-on: ubuntu-24.04
+    env:
+      WEBSITE_BASE: 0a1bb8b6e93efe8fe7e2ebf470fde9c5239cf5d6
+      SOURCE: bd42fea8455ec4c58f21cde960d2fa4d9cbf3ee2
+      PACKAGE_SHA: 4f2908e94e645b6ccb143e838df5fea7b229d48cf84691b9b8fa4c2d003a7e7d
+      SOURCE_SHA: 0d0d9c3a62ae94456bc805361cd8829a61830c7d1cb2e2238d3da001e39b644c
+      DEPLOY_BRANCH: feature/vrampage-v0.5.3d-rollout
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 0a1bb8b6e93efe8fe7e2ebf470fde9c5239cf5d6
+      - name: Fetch exact published static package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$WEBSITE_BASE"
+          curl --fail --location --retry 3 --connect-timeout 20 --max-time 120 \
+            --output "$RUNNER_TEMP/vrampage.tar.gz" \
+            https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3d/VRAMpage-MD-static-site.tar.gz
+          printf '%s  %s\n' "$PACKAGE_SHA" "$RUNNER_TEMP/vrampage.tar.gz" | sha256sum --check
+      - name: Extract bounded regular files and pin exact package
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, shutil, tarfile
+          from pathlib import Path, PurePosixPath
+          tmp = Path(os.environ['RUNNER_TEMP'])
+          stage = tmp / 'candidate'
+          stage.mkdir()
+          seen = set()
+          with tarfile.open(tmp / 'vrampage.tar.gz', 'r:gz') as archive:
+              entries = archive.getmembers()
+              assert len(entries) <= 100
+              assert sum(e.size for e in entries) <= 16 * 1024 * 1024
+              for e in entries:
+                  p = PurePosixPath(e.name)
+                  assert p.parts and p.parts[0] == 'vrampage'
+                  assert not p.is_absolute() and '..' not in p.parts
+                  assert p.as_posix() == e.name and '\\' not in e.name
+                  assert e.name not in seen
+                  seen.add(e.name)
+                  assert e.isdir() or e.isfile()
+                  dest = stage.joinpath(*p.parts)
+                  if e.isdir():
+                      dest.mkdir(parents=True, exist_ok=True)
+                  else:
+                      dest.parent.mkdir(parents=True, exist_ok=True)
+                      with dest.open('xb') as output:
+                          shutil.copyfileobj(archive.extractfile(e), output)
+          site = stage / 'vrampage'
+          info = json.loads((site / 'build-info.json').read_text())
+          assert info['source_commit'] == os.environ['SOURCE']
+          assert info['version'] == info['application_version'] == '0.5.3'
+          assert info['beta_version'] == '0.5.3d'
+          source = site / 'source/VRAMpage-MD-v0.5.3d-corresponding-source.zip'
+          assert info['source_archive']['path'] == 'source/' + source.name
+          assert hashlib.sha256(source.read_bytes()).hexdigest() == os.environ['SOURCE_SHA']
+          manifest = json.loads((site / 'cartridges.json').read_text())
+          assert manifest['defaultCartridge'] == 'demo'
+          assert {c['id']:c['version'] for c in manifest['cartridges']} == {'demo':'0.4.0','colour-test':'1'}
+          pin = {
+              'version': '0.5.3',
+              'beta_version': '0.5.3d',
+              'source_commit': os.environ['SOURCE'],
+              'source_archive_sha256': os.environ['SOURCE_SHA'],
+              'checksums_sha256': hashlib.sha256((site / 'SHA256SUMS.txt').read_bytes()).hexdigest(),
+              'cartridges': {'default':'demo','versions':{'demo':'0.4.0','colour-test':'1'}}
+          }
+          # Replace only the existing standalone package, never unrelated content.
+          dest = Path('homepages/vrampage-md')
+          assert dest.is_dir() and not dest.is_symlink()
+          shutil.rmtree(dest)
+          shutil.copytree(site, dest)
+          Path('.github/vrampage-release.json').write_text(json.dumps(pin, indent=2) + '\n')
+          PY
+      - name: Run unchanged website package and public mirror gates
+        run: |
+          python3 .github/tests/vrampage-package.py
+          python3 .github/tests/vrampage-package.test.py
+          python3 .github/tests/vrampage-live.test.py
+          bash .github/tests/vrampage-release-asset.sh
+      - name: Push only the verified package and pin to a new PR branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git switch -c "$DEPLOY_BRANCH"
+          git add -- homepages/vrampage-md .github/vrampage-release.json
+          python3 - <<'PY'
+          import subprocess
+          paths = subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().strip('\0').split('\0')
+          assert paths and all(p.startswith('homepages/vrampage-md/') or p == '.github/vrampage-release.json' for p in paths)
+          assert '.github/vrampage-release.json' in paths
+          print('\n'.join(paths))
+          PY
+          git diff --cached --stat
+          git config user.name 'Nix McRetro'
+          git config user.email '15711297+NixMcRetro@users.noreply.github.com'
+          git commit -m 'Deploy verified VRAMpage MD v0.5.3d package'
+          test -z "$(git ls-remote --heads origin "refs/heads/$DEPLOY_BRANCH")"
+          git push origin "HEAD:refs/heads/$DEPLOY_BRANCH"
+          echo 'Staged for normal website PR checks; main has not changed.'

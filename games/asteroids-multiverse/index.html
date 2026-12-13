@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.32</title>
+<title>Asteroids Multiverse - 1.5.33</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -4324,12 +4324,24 @@ function flightHudLayout(assisted,demo,slow,heatBar,sats,combo){
   const last=first+heatRow*rowStep;
   return {best,first,weaponRow,heatRow,rowStep,barOffset,barHeight,rightHeight:last+(heatBar?17:11)-8,leftHeight:combo?(sats?151:132):sats?122:103,comboY:sats?138:119,escortY:117};
 }
+// Centre the visible glyph rather than the font's line box. Shared by field capsules and HUD pods.
+const glamourGlyphOffsets=new Map();
+function glamourGlyphOffset(letter,maxWidth){
+  const key=JSON.stringify([ctx.font,letter,maxWidth]);
+  if(glamourGlyphOffsets.has(key))return glamourGlyphOffsets.get(key);
+  const m=ctx.measureText(letter),ratio=Math.min(1,maxWidth/Math.max(1,m.width));
+  const dx=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)*ratio/2;
+  const dy=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+  const offset={x:Number.isFinite(dx)?dx:0,y:Number.isFinite(dy)?dy:0};
+  if(glamourGlyphOffsets.size>=256)glamourGlyphOffsets.delete(glamourGlyphOffsets.keys().next().value);
+  glamourGlyphOffsets.set(key,offset);return offset;
+}
 function paintGlamourPod(x,y,w,h,letter,c,lit){
   ctx.save();ctx.translate(x,y);ctx.shadowBlur=0;
   ctx.fillStyle=lit?'#28203e':'#111426';ctx.strokeStyle=lit?c:'#3d4258';ctx.lineWidth=1.2;
   ctx.beginPath();ctx.roundRect(0,0,w,h,Math.min(w,h)*.48);ctx.fill();ctx.stroke();
   if(lit){ctx.strokeStyle=c;ctx.globalAlpha=.40;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(3,2,w-6,h-4,Math.min(w-6,h-4)*.45);ctx.stroke();ctx.globalAlpha=1;}
-  if(lit){ctx.fillStyle=c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.max(10,Math.min(19,h-5))+'px ui-monospace,monospace';paintText(letter,w/2,h/2,w-7);}ctx.restore();
+  if(lit){ctx.fillStyle=c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.max(10,Math.min(19,h-5))+'px ui-monospace,monospace';const offset=glamourGlyphOffset(letter,w-7);paintText(letter,w/2+offset.x,h/2+offset.y,w-7);}ctx.restore();
 }
 function drawGlamourCapsule(p){
   if(p.life<=0||p.word!==glamour.index)return;

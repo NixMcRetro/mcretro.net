@@ -68,13 +68,52 @@ jobs:
       - name: Build site with Jekyll
         run: bundle exec jekyll build --destination _site
 
-      - name: Generate and verify balanced Soundborb playback copies
+      - name: Test Soundborb cache integrity checks
+        run: python3 .github/tests/test-soundborb-cache.py
+
+      - name: Prepare exact Soundborb cache key
+        id: soundborb-key
+        shell: bash
         run: |
+          set -euo pipefail
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
-          python3 .github/tests/soundborb-loudness.py _site
+          digest=$(
+            {
+              git rev-parse HEAD:chirp/soundborb/audio HEAD:chirp/soundborb/clips.json HEAD:chirp/soundborb/tags.json
+              git rev-parse HEAD:.github/tests/soundborb-loudness.py HEAD:.github/tests/soundborb-integrity.json HEAD:.github/tests/soundborb-cache.py
+              ffmpeg -version
+              sha256sum "$(command -v ffmpeg)"
+              printf '%s\n' "${ImageOS:-unknown}"
+            } | sha256sum | cut -d ' ' -f 1
+          )
+          printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Restore exact verified Soundborb derivatives
+        id: soundborb-cache
+        if: github.event_name != 'workflow_dispatch'
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/soundborb-balanced-cache-v1
+          key: soundborb-balanced-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.soundborb-key.outputs.digest }}
+
+      - name: Generate or restore and verify balanced Soundborb playback copies
+        shell: bash
+        env:
+          CACHE_HIT: ${{ steps.soundborb-cache.outputs.cache-hit }}
+          CACHE_KEY: soundborb-balanced-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.soundborb-key.outputs.digest }}
+        run: |
+          set -euo pipefail
+          cache="$RUNNER_TEMP/soundborb-balanced-cache-v1"
+          if [[ "$CACHE_HIT" == true ]]; then
+            python3 .github/tests/soundborb-cache.py _site "$cache" "$CACHE_KEY" --restore
+          else
+            # Never use a prefix match. Discard only this dedicated runner-temp cache.
+            rm -rf -- "$cache"
+            python3 .github/tests/soundborb-cache.py _site "$cache" "$CACHE_KEY"
+          fi
 
       - name: Install only the approved EK-1 release into generated site
         run: python3 .github/tests/ek1-package.py install _site
@@ -225,6 +264,14 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+
+      # Only trusted, successful main builds may populate this cache.
+      - name: Save verified Soundborb derivatives from main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.soundborb-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/soundborb-balanced-cache-v1
+          key: soundborb-balanced-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.soundborb-key.outputs.digest }}
 
   deploy:
     permissions:

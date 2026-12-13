@@ -97,6 +97,9 @@ jobs:
       - name: Build site with Jekyll
         run: bundle exec jekyll build --destination _site
 
+      - name: Verify historical Asteroids snapshots and archive links
+        run: node .github/tests/asteroids-history-built.mjs _site
+
       - name: Test Soundborb immutable release integrity
         run: |
           python3 .github/tests/test-soundborb-cache.py

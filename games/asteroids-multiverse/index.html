@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.14</title>
+<title>Asteroids Multiverse - 1.5.15</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -274,6 +274,25 @@
     html.touch-game.overlay-controls #thumbStick{width:100px}
     html.touch-game.overlay-controls #touchMove{width:112px}
     html.touch-game.overlay-controls #touchAction{width:184px}
+  }
+  /* Distinguish the mobile flight deck from the world; preserve 44px targets. */
+  html.touch-game.overlay-controls #touch{isolation:isolate;gap:8px}
+  html.touch-game.overlay-controls #touch::before{content:'';position:absolute;inset:-14px -4px -4px;background:linear-gradient(transparent,#05050bb5 24%,#05050be0);border-radius:16px;pointer-events:none;z-index:-1}
+  html.touch-game.overlay-controls #touchMove{width:clamp(96px,29vw,144px)}
+  html.touch-game.overlay-controls #thumbStick{width:clamp(96px,27vw,128px)}
+  html.touch-game.overlay-controls #touchAction{width:min(56%,224px);gap:4px}
+  html.touch-game.overlay-controls #touch button{background:#121a2cdd;border-color:#7187a9b8;border-radius:11px;font-size:12px}
+  html.touch-game.overlay-controls #touch button[data-k="fire"]{height:52px;background:#164b40e8;font-size:16px}
+  html.touch-game.overlay-controls #touch button[data-k="emergency"]{height:52px;background:#163b51e8;font-size:11px}
+  html.touch-game.overlay-controls #touch button[data-k="emergency"][data-status="active"]{background:#185568}
+  html.touch-game.overlay-controls #touch button[data-k="emergency"][data-status="charging"]{background:#17172be8}
+  html.touch-game.overlay-controls #touch button.is-held{background:var(--accent,#7fffd4);color:#080811}
+  @media(max-width:340px){html.touch-game.overlay-controls #touchAction{width:60%}html.touch-game.overlay-controls #touch button{font-size:10px}}
+  @media(orientation:landscape) and (max-height:420px){
+    html.touch-game.overlay-controls #thumbStick{width:100px}
+    html.touch-game.overlay-controls #touchMove{width:112px}
+    html.touch-game.overlay-controls #touchAction{width:184px}
+    html.touch-game.overlay-controls #touch::before{background:none}
   }
   </style>
 </head>
@@ -753,7 +772,7 @@ let playfieldMode=setting('sma_playfield','adaptive');
 let touchLayoutMode=setting('sma_touch_layout','overlay')==='buttons'?'buttons':'overlay';
 if(!PLAYFIELDS.includes(playfieldMode))playfieldMode='adaptive';
 let renderScale=1,renderScaleY=1,renderDpr=0,renderQuality=-1,renderTouch=null,renderSizeDirty=true;
-let renderCssW=W,renderCssH=H;
+let renderCssW=W,renderCssH=H,mobileDeckPx=0;
 const spriteWidths=new WeakMap();
 function logicalSize(cssW,cssH){
  const scale=Math.min(cssW/800,cssH/600);
@@ -810,6 +829,10 @@ function syncRenderSize(){
  const h=rect.height-px('borderTopWidth')-px('borderBottomWidth')-px('paddingTop')-px('paddingBottom');
  if(w<=0||h<=0)return;
  renderSizeDirty=false;renderDpr=dpr;renderQuality=quality;renderTouch=touch;renderCssW=w;renderCssH=h;
+ if(touch&&touchLayoutMode==='overlay'){
+   const deck=document.getElementById('touch').getBoundingClientRect();
+   if(deck.height>0)mobileDeckPx=Math.max(0,rect.bottom-deck.top)+10;
+ }else mobileDeckPx=0;
  const logical=logicalSize(w,h),changed=resizeLogicalWorld(logical.w,logical.h);
  const next=backingSize(w,h,dpr,quality,touch);
  if(!changed&&cv.width===next.width&&cv.height===next.height){syncHudSize(rect,css,w,h);return;}
@@ -910,7 +933,7 @@ function selectDifficulty(next){difficulty=next;storeSetting('sma_difficulty',ne
 function selectRun(next){runType=next;storeSetting('sma_run_type',next);if(state==='menu'){activeRun=next;loadRecords();}syncModeBar();}
 function syncModeBar(){
  const previousState=document.body.dataset.gameState;
- if(previousState!==state)document.body.classList.toggle('mobile-toolbar-hidden',state==='playing');
+ if(previousState!==state){document.body.classList.toggle('mobile-toolbar-hidden',state==='playing');renderSizeDirty=true;}
  document.body.dataset.theme=theme;document.body.dataset.gameState=state;document.body.style.setProperty('--accent',WORLDS[theme].accent);
  const touchLayoutButton=document.getElementById('touchLayoutButton');touchLayoutButton.textContent=touchLayoutMode==='overlay'?'THUMBSTICK OVERLAY':'BUTTON PANELS';touchLayoutButton.setAttribute('aria-label','Mobile controls: '+touchLayoutButton.textContent+'. Click to switch layout.');
  for(const [id,label,value] of [['worldButton','World',WORLDS[theme].name],['difficultyButton','Next difficulty',difficulty.toUpperCase()],['runButton','Next run type',RUNS[runType]]]){const b=document.getElementById(id);b.textContent=value;b.setAttribute('aria-label',label+': '+value+'. Click to cycle.');}
@@ -2137,19 +2160,28 @@ function drawWarp(){
   ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-11,10);ctx.lineTo(-6,0);ctx.lineTo(-11,-10);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
   drawWarpMessage(w,p,colour(0));
 }
-function warpCaptionLayout(message,maxWidth,measure){
+function warpCaptionLayout(message,maxWidth,measure,lineHeight=19){
   const inner=maxWidth-24,lines=wrapWarpMessage(message,inner,measure);
   const width=Math.min(maxWidth,Math.max(144,...lines.map(measure))+24);
-  return {maxWidth,width,lines,height:lines.length*19+21};
+  return {maxWidth,width,lines,height:lines.length*lineHeight+21,lineHeight};
+}
+// Reserve the actual deck footprint, not an assumed device height.
+function mobileHudGeometry(w,h,cssH,deckPx,overlay,portrait,diagnostic=false){
+  const reserve=overlay?Math.min(h*.75,Math.max(0,deckPx||154)*h/Math.max(1,cssH)):0;
+  const bottom=h-reserve-12-(diagnostic?136:0);
+  return {reserve,bottom,captionY:Math.max(60,Math.min(h*.68,h-reserve-62)),portrait};
+}
+function mobileHudSpace(){
+  return mobileHudGeometry(W,H,renderCssH,mobileDeckPx,touchLayoutMode==='overlay',H>W,diagnostics);
 }
 function drawWarpMessage(w,p,accent){
-  const maxWidth=Math.min(480,W-32),y=Math.min(H*.69,H-82-footerInset());
-  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='14px ui-monospace,monospace';ctx.shadowBlur=0;
+  const mobile=touchDevice()&&!demoScope,maxWidth=Math.min(mobile?W-48:480,W-32),y=mobile?mobileHudSpace().captionY:Math.min(H*.69,H-82-footerInset());
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=(mobile?'18':'14')+'px ui-monospace,monospace';ctx.shadowBlur=0;
   // Content-sized caption, not a broad banner. Cache measurements per field width.
-  if(!w.messageLayout||w.messageLayout.maxWidth!==maxWidth)w.messageLayout=warpCaptionLayout(w.message,maxWidth,t=>ctx.measureText(t).width);
-  const {width,lines,height}=w.messageLayout;
+  if(!w.messageLayout||w.messageLayout.maxWidth!==maxWidth||w.messageLayout.mobile!==mobile){w.messageLayout=warpCaptionLayout(w.message,maxWidth,t=>ctx.measureText(t).width,mobile?24:19);w.messageLayout.mobile=mobile;}
+  const {width,lines,height,lineHeight}=w.messageLayout;
   ctx.fillStyle='rgba(8,8,22,.70)';ctx.beginPath();ctx.roundRect(W/2-width/2,y-height/2,width,height,7);ctx.fill();ctx.strokeStyle='rgba(232,232,240,.58)';ctx.lineWidth=1;ctx.stroke();
-  ctx.fillStyle='#e8e8f0';for(let i=0;i<lines.length;i++)paintText(lines[i],W/2,y-(lines.length-1)*9.5+i*19-4,width-24);
+  ctx.fillStyle='#e8e8f0';for(let i=0;i<lines.length;i++)paintText(lines[i],W/2,y-(lines.length-1)*lineHeight/2+i*lineHeight-4,width-24);
   const bar=Math.min(120,width-24),by=y+height/2-7;ctx.fillStyle='#ffffff24';ctx.fillRect(W/2-bar/2,by,bar,2);ctx.fillStyle=accent;ctx.fillRect(W/2-bar/2,by,bar*p,2);ctx.restore();
 }
 function wrapWarpMessage(message,width,measure){
@@ -3774,27 +3806,34 @@ function drawHUD(){
   ctx.fillStyle='#65eaff';ctx.fillRect(16,shY+24,118*clamp(ship.emergencyActive>0?ship.emergencyActive/EMERGENCY_DURATION:1-ship.emergencyCool/EMERGENCY_RECHARGE,0,1),3);
   if(sats.length>0){ctx.fillStyle='#ff8fa3';paintText('ESCORTS '+sats.length,16,shY+38);}
 
-  // Every upgrade has a countdown; the basic laser is permanent.
-  {
-    const rows=[];
-    const add=(label,active,time,max,display)=>rows.push({label,active,time,max,display:display??(active?Math.ceil(time)+'s':'-')});
+  // Mobile arsenal is active-only and does not compete with warp captions.
+  if(!(touchDevice()&&!demoScope&&warpTravel)){
+    const mobile=touchDevice()&&!demoScope,rows=[];
+    const add=(label,active,time,max,display)=>{if(!mobile||active)rows.push({label,active,time,max,display:display??(active?Math.ceil(time)+'s':'-')});};
     add('RAPID',ship.rapid>0,ship.rapid/60,UPGRADE_TIME.rapid);
     add('MULTI L'+ship.weapon,ship.weapon>1,ship.multiTime,UPGRADE_TIME.multishot);
     for(const w of WEAPONS.slice(1))add(w.toUpperCase(),ship.unlocked.includes(w),ship.cannonTime[w]||0,UPGRADE_TIME.cannon);
     const satTimes=sats.map(s=>s.remaining);
     add('SAT '+sats.length,sats.length>0,sats.length?Math.min(...satTimes):0,UPGRADE_TIME.satellite,sats.length?satTimes.map(t=>Math.ceil(t)).join('/')+'s':undefined);
-    ctx.save();ctx.textAlign='left';ctx.font='11px ui-monospace,monospace';
-    const baseY=H-23-rows.length*16-(diagnostics?136:0);
-    const overlayInset=touchDevice()&&touchLayoutMode==='overlay'&&!demoScope?Math.min(150*H/Math.max(1,renderCssH),Math.max(0,baseY-180)):0;
-    const y=baseY-overlayInset;
-    hudPanel(8,y-17,204,rows.length*16+27,'#a78bfa');
-    const timersFrozen=!combatTimersRunning();ctx.fillStyle='#b4b4ca';ctx.font='bold 11px ui-monospace,monospace';paintText('ARSENAL',16,y-2);ctx.font='11px ui-monospace,monospace';
-    rows.forEach(({label,active,time,max,display},i)=>{
-      const yy=y+14+i*16,urgent=active&&time<=5&&!timersFrozen,critical=urgent&&time<=2;
-      ctx.fillStyle=!active?'#77778e':critical?'#ff8fa3':urgent?'#ffd166':'#b8d8fa';paintText(label,16,yy);paintText(display,88,yy);
-      ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(160,yy-7,42,4);
-      if(active){ctx.fillStyle=critical?'#ff8fa3':urgent?'#ffd166':themeAccent;ctx.fillRect(160,yy-7,42*clamp(time/max,0,1),4);}
-    });ctx.restore();
+    if(!mobile||rows.length){
+      const space=mobile?mobileHudSpace():null,large=mobile&&space.portrait;
+      const rowH=large?23:16,boxW=large?260:204,font=large?15:11,boxH=rows.length*rowH+27;
+      // Landscape has a broad central gap between the left and right controls.
+      const compactLandscape=mobile&&!space.portrait&&touchLayoutMode==='overlay'&&space.bottom-boxH<layout.leftHeight+18;
+      const bottom=compactLandscape?H-12:mobile?space.bottom:H-13-(diagnostics?136:0);
+      const x=compactLandscape?W/2-boxW/2:8,y=bottom-boxH+17;
+      if(!mobile||compactLandscape||y-17>=layout.leftHeight+18){
+        ctx.save();ctx.textAlign='left';ctx.font=font+'px ui-monospace,monospace';
+        hudPanel(x,y-17,boxW,boxH,'#a78bfa');
+        const timersFrozen=!combatTimersRunning();ctx.fillStyle='#b4b4ca';ctx.font='bold '+font+'px ui-monospace,monospace';paintText('ARSENAL',x+8,y-2);ctx.font=font+'px ui-monospace,monospace';
+        rows.forEach(({label,active,time,max,display},i)=>{
+          const yy=y+14+i*rowH,urgent=active&&time<=5&&!timersFrozen,critical=urgent&&time<=2,barX=x+(large?200:152),barW=42;
+          ctx.fillStyle=!active?'#77778e':critical?'#ff8fa3':urgent?'#ffd166':'#b8d8fa';paintText(label,x+8,yy,large?94:70);paintText(display,x+(large?104:80),yy,large?92:68);
+          ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(barX,yy-7,barW,4);
+          if(active){ctx.fillStyle=critical?'#ff8fa3':urgent?'#ffd166':themeAccent;ctx.fillRect(barX,yy-7,barW*clamp(time/max,0,1),4);}
+        });ctx.restore();
+      }
+    }
   }
   ctx.textAlign = 'right';
   ctx.font = 'bold 18px ui-monospace,monospace';
@@ -3847,13 +3886,13 @@ function drawHUD(){
       : `rgba(255,215,0,${0.92+0.08*Math.sin(t)})`;
     ctx.shadowColor = superGod?'#fff':'#ffd700';
     ctx.shadowBlur=shadowScale()*(18);
-    paintText(superGod?'⚡⚡ SUPER GOD MODE ⚡⚡':'⚡ GOD MODE ⚡', W/2, 30);
+    paintText(superGod?'⚡⚡ SUPER GOD MODE ⚡⚡':'⚡ GOD MODE ⚡',W/2,30,W-440);
   }
   ctx.restore();drawBossStatus();
 }
 
 function drawSuperOverlay(){
-  if(!superGod||!showSuperConsole) return;
+  if(!superGod||!showSuperConsole||touchDevice()) return;
   ctx.save();
   ctx.fillStyle = 'rgba(20,16,40,0.20)';
   ctx.strokeStyle = 'rgba(255,255,255,0.35)';
@@ -5029,6 +5068,7 @@ const fullTools=document.getElementById('fullTools'),fullToggle=document.getElem
  if(typeof ResizeObserver==='function'){
    new ResizeObserver(fitTouchCanvas).observe(stage);
    new ResizeObserver(()=>{renderSizeDirty=true;}).observe(cv);
+   new ResizeObserver(()=>{renderSizeDirty=true;}).observe(document.getElementById('touchAction'));
  }
  function setMobileSettings(open){
    if(open)clearTouchInput();

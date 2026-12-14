@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.34</title>
+<title>Asteroids Multiverse - 1.5.35</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -2401,7 +2401,7 @@ function warpReady(){
   if(state!=='playing'||demoScope||warpTravel||portalChoice||beamTransition||beamPending)return false;
   if(beam)return beam.phase==='clear';
   if(bonus)return bonus.phase==='result'||bonus.phase==='collect'&&(bonus.autoBeam||!powerups.length);
-  return levelClearTimer>0&&stageWave===stageWaveTotal&&bossState===null&&!combatPresent()&&!powerups.some(p=>p.type==='letter'&&p.life>0);
+  return levelClearTimer>0&&stageWave===stageWaveTotal&&bossState===null&&!combatPresent();
 }
 function requestReadyWarp(){
   if(!warpReady())return false;

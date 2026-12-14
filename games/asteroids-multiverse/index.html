@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05050b">
-<title>Asteroids Multiverse - 1.5.33</title>
+<title>Asteroids Multiverse - 1.5.34</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -3403,6 +3403,82 @@ function stepEnemyBullets(){
   retain(enemyBullets,alive);
 }
 
+// Cosmetic asteroid fire: independent random stream and bounded visual-only state.
+let glitterSeed=(Date.now()>>>0),glitterFlight=null;
+function glitterRandom(){glitterSeed=(Math.imul(glitterSeed,1664525)+1013904223)>>>0;return glitterSeed/4294967296;}
+function glitterAllowed(){return !demoScope&&(state==='playing'||state==='paused')&&lightsOn&&!bonus&&!warpTravel&&!beam&&!bossState&&!waveArrival&&!levelClearTimer;}
+function glitterNear(x,y){return Math.hypot(torD(x-ship.x,W),torD(y-ship.y,H));}
+function glitterWouldApproach(x,y,nx,ny){
+  const dx=torD(x-ship.x,W),dy=torD(y-ship.y,H),vx=nx-x,vy=ny-y;
+  const t=clamp(-(dx*vx+dy*vy)/(vx*vx+vy*vy||1),0,1);
+  return Math.hypot(dx+t*vx,dy+t*vy)<48;
+}
+function makeGlitterShot(a){
+  const dx=ship.x-a.x,dy=ship.y-a.y,d=Math.hypot(dx,dy);
+  if(d<a.r+115||d>680)return null;
+  const side=(glitterRandom()<.5?-1:1)*(62+glitterRandom()*28);
+  const tx=clamp(ship.x-dy/d*side,12,W-12),ty=clamp(ship.y+dx/d*side,12,H-12);
+  if(glitterNear(tx,ty)<56)return null;
+  const len=Math.hypot(tx-a.x,ty-a.y),ux=(tx-a.x)/len,uy=(ty-a.y)/len;
+  const x=a.x+ux*(a.r+5),y=a.y+uy*(a.r+5);
+  if(x<4||x>W-4||y<4||y>H-4||glitterNear(x,y)<65)return null;
+  return {x,y,ux,uy,remaining:len-a.r-5};
+}
+function burstAsteroidGlitter(x,y){
+  const distance=glitterNear(x,y);
+  if(distance<56){const dx=torD(x-ship.x,W),dy=torD(y-ship.y,H),a=distance>0?Math.atan2(dy,dx):glitterRandom()*TAU;x=wrap(ship.x+Math.cos(a)*56,W);y=wrap(ship.y+Math.sin(a)*56,H);}
+  const colours=['#ffb6eb','#a8f8ff','#fff2a3','#ffffff'];
+  const count=[8,14,20][quality],bits=glitterFlight.bits;
+  for(let i=0;i<count&&bits.length<24;i++){
+    const angle=glitterRandom()*TAU,speed=1.2+glitterRandom()*3.3,life=20+glitterRandom()*23;
+    bits.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life,max:life,size:1+glitterRandom()*1.5,colour:colours[i%4]});
+  }
+}
+function stepAsteroidGlitter(){
+  if(demoScope)return;
+  if(!glitterAllowed()||state!=='playing'){glitterFlight=null;return;}
+  if(!glitterFlight||glitterFlight.rocks!==asteroids||glitterFlight.particles!==particles||glitterFlight.w!==W||glitterFlight.h!==H){
+    glitterFlight={rocks:asteroids,particles,w:W,h:H,wait:240+glitterRandom()*300,shot:null,bits:[]};
+  }
+  if(freezeWorld||timeScale<=0)return;
+  const g=glitterFlight,dt=timeScale;
+  for(const p of g.bits){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.95,dt);p.vy*=Math.pow(.95,dt);p.life-=dt;}
+  retain(g.bits,p=>p.life>0);
+  if(g.shot){
+    const s=g.shot,step=Math.min(s.remaining,6*dt),nx=s.x+s.ux*step,ny=s.y+s.uy*step;
+    if(glitterWouldApproach(s.x,s.y,nx,ny)){burstAsteroidGlitter(s.x,s.y);g.shot=null;}
+    else if(step>=s.remaining||nx<4||nx>W-4||ny<4||ny>H-4){burstAsteroidGlitter(nx,ny);g.shot=null;}
+    else{s.x=nx;s.y=ny;s.remaining-=step;}
+    return;
+  }
+  g.wait-=dt;
+  if(g.wait>0)return;
+  g.wait=240+glitterRandom()*300;
+  const candidates=asteroids.filter(a=>!a.dead&&!a.boss&&!a.bonus&&a.r>0&&Math.hypot(ship.x-a.x,ship.y-a.y)>a.r+115);
+  if(!candidates.length)return;
+  const first=Math.floor(glitterRandom()*candidates.length);
+  for(let i=0;i<Math.min(5,candidates.length);i++){
+    const shot=makeGlitterShot(candidates[(first+i)%candidates.length]);
+    if(shot){g.shot=shot;break;}
+  }
+}
+function drawAsteroidGlitter(){
+  const g=glitterFlight;
+  if(!g||!glitterAllowed()||g.rocks!==asteroids||g.particles!==particles||g.w!==W||g.h!==H)return;
+  if(!g.shot&&!g.bits.length)return;
+  ctx.save();ctx.shadowBlur=0;
+  const s=g.shot;
+  if(s&&glitterNear(s.x,s.y)>=48){
+    ctx.strokeStyle='#fff2a3';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(s.x-s.ux*9,s.y-s.uy*9);ctx.lineTo(s.x,s.y);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(s.x,s.y-3);ctx.lineTo(s.x+3,s.y);ctx.lineTo(s.x,s.y+3);ctx.lineTo(s.x-3,s.y);ctx.closePath();ctx.fill();
+  }
+  for(const p of g.bits){
+    const radius=p.size,alpha=clamp(p.life/p.max,0,1);
+    ctx.globalAlpha=alpha;ctx.fillStyle=p.colour;ctx.beginPath();ctx.moveTo(p.x,p.y-radius*1.6);ctx.lineTo(p.x+radius*.7,p.y);ctx.lineTo(p.x,p.y+radius*1.6);ctx.lineTo(p.x-radius*.7,p.y);ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+}
+
 function stepParticles(){
   for(const p of particles){
     p.x += p.vx; p.y += p.vy;
@@ -3685,6 +3761,7 @@ function update(){
 
   stepEnemyBullets();
   moveAsteroids(true);
+  stepAsteroidGlitter();
   moveHunters();
   updateSats();
   stepParticles();
@@ -4919,6 +4996,7 @@ function draw(now=performance.now()){
   if(recording)endPass(2);
   for(const h of hunters)if(h.hp>0)drawHunter(h);
   drawSatellites();
+  drawAsteroidGlitter();
 
   // Enemy bullets
   if(enemyBullets.length){

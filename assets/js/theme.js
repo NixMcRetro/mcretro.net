@@ -87,11 +87,16 @@
       var destination = new URL(anchor.href, window.location.href);
       if (destination.origin !== window.location.origin ||
           destination.pathname === window.location.pathname) return;
-      if (theme !== 'bird' && /^\/chirp(?:\/|$)/.test(destination.pathname)) rememberBirdReturn();
+      if (theme !== 'bird' && isChirpDestination(destination.pathname)) rememberBirdReturn();
       window.sessionStorage.setItem(navigationThemeKey, JSON.stringify({
         path: destination.pathname, theme: theme, at: Date.now()
       }));
     } catch (error) { /* Navigation remains functional if storage is blocked. */ }
+  }
+
+  // SoundBorb is a project URL with the same Channel Chirp theme behaviour.
+  function isChirpDestination(path) {
+    return /^\/chirp(?:\/|$)/.test(path) || /^\/projects\/sb-1(?:\/index\.html|\/)?$/.test(path);
   }
 
   // Keep the exact McRetro URL throughout a Bird visit in this browser tab.
@@ -166,7 +171,7 @@
           value.url.charAt(0) !== '/' || value.url.slice(0, 2) === '//') return null;
       var target = localDestination(value.url);
       if (!target) return null;
-      var chirpPath = /^\/chirp(?:\/|$)/.test(target.pathname);
+      var chirpPath = isChirpDestination(target.pathname);
       if (!chirpPath && value.article !== true) return null;
       // Explicitly carry Bird into a shared article, even if that browser
       // history entry previously had a standard-mode override.
@@ -183,7 +188,7 @@
   function rememberBirdReturn() {
     var path = window.location.pathname || '/';
     if (path.charAt(0) !== '/' || path.slice(0, 2) === '//' ||
-        /^\/chirp(?:\/|$)/.test(path)) return;
+        isChirpDestination(path)) return;
     try {
       window.sessionStorage.setItem(birdReturnKey, JSON.stringify({
         url: currentLocation(),
@@ -204,7 +209,7 @@
           value.url.charAt(0) !== '/' || value.url.slice(0, 2) === '//') return null;
       if (value.version !== 2) return null; // Discard old fallback-only tickets.
       var target = localDestination(value.url);
-      if (!target || /^\/chirp(?:\/|$)/.test(target.pathname)) return null;
+      if (!target || isChirpDestination(target.pathname)) return null;
       return target.pathname + target.search + target.hash;
     } catch (error) { return null; }
   }
@@ -305,7 +310,7 @@
       if (path === '/' || path === '/index.html') return '/chirp/';
       if (/^\/about\/?$/.test(path)) return '/chirp/about/';
       if (/^\/blog(?:\/page\d+)?\/?$/.test(path)) return '/chirp/adventures/';
-      if (/^\/goodies\/?$/.test(path)) return '/chirp/soundborb/';
+      if (/^\/goodies\/?$/.test(path)) return '/projects/sb-1/';
       if (/^\/search(?:\/index\.html|\/)?$/.test(path)) {
         return pairedSearchTarget('/chirp/search/', '#search input.pagefind-ui__search-input');
       }
@@ -336,7 +341,7 @@
     if (theme !== 'bird' && landing) {
       if (/^\/chirp\/?$/.test(path)) return '/';
       if (/^\/chirp\/about\/?$/.test(path)) return '/about/';
-      if (/^\/chirp\/soundborb\/?$/.test(path)) return '/goodies/';
+      if (/^\/projects\/sb-1(?:\/index\.html|\/)?$/.test(path)) return '/goodies/';
       // Adventures and Blog are paired sections with independent pagination.
       if (/^\/chirp\/adventures(?:\/page\d+)?(?:\/index\.html|\/)?$/.test(path)) return '/blog/';
       if (/^\/chirp\/archive(?:\/\d{4}\/\d{2})?(?:\/index\.html|\/)?$/.test(path)) {

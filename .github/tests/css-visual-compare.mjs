@@ -72,7 +72,7 @@ const cases=[
   {name:'dark-search',theme:'dark',route:'/search/',search:true},
   {name:'bird-home',theme:'bird',route:'/chirp/'},
   {name:'bird-adventures',theme:'bird',route:'/chirp/adventures/'},
-  {name:'bird-soundborb',theme:'bird',route:'/chirp/soundborb/',sound:true},
+  {name:'bird-soundborb',theme:'bird',route:'/projects/sb-1/',sound:true},
   {name:'bird-article',theme:'bird',route:'/apple-chips/'},
   ...(currentOnly ? [{name:'bird-short-adventure',theme:'bird',route:'/the-very-last-goodnight-chirpies/'}] : []),
   {name:'bird-archive',theme:'bird',route:'/chirp/archive/'},
@@ -88,7 +88,7 @@ const cases=[
     {name:theme+'-recipe',theme,route:'/recipes/mars-bar-slice/'},
     {name:theme+'-released-article',theme,route:'/apple-chips/'}
   ]),
-  ...['light','dark'].flatMap(theme=>['explorer','wizard','setup','progress','connected','minimised'].map(modem=>({name:theme+'-dialup-'+modem,theme,route:'/homepages/modem/',modem})))
+  ...['light','dark'].flatMap(theme=>['explorer','wizard','setup','progress','connected','minimised'].map(modem=>({name:theme+'-dialup-'+modem,theme,route:'/projects/modem/',modem})))
 ];
 const widths=[{name:'desktop',width:1100,height:850},{name:'mobile',width:390,height:844}];
 const properties=['display','position','visibility','color','background-color','font-family','font-size','font-weight','line-height','text-transform','width','height','min-width','max-width','margin-top','margin-bottom','padding-top','padding-bottom','padding-left','padding-right','border-top-width','border-left-width','border-top-color','border-left-color','grid-template-columns','column-gap','row-gap','align-items','justify-content','overflow-x','overflow-y','opacity'];

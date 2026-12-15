@@ -6,7 +6,7 @@
 (() => {
   'use strict';
 
-  const MODEM_ROUTE = '/homepages/modem/';
+  const MODEM_ROUTE = '/projects/modem/';
   const DEFAULT_DIAL_NUMBER = '0293735100';
   const MAX_DIAL_DIGITS = 20;
   const CONNECTION_STORAGE = 'mcretro-dialup-connected-v1';

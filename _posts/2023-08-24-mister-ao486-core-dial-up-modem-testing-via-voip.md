@@ -19,7 +19,7 @@ First thing I should probably note: this footage is from relatively early in my 
 
 For the test, I had a NetComm and a Banksia modem connected through a Raspberry Pi running Asterisk, with Windows 98 running on the MiSTer ao486 core. It's a pretty ridiculous amount of equipment just to get a dial-up connection, which is probably why I enjoy it.
 
-It does get to a point where you stop and ask yourself, "How many modems are too many modems?" I think I've worked out the answer. They had a very limited use case for me: testing them while testing [the GeoCities Archive](/homepages/geocities). With that work mostly behind me, the modems don't really serve a purpose.
+It does get to a point where you stop and ask yourself, "How many modems are too many modems?" I think I've worked out the answer. They had a very limited use case for me: testing them while testing [the GeoCities Archive](/projects/geocities/). With that work mostly behind me, the modems don't really serve a purpose.
 
 ![Closer view of a shelf holding Avtek, Banksia and blue NetComm Roadster V.92 modems, with another white modem and a pile of cables below.](/assets/images/2023/img_1127.jpg)
 

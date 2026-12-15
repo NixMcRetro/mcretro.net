@@ -31,6 +31,7 @@ soundborb: true
     </div>
     <div id="sb-pads" class="sb-pad-grid" aria-label="Sampler pads"></div>
     <p id="sb-bank-note" class="sb-note" aria-live="polite" hidden></p>
+    <p class="sb-note">Save your favourite sounds as a bank with Export Bank, then open it in <a href="/projects/su-1/">StepUp SU-1</a> to make a pattern. The bank contains recording references, not audio files.</p>
   </section>
   <section class="chirp-page-intro sb-panel sb-library" aria-labelledby="sb-library-heading">
     <div class="sb-heading-row"><h2 id="sb-library-heading">Sound Library</h2><span id="sb-count" aria-live="polite">Loading sounds…</span></div>
@@ -77,5 +78,6 @@ soundborb: true
   <p id="sb-audio-error" role="alert" hidden></p>
   <p class="sb-status visually-hidden" id="sb-status" role="status" aria-live="polite"></p>
   <noscript><p>SoundBorb SB-1 needs JavaScript to play and organise the recordings.</p></noscript>
+  <p class="sb-note">More music: <a href="/projects/ek-1/">Electronic Keyboard EK-1</a>, <a href="/projects/su-1/">StepUp SU-1</a>, and <a href="/goodies/">Goodies</a>.</p>
 </section>
 <script src="/chirp/soundborb/soundborb.js?v=20261205-v8" defer></script>

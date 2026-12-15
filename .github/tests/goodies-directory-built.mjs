@@ -17,6 +17,7 @@ const preserved = new Map([
   ['/games/asteroids-multiverse/', 'Asteroids Multiverse'],
   ['/homepages/modem/', 'Dial-Up Networking'],
   ['/homepages/ek-1/', 'Electronic Keyboard (Model EK-1)'],
+  ['/homepages/su-1/', 'StepUp SU-1'],
   ['/homepages/goatpad/', 'GOATPAD 1337'],
   ['/homepages/lunchbeat/', 'Lunchbeat'],
   ['/homepages/bowling/', 'The Cyber Lanes'],

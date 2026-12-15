@@ -17,6 +17,7 @@ const preserved = new Map([
   ['/games/asteroids-multiverse/', 'Asteroids Multiverse'],
   ['/projects/modem/', 'Dial-Up Networking'],
   ['/projects/ek-1/', 'Electronic Keyboard (Model EK-1)'],
+  ['/projects/sb-1/', 'SoundBorb SB-1'],
   ['/projects/su-1/', 'StepUp SU-1'],
   ['/projects/geocities/', 'GeoCities Rebuild Project'],
   ['/projects/goatpad/', 'GOATPAD 1337'],
@@ -38,6 +39,7 @@ const anchors = [...html.matchAll(/<a\b[^>]*\bhref\s*=\s*(["'])(.*?)\1[^>]*>([\s
 for (const name of ["modem","goatpad","lunchbeat","geocities"]) {
   assert.ok(!existsSync(path.join(root, 'homepages', name)), 'Obsolete project homepage must not be published: ' + name);
 }
+assert.ok(!existsSync(path.join(root, 'chirp/soundborb/index.html')), 'Old SoundBorb page must not be published');
 // Intentional retirement: the obsolete browser lab is no longer published.
 assert.ok(!existsSync(path.join(root, 'homepages/op-1')), 'Retired browser lab must not be published');
 for (const [href, label] of preserved) {

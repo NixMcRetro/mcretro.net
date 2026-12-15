@@ -72,7 +72,7 @@ const cases=[
   {name:'dark-search',theme:'dark',route:'/search/',search:true},
   {name:'bird-home',theme:'bird',route:'/chirp/'},
   {name:'bird-adventures',theme:'bird',route:'/chirp/adventures/'},
-  {name:'bird-soundborb',theme:'bird',route:'/chirp/soundborb/',sound:true},
+  {name:'bird-soundborb',theme:'bird',route:'/projects/sb-1/',sound:true},
   {name:'bird-article',theme:'bird',route:'/apple-chips/'},
   ...(currentOnly ? [{name:'bird-short-adventure',theme:'bird',route:'/the-very-last-goodnight-chirpies/'}] : []),
   {name:'bird-archive',theme:'bird',route:'/chirp/archive/'},

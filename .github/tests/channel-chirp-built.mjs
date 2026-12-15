@@ -16,7 +16,7 @@ const pages = {
   random: read('chirp/random/index.html'),
   about: read('chirp/about/index.html'),
   search: read('chirp/search/index.html'),
-  soundborb: read('chirp/soundborb/index.html'),
+  soundborb: read('projects/sb-1/index.html'),
   diet: read('chirp/diet/index.html')
 };
 const conure = read('the-first-day/index.html');
@@ -238,7 +238,7 @@ assert.match(pages.nest, /href="\/chirp\/random\/" data-chirp-random-link(?:="")
 // Correct About destination is checked against the rendered nav, independent of active state.
 assert.match(birdNavigation[5][0], /href="\/chirp\/about\/"/);
 assert.match(birdNavigation[3][0], /href="\/chirp\/random\/" data-chirp-random-link/);
-assert.match(birdNavigation[2][0], /href="\/chirp\/soundborb\/"/);
+assert.match(birdNavigation[2][0], /href="\/projects\/sb-1\/"/);
 assert.doesNotMatch(birdNavigation.map(item => item[0]).join(' '), /href="\/chirp\/timeline\/"/);
 
 

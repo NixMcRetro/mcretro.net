@@ -23,6 +23,8 @@ on:
       - '.github/tests/css-inventory.mjs'
       - '.github/tests/browser-suites.mjs'
       - '.github/tests/browser-suites.test.mjs'
+      - '.github/tests/browser-diagnostics.mjs'
+      - '.github/tests/browser-diagnostics.test.mjs'
       - '.github/tests/soundborb-integrity.json'
       - '.github/tests/soundborb-release.py'
       - '.github/tests/soundborb-cache.py'
@@ -53,6 +55,8 @@ jobs:
   compare:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      BROWSER_VISUAL_ARTIFACTS: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -77,7 +81,7 @@ jobs:
           SUITE: ${{ inputs.suite }}
           BASELINE: ${{ inputs.baseline }}
         run: |
-          node --test .github/tests/browser-suites.test.mjs
+          node --test .github/tests/browser-suites.test.mjs .github/tests/browser-diagnostics.test.mjs
           node .github/tests/browser-suites.mjs
       - name: Build real pages
         run: |
@@ -132,8 +136,8 @@ jobs:
         env:
           BASE: ${{ inputs.baseline }}
         run: node .github/tests/css-visual-compare.mjs _site "$BASE"
-      - name: Upload browser screenshots and computed style measurements
-        if: always() && steps.suites.outputs.website == 'true'
+      - name: Upload website failure diagnostics or requested visual review
+        if: ${{ !cancelled() && (failure() || github.event_name == 'workflow_dispatch') && steps.suites.outputs.website == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: css-comparison
@@ -147,8 +151,8 @@ jobs:
       - name: Check Apple audio compatibility and cross-browser sampler layout
         if: ${{ !cancelled() && steps.setup_jxl.outcome == 'success' && steps.suites.outputs.soundborb == 'true' }}
         run: node .github/tests/apple-audio-browser.mjs _site
-      - name: Upload Soundborb desktop and mobile screenshots
-        if: always() && steps.suites.outputs.soundborb == 'true'
+      - name: Upload audio failure diagnostics or requested visual review
+        if: ${{ !cancelled() && (failure() || github.event_name == 'workflow_dispatch') && steps.suites.outputs.soundborb == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: soundborb-preview

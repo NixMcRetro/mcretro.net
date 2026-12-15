@@ -1,6 +1,6 @@
 # StepUp SU-1 Deployment
 
-McRetro.net publishes the unchanged SU-1 release at /homepages/su-1/. Development belongs in [SU-1](https://github.com/NixMcRetro/SU-1), not in this repository. The complete offline ZIP and checksum are also published beside the runtime.
+McRetro.net publishes the unchanged SU-1 release at /projects/su-1/. Development belongs in [SU-1](https://github.com/NixMcRetro/SU-1), not in this repository. The complete offline ZIP and checksum are also published beside the runtime.
 
 ## Update The Release
 

@@ -23,7 +23,7 @@ const preserved = new Map([
   ['/projects/goatpad/', 'GOATPAD 1337'],
   ['/projects/lunchbeat/', 'Lunchbeat'],
   ['/homepages/bowling/', 'The Cyber Lanes'],
-  ['/homepages/vrampage-md/', 'VRAMpage MD'],
+  ['/projects/vrampage-md/', 'VRAMpage MD'],
   ['/homepages/fishtankworld/', 'Fish Tank World'],
   ['/homepages/frank/', 'Frank the Snake'],
   ['/homepages/pepper/', 'Pepper the Dog Blog'],
@@ -36,7 +36,7 @@ const anchors = [...html.matchAll(/<a\b[^>]*\bhref\s*=\s*(["'])(.*?)\1[^>]*>([\s
     href,
     text: body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
   }));
-for (const name of ["modem","goatpad","lunchbeat","geocities"]) {
+for (const name of ["modem","goatpad","lunchbeat","geocities","vrampage-md"]) {
   assert.ok(!existsSync(path.join(root, 'homepages', name)), 'Obsolete project homepage must not be published: ' + name);
 }
 assert.ok(!existsSync(path.join(root, 'chirp/soundborb/index.html')), 'Old SoundBorb page must not be published');

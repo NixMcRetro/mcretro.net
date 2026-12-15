@@ -4,7 +4,7 @@ import subprocess
 import time
 
 ROOT = "https://mcretro.net"
-PROJECTS = ("modem", "goatpad", "lunchbeat", "geocities")
+PROJECTS = ("modem", "goatpad", "lunchbeat", "geocities", "vrampage-md")
 
 def status(path):
     return subprocess.check_output([

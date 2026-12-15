@@ -192,5 +192,5 @@ def verify(site, pin_path):
 
 
 if __name__ == '__main__':
-    count = verify(sys.argv[1] if len(sys.argv) > 1 else 'homepages/vrampage-md', '.github/vrampage-release.json')
+    count = verify(sys.argv[1] if len(sys.argv) > 1 else 'projects/vrampage-md', '.github/vrampage-release.json')
     print(f'Verified {count} website files, approved ROMs, exact source/runtime and all SHA-256 checksums.')

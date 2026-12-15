@@ -31,7 +31,7 @@ plugins:
 # Publish the standalone VRAMpage MD runtime and notices.
 # Complete matching source accompanies the runtime as one versioned ZIP.
 include:
-  - homepages/vrampage-md/
+  - projects/vrampage-md/
 
 exclude:
   # R2 gallery source, audit tooling and local-only sample manifests

@@ -140,7 +140,7 @@ A fresh slice of Spek, with a few improvements for Apple silicon Macs. Open an a
 **🎛️ [StepUp SU-1](/projects/su-1/)**<br>
 A 12-track sequencer for making patterns with local audio and SoundBorb samples. Export matching MIDI and SoundFont files for EK-1. Version 0.9.0 is a development preview. [Download the offline edition and source code](/projects/su-1/SU-1-v0.9.0-offline.zip).
 
-**🎮 [VRAMpage MD](/homepages/vrampage-md/)**<br>
+**🎮 [VRAMpage MD](/projects/vrampage-md/)**<br>
 Bend the bits of a Sega Mega Drive right in your browser! Load your own game ROM, experiment with video memory, work RAM and sound, and see how wonderfully strange things can get.
 
 </details>

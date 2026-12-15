@@ -25,7 +25,7 @@ async function scopeTests() {
   await check("full",{runs:[{...run,created_at:"2026-12-01T00:00:00Z"}]});
   await check("full",{details:{jobs,total_count:4}});
   await check("full",{details:{jobs:jobs.map(j=>j.name==="deploy"?{...j,steps:j.steps.slice(0,2)}:j),total_count:3}});
-  for(const filename of ["goodies.md","_config.yml",".github/workflows/jekyll.yml","homepages/vrampage-md/app.js",".github/ek1-release.json","unknown"]) {
+  for(const filename of ["goodies.md","_config.yml",".github/workflows/jekyll.yml","projects/vrampage-md/app.js",".github/ek1-release.json","unknown"]) {
     await check("full",{comparison:{...compare,files:[...compare.files,{filename,status:"modified"}]}});
   }
   await check("full",{comparison:{...compare,files:[{filename:path,status:"renamed",previous_filename:"other"}]}});

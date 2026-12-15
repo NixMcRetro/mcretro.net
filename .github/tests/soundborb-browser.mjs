@@ -40,7 +40,7 @@ try {
     };
   });
   const load = async () => {
-    await page.goto(origin + '/chirp/soundborb/');
+    await page.goto(origin + '/projects/sb-1/');
     await page.waitForFunction(() => document.querySelector('#sb-queue-thirty') && !document.querySelector('#sb-queue-thirty').disabled);
     assert.equal(await page.locator('#sb-count').textContent(), '106 of 471 sounds');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'bird');
@@ -369,7 +369,7 @@ try {
   // A separate touch-enabled context starts with independent favourites.
   const touch = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   try {
-    await touch.goto(origin+'/chirp/soundborb/');
+    await touch.goto(origin+'/projects/sb-1/');
     await touch.waitForFunction(()=>document.querySelectorAll('#sb-pads .sb-pad').length===12);
     await touch.locator('#sb-pads .sb-card-fav').first().tap();
     assert.equal(await touch.locator('#sb-pads .sb-card-fav').first().getAttribute('aria-pressed'),'true');

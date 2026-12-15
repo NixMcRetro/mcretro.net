@@ -23,6 +23,12 @@ def check():
         result = status(old)
         if result not in ("404", "410"):
             raise ValueError(f"{old}: expected 404 or 410 without redirect, got {result}")
+    if status("/projects/sb-1/") != "200" or status("/chirp/soundborb/") not in ("404", "410"):
+        raise ValueError("SoundBorb page migration not yet visible")
+    # The version-1 sample-bank contract remains at the established data URLs.
+    for name in ("clips.json", "tags.json", "loudness.json"):
+        if status("/chirp/soundborb/" + name) != "200":
+            raise ValueError("Missing compatible SoundBorb data endpoint: " + name)
     print("PASS: project pages live; former homepage URLs retired without redirects")
 
 for attempt in range(5):

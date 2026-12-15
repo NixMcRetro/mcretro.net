@@ -48,7 +48,7 @@ try{
         Object.defineProperty(Object,'hasOwn',{value:undefined,writable:true,configurable:true});
         window.__restoreHasOwn=()=>{Object.hasOwn=hasOwn;};
       });
-      await page.goto(origin+'/chirp/soundborb/');
+      await page.goto(origin+'/projects/sb-1/');
       await page.waitForFunction(()=>document.querySelectorAll('#sb-pads .sb-pad').length===12);
       await page.evaluate(()=>window.__restoreHasOwn());
       // Real WebKit and Chromium use SVG, not platform-dependent glyphs.

@@ -131,6 +131,9 @@ An original 1-bit groovebox running in your web browser, with an electronics pro
 **🎧 [SpekSlice](https://github.com/NixMcRetro/SpekSlice)**<br>
 A fresh slice of Spek, with a few improvements for Apple silicon Macs. Open an audio file and see what frequencies are hiding in there! The source code is on GitHub, with Mac downloads to follow.
 
+**🎛️ [StepUp SU-1](/homepages/su-1/)**<br>
+A 12-track sequencer for making patterns with local audio and SoundBorb samples. Export matching MIDI and SoundFont files for EK-1. Version 0.9.0 is a development preview. [Download the offline edition and source code](/homepages/su-1/SU-1-v0.9.0-offline.zip).
+
 **🎳 [The Cyber Lanes](/homepages/bowling/)**<br>
 An old-school bowling league homepage with scores, averages and a leaderboard. Check out those lanes!
 

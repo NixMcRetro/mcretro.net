@@ -1,7 +1,7 @@
 ---
 layout: default
 title: SoundBorb SB-1 - Channel Chirp
-permalink: /chirp/soundborb/
+permalink: /projects/sb-1/
 channel_chirp: true
 chirp_tab_title: SoundBorb SB-1
 pagefind: false

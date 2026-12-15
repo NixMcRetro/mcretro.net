@@ -16,7 +16,7 @@ const pages = {
   random: read('chirp/random/index.html'),
   about: read('chirp/about/index.html'),
   search: read('chirp/search/index.html'),
-  soundborb: read('chirp/soundborb/index.html'),
+  soundborb: read('projects/sb-1/index.html'),
   diet: read('chirp/diet/index.html')
 };
 const conure = read('the-first-day/index.html');
@@ -212,12 +212,13 @@ assert.match(preening, /<span class="nav-label">PREVIOUS<\/span>/,
   'standard McRetro post navigation remains intact');
 
 
-for (const [slug, label] of [
-  ['adventures', 'Adventures'], ['about', 'About'],
-  ['soundborb', 'SoundBorb SB-1']
+for (const [route, label] of [
+  ['/chirp/adventures/', 'Adventures'], ['/chirp/about/', 'About'],
+  ['/projects/sb-1/', 'SoundBorb SB-1']
 ]) {
-  assert.match(pages.nest, new RegExp('href="/chirp/' + slug + '/"'), slug + ' is an independent Bird page');
+  assert.ok(pages.nest.includes('href="' + route + '"'), label + ' is an independent Bird page');
 }
+assert.doesNotMatch(pages.nest, /href="\/chirp\/soundborb\/"/, 'Retired SoundBorb page is not linked');
 
 // Five desktop Bird links plus the mobile-only Search shortcut.
 const birdNavigation = [...pages.nest.matchAll(/<a class="nav-mode-bird"[^>]*>([\s\S]*?)<\/a>/g)];
@@ -238,7 +239,7 @@ assert.match(pages.nest, /href="\/chirp\/random\/" data-chirp-random-link(?:="")
 // Correct About destination is checked against the rendered nav, independent of active state.
 assert.match(birdNavigation[5][0], /href="\/chirp\/about\/"/);
 assert.match(birdNavigation[3][0], /href="\/chirp\/random\/" data-chirp-random-link/);
-assert.match(birdNavigation[2][0], /href="\/chirp\/soundborb\/"/);
+assert.match(birdNavigation[2][0], /href="\/projects\/sb-1\/"/);
 assert.doesNotMatch(birdNavigation.map(item => item[0]).join(' '), /href="\/chirp\/timeline\/"/);
 
 

@@ -15,6 +15,7 @@ on:
       - 'about.md'
       - 'channels.md'
       - 'goodies.md'
+      - '.github/tests/goodies-directory-built.mjs'
       - 'projects/modem/**'
       - '_config.yml'
       - 'Gemfile*'
@@ -125,8 +126,10 @@ jobs:
         timeout-minutes: 5
         # Playwright install-deps has already refreshed the package lists.
         run: sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y libjxl-tools
-      - name: Check current website in desktop and mobile browsers
+      - name: Check selected website pages in desktop and mobile browsers
         if: steps.suites.outputs.website == 'true' && (github.event_name == 'pull_request' || inputs.baseline == '')
+        env:
+          WEBSITE_SCOPE: ${{ steps.suites.outputs.website_scope }}
         run: node .github/tests/css-visual-compare.mjs _site --current
       - name: Generate CSS inventory (manual)
         if: steps.suites.outputs.website == 'true' && github.event_name == 'workflow_dispatch'

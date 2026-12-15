@@ -110,7 +110,7 @@ try{
         const start=AudioBufferSourceNode.prototype.start;
         AudioBufferSourceNode.prototype.start=function(...args){window.__sources++;return start.apply(this,args);};
       });
-      await goat.goto(origin+'/homepages/goatpad/');
+      await goat.goto(origin+'/projects/goatpad/');
       await goat.evaluate(()=>{window.__decodeFail=true;});
       await goat.locator('#startAudio').tap();
       await goat.waitForFunction(()=>document.querySelector('#audioStatus').textContent.includes('Ogg Opus'));

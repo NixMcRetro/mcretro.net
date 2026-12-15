@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
-const source = readFileSync(new URL('../../homepages/goatpad/main.js', import.meta.url), 'utf8');
-const markup = readFileSync(new URL('../../homepages/goatpad/index.html', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../../projects/goatpad/main.js', import.meta.url), 'utf8');
+const markup = readFileSync(new URL('../../projects/goatpad/index.html', import.meta.url), 'utf8');
 
 class ClassList {
   constructor(...names) { this.items = new Set(names); }
@@ -216,7 +216,7 @@ test('core: only Opus is referenced, PNG favicon used, and page load is network-
   assert.match(markup, /class="sequence-viewport"[^>]*inert/);
   assert.match(markup, /class="sequence-frame"[\s\S]*class="goat-start-screen"[\s\S]*id="startAudio"/);
   assert.doesNotMatch(source, /Loading sound \s*["'+]/);
-  const styles = readFileSync(new URL('../../homepages/goatpad/styles.css', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../../projects/goatpad/styles.css', import.meta.url), 'utf8');
   assert.match(styles, /#audioStatus\s*\{[^}]*position:\s*fixed;/);
   assert.match(styles, /\.goat-start-screen\s*\{[^}]*position:\s*absolute;/);
   assert.match(styles, /\.goat-start-screen\[hidden\]\s*\{[^}]*display:\s*none/);
@@ -233,7 +233,7 @@ test('core: only Opus is referenced, PNG favicon used, and page load is network-
 });
 
 test('core: responsive soundboard preserves all 64 full accessible names and short mobile labels', () => {
-  const styles = readFileSync(new URL('../../homepages/goatpad/styles.css', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../../projects/goatpad/styles.css', import.meta.url), 'utf8');
   assert.match(markup, /class="sequence-viewport"[^>]+tabindex="0"/);
   assert.match(markup, /class="mobile-scroll-hint"/);
   assert.match(styles, /overflow-x:\s*auto;/);
@@ -255,7 +255,7 @@ test('core: responsive soundboard preserves all 64 full accessible names and sho
 });
 
 test('advisory: the in-game HUD keeps lights aligned, original branding, and touch-friendly mobile controls', () => {
-  const styles = readFileSync(new URL('../../homepages/goatpad/styles.css', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../../projects/goatpad/styles.css', import.meta.url), 'utf8');
   assert.match(markup, /class="brand-bar"/);
   assert.match(markup, /class="metronome" aria-hidden="true"/);
   assert.equal((markup.match(/class="counter(?: active)?"/g) || []).length, 8);
@@ -268,7 +268,7 @@ test('advisory: the in-game HUD keeps lights aligned, original branding, and tou
 });
 
 test('advisory: reference frame uses one decorative cable, white rails, and left/right footer elements', () => {
-  const styles = readFileSync(new URL('../../homepages/goatpad/styles.css', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../../projects/goatpad/styles.css', import.meta.url), 'utf8');
   assert.match(markup, /class="goatpad-cable"/);
   assert.equal((markup.match(/class="cable-shadow"/g) || []).length, 1);
   assert.equal((markup.match(/class="cable-highlight"/g) || []).length, 1);
@@ -289,7 +289,7 @@ test('advisory: reference frame uses one decorative cable, white rails, and left
 });
 
 test('core: Auto Goat only selects a pad after visible physical contact', async () => {
-  const styles = readFileSync(new URL('../../homepages/goatpad/styles.css', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../../projects/goatpad/styles.css', import.meta.url), 'utf8');
   assert.match(markup, /id="autoGoat"[^>]*aria-pressed="false"/);
   assert.match(markup, /id="goatSprite"[^>]*aria-hidden="true" hidden/);
   assert.match(styles, /\.goat-sprite\.goat-landing \.goat-glyph/);

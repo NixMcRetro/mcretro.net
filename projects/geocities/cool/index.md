@@ -3,11 +3,11 @@ layout: default
 title: GeoCities Cool Pages
 ---
 
-<link rel="stylesheet" href="/homepages/geocities/geocities.css">
+<link rel="stylesheet" href="/projects/geocities/geocities.css">
 
 {% include geocities-navigation.html section="cool" %}
 
-<div class="gc-art"><img src="/homepages/geocities/pictures/geocool.gif" width="193" height="106" alt="Original Cool Page of the Day GeoCities graphic" loading="eager"></div>
+<div class="gc-art"><img src="/projects/geocities/pictures/geocool.gif" width="193" height="106" alt="Original Cool Page of the Day GeoCities graphic" loading="eager"></div>
 
 # Cool Pages
 
@@ -29,4 +29,4 @@ title: GeoCities Cool Pages
 <p><a href="http://geocities.mcretro.net/SiliconValley/Lakes/8527/index.htm" target="_blank" rel="noopener noreferrer nofollow">ThErmal EquinoX</a></p>
 </div>
 
-[Return to the GeoCities project page](/homepages/geocities/)
+[Return to the GeoCities project page](/projects/geocities/)

@@ -37,18 +37,18 @@ def verify_audio(audio: Path) -> int:
 
 
 def main(site: Path) -> None:
-    source_bytes = verify_audio(ROOT / "homepages/goatpad/audio")
-    built_bytes = verify_audio(site / "homepages/goatpad/audio")
+    source_bytes = verify_audio(ROOT / "projects/goatpad/audio")
+    built_bytes = verify_audio(site / "projects/goatpad/audio")
     if source_bytes != built_bytes:
         raise ValueError(f"Deployed audio differs in size from source: {source_bytes} vs {built_bytes}")
 
-    app = (site / "homepages/goatpad/main.js").read_text(encoding="utf-8")
+    app = (site / "projects/goatpad/main.js").read_text(encoding="utf-8")
     if '.opus' not in app or any(ext in app for ext in ('.ogg', '.mp3', '.wav')):
         raise ValueError("GOATPAD runtime must use only Opus with no audio fallback")
-    html = (site / "homepages/goatpad/index.html").read_text(encoding="utf-8")
+    html = (site / "projects/goatpad/index.html").read_text(encoding="utf-8")
     if 'href="./icon.png"' not in html or 'href="./LICENSE"' not in html:
         raise ValueError("GOATPAD must retain its PNG favicon and original MIT licence link")
-    if not (site / "homepages/goatpad/LICENSE").is_file():
+    if not (site / "projects/goatpad/LICENSE").is_file():
         raise ValueError("GOATPAD original MIT licence notice was not published")
     print(f"PASS: GOATPAD source and deployment both contain exactly 56 Opus recordings "
           f"({built_bytes:,} bytes); 64 accessible pads, no Ogg/MP3/fallbacks, MIT notice present")

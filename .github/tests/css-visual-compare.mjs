@@ -8,13 +8,15 @@ import path from 'node:path';
 import os from 'node:os';
 import {execFileSync} from 'node:child_process';
 import {chromium} from 'playwright';
+import { visualArtifacts, captureFailure } from './browser-diagnostics.mjs';
 
 const root = path.resolve(process.argv[2] || '_site');
 const currentOnly = process.argv[3] === '--current';
+const captureVisuals = !currentOnly || visualArtifacts();
 const base = currentOnly ? 'HEAD' : process.argv[3];
 if (!base) throw Error('Usage: node .github/tests/css-visual-compare.mjs _site --current|BASE_COMMIT');
 const output = path.resolve(process.argv[4] || 'css-comparison');
-await fs.mkdir(output,{recursive:true});
+if (captureVisuals) await fs.mkdir(output,{recursive:true});
 const sheets = [
   'assets/css/style.css','assets/css/overrides.css','assets/css/page-components.css','assets/css/dialup.css','assets/css/bird-theme.css',
   'assets/css/channel-chirp.css','assets/css/sticky-navigation.css','chirp/soundborb/soundborb.css'
@@ -164,6 +166,7 @@ try{
     for(const variant of (currentOnly ? ['after'] : ['before','after'])){
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},reducedMotion:'reduce',deviceScaleFactor:1,colorScheme:scenario.theme==='dark'?'dark':'light'});
       const page=await context.newPage();
+      try {
       await page.addInitScript(theme=>{
         // Seed only the initial page of this fresh browser context, not each
         // navigation: otherwise the test overwrites the theme chosen by clicks.
@@ -387,7 +390,7 @@ try{
         assert.equal(await photo.evaluate(el=>getComputedStyle(el).opacity),'1');
         await flock.blur();
       }
-      const screenshot=await page.screenshot({path:path.join(output,label+suffix+'-'+variant+'.png'),animations:'disabled',fullPage:false});
+      const screenshot=captureVisuals ? await page.screenshot({path:path.join(output,label+suffix+'-'+variant+'.png'),animations:'disabled',fullPage:false}) : null;
       captures[variant]={styles,screenshot};
       if (variant==='after' && await page.locator('.site-footer').count()) {
         const band=page.locator('.acknowledgement-of-country:visible');
@@ -648,12 +651,12 @@ try{
         });
         assert.ok(countGap>=0&&countGap<=16,'AltaVista result count stays close to search input: '+countGap);
         assert.deepEqual(await colors(),expected,'result hover uses the Archive-blue palette');
-        await page.screenshot({path:path.join(output,label+suffix+'-result-hover-after.png'),animations:'disabled',fullPage:false});
+        if (captureVisuals) await page.screenshot({path:path.join(output,label+suffix+'-result-hover-after.png'),animations:'disabled',fullPage:false});
         await page.mouse.move(0,0);
         await link.focus();
         assert.deepEqual(await titleGeometry(),rest,'AltaVista title does not move on focus');
         assert.deepEqual(await colors(),expected,'keyboard focus highlights the complete result');
-        await page.screenshot({path:path.join(output,label+suffix+'-result-focus-after.png'),animations:'disabled',fullPage:false});
+        if (captureVisuals) await page.screenshot({path:path.join(output,label+suffix+'-result-focus-after.png'),animations:'disabled',fullPage:false});
         await link.blur();
         // Check real paired search navigation, including edits not reflected in
         // the address bar. Do this after visual captures so they stay comparable.
@@ -926,8 +929,13 @@ try{
           assert.equal(await page.locator('.nav-item--mobile-only').getByRole('link',{name:'Search',exact:true}).getAttribute('aria-current'),'page');
         }
       }
-      await fs.writeFile(path.join(output,label+suffix+'-'+variant+'.json'),JSON.stringify(styles,null,2));
-      await context.close();
+      if (captureVisuals) await fs.writeFile(path.join(output,label+suffix+'-'+variant+'.json'),JSON.stringify(styles,null,2));
+      } catch (error) {
+        await captureFailure(page,output,label+suffix+'-'+variant+'-failure');
+        throw error;
+      } finally {
+        await context.close();
+      }
     }
     if(currentOnly){
       matched=true;

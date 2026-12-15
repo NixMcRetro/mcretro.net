@@ -16,8 +16,8 @@ const source = readFileSync(new URL('../../goodies.md', import.meta.url), 'utf8'
 const preserved = new Map([
   ['/games/asteroids-multiverse/', 'Asteroids Multiverse'],
   ['/homepages/modem/', 'Dial-Up Networking'],
-  ['/homepages/ek-1/', 'Electronic Keyboard (Model EK-1)'],
-  ['/homepages/su-1/', 'StepUp SU-1'],
+  ['/projects/ek-1/', 'Electronic Keyboard (Model EK-1)'],
+  ['/projects/su-1/', 'StepUp SU-1'],
   ['/homepages/goatpad/', 'GOATPAD 1337'],
   ['/homepages/lunchbeat/', 'Lunchbeat'],
   ['/homepages/bowling/', 'The Cyber Lanes'],
@@ -69,7 +69,7 @@ for (const rawUrl of new Set(authored)) {
 }
 
 // Keep the user-curated historical Cool Links list deduplicated and visible.
-assert.match(source, /Historical Homepages<\/summary>/, 'Historical Homepages accordion heading is missing');
+assert.match(source, /Homepages<\/summary>/, 'Homepages accordion heading is missing');
 assert.match(source, /Cool Links<\/summary>/, 'Goodies Cool Links accordion is missing');
 assert.doesNotMatch(source, /Still Under Construction/, 'Obsolete construction accordion remains');
 const coolLinkNames = [
@@ -98,7 +98,7 @@ const panelSections = [...source.matchAll(/<details class="about-panel panel--te
   .map(match => match[1]);
 const panelHeading = panel => panel.match(/<\/span>\s*([^<]+)<\/summary>/)?.[1];
 const expectedSections = [
-  'Cool Links', 'File Server', 'Games', 'Historical Homepages',
+  'Cool Links', 'File Server', 'Games', 'Homepages',
   'Photo Gallery', 'Projects', 'Super Secret Recipes'
 ];
 const sectionCollator = new Intl.Collator('en', {sensitivity: 'base'});
@@ -109,6 +109,8 @@ assert.deepEqual(panelSections.map(panelHeading), expectedSections,
 const panelByName = name => panelSections[expectedSections.indexOf(name)];
 assert.match(panelByName('Games'), /\[Asteroids Multiverse\]\(\/games\/asteroids-multiverse\/\)/,
   'Asteroids Multiverse must appear in the Games accordion');
+assert.match(panelByName('Homepages'), /\[The Cyber Lanes\]\(\/homepages\/bowling\/\)/, 'The Cyber Lanes belongs in Homepages');
+assert.doesNotMatch(panelByName('Projects'), /\[The Cyber Lanes\]/, 'Bowling is not a software project');
 assert.doesNotMatch(panelByName('Projects'), /\[File Server\]|\[Photo Gallery\]/,
   'Files and photos must not appear among interactive projects');
 const externalArchives = [
@@ -141,7 +143,7 @@ const entryNames = panel => panel.split('\n')
   .map(line => line.match(/\[([^\]]+)\]\(/)?.[1])
   .filter(Boolean);
 const collator = new Intl.Collator('en', {sensitivity:'base'});
-for (const section of ['Cool Links', 'Games', 'Historical Homepages', 'Projects']) {
+for (const section of ['Cool Links', 'Games', 'Homepages', 'Projects']) {
   const names = entryNames(panelByName(section));
   assert.deepEqual(names, [...names].sort(collator.compare),
     section + ' must list entries alphabetically by name');

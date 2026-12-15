@@ -75,9 +75,9 @@ Blast your way through nine visual worlds in this arcade-inspired space shooter,
 </details>
 
 <details class="about-panel panel--teal" markdown="1">
-<summary markdown="span"><span class="about-panel-icon" aria-hidden="true">🗃️</span> Historical Homepages</summary>
+<summary markdown="span"><span class="about-panel-icon" aria-hidden="true">🗃️</span> Homepages</summary>
 
-The original HTML and artwork from these restored sites have made it back onto McRetro.net. No modern makeover here; these are the old-style pages as they were, with just the paths fixed where necessary.
+A collection of standalone websites, including some of my old homepages. The restored sites retain their original HTML and artwork, with just the paths fixed where necessary.
 
 **🐟 [Fish Tank World](/homepages/fishtankworld/)**<br>
 The original aquarium homepage, with fish biographies, tank readings, animated artwork, and a restored [photo gallery](/homepages/fishtankworld/gallery/). Splash!
@@ -96,6 +96,9 @@ Travel back to 1996 with a page full of planets, animated graphics and some wond
 
 **🌳 [Super Nature World](/homepages/nature/)**<br>
 An old-fashioned nature homepage featuring a frog, a lizard and a few original placeholder pictures. Apparently not a place for fish or birds!
+
+**🎳 [The Cyber Lanes](/homepages/bowling/)**<br>
+Bowling league scores, averages, and a leaderboard. Check out those lanes!
 
 </details>
 
@@ -116,8 +119,8 @@ I've photographed a ridiculous amount of retro computing gear over the years, fr
 **☎️ [Dial-Up Networking](/homepages/modem/)**<br>
 Hear the old-school modem connection, then dial into either a randomly selected McRetro article or one of the restored historical homepages.
 
-**🎹 [Electronic Keyboard (Model EK-1)](/homepages/ek-1/)**<br>
-A little electronic keyboard inspired by the home keyboards of the 1990s. Play 49 keys, experiment with FM and SoundFont instruments, jam along with the demos, or make your own songs. [Download the offline edition and source code](/homepages/ek-1/EK-1-v1.0.3-offline.zip).
+**🎹 [Electronic Keyboard (Model EK-1)](/projects/ek-1/)**<br>
+A little electronic keyboard inspired by the home keyboards of the 1990s. Play 49 keys, experiment with FM and SoundFont instruments, jam along with the demos, or make your own songs. [Download the offline edition and source code](/projects/ek-1/EK-1-v1.0.3-offline.zip).
 
 **🌐 [GeoCities Rebuild Project](/homepages/geocities/)**<br>
 The story of my GeoCities archive rebuild, with original artwork, dial-up adventures, links to the worklogs, and a gateway to my private local archive.
@@ -131,11 +134,8 @@ An original 1-bit groovebox running in your web browser, with an electronics pro
 **🎧 [SpekSlice](https://github.com/NixMcRetro/SpekSlice)**<br>
 A fresh slice of Spek, with a few improvements for Apple silicon Macs. Open an audio file and see what frequencies are hiding in there! The source code is on GitHub, with Mac downloads to follow.
 
-**🎛️ [StepUp SU-1](/homepages/su-1/)**<br>
-A 12-track sequencer for making patterns with local audio and SoundBorb samples. Export matching MIDI and SoundFont files for EK-1. Version 0.9.0 is a development preview. [Download the offline edition and source code](/homepages/su-1/SU-1-v0.9.0-offline.zip).
-
-**🎳 [The Cyber Lanes](/homepages/bowling/)**<br>
-An old-school bowling league homepage with scores, averages and a leaderboard. Check out those lanes!
+**🎛️ [StepUp SU-1](/projects/su-1/)**<br>
+A 12-track sequencer for making patterns with local audio and SoundBorb samples. Export matching MIDI and SoundFont files for EK-1. Version 0.9.0 is a development preview. [Download the offline edition and source code](/projects/su-1/SU-1-v0.9.0-offline.zip).
 
 **🎮 [VRAMpage MD](/homepages/vrampage-md/)**<br>
 Bend the bits of a Sega Mega Drive right in your browser! Load your own game ROM, experiment with video memory, work RAM and sound, and see how wonderfully strange things can get.

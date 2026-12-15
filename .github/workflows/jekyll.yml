@@ -86,6 +86,7 @@ jobs:
         run: |
           python3 .github/tests/vrampage-package.py
           python3 .github/tests/vrampage-package.test.py
+          python3 .github/tests/stage-vrampage-release.test.py
           python3 .github/tests/vrampage-live.test.py
           python3 .github/tests/stage-vrampage-release.test.py
 

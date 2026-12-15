@@ -10,7 +10,7 @@ share_description: >-
 
 **Historical worklog:** These are my 2021-2022 working notes for the GeoCities rebuild, complete with experiments, dead ends and destructive shell commands. Some command sequences and Apache configuration examples have lost their line breaks or contain escaped characters from the old page conversion. I have preserved those damaged fragments rather than guessed how to repair them. This is not a current paste-ready deployment guide. Check the original evidence, every path and the command syntax before reusing anything.
 
-This is the original, updated and mostly complete worklog for my GeoCities Reboot at [https://mcretro.net/homepages/geocities](/homepages/geocities).
+This is the original, updated and mostly complete worklog for my GeoCities Reboot at [https://mcretro.net/projects/geocities/](/projects/geocities/).
 
 For a bit of extra background, I was also posting updates to the [Australian Computer Museum Society forum](https://forum.acms.org.au/t/geocities-rebuild-for-older-browsers/83) as part of RetroChallenge 2021/10. There's also some extra discussion in there about the MiSTer FPGA and older browsers beyond what made it into this worklog.
 
@@ -57,7 +57,7 @@ Throw in case sensitivity and localisations and it gets messy. Very messy.
 
 That's why I am only targeting the pre-Yahoo takeover sites operational at this stage. So far I have a very much incomplete staging area at http://geocities.mcretro.net. Only about six of the Athens suburbs are active.
 
-Hardware-wise the main server, [mcretro.net](/), is a headless Raspberry Pi 4 running Ubuntu Server with a reverse proxy to the staging server, [geocities.mcretro.net](/homepages/geocities), on a Raspberry Pi 3.
+Hardware-wise the main server, [mcretro.net](/), is a headless Raspberry Pi 4 running Ubuntu Server with a reverse proxy to the staging server, [geocities.mcretro.net](/projects/geocities/), on a Raspberry Pi 3.
 
 ![Two black MiSTer FPGA units with their front ports and buttons visible, sitting side by side on a blue work mat.](/assets/images/2022/img_0827.jpg)
 
@@ -127,7 +127,7 @@ I guess I'll just have to wait out the 32,000,000 files and directories! I'm usi
 *The symlinks survived the move. The directory permissions, on the other hand, were having none of it.*
 {: .media-caption }
 
-I am very glad to see that the symlinks survived. Now it's on to trying to determine the best way to structure the drive. All the links in the table on [Area51](/homepages/geocities) should now be active - at least until I try copying more data to it.
+I am very glad to see that the symlinks survived. Now it's on to trying to determine the best way to structure the drive. All the links in the table on [Area51](/projects/geocities/) should now be active - at least until I try copying more data to it.
 
 * * *
 
@@ -351,14 +351,14 @@ results in...
 *At last, the lowercase address reached the capitalised CapeCanaveral directory. Thank you, mod_speling!*
 {: .media-caption }
 
-A redirection to **[https://geocities.mcretro.net/CapeCanaveral/](/homepages/geocities)** ... I guess I won't be needing those symlinks after all thanks to Apache's **mod_speling**.
+A redirection to **[https://geocities.mcretro.net/CapeCanaveral/](/projects/geocities/)** ... I guess I won't be needing those symlinks after all thanks to Apache's **mod_speling**.
 
 ![Illustration placing a large red no-symbol over a terminal list of symbolic links, with 'SYMLINK FREE ZONE' in red letters.](/assets/images/2022/img_0844.jpg)
 
 *Symlink Free Zone! After all that mucking about, Apache's case handling made the extra links unnecessary for this setup.*
 {: .media-caption }
 
-And that's it for the weekend. Feel free to stop by [http://geocities.mcretro.net](/homepages/geocities) and test out Area51 or CapeCanaveral. Don't press anything in Athens though, it isn't working just yet!
+And that's it for the weekend. Feel free to stop by [http://geocities.mcretro.net](/projects/geocities/) and test out Area51 or CapeCanaveral. Don't press anything in Athens though, it isn't working just yet!
 
 * * *
 
@@ -692,7 +692,7 @@ Copied all the neighborhoods (core) across and a few usernames (yahooids) - it l
 *The neighbourhood directory was coming together, with Area51 and its many suburbs ready for exploring.*
 {: .media-caption }
 
-[Jump™](/homepages/geocities) is working, however the server does not like having to parse a file that is 15MB every time the link is clicked. There's over 280,000 links indexed. Yikes! That's before I add 100,000+ user folders... That's a lot of files.
+[Jump™](/projects/geocities/) is working, however the server does not like having to parse a file that is 15MB every time the link is clicked. There's over 280,000 links indexed. Yikes! That's before I add 100,000+ user folders... That's a lot of files.
 
 What I can possibly do to speed it up a little is to split the sitemap into multiple files. Then the jump PHP script could call on one of the sitemaps at random, and pick a random URL inside the sitemap called upon. Of course you could just pick a suburb from the neighborhood section and explore that way too.
 
@@ -1002,7 +1002,7 @@ There's now a GeoCities favicon.ico in the title bar. It looks like the favicon 
 
 Since just before 7am we have been rebuilding the sitemap.xml to reflect the lack of empty folders and blank index.html files. This will likely take the rest of the day.
 
-After this has completed, I've allocated some time to spend browsing the GeoCities via [Jump™](/homepages/geocities). I'll live stream this browsing session over one of my [YouTube channels](/channels). This will be done with the MiSTer which feels like a 486 running at 33 MHz. Armed with Windows 98 and Internet Explorer 5.0, I'll dial into the world wide web (WWW) through my two Banksia SP56 modems at ~28.8k. I've got an [MT32-pi](https://github.com/dwhinham/mt32-pi) hooked up so I'll be rocking out to any MIDIs I come across. Stay tuned! :city_sunrise:
+After this has completed, I've allocated some time to spend browsing the GeoCities via [Jump™](/projects/geocities/). I'll live stream this browsing session over one of my [YouTube channels](/channels). This will be done with the MiSTer which feels like a 486 running at 33 MHz. Armed with Windows 98 and Internet Explorer 5.0, I'll dial into the world wide web (WWW) through my two Banksia SP56 modems at ~28.8k. I've got an [MT32-pi](https://github.com/dwhinham/mt32-pi) hooked up so I'll be rocking out to any MIDIs I come across. Stay tuned! :city_sunrise:
 
 * * *
 
@@ -1102,7 +1102,7 @@ And there it is, the incredible era that spanned the mid-late 1990s that was Geo
 
 To those of you from the future looking to do exactly that I wish you the best of luck on your journey. For everyone else, enjoy the animated gifs, midis and horrendous web design.
 
-Try it out at [http://geocities.mcretro.net](/homepages/geocities) if you haven't already.
+Try it out at [http://geocities.mcretro.net](/projects/geocities/) if you haven't already.
 
 * * *
 
@@ -1139,7 +1139,7 @@ So now if you happen to be on a modern computer running the Tor Browser (based o
 *And there it was on a memorable, or rather completely unmemorable, onion address.*
 {: .media-caption }
 
-Once clicked you end up with the very easy to remember: [http://geocitiesllczuf44da2nj45jn3fntdjpw27ercfbhkrw3mnegti7pid.onion](/homepages/geocities)
+Once clicked you end up with the very easy to remember: [http://geocitiesllczuf44da2nj45jn3fntdjpw27ercfbhkrw3mnegti7pid.onion](/projects/geocities/)
 
 This link will not resolve in a clearnet browser, you need to use one that has Tor capabilities (or a Tor proxy service).
 
@@ -1157,7 +1157,7 @@ As you can see it is travelling through quite a complicated looking circuit.
 
 The jump page mostly works. I noticed that on it tends to take you to the clearnet site but does provide the purple ".onion available" button again. I'm sure I'll work it out eventually as to why it is doing that. I must have a "geocities.mcretro.net" hardcoded somewhere instead of just a "/". Actually it might be because it uses the sitemap.xml files for jump. Ahhh yes. I don't think I'll change that, at least it provides darknet search indexers a bit more content.
 
-[Grab the Tor Browser](https://www.torproject.org/download/) and have a tinker with the technology, it's quite interesting to setup. Then stop by [http://geocitiesllczuf44da2nj45jn3fntdjpw27ercfbhkrw3mnegti7pid.onion](/homepages/geocities)
+[Grab the Tor Browser](https://www.torproject.org/download/) and have a tinker with the technology, it's quite interesting to setup. Then stop by [http://geocitiesllczuf44da2nj45jn3fntdjpw27ercfbhkrw3mnegti7pid.onion](/projects/geocities/)
 
 * * *
 
@@ -1170,7 +1170,7 @@ The jump page mostly works. I noticed that on it tends to take you to the clearn
 
 **Fixed darknet jumping.**
 
-If you visit [https://geocities.mcretro.net](/homepages/geocities) in Tor Browser, the [Onion-Location](https://community.torproject.org/onion-services/advanced/onion-location/) header activates the address-bar prompt. This won't work on the plain HTTP version, [http://geocities.mcretro.net](/homepages/geocities). The page advertising an Onion-Location header has to be served over HTTPS. That's by design, as per The Tor Project.
+If you visit [https://geocities.mcretro.net](/projects/geocities/) in Tor Browser, the [Onion-Location](https://community.torproject.org/onion-services/advanced/onion-location/) header activates the address-bar prompt. This won't work on the plain HTTP version, [http://geocities.mcretro.net](/projects/geocities/). The page advertising an Onion-Location header has to be served over HTTPS. That's by design, as per The Tor Project.
 
 * * *
 

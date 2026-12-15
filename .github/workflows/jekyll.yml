@@ -319,6 +319,7 @@ jobs:
             /.github/ek1-release.json
             /.github/su1-release.json
             /.github/tests/su1-package.py
+            /.github/tests/project-paths-live.py
 
       - name: Verify live VRAMpage runtime, cartridges and source
         if: needs.release-source.outputs.scope != 'asteroids-only'
@@ -331,6 +332,10 @@ jobs:
       - name: Verify live SU-1 runtime and corresponding-source download
         if: needs.release-source.outputs.scope != 'asteroids-only'
         run: python3 .github/tests/su1-package.py live
+
+      - name: Verify live project locations and retired paths
+        if: needs.release-source.outputs.scope != 'asteroids-only'
+        run: python3 .github/tests/project-paths-live.py
 
       - name: Record reused external verification
         if: needs.release-source.outputs.scope == 'asteroids-only'
@@ -356,6 +361,7 @@ jobs:
             /.github/ek1-release.json
             /.github/su1-release.json
             /.github/tests/su1-package.py
+            /.github/tests/project-paths-live.py
 
       - name: Verify live VRAMpage runtime, cartridges and source
         run: python3 .github/tests/vrampage-live.py
@@ -365,3 +371,6 @@ jobs:
 
       - name: Verify live SU-1 runtime and corresponding-source download
         run: python3 .github/tests/su1-package.py live
+
+      - name: Verify live project locations and retired paths
+        run: python3 .github/tests/project-paths-live.py

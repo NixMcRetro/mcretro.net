@@ -363,21 +363,21 @@ test('core: About and Channel Chirp About remain paired across modes', () => {
 test('core: an unmatched McRetro page returns to its exact URL after the Bird visit', () => {
   const navigationStore = new Map();
   const origin = fixture(false,'dark',false,false,{
-    unrelated:true, path:'/homepages/geocities/neighborhoods/',
+    unrelated:true, path:'/projects/geocities/neighborhoods/',
     search:'?q=Athens', hash:'#area51',standard:'dark', navigationStore
   });
   assert.equal(origin.attrs['data-theme'],'dark');
   origin.handlers.click(); // Dark -> Bird (no corresponding Chirp page).
   assert.deepEqual(origin.navigations.at(-1),{method:'assign',url:'/chirp/'});
   const saved=JSON.parse(navigationStore.get('mcretro-bird-return-url'));
-  assert.equal(saved.url,'/homepages/geocities/neighborhoods/?q=Athens#area51');
+  assert.equal(saved.url,'/projects/geocities/neighborhoods/?q=Athens#area51');
 
   const nest=fixture(false,'bird',false,true,{path:'/chirp/',navigationStore});
   assert.equal(nest.attrs['data-theme'],'bird');
   nest.handlers.click(); // Bird -> Light returns to the precise origin.
   assert.equal(nest.attrs['data-theme'],'light');
   assert.deepEqual(nest.navigations.at(-1),{
-    method:'assign',url:'/homepages/geocities/neighborhoods/?q=Athens#area51'
+    method:'assign',url:'/projects/geocities/neighborhoods/?q=Athens#area51'
   });
   assert.equal(navigationStore.has('mcretro-bird-return-url'),false,
     'The return target is used once, never persisted as a permanent redirect');
@@ -460,7 +460,7 @@ test('core: same-origin navigation preserves search, fragments and local HTTP pr
 });
 
 test('core: unmatched and paired pages both remember their source', () => {
-  for(const path of ['/channels/','/kodi-until-when/','/homepages/geocities/news/']) {
+  for(const path of ['/channels/','/kodi-until-when/','/projects/geocities/news/']) {
     const navigationStore=new Map();
     const origin=fixture(false,'light',false,false,{path,unrelated:true,navigationStore});
     origin.handlers.click(); // Light -> Dark.
@@ -1215,7 +1215,7 @@ test('advisory: Recent Posts has four entries and paired More Posts / random-blo
   assert.match(sidebar, /\{% for post in site\.posts limit:4 %\}/);
   assert.match(sidebar, /<div class="recent-posts-actions">/);
   assert.match(sidebar, /class="recent-posts-more sidebar-action-link" href="\/blog\/"/);
-  assert.match(sidebar, /class="recent-posts-dial sidebar-action-link" href="\/homepages\/modem\/\?site=blog-random" data-dial-site="blog-random"/);
+  assert.match(sidebar, /class="recent-posts-dial sidebar-action-link" href="\/projects\/modem\/\?site=blog-random" data-dial-site="blog-random"/);
   assert.match(sidebar, /class="sidebar-action-link__icon" aria-hidden="true">📚<\/span>/u);
   assert.match(sidebar, /<span class="sidebar-action-link__label">More Posts<\/span>/);
   assert.match(sidebar, /<span class="sidebar-action-link__label">Dial-up<\/span>/);
@@ -1476,7 +1476,7 @@ test('advisory: archive year deep links open only the requested year', () => {
 
 test('advisory: Windows 95 dial-up preserves selectable destinations and mobile navigation', () => {
   const modem = read('assets/js/mcretro-dialup.js');
-  const modemPage = read('homepages/modem/index.html');
+  const modemPage = read('projects/modem/index.html');
   const connection = read('_includes/modem-connection.html');
   const header = read('_includes/header.html');
   assert.match(modemPage, /data-modem-launch/);

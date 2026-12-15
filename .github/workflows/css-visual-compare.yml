@@ -8,13 +8,14 @@ on:
       - '_includes/**'
       - '_layouts/**'
       - 'chirp/**'
-      - 'homepages/goatpad/**'
+      - 'projects/goatpad/**'
+      - 'projects/sb-1/**'
       - '.github/tests/apple-audio-browser.mjs'
       - 'search/**'
       - 'about.md'
       - 'channels.md'
       - 'goodies.md'
-      - 'homepages/modem/**'
+      - 'projects/modem/**'
       - '_config.yml'
       - 'Gemfile*'
       - 'package*.json'
@@ -23,6 +24,10 @@ on:
       - '.github/tests/browser-suites.mjs'
       - '.github/tests/browser-suites.test.mjs'
       - '.github/tests/soundborb-integrity.json'
+      - '.github/tests/soundborb-release.py'
+      - '.github/tests/soundborb-cache.py'
+      - '.github/soundborb-release.json'
+      - '.github/assets/soundborb-balanced-v1/**'
       - 'archive/**'
       - 'assets/fonts/**'
       - '.github/workflows/css-visual-compare.yml'
@@ -78,14 +83,11 @@ jobs:
         run: |
           python3 .github/tests/restore-fishtank-gallery.py
           bundle exec jekyll build --destination _site
-      - name: Generate and verify balanced Soundborb playback copies
+      - name: Install exact approved Soundborb playback release
         if: steps.suites.outputs.soundborb == 'true'
-        run: |
-          if ! command -v ffmpeg >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends ffmpeg
-          fi
-          python3 .github/tests/soundborb-loudness.py _site
+        # Exercise the same byte-verified audio that production publishes.
+        # Independent regeneration remains in the Jekyll audit workflow.
+        run: python3 .github/tests/soundborb-release.py _site
 
       - name: Generate search index
         if: steps.suites.outputs.website == 'true'

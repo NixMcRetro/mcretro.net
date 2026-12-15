@@ -166,13 +166,13 @@ test('core: Goodies and Soundborb are paired across theme switches', () => {
   assert.equal(goodies.attrs['data-theme'],'dark');
   assert.equal(goodies.navigations.length,0,'Light to Dark should not leave Goodies');
   goodies.handlers.click();
-  assert.deepEqual(goodies.navigations.at(-1), {method:'assign',url:'/chirp/soundborb/'});
+  assert.deepEqual(goodies.navigations.at(-1), {method:'assign',url:'/projects/sb-1/'});
 
-  const soundborb=fixture(false,'bird',false,true,{path:'/chirp/soundborb/'});
+  const soundborb=fixture(false,'bird',false,true,{path:'/projects/sb-1/'});
   soundborb.handlers.click();
   assert.equal(soundborb.attrs['data-theme'],'light');
   assert.deepEqual(soundborb.navigations.at(-1), {method:'assign',url:'/goodies/'});
-  assert.match(read('chirp/soundborb/index.md'), /permalink: \/chirp\/soundborb\//);
+  assert.match(read('projects/sb-1/index.md'), /permalink: \/projects\/sb-1\//);
 });
 
 test('core: Blog and Adventures remain paired when cycling Light, Dark and Bird', () => {
@@ -278,12 +278,12 @@ test('core: cycling all three modes resumes both independent locations, includin
     if(exit==='toggle') standard.handlers.click();
     standard.handlers.click();
     assert.deepEqual(standard.navigations.at(-1),{method:'assign',url:'/chirp/adventures/page3/?ref=nest#story'});
-    const back=fixture(false,'bird',false,true,{path:'/chirp/soundborb/',navigationStore});
+    const back=fixture(false,'bird',false,true,{path:'/projects/sb-1/',navigationStore});
     back.handlers.click();
     assert.deepEqual(back.navigations.at(-1),{method:'assign',url:'/goodies/'});
     const other=fixture(false,'dark',false,false,{unrelated:true,path:'/channels/',navigationStore});
     other.handlers.click();
-    assert.deepEqual(other.navigations.at(-1),{method:'assign',url:'/chirp/soundborb/'});
+    assert.deepEqual(other.navigations.at(-1),{method:'assign',url:'/projects/sb-1/'});
   }
 });
 
@@ -304,7 +304,7 @@ test('core: shared Bird articles resume on their canonical URL and invalid resum
     const store=new Map([['mcretro-chirp-resume-url',JSON.stringify({url,version:1,article:false})]]);
     const f=fixture(false,'dark',false,false,{unrelated:true,path:'/goodies/',navigationStore:store});
     f.handlers.click();
-    assert.deepEqual(f.navigations.at(-1),{method:'assign',url:'/chirp/soundborb/'});
+    assert.deepEqual(f.navigations.at(-1),{method:'assign',url:'/projects/sb-1/'});
   }
 });
 
@@ -443,7 +443,7 @@ test('core: both theme navigation handlers reject unsafe remembered destinations
     const navigationStore=new Map([['mcretro-chirp-resume-url',JSON.stringify({url,version:1,article:true})]]);
     const f=fixture(false,'dark',false,false,{path:'/goodies/',unrelated:true,navigationStore});
     f.handlers.click();
-    assert.deepEqual(f.rawNavigations,['https://mcretro.net/chirp/soundborb/']);
+    assert.deepEqual(f.rawNavigations,['https://mcretro.net/projects/sb-1/']);
   }
 });
 
@@ -476,11 +476,11 @@ test('core: unmatched and paired pages both remember their source', () => {
     path:'/goodies/',unrelated:true,navigationStore:pairedStore
   });
   goodies.handlers.click();
-  assert.deepEqual(goodies.navigations.at(-1),{method:'assign',url:'/chirp/soundborb/'});
+  assert.deepEqual(goodies.navigations.at(-1),{method:'assign',url:'/projects/sb-1/'});
   assert.ok(pairedStore.has('mcretro-bird-return-url'),
     'Paired routes also remember the exact starting page');
   const soundborb=fixture(false,'bird',false,true,{
-    path:'/chirp/soundborb/',navigationStore:pairedStore
+    path:'/projects/sb-1/',navigationStore:pairedStore
   });
   soundborb.handlers.click();
   assert.deepEqual(soundborb.navigations.at(-1),{method:'assign',url:'/goodies/'});

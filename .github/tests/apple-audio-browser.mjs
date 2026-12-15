@@ -4,6 +4,8 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {chromium, webkit, firefox} from 'playwright';
+import { visualArtifacts, captureOpenPages } from './browser-diagnostics.mjs';
+const captureVisuals = visualArtifacts();
 
 const root=path.resolve(process.argv[2]||'_site');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.mp3':'audio/mpeg','.opus':'audio/ogg','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
@@ -66,8 +68,10 @@ try{
       assert.equal(await favourite.locator('svg').getAttribute('data-icon'),'hearted');
       await activate();
       assert.equal(await page.locator('.sb-card-fav').first().locator('svg').getAttribute('data-icon'),'heart');
-      await fs.mkdir('soundborb-preview',{recursive:true});
-      await page.locator('.sb-sampler').screenshot({path:'soundborb-preview/sampler-'+name+'-touch.png',animations:'disabled'});
+      if (captureVisuals) {
+        await fs.mkdir('soundborb-preview',{recursive:true});
+        await page.locator('.sb-sampler').screenshot({path:'soundborb-preview/sampler-'+name+'-touch.png',animations:'disabled'});
+      }
       if(name==='firefox'){
         console.log('firefox: responsive sampler controls and vector favourite states passed');
         await page.close();
@@ -134,6 +138,9 @@ try{
       }
       await goat.close();
       console.log(name+': Soundborb MP3 tap, recovery, Surprise Me and Party Parrot passed');
+    }catch(error){
+      await captureOpenPages(browser,'soundborb-preview','audio-'+name);
+      throw error;
     }finally{await browser.close();}
   }
 }finally{await new Promise(r=>server.close(r));}

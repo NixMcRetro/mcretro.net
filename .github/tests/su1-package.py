@@ -17,7 +17,7 @@ NAME = f"SU-1-v{VERSION}-offline.zip"
 NAMES = (NAME, NAME + ".sha256")
 LOCAL = ROOT / ".github/assets" / f"su1-v{VERSION}"
 PREFIX = "StepUp-SU-1/"
-BASE = "https://mcretro.net/homepages/su-1/"
+BASE = "https://mcretro.net/projects/su-1/"
 UPSTREAM = f"https://github.com/NixMcRetro/SU-1/releases/download/v{VERSION}/"
 
 def require(condition, message):
@@ -70,7 +70,8 @@ def local_assets():
     return {name: (LOCAL / name).read_bytes() for name in NAMES}
 
 def verify_site(site):
-    dest = site / "homepages/su-1"
+    require(not (site / "homepages/su-1").exists(), "Obsolete SU-1 path must not be published")
+    dest = site / "projects/su-1"
     assets = {name: (dest / name).read_bytes() for name in NAMES}
     source = verify_assets(assets)
     expected = set(PIN["runtime"]) | set(NAMES)
@@ -83,7 +84,7 @@ def verify_site(site):
 def install(site):
     assets = local_assets()
     source = verify_assets(assets)
-    dest = site / "homepages/su-1"
+    dest = site / "projects/su-1"
     require(not dest.exists(), "SU-1 destination already exists")
     for name, data in {**assets, **{p: source[p] for p in PIN["runtime"]}}.items():
         target = dest / name
@@ -104,8 +105,13 @@ def live():
     for name in PIN["runtime"]:
         require(fetch(BASE + name) == source[name], "Changed live file: " + name)
     goodies = fetch("https://mcretro.net/goodies/").decode()
-    require('href="/homepages/su-1/"' in goodies, "Missing live Goodies link")
-    require(f'href="/homepages/su-1/{NAME}"' in goodies, "Missing live source link")
+    require('href="/projects/su-1/"' in goodies, "Missing live Goodies link")
+    require(f'href="/projects/su-1/{NAME}"' in goodies, "Missing live source link")
+    require('href="/homepages/su-1/' not in goodies, "Obsolete Goodies link")
+    old_status = subprocess.check_output(["curl", "--silent", "--show-error", "--output", "/dev/null",
+                                          "--write-out", "%{http_code}", "--connect-timeout", "15",
+                                          "--max-time", "60", "https://mcretro.net/homepages/su-1/"]).decode()
+    require(old_status in ("404", "410"), "Obsolete SU-1 URL is still served or redirects: " + old_status)
     print(f"PASS: live SU-1 v{VERSION}, all runtime bytes, source archive, checksum and Goodies links")
 
 if __name__ == "__main__":

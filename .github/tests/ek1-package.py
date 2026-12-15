@@ -65,8 +65,9 @@ def verify_archive(archive):
     return actual
 
 def verify_site(site):
+    require(not (Path(site) / "homepages/ek-1").exists(), "Obsolete EK-1 homepage path must not be published")
     require(not (Path(site) / "goodies/ek-1").exists(), "Obsolete EK-1 path must not be published")
-    dest = Path(site) / "homepages/ek-1"
+    dest = Path(site) / "projects/ek-1"
     for filename in (NAME, NAME + ".sha256"):
         verify_release_asset(dest / filename)
     source = verify_archive(dest / NAME)
@@ -147,13 +148,13 @@ def audit_upstream(site):
             fetch(BASE + filename, directory / filename)
         verify_assets(directory)
         for filename in (NAME, NAME + ".sha256"):
-            require((directory / filename).read_bytes() == (Path(site) / "homepages/ek-1" / filename).read_bytes(),
+            require((directory / filename).read_bytes() == (Path(site) / "projects/ek-1" / filename).read_bytes(),
                     "Public release differs from local package")
     print(f"PASS: upstream EK-1 v{VERSION} assets match the immutable local release.")
 
 
 def install(site):
-    dest = Path(site) / "homepages/ek-1"
+    dest = Path(site) / "projects/ek-1"
     require(not dest.exists(), "Refusing to overwrite a pre-existing EK-1 directory")
     with tempfile.TemporaryDirectory() as tmp:
         temp = Path(tmp)

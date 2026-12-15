@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Pull-request verification of the immutable source-inclusive release ZIP.
 set -euo pipefail
-version="$(python3 -c 'import json; print(json.load(open("homepages/vrampage-md/build-info.json"))["application_version"])')"
+version="$(python3 -c 'import json; print(json.load(open("projects/vrampage-md/build-info.json"))["application_version"])')"
 if [[ "$version" != 0.5.0 ]]; then
   # The exact source ZIP now accompanies the runtime on the same origin.
-  python3 .github/tests/vrampage-package.py homepages/vrampage-md
+  python3 .github/tests/vrampage-package.py projects/vrampage-md
   # Publication precedes website integration: verify the mirror is already
   # available and byte-identical, rather than shipping a future/404 source link.
   expected_source_sha="$(python3 -c 'import json; print(json.load(open(".github/vrampage-release.json"))["source_archive_sha256"])')"
@@ -16,7 +16,7 @@ if [[ "$version" != 0.5.0 ]]; then
   curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 120 \
     --output "$source_temp/source.zip" "$source_url"
   printf '%s  %s\n' "$expected_source_sha" "$source_temp/source.zip" | sha256sum --check
-  cmp "$source_temp/source.zip" "homepages/vrampage-md/source/$archive_name"
+  cmp "$source_temp/source.zip" "projects/vrampage-md/source/$archive_name"
   unzip -tq "$source_temp/source.zip" >/dev/null
   echo 'Verified public GitHub source mirror equals the complete same-origin source ZIP.'
   exit 0
@@ -48,10 +48,10 @@ done
 for file in app.js style.css circuit-config.js framebuffer.js experiment-comparison.js \
   core/genplus.js core/genplus.wasm build-info.json; do
   unzip -p "$tempdir/release.zip" "VRAMpage-MD/site/$file" |
-    cmp - "homepages/vrampage-md/$file" ||
+    cmp - "projects/vrampage-md/$file" ||
     { echo "::error::Runtime differs from immutable release: $file"; exit 1; }
 done
 unzip -p "$tempdir/release.zip" "VRAMpage-MD/THIRD-PARTY-NOTICES.md" |
-  cmp - "homepages/vrampage-md/THIRD-PARTY-NOTICES.md" ||
+  cmp - "projects/vrampage-md/THIRD-PARTY-NOTICES.md" ||
   { echo "::error::Licence notices differ from release"; exit 1; }
 echo 'Verified release checksum, corresponding source, and hosted runtime.'

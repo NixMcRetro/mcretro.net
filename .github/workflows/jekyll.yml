@@ -42,7 +42,7 @@ jobs:
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /homepages/vrampage-md/
+            /projects/vrampage-md/
             /.github/tests/vrampage-release-asset.sh
             /.github/tests/vrampage-package.py
             /.github/vrampage-release.json
@@ -65,7 +65,7 @@ jobs:
 
       - name: Confirm approved package locally on scoped builds
         if: steps.scope.outputs.scope == 'asteroids-only'
-        run: python3 .github/tests/vrampage-package.py homepages/vrampage-md
+        run: python3 .github/tests/vrampage-package.py projects/vrampage-md
 
   build:
     permissions:
@@ -313,7 +313,7 @@ jobs:
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /homepages/vrampage-md/
+            /projects/vrampage-md/
             /.github/tests/vrampage-live.py
             /.github/tests/ek1-live.py
             /.github/ek1-release.json
@@ -355,7 +355,7 @@ jobs:
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /homepages/vrampage-md/
+            /projects/vrampage-md/
             /.github/tests/vrampage-live.py
             /.github/tests/ek1-live.py
             /.github/ek1-release.json

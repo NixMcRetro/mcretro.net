@@ -18,7 +18,7 @@ class PackageBoundaryTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.site = self.root / 'site'
-        shutil.copytree('homepages/vrampage-md', self.site)
+        shutil.copytree('projects/vrampage-md', self.site)
         self.pin = Path('.github/vrampage-release.json')
 
     def test_approved_package_passes(self):

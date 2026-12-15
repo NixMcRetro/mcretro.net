@@ -87,6 +87,7 @@ jobs:
           python3 .github/tests/vrampage-package.py
           python3 .github/tests/vrampage-package.test.py
           python3 .github/tests/vrampage-live.test.py
+          python3 .github/tests/stage-vrampage-release.test.py
 
       - name: Verify caption filtering with Ruby regression tests
         run: bundle exec ruby .github/tests/caption-excerpts.test.rb

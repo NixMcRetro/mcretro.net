@@ -102,7 +102,7 @@ function fixture({ site = 'blog-random', urls = ['/first-post/', '/second-post/'
     innerWidth: 1024, innerHeight: 768,
     location: {
       search: '?site=' + encodeURIComponent(site),
-      pathname: '/homepages/modem/',
+      pathname: '/projects/modem/',
       replace(path) { navigations.push(path); }
     },
     sessionStorage: {
@@ -202,7 +202,7 @@ test('Goodies link opens the modal and Connect then Skip keeps its chosen post',
   const f = fixture({ withStandalone: false });
   assert.equal(f.links[0].click(), true);
   assert.equal(f.dialog.open, true);
-  assert.equal(f.pushes[0].path, '/homepages/modem/?site=blog-random');
+  assert.equal(f.pushes[0].path, '/projects/modem/?site=blog-random');
   assert.equal(f.dialog.control('[data-modem-destination]').textContent,
     'Random McRetro blog post');
   f.dialog.control('[data-modem-connect]').listeners.click();
@@ -268,7 +268,7 @@ test('Make New Connection saves a real editable shortcut and opens its dialler',
 });
 
 test('Explorer preserves approved dial destinations', () => {
-  const modem = readFileSync(new URL('../../homepages/modem/index.html', import.meta.url), 'utf8');
+  const modem = readFileSync(new URL('../../projects/modem/index.html', import.meta.url), 'utf8');
   const connection = readFileSync(new URL('../../_includes/modem-connection.html', import.meta.url), 'utf8');
   assert.match(modem, /data-modem-new/);
   assert.match(modem, /data-modem-target="blog-random"/);

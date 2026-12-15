@@ -15,11 +15,12 @@ const source = readFileSync(new URL('../../goodies.md', import.meta.url), 'utf8'
 // different layouts are welcome; silently losing an old project is not.
 const preserved = new Map([
   ['/games/asteroids-multiverse/', 'Asteroids Multiverse'],
-  ['/homepages/modem/', 'Dial-Up Networking'],
+  ['/projects/modem/', 'Dial-Up Networking'],
   ['/projects/ek-1/', 'Electronic Keyboard (Model EK-1)'],
   ['/projects/su-1/', 'StepUp SU-1'],
-  ['/homepages/goatpad/', 'GOATPAD 1337'],
-  ['/homepages/lunchbeat/', 'Lunchbeat'],
+  ['/projects/geocities/', 'GeoCities Rebuild Project'],
+  ['/projects/goatpad/', 'GOATPAD 1337'],
+  ['/projects/lunchbeat/', 'Lunchbeat'],
   ['/homepages/bowling/', 'The Cyber Lanes'],
   ['/homepages/vrampage-md/', 'VRAMpage MD'],
   ['/homepages/fishtankworld/', 'Fish Tank World'],
@@ -34,6 +35,9 @@ const anchors = [...html.matchAll(/<a\b[^>]*\bhref\s*=\s*(["'])(.*?)\1[^>]*>([\s
     href,
     text: body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
   }));
+for (const name of ["modem","goatpad","lunchbeat","geocities"]) {
+  assert.ok(!existsSync(path.join(root, 'homepages', name)), 'Obsolete project homepage must not be published: ' + name);
+}
 // Intentional retirement: the obsolete browser lab is no longer published.
 assert.ok(!existsSync(path.join(root, 'homepages/op-1')), 'Retired browser lab must not be published');
 for (const [href, label] of preserved) {

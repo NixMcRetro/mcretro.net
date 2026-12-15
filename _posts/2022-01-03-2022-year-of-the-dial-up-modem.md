@@ -18,7 +18,7 @@ The Avtek MegaPlus V.32bis is **\*almost\*** the modem of my childhood. What I h
 
 [Wow](https://en.wikipedia.org/wiki/Owen_Wilson), even if it was just V.34 I would have been flying along the old information superhighway.
 
-For me, modems are going to be needed for browsing the [GeoCities Archives](/homepages/geocities) on my MiSTer. Next up we need to replace some capacitors, and of course do some test dialling.
+For me, modems are going to be needed for browsing the [GeoCities Archives](/projects/geocities/) on my MiSTer. Next up we need to replace some capacitors, and of course do some test dialling.
 
 ### Sources
 

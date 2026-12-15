@@ -47,7 +47,7 @@ function cacheKeyOnly(before, after) {
     (before.match(key)||[]).length===1 && (after.match(key)||[]).length===1;
 }
 
-const audioOnly = p => p.startsWith('homepages/goatpad/') ||
+const audioOnly = p => p.startsWith('projects/goatpad/') ||
   ['.github/tests/apple-audio-browser.mjs','.github/tests/soundborb-browser.mjs',
    '.github/tests/soundborb-loudness.py','.github/tests/soundborb-integrity.json'].includes(p);
 

@@ -13,7 +13,7 @@ This is a restoration and optimisation of [insertusernamed's Goatpad-1337](https
 
 ## Historical assets and build
 
-The **current repository tree contains only the optimised 56 Opus files** in homepages/goatpad/audio. The 64 historical Ogg recordings are *not* duplicated or retained as source files in the current tree. As is normal with Git, the original versions remain accessible in older commits; we have not rewritten published history. For the current version, Jekyll copies the Opus files directly and does not run FFmpeg or produce alternative formats.
+The **current repository tree contains only the optimised 56 Opus files** in projects/goatpad/audio. The 64 historical Ogg recordings are *not* duplicated or retained as source files in the current tree. As is normal with Git, the original versions remain accessible in older commits; we have not rewritten published history. For the current version, Jekyll copies the Opus files directly and does not run FFmpeg or produce alternative formats.
 
 To validate a local site build:
 

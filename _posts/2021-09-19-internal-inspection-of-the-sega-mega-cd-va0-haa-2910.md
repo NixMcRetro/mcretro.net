@@ -16,14 +16,14 @@ I've had this unit for about four years and have been meaning to recap it for mo
 
 The CD drive mechanism also has a problem with rather too much free play, so I've got a donor mechanism ready. The audio and power board has plenty of electrolytics waiting for attention, including one hiding underneath. The capacitors on the main board don't look as though they've deteriorated much since I got it, but there is still a fair bit of work ahead.
 
-In other news [geocities.mcretro.net](/homepages/geocities) has had a little bit of work done. Mostly in the way the term "geocities.com" and "www.geocities.com" are handled. Turns out Apache2 has a module called mod_substitute and it appears to work well. Not much is online yet while I primarily use [the Athens root](/homepages/geocities) as a test bed to find obvious issues and try and fix them server-side before pushing more data online.
+In other news [geocities.mcretro.net](/projects/geocities/) has had a little bit of work done. Mostly in the way the term "geocities.com" and "www.geocities.com" are handled. Turns out Apache2 has a module called mod_substitute and it appears to work well. Not much is online yet while I primarily use [the Athens root](/projects/geocities/) as a test bed to find obvious issues and try and fix them server-side before pushing more data online.
 
 One of the more exciting things I've come across is the way GeoCities stored pictures, images and line bars: `/pictures/`, `/pictures/icons/` and `/pictures/icons/lines/`. Lines are inside icons. I mean sure, I guess? Why not!
 
 Wait a minute, that wasn't exciting at all. Maybe it's just too late on a Sunday for me to gather my thoughts. Haha! I've also moved a few of the retrojunkie.net hosted websites under the mcretro.net umbrella:
 - [Fish Tank World](/homepages/fishtankworld)
 - [Frank the Snake](/homepages/frank)
-- [GeoCities Launch Page](/homepages/geocities)
+- [GeoCities Launch Page](/projects/geocities/)
 - [Pepper the Dog Blog](/homepages/pepper)
 - [Sonic the Hedgehog](/homepages/sonic)
 - [Space Website](/homepages/space)

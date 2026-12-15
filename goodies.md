@@ -116,19 +116,19 @@ I've photographed a ridiculous amount of retro computing gear over the years, fr
 <details class="about-panel panel--teal" markdown="1">
 <summary markdown="span"><span class="about-panel-icon" aria-hidden="true">✅</span> Projects</summary>
 
-**☎️ [Dial-Up Networking](/homepages/modem/)**<br>
+**☎️ [Dial-Up Networking](/projects/modem/)**<br>
 Hear the old-school modem connection, then dial into either a randomly selected McRetro article or one of the restored historical homepages.
 
 **🎹 [Electronic Keyboard (Model EK-1)](/projects/ek-1/)**<br>
 A little electronic keyboard inspired by the home keyboards of the 1990s. Play 49 keys, experiment with FM and SoundFont instruments, jam along with the demos, or make your own songs. [Download the offline edition and source code](/projects/ek-1/EK-1-v1.0.3-offline.zip).
 
-**🌐 [GeoCities Rebuild Project](/homepages/geocities/)**<br>
+**🌐 [GeoCities Rebuild Project](/projects/geocities/)**<br>
 The story of my GeoCities archive rebuild, with original artwork, dial-up adventures, links to the worklogs, and a gateway to my private local archive.
 
-**🐐 [GOATPAD 1337](/homepages/goatpad/)**<br>
+**🐐 [GOATPAD 1337](/projects/goatpad/)**<br>
 A 64-pad browser soundboard and sequencer from 2024, with drums, effects, bass, GOAT SOUL, and melodies. A strange little musical time capsule!
 
-**🎵 [Lunchbeat](/homepages/lunchbeat/)**<br>
+**🎵 [Lunchbeat](/projects/lunchbeat/)**<br>
 An original 1-bit groovebox running in your web browser, with an electronics project behind it. Sometimes the simplest sounds are the most entertaining!
 
 **🎧 [SpekSlice](https://github.com/NixMcRetro/SpekSlice)**<br>

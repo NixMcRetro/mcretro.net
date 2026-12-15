@@ -69,7 +69,7 @@ We aren't feeding the birds, so they look ragged like this poor fellow. We stood
 *My grab bag of misprinted keycaps. Turns out it contained a suspicious number of F12s.*
 {: .media-caption }
 
-At least the grab bag helped determine what profile would suit the upcoming [YamPAD](https://github.com/mattdibi/yampad) project. I think the lower profiles would suit better. Oh, look! You can also see the [GeoCities](/homepages/geocities) proxy server hanging by an ethernet cable in the background.
+At least the grab bag helped determine what profile would suit the upcoming [YamPAD](https://github.com/mattdibi/yampad) project. I think the lower profiles would suit better. Oh, look! You can also see the [GeoCities](/projects/geocities/) proxy server hanging by an ethernet cable in the background.
 
 ### Sources
 

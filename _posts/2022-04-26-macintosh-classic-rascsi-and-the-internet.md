@@ -10,7 +10,7 @@ share_description: >-
 
 {% include youtube.html id="hO2O4d3ZtaI" %}
 
-A Macintosh Classic! What a great platform to test [GeoCities](/homepages/geocities). No, just no. Stop right there. No way. Let's dig a little deeper. Perhaps some background would help. First came the Macintosh Plus (Jan 1986 - Oct 1990). The Macintosh Classic (Oct 1990 - Sept 1992) followed on from there. Both were powered by Motorola 68000s at 8 MHz with up to 4 MB of RAM.
+A Macintosh Classic! What a great platform to test [GeoCities](/projects/geocities/). No, just no. Stop right there. No way. Let's dig a little deeper. Perhaps some background would help. First came the Macintosh Plus (Jan 1986 - Oct 1990). The Macintosh Classic (Oct 1990 - Sept 1992) followed on from there. Both were powered by Motorola 68000s at 8 MHz with up to 4 MB of RAM.
 
 ![Open Macintosh Classic chassis showing a RaSCSI circuit board attached to a wide grey ribbon cable near the CRT hardware and wiring.](/assets/images/2022/img_0926.jpg)
 
@@ -21,7 +21,7 @@ This machine has had the internal hard drive upgraded to a [RaSCSI](https://gith
 
 > **If the Red Power LED is not illuminated this means the supply voltage is inadequate. (The newer Pi have a well engineered power circuit, and may continue to function even if the input voltage is below spec; the same may not be true of peripherals).**
 
-This tech is not ready for mid-late 1990s internet. I just didn't realise just how incompatible early 1990s internet was! When setting up my web server I tried to make [GeoCities](/homepages/geocities), [RetroJunkie.net](https://web.archive.org/web/20220406134923/https://retrojunkie.net/) and even my [files archive](/goodies) as simple as possible to avoid issues. It all seemed to boil down to the old browsers missing something. My initial suspicion was HTTP/0.9. Whatever it was, these older browsers weren't getting along with my modern web server.
+This tech is not ready for mid-late 1990s internet. I just didn't realise just how incompatible early 1990s internet was! When setting up my web server I tried to make [GeoCities](/projects/geocities/), [RetroJunkie.net](https://web.archive.org/web/20220406134923/https://retrojunkie.net/) and even my [files archive](/goodies) as simple as possible to avoid issues. It all seemed to boil down to the old browsers missing something. My initial suspicion was HTTP/0.9. Whatever it was, these older browsers weren't getting along with my modern web server.
 
 ![Slide titled 'HTTP Versions: Past and Present' summarising HTTP/0.9, HTTP/1.0 and HTTP/1.1 with short notes about GET requests, connections and proxies.](/assets/images/2022/img_0939.jpg)
 

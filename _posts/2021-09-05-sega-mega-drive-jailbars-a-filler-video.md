@@ -14,7 +14,7 @@ It's impressive that with only 17 seconds of footage I was able to create this. 
 
 There are some rather nasty vertical lines in the Mega Drive footage, particularly against certain colours. Even when I slowed things down to half speed and then a quarter, those jailbars were still there, especially across the purple hills. Maybe it's something to do with the video encoder, but I wasn't entirely sure what was causing them.
 
-We're on our way. [The GeoCities Archive](/homepages/geocities) is coming along. The plan was plain HTTP by design for old browsers, a shuffle script for wandering through random sites, native Windows 9x-era browser support, physical dial-up through an SPA112, MiSTer livestreaming, and an onion-service route for extra silliness.
+We're on our way. [The GeoCities Archive](/projects/geocities/) is coming along. The plan was plain HTTP by design for old browsers, a shuffle script for wandering through random sites, native Windows 9x-era browser support, physical dial-up through an SPA112, MiSTer livestreaming, and an onion-service route for extra silliness.
 
 At this stage I was still trying to decode and piece together GeoCities' structure. The Archive Team torrent was published in October 2010, and it took long enough just to unpack all the case-sensitive folders. I discovered the case sensitivity after the torrent repeatedly refused to verify.
 

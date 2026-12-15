@@ -33,7 +33,7 @@ test('unknown files, shared dependencies, malformed CSS and missing blobs fail c
   assert.deepEqual(selectSuites([],()=>{}),both);
 });
 test('audio-only and mixed changes preserve audio validation',()=>{
-  assert.deepEqual(selectSuites(['homepages/goatpad/index.html'],()=>{}),{website:false,soundborb:true});
+  assert.deepEqual(selectSuites(['projects/goatpad/index.html'],()=>{}),{website:false,soundborb:true});
   assert.deepEqual(selectSuites(['.github/tests/soundborb-integrity.json'],()=>{}),{website:false,soundborb:true});
   assert.deepEqual(selectSuites(['chirp/archive/2018/02/index.html','chirp/soundborb/clips.json'],()=>{}),both);
   assert.deepEqual(selectSuites(['_layouts/archive.html','assets/js/archive-calendar.js'],()=>{}),web);

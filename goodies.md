@@ -128,6 +128,9 @@ A 64-pad browser soundboard and sequencer from 2024, with drums, effects, bass, 
 **🎵 [Lunchbeat](/homepages/lunchbeat/)**<br>
 An original 1-bit groovebox running in your web browser, with an electronics project behind it. Sometimes the simplest sounds are the most entertaining!
 
+**🎧 [SpekSlice](https://github.com/NixMcRetro/SpekSlice)**<br>
+A fresh slice of Spek, with a few improvements for Apple silicon Macs. Open an audio file and see what frequencies are hiding in there! The source code is on GitHub, with Mac downloads to follow.
+
 **🎳 [The Cyber Lanes](/homepages/bowling/)**<br>
 An old-school bowling league homepage with scores, averages and a leaderboard. Check out those lanes!
 

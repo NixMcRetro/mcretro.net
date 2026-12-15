@@ -1,0 +1,61 @@
+name: Stage published VRAMpage MD prerelease
+# Prepare a new rollout branch only; never merge or deploy.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Published lettered prerelease tag (for example v0.5.3e)
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: vrampage-stage
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.repository == 'NixMcRetro/mcretro.net' && github.ref == 'refs/heads/main' && github.actor == 'NixMcRetro' && github.triggering_actor == 'NixMcRetro'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+      - name: Verify immutable release and stage package
+        run: |
+          python3 .github/tests/stage-vrampage-release.test.py
+          python3 .github/tests/stage-vrampage-release.py
+      - name: Run unchanged website package and public mirror gates
+        run: |
+          python3 .github/tests/vrampage-package.py
+          python3 .github/tests/vrampage-package.test.py
+          python3 .github/tests/vrampage-live.test.py
+          bash .github/tests/vrampage-release-asset.sh
+      - name: Push only the verified package and pin to a new PR branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+[a-z]$ ]]
+          DEPLOY_BRANCH="feature/vrampage-$RELEASE_TAG-rollout"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          git switch -c "$DEPLOY_BRANCH"
+          git add -- homepages/vrampage-md .github/vrampage-release.json
+          python3 - <<'PY'
+          import subprocess
+          paths = subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().strip('\0').split('\0')
+          assert paths and all(p.startswith('homepages/vrampage-md/') or p == '.github/vrampage-release.json' for p in paths)
+          assert '.github/vrampage-release.json' in paths
+          print('\n'.join(paths))
+          PY
+          git diff --cached --stat
+          git config user.name 'Nix McRetro'
+          git config user.email '15711297+NixMcRetro@users.noreply.github.com'
+          git commit -m "Stage verified VRAMpage MD $RELEASE_TAG package for review"
+          test -z "$(git ls-remote --heads origin "refs/heads/$DEPLOY_BRANCH")"
+          git push origin "HEAD:refs/heads/$DEPLOY_BRANCH"
+          echo "Staged for normal website PR checks; main has not changed."
+          echo "Open PR: https://github.com/$GITHUB_REPOSITORY/compare/main...$DEPLOY_BRANCH" >> "$GITHUB_STEP_SUMMARY"

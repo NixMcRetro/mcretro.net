@@ -1,8 +1,8 @@
 {
-  "version": "0.5.4",
-  "source_commit": "0da0c98419cc4b0ee7f0be0dfbe0c715f6e5b4ac",
-  "source_archive_sha256": "dc7aa3297c929363d0daab4415c46643613a5418a1921fd71e2838d7ca0b426a",
-  "checksums_sha256": "baf9ba140abc4d018f1b920049ba09a24619ce5b3cb005695a24ec1499409b50",
+  "version": "0.5.5",
+  "source_commit": "f6743f0934f13f29542c95330b2e92accbf2427e",
+  "source_archive_sha256": "439b8d9b403c71bb0d42c8e919cf2d372cfa27932cc9f133eb6f7d701704afc8",
+  "checksums_sha256": "6bfaee78a83a76eaa2a08f4095e4623701e02c862c669f11f475cf15ed1832cf",
   "cartridges": {
     "default": "demo",
     "versions": {

@@ -1,18 +1,18 @@
 {
   "application": "VRAMpage MD",
-  "application_version": "0.5.4",
+  "application_version": "0.5.5",
   "core_sha256": {
     "genplus.js": "ebd881431310f53a168279b2851da61b3eb745a2e5cc3ba0f157220ea5a93384",
-    "genplus.wasm": "3167411f2ade7513766a75126b59cf13ff10c2f4235ca6ef5c09a2b29c29f6d7"
+    "genplus.wasm": "cad8740e9952a199274f20036f43329ac8179e75dc1cf22eb7fd951976d630b1"
   },
   "emscripten_version": "4.0.23",
   "package_format": 1,
   "source_archive": {
-    "path": "source/VRAMpage-MD-v0.5.4-corresponding-source.zip",
-    "sha256": "dc7aa3297c929363d0daab4415c46643613a5418a1921fd71e2838d7ca0b426a",
-    "size": 1369901
+    "path": "source/VRAMpage-MD-v0.5.5-corresponding-source.zip",
+    "sha256": "439b8d9b403c71bb0d42c8e919cf2d372cfa27932cc9f133eb6f7d701704afc8",
+    "size": 1370900
   },
-  "source_commit": "0da0c98419cc4b0ee7f0be0dfbe0c715f6e5b4ac",
-  "version": "0.5.4",
+  "source_commit": "f6743f0934f13f29542c95330b2e92accbf2427e",
+  "version": "0.5.5",
   "wasm_genplus_commit": "6090aff9e9b2f578cd28882bd4571d2e35b1d674"
 }

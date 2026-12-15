@@ -98,7 +98,7 @@ Preserve IDs, state classes, data attributes, ARIA relationships, focus indicato
 | [Fish Tank World gallery](../homepages/fishtankworld/gallery/gallery.css) | Historical standalone gallery presentation. |
 | [GeoCities](../projects/geocities/geocities.css) | Public exhibit, searchable directory, restored artwork/navigation, theme-aware scoped refinements. |
 | [GOATPAD](../projects/goatpad/styles.css) | Standalone historical sound grid, instrument housing, startup, sequence indicators, touch and animation states. |
-| [VRAMpage MD](../homepages/vrampage-md/style.css) | Standalone emulator workshop, native video scaling, diagnostic and chip controls, appearance and responsive layout. |
+| [VRAMpage MD](../projects/vrampage-md/style.css) | Standalone emulator workshop, native video scaling, diagnostic and chip controls, appearance and responsive layout. |
 
 GOATPAD and VRAMpage MD do not inherit the shared site's theme system simply because they are hosted under the same domain. Preserve GOATPAD's pad/column mapping and VRAMpage's native drawing buffer. The GeoCities exhibit is integrated with the shared site, so its scoped additions must not affect unrelated pages.
 

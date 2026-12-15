@@ -43,11 +43,11 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           git switch -c "$DEPLOY_BRANCH"
-          git add -- homepages/vrampage-md .github/vrampage-release.json
+          git add -- projects/vrampage-md .github/vrampage-release.json
           python3 - <<'PY'
           import subprocess
           paths = subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().strip('\0').split('\0')
-          assert paths and all(p.startswith('homepages/vrampage-md/') or p == '.github/vrampage-release.json' for p in paths)
+          assert paths and all(p.startswith('projects/vrampage-md/') or p == '.github/vrampage-release.json' for p in paths)
           assert '.github/vrampage-release.json' in paths
           print('\n'.join(paths))
           PY

@@ -5,8 +5,8 @@ import { join, resolve } from 'node:path';
 
 // Modern packages carry a verified same-origin source ZIP. Keep the historical
 // v0.5.0 checks below for that unchanged, separately published release.
-const source = resolve('homepages/vrampage-md');
-const built = resolve(process.argv[2] || '_site', 'homepages/vrampage-md');
+const source = resolve('projects/vrampage-md');
+const built = resolve(process.argv[2] || '_site', 'projects/vrampage-md');
 const hostedInfo = JSON.parse(readFileSync(join(source, 'build-info.json'), 'utf8'));
 if (hostedInfo.application_version !== '0.5.0') {
   for (const directory of [source, built]) {

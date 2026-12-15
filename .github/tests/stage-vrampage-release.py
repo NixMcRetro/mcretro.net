@@ -115,7 +115,7 @@ def main():
         verifier = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(verifier)
         verifier.verify(site, pin_path)
-        dest = root / "homepages/vrampage-md"
+        dest = root / "projects/vrampage-md"
         require(dest.is_dir() and not dest.is_symlink(), "Expected existing website package")
         shutil.rmtree(dest)
         shutil.copytree(site, dest)

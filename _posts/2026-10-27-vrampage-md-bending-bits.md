@@ -70,7 +70,7 @@ We checked the core with small original test programs that produce known picture
 *The real v0.5.0 workbench running the downloadable colour-test ROM, with all faults off.*
 {: .media-caption }
 
-Want to give it a go? [Open VRAMpage MD](https://mcretro.net/homepages/vrampage-md/). The **Choose Cartridge** menu has two original homebrew ROMs built in, and you can load a compatible Mega Drive ROM of your own. Your files stay in your browser.
+Want to give it a go? [Open VRAMpage MD](https://mcretro.net/projects/vrampage-md/). The **Choose Cartridge** menu has two original homebrew ROMs built in, and you can load a compatible Mega Drive ROM of your own. Your files stay in your browser.
 
 Here are three original ROMs to try:
 

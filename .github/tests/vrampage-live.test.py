@@ -19,7 +19,7 @@ class LiveChecks(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.source = Path('homepages/vrampage-md')
+        self.source = Path('projects/vrampage-md')
         self.hosted = Path(self.temp.name) / 'published'
         shutil.copytree(self.source, self.hosted)
 

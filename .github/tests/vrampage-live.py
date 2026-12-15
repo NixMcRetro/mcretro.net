@@ -31,8 +31,8 @@ def verify(base, source):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--base-url', default='https://mcretro.net/homepages/vrampage-md/')
-    parser.add_argument('--source', type=Path, default=Path('homepages/vrampage-md'))
+    parser.add_argument('--base-url', default='https://mcretro.net/projects/vrampage-md/')
+    parser.add_argument('--source', type=Path, default=Path('projects/vrampage-md'))
     parser.add_argument('--attempts', type=int, default=8)
     args = parser.parse_args()
     if args.attempts < 1:

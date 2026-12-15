@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage a verified lettered prerelease; never push or deploy."""
+"""Stage a verified release; never push or deploy."""
 import hashlib
 import json
 import os
@@ -29,7 +29,7 @@ def safe_path(name):
 
 
 def release_names(tag):
-    require(isinstance(tag, str) and re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+[a-z]", tag), "Expected lettered prerelease tag")
+    require(isinstance(tag, str) and re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+[a-z]?", tag), "Expected release tag")
     return (f"VRAMpage-MD-{tag}-browser.zip",
             f"VRAMpage-MD-{tag}-corresponding-source.zip",
             "VRAMpage-MD-static-site.tar.gz", "SHA256SUMS.txt")
@@ -37,7 +37,7 @@ def release_names(tag):
 
 def release_identity(tag, release, ref):
     names = release_names(tag)
-    require(release["tag_name"] == tag and release["prerelease"] is True and release["draft"] is False, "Release must be a published prerelease")
+    require(release["tag_name"] == tag and release["prerelease"] is tag[-1].isalpha() and release["draft"] is False, "Release must be published with matching prerelease status")
     commit = ref["object"]["sha"]
     require(ref["ref"] == "refs/tags/" + tag and ref["object"]["type"] == "commit" and re.fullmatch(r"[0-9a-f]{40}", commit), "Unexpected tag identity")
     require(release["target_commitish"] == commit, "Release target differs from tag")
@@ -71,15 +71,16 @@ def extract_static(archive_path, stage):
 
 def make_pin(site, tag, commit, source_sha):
     info = json.loads((site / "build-info.json").read_text())
-    version, beta = tag[1:-1], tag[1:]
-    require(info["source_commit"] == commit and info["version"] == info["application_version"] == version and info["beta_version"] == beta and info.get("published_beta") is True, "Wrong static release identity")
+    beta = tag[1:] if tag[-1].isalpha() else None
+    version = beta[:-1] if beta else tag[1:]
+    require(info["source_commit"] == commit and info["version"] == info["application_version"] == version and info.get("beta_version") == beta and info.get("published_beta", False) is (beta is not None), "Wrong static release identity")
     source = site / "source" / release_names(tag)[1]
     require(info["source_archive"] == {"path": "source/" + source.name, "sha256": source_sha, "size": source.stat().st_size} and digest(source.read_bytes()) == source_sha, "Wrong corresponding-source identity")
     manifest = json.loads((site / "cartridges.json").read_text())
     carts = manifest["cartridges"]
     require(manifest["schemaVersion"] == 1 and carts and len({c["id"] for c in carts}) == len(carts), "Invalid cartridge inventory")
     require(all(c["approved"] is True for c in carts) and manifest["defaultCartridge"] in {c["id"] for c in carts}, "Unapproved cartridge")
-    return {"version": version, "beta_version": beta, "source_commit": commit,
+    return {"version": version, **({"beta_version": beta} if beta else {}), "source_commit": commit,
             "source_archive_sha256": source_sha,
             "checksums_sha256": digest((site / "SHA256SUMS.txt").read_bytes()),
             "cartridges": {"default": manifest["defaultCartridge"],

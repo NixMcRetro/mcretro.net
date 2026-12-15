@@ -47,7 +47,8 @@ Powered by [Jekyll](https://jekyllrb.com/), GitHub Pages, GitHub Actions, [Pagef
 | `_layouts/` | Page layouts |
 | `_includes/` | Reusable components |
 | `assets/` | Images, styles, and scripts |
-| `homepages/` | Restored personal websites and interactive projects |
+| `homepages/` | Standalone websites, including restored homepages |
+| `projects/` | Software, instruments, and interactive utilities |
 | `chirp/` | Channel Chirp, including SoundBorb SB-1 |
 | `files/` | File and preservation resources |
 | `photos/` | Photo archive |
@@ -70,6 +71,6 @@ The website itself has survived WordPress, Dropplets, FlatPress, Ghost, assorted
 
 No repository-wide licence is currently declared. Original written prose authored by Nix McRetro is available under [CC BY-NC-ND 4.0](CONTENT-LICENSE.md) where I own or control the relevant copyright.
 
-This does not automatically cover photographs, videos, source code, archived websites, software, disk images, or third-party material. Individual projects may have their own licences. For example, [Lunchbeat Web](homepages/lunchbeat/README.md) uses GPL-3.0-only application code, with separate hardware illustration licensing and third-party artwork notices. See its [licensing details](homepages/lunchbeat/LICENSING.md).
+This does not automatically cover photographs, videos, source code, archived websites, software, disk images, or third-party material. Individual projects may have their own licences. For example, [Lunchbeat Web](projects/lunchbeat/README.md) uses GPL-3.0-only application code, with separate hardware illustration licensing and third-party artwork notices. See its [licensing details](projects/lunchbeat/LICENSING.md).
 
 **Happy tinkering! 🔧**

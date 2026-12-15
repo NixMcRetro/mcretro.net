@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(process.argv[2] || '_site');
-const base = 'homepages/geocities';
+const base = 'projects/geocities';
 const pages = [
   ['neighborhoods/index.html', 'Visit the GeoCities Neighbourhoods'],
   ['news/index.html', 'News from the GeoCities Rebuild'],
@@ -26,9 +26,9 @@ for (const [relative, heading] of pages) {
   const html = read(relative);
   assert.match(html, new RegExp('<h1\\b[^>]*>\\s*' + heading + '\\s*<\\/h1>', 'i'),
     'Markdown heading was not rendered: ' + relative);
-  assert.match(html, /<a\b[^>]+href=["']\/homepages\/geocities\//i,
+  assert.match(html, /<a\b[^>]+href=["']\/projects\/geocities\//i,
     'Markdown navigation link was not rendered: ' + relative);
-  assert.doesNotMatch(html, /\[[^\]\n]+\]\(\/homepages\/geocities\//,
+  assert.doesNotMatch(html, /\[[^\]\n]+\]\(\/projects\/geocities\//,
     'Raw Markdown links remain: ' + relative);
   assert.doesNotMatch(html, /(?:^|>)[ \t]*# (?:Visit the GeoCities|News from the GeoCities|Cool Pages|GeoCities Rebuild News)/m,
     'Raw Markdown heading remains: ' + relative);
@@ -98,7 +98,7 @@ assert.doesNotMatch(home, /<figure class="aligncenter">/,
 // The three public destinations use local links and actual preserved GIFs.
 assert.match(home, /<nav class="gc-home-nav"[^>]*>/);
 for (const route of ['neighborhoods/', 'news/', 'cool/', 'artwork/']) {
-  assert.match(home, new RegExp('<a class="gc-home-card" href="/homepages/geocities/' + route + '">'));
+  assert.match(home, new RegExp('<a class="gc-home-card" href="/projects/geocities/' + route + '">'));
 }
 const styles = read('geocities.css');
 assert.match(styles, /gc-home-nav/);
@@ -125,7 +125,7 @@ assert.match(directory, /<a href="http:\/\/geocities\.mcretro\.net\/Area51\/"/i)
 assert.doesNotMatch(directory, /\*\*all 41 neighbourhoods\*\*/);
 
 const news = read('news/index.html');
-assert.match(news, /<a href="\/homepages\/geocities\/news\/2021-09-05\.html">/);
+assert.match(news, /<a href="\/projects\/geocities\/news\/2021-09-05\.html">/);
 const cool = read('cool/index.html');
 assert.match(cool, /<a href="http:\/\/geocities\.mcretro\.net\/TimesSquare\/Castle\/3320\/"/);
 
@@ -153,7 +153,7 @@ for (const anchor of privateLinks) {
 assert.match(directory, /id="gc-neighbourhood-search"/);
 assert.match(directory, /class="gc-browser-tools" hidden/);
 assert.match(directory, /id="gc-neighbourhood-list"/);
-assert.match(directory, /\/homepages\/geocities\/neighborhoods\/browser\.js/);
+assert.match(directory, /\/projects\/geocities\/neighborhoods\/browser\.js/);
 const script = read('neighborhoods/browser.js');
 assert.doesNotMatch(script, /\bgc-jump\b/);
 assert.match(script, /addEventListener\('input', \(\) =>/);
@@ -205,20 +205,20 @@ assert.match(script, /prefers-reduced-motion: reduce/);
 // The public-only artwork gallery must use existing local files and link
 // back to the public directory rather than archived personal homepages.
 const gallery = read('artwork/index.html');
-const galleryImages = [...gallery.matchAll(/<img\b[^>]+src="(\/homepages\/geocities\/[^"]+\.gif)"/g)]
+const galleryImages = [...gallery.matchAll(/<img\b[^>]+src="(\/projects\/geocities\/[^"]+\.gif)"/g)]
   .map(match => match[1]);
 assert.equal(galleryImages.length, 49, 'Expected 41 buttons, six frontend graphics and two banners');
 for (const img of galleryImages) {
   assert.ok(existsSync(path.join(root, img.slice(1))), 'Missing gallery GIF: ' + img);
 }
-assert.equal([...gallery.matchAll(/class="gc-artwork-directory-link" href="\/homepages\/geocities\/neighborhoods\/#/g)].length, 43);
+assert.equal([...gallery.matchAll(/class="gc-artwork-directory-link" href="\/projects\/geocities\/neighborhoods\/#/g)].length, 43);
 const gifOpenLinks = [...gallery.matchAll(/<a class="gc-artwork-image-link" href="([^"]+\.gif)" target="_blank" rel="noopener noreferrer"/g)]
   .map(match => match[1]);
 assert.equal(gifOpenLinks.length, 49, 'Every image has its own raw GIF link');
 assert.deepEqual(gifOpenLinks.slice().sort(), galleryImages.slice().sort(), 'No displayed or linked GIF path changed');
-assert.match(gallery, /href="\/homepages\/geocities\/neighborhoods\/#Area51"/);
+assert.match(gallery, /href="\/projects\/geocities\/neighborhoods\/#Area51"/);
 assert.doesNotMatch(gallery, /href="http:\/\/geocities\.mcretro\.net/);
-assert.match(directory, /<a href="\/homepages\/geocities\/artwork\/">Artwork Gallery<\/a>/);
+assert.match(directory, /<a href="\/projects\/geocities\/artwork\/">Artwork Gallery<\/a>/);
 assert.match(styles, /\.gc-artwork-grid \{/);
 assert.match(styles, /\.gc-neighbourhood-tour \{/);
 assert.match(script, /const byId = new Map\(/);

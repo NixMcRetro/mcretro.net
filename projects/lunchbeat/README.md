@@ -2,7 +2,7 @@
 
 A playable browser adaptation of Jan Cumpelik's Lunchbeat PCB v1.31, featuring four original 1-bit sound generators, an eight-step sequencer, groove presets and virtual synchronisation between multiple Lunchbeats. Built with HTML, CSS and JavaScript. No installation required.
 
-[Play Lunchbeat on McRetro.net](https://mcretro.net/homepages/lunchbeat/)
+[Play Lunchbeat on McRetro.net](https://mcretro.net/projects/lunchbeat/)
 
 ## Getting started
 

@@ -13,7 +13,7 @@ share_description: >-
 *The first Docker plan was a piece of paper, a pen, and a remarkably optimistic collection of boxes.*
 {: .media-caption }
 
-There's something about waking up at 3am every morning that just gives you that extra bit of time to blog. Today we're touching on what happened to my [GeoCities Archive](/homepages/geocities). A while back I had an idea to dockerise my Apache-based web server.
+There's something about waking up at 3am every morning that just gives you that extra bit of time to blog. Today we're touching on what happened to my [GeoCities Archive](/projects/geocities/). A while back I had an idea to dockerise my Apache-based web server.
 
 ![Close-up of handwritten GeoCities migration notes partly covered by a Samsung external drive, another black drive and a loop of cable.](/assets/images/2023/img_1181.jpg)
 

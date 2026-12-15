@@ -3,10 +3,10 @@ layout: default
 title: GeoCities Rebuild
 ---
 
-<link rel="stylesheet" href="/homepages/geocities/geocities.css">
+<link rel="stylesheet" href="/projects/geocities/geocities.css">
 {% include geocities-navigation.html %}
 <figure class="center">
-  <img src="/homepages/geocities/images/main/mai_mast.gif" alt="Original GeoCities masthead, with a city skyline and the words Welcome to Our Community." width="420" height="60" loading="eager">
+  <img src="/projects/geocities/images/main/mai_mast.gif" alt="Original GeoCities masthead, with a city skyline and the words Welcome to Our Community." width="420" height="60" loading="eager">
 </figure>
 
 # The GeoCities Rebuild
@@ -22,23 +22,23 @@ The project eventually ran on a Raspberry Pi 3, survived several increasingly am
 The original neighbourhood directory, rebuild news, and Cool Pages list are now restored as public McRetro pages, complete with artwork from the old site. No 1 TB archive is required to browse them.
 
 <nav class="gc-home-nav" aria-label="Explore the GeoCities restoration">
-  <a class="gc-home-card" href="/homepages/geocities/neighborhoods/">
-    <span class="gc-home-card-art"><img src="/homepages/geocities/images/neighborhoods/neighborhoods.gif" width="430" height="60" alt="" loading="lazy"></span>
+  <a class="gc-home-card" href="/projects/geocities/neighborhoods/">
+    <span class="gc-home-card-art"><img src="/projects/geocities/images/neighborhoods/neighborhoods.gif" width="430" height="60" alt="" loading="lazy"></span>
     <strong>Browse the Neighbourhoods</strong>
     <small>41 neighbourhoods, original GIF buttons, and 714 suburb names</small>
   </a>
-  <a class="gc-home-card" href="/homepages/geocities/news/">
-    <span class="gc-home-card-art"><img src="/homepages/geocities/images/main/info/areaid_news.gif" width="430" height="60" alt="" loading="lazy"></span>
+  <a class="gc-home-card" href="/projects/geocities/news/">
+    <span class="gc-home-card-art"><img src="/projects/geocities/images/main/info/areaid_news.gif" width="430" height="60" alt="" loading="lazy"></span>
     <strong>Project News</strong>
     <small>Original 2021-2022 updates and historic headlines</small>
   </a>
-  <a class="gc-home-card" href="/homepages/geocities/cool/">
-    <span class="gc-home-card-art"><img src="/homepages/geocities/pictures/geocool.gif" width="193" height="106" alt="" loading="lazy"></span>
+  <a class="gc-home-card" href="/projects/geocities/cool/">
+    <span class="gc-home-card-art"><img src="/projects/geocities/pictures/geocool.gif" width="193" height="106" alt="" loading="lazy"></span>
     <strong>Cool Pages</strong>
     <small>11 interesting websites I picked from the original archive</small>
   </a>
-  <a class="gc-home-card" href="/homepages/geocities/artwork/">
-    <span class="gc-home-card-art gc-home-card-badges"><img src="/homepages/geocities/images/icons/area51.gif" width="88" height="31" alt="" loading="lazy"><img src="/homepages/geocities/images/icons/tokyo88.gif" width="88" height="31" alt="" loading="lazy"><img src="/homepages/geocities/images/icons/ybutton.gif" width="88" height="31" alt="" loading="lazy"></span>
+  <a class="gc-home-card" href="/projects/geocities/artwork/">
+    <span class="gc-home-card-art gc-home-card-badges"><img src="/projects/geocities/images/icons/area51.gif" width="88" height="31" alt="" loading="lazy"><img src="/projects/geocities/images/icons/tokyo88.gif" width="88" height="31" alt="" loading="lazy"><img src="/projects/geocities/images/icons/ybutton.gif" width="88" height="31" alt="" loading="lazy"></span>
     <strong>Original Artwork Gallery</strong>
     <small>Preserved GeoCities GIF buttons, banners, and graphics</small>
   </a>
@@ -77,11 +77,11 @@ These are my articles, worklogs, demonstrations, and occasional lessons in how n
 The masthead, welcome graphic, and badge on this page come from my old GeoCities rebuild frontend. They are presented as their original GIF files, including the animated badge, rather than being recreated or replaced with modern artwork.
 
 <figure class="center">
-  <img src="/homepages/geocities/images/main/welcome.gif" alt="Original Welcome to GeoCities graphic." width="173" height="40" loading="lazy">
+  <img src="/projects/geocities/images/main/welcome.gif" alt="Original Welcome to GeoCities graphic." width="173" height="40" loading="lazy">
 </figure>
 
 <p class="center">
-  <a href="http://geocities.mcretro.net/" target="_blank" rel="noopener noreferrer nofollow"><img src="/homepages/geocities/pictures/gc_icon.gif" alt="Animated GeoCities 88 by 31 pixel badge; links to the private archive gateway." width="88" height="31" loading="lazy"></a>
+  <a href="http://geocities.mcretro.net/" target="_blank" rel="noopener noreferrer nofollow"><img src="/projects/geocities/pictures/gc_icon.gif" alt="Animated GeoCities 88 by 31 pixel badge; links to the private archive gateway." width="88" height="31" loading="lazy"></a>
 </p>
 
 If you're here for the original internet experience, the [GeoCities Archive Rebuild worklog](/the-geocities-rebuild-worklog/) is a good place to start. Bring a modem. Or at least some patience. :)

@@ -4,7 +4,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   // The native viewport is stored inside a 640x480 framebuffer.
-  // Use native pixels with no scanline or smoothing effects.
+  // Native canvas pixels stay untouched by optional presentation scanlines.
   const SCREEN_WIDTH = 640, SCREEN_HEIGHT = 480;
   const GAME_WIDTH = 320, GAME_HEIGHT = 224;
   const NTSC_FPS = 59.92274;
@@ -71,7 +71,7 @@
   let coreReadyPromise, cartridgeManifestPromise;
   let romIdentity = null;
   const CORE_PIN = '6090aff9e9b2f578cd28882bd4571d2e35b1d674';
-  const APPLICATION_VERSION = '0.5.3';
+  const APPLICATION_VERSION = '0.5.4';
   let buildInfo = {status:'unavailable',applicationVersion:APPLICATION_VERSION,sourceCommit:null};
   loadBuildInfo().then(info=>{buildInfo=info;});
 
@@ -130,14 +130,14 @@
         displayViewport.style.setProperty('--picture-ratio',String(videoWidth/videoHeight));
         scheduleDisplayRefresh();
       }
-      setRegionText('machineSummary',`MODEL 1 · ${EFFECTIVE_REGION_NAMES[s.regionCode]} · ${targetFps.toFixed(2)} Hz`);
+      setRegionText('machineSummary',`MODEL 1, ${EFFECTIVE_REGION_NAMES[s.regionCode]}, ${targetFps.toFixed(2)} Hz`);
       setRegionText('machineFooter',`${s.pal?'PAL':'NTSC'} Hardware Mode / Automatic Missing-Line Recovery`);
     }
     updateSystemPending('regionStatus', !!(started && s?.loaded && requestedRegion !== activeRegionRequest));
-    setRegionText('regionStatus',!supported?'Region Selection Unavailable · Fixed NTSC-U Core':!s?'Region State Unavailable':
-      !started?`${REGION_NAMES[requestedRegion]} · Applied on ROM Load`:
-      requestedRegion!==activeRegionRequest?`${REGION_NAMES[requestedRegion]} Pending · Use Clean Restart`:
-      `${EFFECTIVE_REGION_NAMES[s.regionCode]} Active · ${videoWidth} × ${videoHeight}`);
+    setRegionText('regionStatus',!supported?'Region Selection Unavailable (Fixed NTSC-U Core)':!s?'Region State Unavailable':
+      !started?`${REGION_NAMES[requestedRegion]} (Applied on ROM Load)`:
+      requestedRegion!==activeRegionRequest?`${REGION_NAMES[requestedRegion]} Pending - Use Clean Restart`:
+      `${EFFECTIVE_REGION_NAMES[s.regionCode]} Active, ${videoWidth} × ${videoHeight}`);
   }
   function blockHeldInputs() {
     for (const code of pressed) checkpointBlockedKeys.add(code);
@@ -194,11 +194,11 @@
     const select=$('fmOutputModelSelect');
     select.disabled=!s?.available||!s.supported;
     select.value=s?.available&&s.supported?(s.requestedModel==='discrete'?'0':'1'):'';
-    const status=!fmOutputModelApiReady()?'FM Output Model Unavailable · Core Does Not Report It':!s?
-      'FM Output Model State Unavailable':!s.supported?`FM Output Model Unsupported · ${s.backend??'Backend Unknown'}`:
-      !started?`${FM_OUTPUT_MODEL_NAMES[s.requestedModel==='discrete'?0:1]} · Applied on ROM Load`:
+    const status=!fmOutputModelApiReady()?'FM Output Model Unavailable (Core Does Not Report It)':!s?
+      'FM Output Model State Unavailable':!s.supported?`FM Output Model Unsupported (${s.backend??'Backend Unknown'})`:
+      !started?`${FM_OUTPUT_MODEL_NAMES[s.requestedModel==='discrete'?0:1]} (Applied on ROM Load)`:
       !s.loaded?'FM Output Model State Unavailable':s.requestedModel!==s.effectiveModel?
-      `${FM_OUTPUT_MODEL_NAMES[s.effectiveModel==='discrete'?0:1]} Active · ${FM_OUTPUT_MODEL_NAMES[s.requestedModel==='discrete'?0:1]} Pending${window.innerHeight>420?' · Use Clean Restart':''}`:
+      `${FM_OUTPUT_MODEL_NAMES[s.effectiveModel==='discrete'?0:1]} Active, ${FM_OUTPUT_MODEL_NAMES[s.requestedModel==='discrete'?0:1]} Pending${window.innerHeight>420?' - Use Clean Restart':''}`:
       `${FM_OUTPUT_MODEL_NAMES[s.effectiveModel==='discrete'?0:1]} Active`;
     updateSystemPending('fmOutputModelStatus', !!(started && s?.supported && s.loaded && s.requestedModel !== s.effectiveModel));
     if ($('fmOutputModelStatus').textContent!==status) $('fmOutputModelStatus').textContent=status;
@@ -220,7 +220,7 @@
   function rgbEncoderSummary(config=rgbEncoderPlan.configuration) {
     const cuts=['R','G','B'].filter((_,channel)=>config.cutMask&(1<<channel));
     const joined=config.pair?config.pair.map(channel=>['R','G','B'][channel]).join(' ↔ '):'';
-    return [cuts.length?`Cut ${cuts.join(', ')}`:'',joined?`Join ${joined}`:''].filter(Boolean).join(' · ')||'Off';
+    return [cuts.length?`Cut ${cuts.join(', ')}`:'',joined?`Join ${joined}`:''].filter(Boolean).join('; ')||'Off';
   }
 
   function rgbEncoderState() {
@@ -244,7 +244,7 @@
     }
     $('rgbEncoderClear').disabled=!started||!rgbEncoderPlan.active;
     $('rgbEncoderStatus').textContent=!started?'Load a ROM for RGB Encoder Contacts.':
-      `RGB Encoder ${rgbEncoderSummary()}${rgbEncoderPlan.active&&$('rawVideoToggle').checked?' · Bypassed by Raw Output':''}`;
+      `RGB Encoder ${rgbEncoderSummary()}${rgbEncoderPlan.active&&$('rawVideoToggle').checked?' (Bypassed by Raw Output)':''}`;
   }
 
   function setRgbEncoder(config,{silent=false}={}) {
@@ -255,7 +255,7 @@
     rgbEncoderPlan=next;
     refreshRgbEncoderControls();updateCheckpointControls();
     ensureWasmViews();drawActiveVideo();
-    if (!silent) stamp(`RGB Encoder ${rgbEncoderSummary()} · Output approximation; game memory is unchanged.`);
+    if (!silent) stamp(`RGB Encoder ${rgbEncoderSummary()} - Output approximation; game memory is unchanged.`);
     return true;
   }
 
@@ -388,7 +388,7 @@
       !state.configured?'Z80 RAM Write Off':
       `Z80 RAM Write A${state.bridgeA} ↔ A${state.bridgeB}`;
     $('z80RamBridgeCounts').textContent=state?.configured
-      ? `· ${state.ramWrites} Writes · ${state.changedAddresses} Addresses Changed`:'';
+      ? `(${state.ramWrites} Writes, ${state.changedAddresses} Addresses Changed)`:'';
   }
 
   function setZ80RamBridge(enabled,pairOverride,silent=false) {
@@ -804,7 +804,7 @@
 
   function showChipContact(id, description, firstPin) {
     const status=$(id);
-    const text=firstPin===null ? description : `${description} · ${firstPin} selected. Choose a second pin.`;
+    const text=firstPin===null ? description : `${description}. ${firstPin} selected. Choose a second pin.`;
     if (status.textContent!==text) status.textContent=text;
   }
 
@@ -1364,7 +1364,7 @@
     const kind=Number($('ramChipSignals').value), data=kind===2, inhibit=kind===3;
     $('ramChip').querySelectorAll('[data-chip-line]').forEach(button=>button.remove());
     $('ramChip').setAttribute('aria-label',`Conceptual SRAM (Work RAM) ${inhibit?'write enables':data?'data':'address'} lines`);
-    $('ramChip').querySelector('small').textContent=inhibit?'Write Inhibit · Lower / Upper':data?'D0–D7 / D8–D15':'A1–A15';
+    $('ramChip').querySelector('small').textContent=inhibit?'Write Inhibit (Lower / Upper)':data?'D0–D7 / D8–D15':'A1–A15';
     for (let line=0;line<(inhibit?2:data?16:15);line++) {
       const button=document.createElement('button');
       button.type='button';button.className='chip-pin';button.dataset.chipLine=String(line);
@@ -1465,9 +1465,9 @@
     const available=canUse && typeof emulator?._recover_logic_cpu==='function';
     $('cpuRecoveryStatus').textContent=!forceResumeEnabled&&!cpuRecoveryEnabled?'Automatic Recovery Off':
       !started?'Automatic Recovery Ready After ROM Load':!available?'Automatic Recovery Unavailable':
-      paused?'Automatic Recovery Paused':cpuRecoverySpent?'Recovery Used / Cancelled · New Fault or Resume to Retry':
+      paused?'Automatic Recovery Paused':cpuRecoverySpent?'Recovery Used / Cancelled - New Fault or Resume to Retry':
       cpuRecoveryForceIssued?`HALT ${cpuRecoveryHaltFrames.length}/${CPU_RECOVERY_WAIT_FRAMES} After Force Resume`:
-      `Watching for HALT${cpuRecoveryHaltFrames.length?' · 1/2':''}`;
+      `Watching for HALT${cpuRecoveryHaltFrames.length?' (1/2)':''}`;
   }
 
   const CHECKPOINT_API=['_get_session_checkpoint_support','_get_session_checkpoint_ready',
@@ -1530,7 +1530,7 @@
       } catch (_) { event.telemetryError='Saved-frame telemetry unavailable'; }
       sessionCheckpoint={core:emulator,rom:romIdentity,savedFrame};
       event.savedFrame=savedFrame;event.outcome='saved';
-      checkpointMessage=`Saved Frame ${savedFrame??'Unknown'} · Session Only`;
+      checkpointMessage=`Saved Frame ${savedFrame??'Unknown'} (Session Only)`;
     } catch (error) {
       event.outcome=event.nativeAttempted && event.status===null?'unknown':'refused';
       if (event.outcome==='unknown') {
@@ -1561,7 +1561,7 @@
       try {ensureWasmViews();drawActiveVideo();}
       catch (error) {event.displayError=error.message;}
       accumulated=0;lastFrame=0;resetStats();
-      checkpointMessage=`Restored Frame ${event.savedFrame??'Unknown'} · Paused · Segment ${checkpointSegment}`;
+      checkpointMessage=`Restored Frame ${event.savedFrame??'Unknown'} (Paused, Segment ${checkpointSegment})`;
       updateFaultUI();refreshPsgDataControls();refreshFmDataControls();
     } catch (error) {
       const uncertain=event.nativeAttempted && ![1,2,3,6].includes(event.status);
@@ -2873,7 +2873,7 @@
       schemaVersion:1,
       machine:machineObservation(),
       build:{...buildInfo},
-      modelVersion:'0.5.3-experimental',
+      modelVersion:'0.5.4-experimental',
       vramFault:{kind:vramAddressMask?'address-stuck-low':actualPair()?'address-bridge':'none',
         addressMask:vramAddressMask,lines:vramLines(vramAddressMask),bridge:actualPair()?[...actualPair()]:null},
       vramAddressLineChanges:vramAddressLineChanges.map(entry=>({...entry})),
@@ -3278,7 +3278,7 @@
     const nativeStatus = raw ? 'Video: raw core pixels' : result.repairedRows
       ? `Video: ${result.repairedRows} missing output lines recovered`
       : 'Video: native pixels';
-    const status=nativeStatus+(!raw&&rgbEncoderPlan.active?' · RGB Encoder Input Approximation':'');
+    const status=nativeStatus+(!raw&&rgbEncoderPlan.active?' (RGB Encoder Input Approximation)':'');
     if (status !== previousVideoStatus) {
       $('videoStatus').textContent = status;
       previousVideoStatus = status;
@@ -3694,6 +3694,13 @@
     } catch (error) { stamp(`Restart failed: ${error.message}`); }
   }
 
+  // Pointer-operated transport controls return to gameplay. Keyboard and
+  // assistive-technology activation keep native control focus (detail=0).
+  function returnPointerFocusToGame(event) {
+    if (started && event.isTrusted && event.detail > 0)
+      canvas.focus({preventScroll:true});
+  }
+
   function installKeyboard() {
     setKeyboardTarget(keyboardTarget);
     document.addEventListener('keydown', event => {
@@ -3799,6 +3806,29 @@
     }
   }
 
+  // Presentation only: no framebuffer reads, canvas drawing, core calls or
+  // per-frame work. Suppress the pattern if a source line has fewer than two
+  // physical pixels, where alternating bands would obscure native detail.
+  function updateScanlines() {
+    const overlay = $('scanlineOverlay');
+    const choice = $('scanlineSelect').value;
+    const strength = choice === 'subtle' ? 0.25 : choice === 'classic' ? 0.5 : 0;
+    const bounds = canvas.getBoundingClientRect();
+    const period = bounds.height / canvas.height;
+    const raw = $('rawVideoToggle').checked;
+    const sufficient = Number.isFinite(period) && period * (window.devicePixelRatio || 1) >= 2;
+    overlay.hidden = !strength || raw || !sufficient;
+    if (!overlay.hidden) {
+      overlay.style.width = `${bounds.width}px`;
+      overlay.style.height = `${bounds.height}px`;
+      overlay.style.setProperty('--scanline-period', `${period}px`);
+      overlay.style.setProperty('--scanline-strength', String(strength));
+    }
+    const text = !strength ? 'Display only: Off' : raw ? 'Display only: Bypassed by Raw Output' :
+      !sufficient ? 'Display only: Needs larger picture' : 'Display only: Active';
+    if ($('scanlineStatus').textContent !== text) $('scanlineStatus').textContent = text;
+  }
+
   function updateFullscreenDisplay() {
     const active = document.fullscreenElement === displayViewport;
     if (!active) {
@@ -3824,6 +3854,7 @@
       ensureWasmViews();
       drawActiveVideo();
     }
+    updateScanlines();
   }
 
   function scheduleDisplayRefresh() {
@@ -3930,7 +3961,9 @@
       previousVideoStatus = "";
       drawActiveVideo();
       refreshRgbEncoderControls();
+      updateScanlines();
     });
+    $('scanlineSelect').addEventListener('change', updateScanlines);
     $('cartridgeChooser').querySelector('.cartridge-choices').addEventListener('click',chooseCartridge);
     $('cartridgeChooser').addEventListener('keydown',event=>{
       if (event.key==='Escape' && $('cartridgeChooser').open) {
@@ -3942,21 +3975,37 @@
     });
     $('romFile').addEventListener('change',event=>{loadLocalRom(event.target.files?.[0]);event.target.value='';});
     $('resetBtn').addEventListener('click',cleanRestart);
-    $('pauseBtn').addEventListener('click',pauseToggle);
-    $('soundBtn').addEventListener('click',()=>soundToggle().catch(e=>{
-      $('soundStatus').textContent='Sound Blocked — Retry';
-      stamp(`Audio error: ${e.message}`);
-    }));
-    $('fullscreenBtn').addEventListener('click', toggleFullscreen);
+    canvas.addEventListener('pointerdown',event=>{
+      if (event.isPrimary && event.button===0) canvas.focus({preventScroll:true});
+    });
+    $('pauseBtn').addEventListener('click',event=>{
+      pauseToggle();
+      returnPointerFocusToGame(event);
+    });
+    $('soundBtn').addEventListener('click',event=>{
+      // Resume audio inside the trusted activation; never steal focus later
+      // when an asynchronous resume finishes after the user has tabbed away.
+      soundToggle().catch(e=>{
+        $('soundStatus').textContent='Sound Blocked — Retry';
+        stamp(`Audio error: ${e.message}`);
+      });
+      returnPointerFocusToGame(event);
+    });
+    $('fullscreenBtn').addEventListener('click',event=>{
+      toggleFullscreen();
+      returnPointerFocusToGame(event);
+    });
     document.addEventListener('fullscreenchange', scheduleDisplayRefresh);
     window.addEventListener('resize', scheduleDisplayRefresh);
     if (typeof ResizeObserver !== 'undefined') {
       const displayObserver = new ResizeObserver(scheduleDisplayRefresh);
       displayObserver.observe(displayViewport);
+      displayObserver.observe(canvas);
       displayObserver.observe(displayViewport.closest('.screen-section'));
       displayObserver.observe(document.querySelector('.masthead'));
     }
     setRunning(false);
+    updateScanlines();
     updateLogicControls();
     resetStats();
     requestAnimationFrame(animationFrame);

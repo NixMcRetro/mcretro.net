@@ -212,12 +212,13 @@ assert.match(preening, /<span class="nav-label">PREVIOUS<\/span>/,
   'standard McRetro post navigation remains intact');
 
 
-for (const [slug, label] of [
-  ['adventures', 'Adventures'], ['about', 'About'],
-  ['soundborb', 'SoundBorb SB-1']
+for (const [route, label] of [
+  ['/chirp/adventures/', 'Adventures'], ['/chirp/about/', 'About'],
+  ['/projects/sb-1/', 'SoundBorb SB-1']
 ]) {
-  assert.match(pages.nest, new RegExp('href="/chirp/' + slug + '/"'), slug + ' is an independent Bird page');
+  assert.ok(pages.nest.includes('href="' + route + '"'), label + ' is an independent Bird page');
 }
+assert.doesNotMatch(pages.nest, /href="\/chirp\/soundborb\/"/, 'Retired SoundBorb page is not linked');
 
 // Five desktop Bird links plus the mobile-only Search shortcut.
 const birdNavigation = [...pages.nest.matchAll(/<a class="nav-mode-bird"[^>]*>([\s\S]*?)<\/a>/g)];

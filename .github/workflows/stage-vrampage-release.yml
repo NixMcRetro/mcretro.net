@@ -1,10 +1,10 @@
-name: Stage published VRAMpage MD prerelease
+name: Stage published VRAMpage MD release
 # Prepare a new rollout branch only; never merge or deploy.
 on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Published lettered prerelease tag (for example v0.5.3e)
+        description: Published release tag (for example v0.5.4 or v0.5.4a)
         required: true
         type: string
 permissions:
@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+[a-z]$ ]]
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+[a-z]?$ ]]
           DEPLOY_BRANCH="feature/vrampage-$RELEASE_TAG-rollout"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"

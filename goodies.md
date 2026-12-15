@@ -138,7 +138,7 @@ Play sounds from the flock, make your own sample bank, and export it for StepUp 
 A fresh slice of Spek, with a few improvements for Apple silicon Macs. Open an audio file and see what frequencies are hiding in there! The source code is on GitHub, with Mac downloads to follow.
 
 **🎛️ [StepUp SU-1](/projects/su-1/)**<br>
-A 12-track sequencer for making patterns with local audio and SoundBorb samples. Export matching MIDI and SoundFont files for EK-1. Version 0.9.0 is a development preview. [Download the offline edition and source code](/projects/su-1/SU-1-v0.9.0-offline.zip).
+A 12-track sequencer for making patterns with local audio and SoundBorb samples. Export matching MIDI and SoundFont files for EK-1. Version 0.9.1 is a development preview. [Download the offline edition and source code](/projects/su-1/SU-1-v0.9.1-offline.zip).
 
 **🎮 [VRAMpage MD](/projects/vrampage-md/)**<br>
 Bend the bits of a Sega Mega Drive right in your browser! Load your own game ROM, experiment with video memory, work RAM and sound, and see how wonderfully strange things can get.

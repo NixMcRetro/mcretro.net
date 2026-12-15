@@ -9,9 +9,11 @@ import os from 'node:os';
 import {execFileSync} from 'node:child_process';
 import {chromium} from 'playwright';
 import { visualArtifacts, captureFailure } from './browser-diagnostics.mjs';
+import { websiteCaseSelected } from './browser-suites.mjs';
 
 const root = path.resolve(process.argv[2] || '_site');
 const currentOnly = process.argv[3] === '--current';
+const websiteScope = currentOnly ? (process.env.WEBSITE_SCOPE || 'full') : 'full';
 const captureVisuals = !currentOnly || visualArtifacts();
 const base = currentOnly ? 'HEAD' : process.argv[3];
 if (!base) throw Error('Usage: node .github/tests/css-visual-compare.mjs _site --current|BASE_COMMIT');
@@ -153,6 +155,7 @@ const differences=[];
 try{
   browser=await chromium.launch({headless:true});
   for(const scenario of cases)for(const viewport of widths){
+    if(!websiteCaseSelected(scenario.name,websiteScope))continue;
     if(scenario.mobileOnly&&viewport.name!=='mobile')continue;
     if(currentOnly && scenario.sound)continue; // Dedicated Soundborb workflow covers this.
     const label=scenario.name+'-'+viewport.name;
@@ -1025,6 +1028,7 @@ try{
     if(!matched&&!differences.includes(label+' computed styles/geometry'))differences.push(label+' screenshot pixels');
     count++;
   }
+  assert.ok(count>0,'Selected website scope must exercise at least one scenario: '+websiteScope);
   assert.deepEqual(differences,[],'CSS visual comparison differences');
   console.log('PASS: '+count+' real-page desktop/mobile '+(currentOnly?'checks.':'comparisons.'));
 }finally{

@@ -47,28 +47,85 @@ function cacheKeyOnly(before, after) {
     (before.match(key)||[]).length===1 && (after.match(key)||[]).length===1;
 }
 
+// Exact page-local surfaces only. Unknown or shared changes run both suites.
+const full = () => ({website:true,soundborb:true,websiteScope:'full'});
 const audioOnly = p => p.startsWith('projects/goatpad/') ||
+  p.startsWith('projects/sb-1/') || p.startsWith('chirp/soundborb/') ||
+  p.startsWith('.github/assets/soundborb-balanced-v1/') ||
   ['.github/tests/apple-audio-browser.mjs','.github/tests/soundborb-browser.mjs',
-   '.github/tests/soundborb-loudness.py','.github/tests/soundborb-integrity.json'].includes(p);
+   '.github/tests/soundborb-loudness.py','.github/tests/soundborb-integrity.json',
+   '.github/tests/soundborb-release.py','.github/tests/soundborb-cache.py',
+   '.github/soundborb-release.json'].includes(p);
 
-export function selectSuites(paths, read) {
-  if (!paths.length) return {website:true,soundborb:true};
+const localPages = new Map([
+  ['about.md','about'], ['channels.md','channels'], ['goodies.md','goodies'],
+  ['chirp/about/index.md','bird-about']
+]);
+
+// A local Markdown page must retain its routing/layout metadata. Liquid,
+// inline scripts/styles and malformed or missing blobs require full coverage.
+function localContentOnly(before,after) {
+  const front = s => /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.exec(s)?.[0];
+  const a=front(before), b=front(after);
+  const active = /<(?:script|style)\b|(?:\{\{|\{%)/i;
+  return !!a && a===b && !active.test(before.slice(a.length)) && !active.test(after.slice(b.length));
+}
+
+const scopeCases = {
+  about: /^(?:light|dark)-about-open$/,
+  channels: /^(?:light|dark)-channels-open$/,
+  goodies: /^(?:light|dark)-goodies-open$/,
+  'bird-about': /^bird-about$/,
+  archive: /^(?:(?:light|dark)-(?:home|blog|month)|bird-(?:home|adventures|archive|month))$/,
+  search: /^(?:(?:light|dark)-(?:home|search)|bird-(?:home|search|open-menu))$/,
+  modem: /^(?:light|dark)-(?:home|goodies-open|dialup-.+)$/
+};
+
+export function websiteCaseSelected(name,scope='full') {
+  if (scope==='full') return true;
+  if (scope==='none') return false;
+  const scopes=scope.split(',');
+  if (scopes.some(s=>!Object.hasOwn(scopeCases,s))) throw Error('Unknown website scope: '+scope);
+  return scopes.some(s=>scopeCases[s].test(name));
+}
+
+export function selectSuites(paths,read) {
+  if (!paths.length) return full();
   try {
-    const websiteOnly = p => {
-      if (p === 'assets/css/overrides.css') return archiveOnlyCss(read(p,'before'),read(p,'after'));
-      if (p === '_layouts/default.html') return cacheKeyOnly(read(p,'before'),read(p,'after'));
-      return p === '_layouts/archive.html' || p === '.github/tests/css-visual-compare.mjs' ||
-        p === '.github/tests/css-inventory.mjs' ||
-        p.startsWith('archive/') || p.startsWith('chirp/archive/') ||
-        ['assets/js/archive-calendar.js','assets/js/archive-year-deeplink.js',
-         'assets/js/channel-chirp-archive.js'].includes(p);
-    };
-    // Keep the entire website suite for ordinary changes. Only the known
-    // isolated archive surface can skip the separate audio integration.
-    return {website:paths.some(p=>!audioOnly(p)),soundborb:!paths.every(websiteOnly)};
-  } catch (error) {
+    const scopes=new Set();
+    let soundborb=false;
+    for(const p of paths) {
+      if(audioOnly(p)){soundborb=true;continue;}
+      if(localPages.has(p)){
+        if(!localContentOnly(read(p,'before'),read(p,'after')))return full();
+        scopes.add(localPages.get(p));continue;
+      }
+      if(p==='assets/css/overrides.css'){
+        if(!archiveOnlyCss(read(p,'before'),read(p,'after')))return full();
+        scopes.add('archive');continue;
+      }
+      if(p==='_layouts/default.html'){
+        if(!cacheKeyOnly(read(p,'before'),read(p,'after')))return full();
+        scopes.add('archive');continue;
+      }
+      if(p==='_layouts/archive.html'||p.startsWith('archive/')||p.startsWith('chirp/archive/')||
+         ['assets/js/archive-calendar.js','assets/js/archive-year-deeplink.js',
+          'assets/js/channel-chirp-archive.js'].includes(p)){scopes.add('archive');continue;}
+      if(p.startsWith('search/')||p.startsWith('chirp/search/')){scopes.add('search');continue;}
+      if(p.startsWith('projects/modem/')){scopes.add('modem');continue;}
+      if(p==='.github/tests/goodies-directory-built.mjs'){scopes.add('goodies');continue;}
+      // Changes to the browser test harness itself must exercise every
+      // website scenario. Shared application code and unknown paths run both.
+      if(['.github/tests/css-visual-compare.mjs','.github/tests/css-inventory.mjs'].includes(p)){
+        scopes.add('full');continue;
+      }
+      return full();
+    }
+    return {website:scopes.size>0,soundborb,
+      websiteScope:scopes.has('full')?'full':([...scopes].sort().join(',')||'none')};
+  } catch(error) {
     console.warn('Conservative full-suite fallback:',error.message);
-    return {website:true,soundborb:true};
+    return full();
   }
 }
 
@@ -82,15 +139,15 @@ function main() {
       console.log('Changed paths:',JSON.stringify(paths));
     } catch (error) {
       console.warn('Unable to classify merge commit; run both suites:',error.message);
-      result = {website:true,soundborb:true};
+      result = full();
     }
   } else {
     const suite = process.env.SUITE || 'website';
     if (!['website','soundborb','both'].includes(suite)) throw Error('Unknown suite');
-    result = {website:suite!=='soundborb',soundborb:suite!=='website'};
+    result = {website:suite!=='soundborb',soundborb:suite!=='website',websiteScope:suite==='soundborb'?'none':'full'};
     if (process.env.BASELINE && !result.website) throw Error('Historical baseline requires website suite');
   }
   console.log('Selected suites:',JSON.stringify(result));
-  appendFileSync(process.env.GITHUB_OUTPUT,`website=${result.website}\nsoundborb=${result.soundborb}\n`);
+  appendFileSync(process.env.GITHUB_OUTPUT,`website=${result.website}\nsoundborb=${result.soundborb}\nwebsite_scope=${result.websiteScope}\n`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

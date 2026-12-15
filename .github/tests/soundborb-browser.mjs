@@ -4,6 +4,9 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { visualArtifacts, captureFailure, captureOpenPages } from './browser-diagnostics.mjs';
+const captureVisuals = visualArtifacts();
+const screenshotDir = path.resolve('soundborb-preview');
 
 const root = path.resolve(process.argv[2] || '_site');
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.mp3':'audio/mpeg','.jxl':'image/jxl','.woff2':'font/woff2','.png':'image/png','.svg':'image/svg+xml'};
@@ -48,10 +51,8 @@ try {
   const stop = async () => { await page.locator('#sb-stop').click(); await page.waitForFunction(() => document.querySelector('#sb-now-label').textContent === 'Selected Sound' && !document.querySelector('#soundborb .is-playing')); };
   const played = async (count) => page.waitForFunction(n => window.__sbPlayed.length >= n && window.__sbPlayed.at(-1).duration > 0, count, {timeout:20000});
   await load();
-  // Capture the actual PR build before interactive assertions, so failures still
-  // leave a visual record. No preview is published to production.
-  const screenshotDir = path.resolve('soundborb-preview');
-  await fs.mkdir(screenshotDir, {recursive:true});
+  // Full previews are opt-in; failed checks capture the active page before closing.
+  if (captureVisuals) await fs.mkdir(screenshotDir, {recursive:true});
   await page.evaluate(async () => { await document.fonts.ready; });
   assert.equal(await page.locator('#soundborb img').count(),0,'No flock portraits on Soundborb');
   const sidebarPalette = await page.locator('.sidebar-mode-bird [data-chirp-random-shuffle]').evaluate(el => {
@@ -187,19 +188,19 @@ try {
   assert.equal(await page.locator('#sb-search').getAttribute('aria-label'),'Search sounds');
   assert.equal(await page.locator('#sb-library-category').getAttribute('aria-label'),'Category');
   for(const [id,label] of [['randomise','🎲 Randomise Pads'],['queue-bank','📥 Queue Bank'],['save-bank','💾 Export Bank'],['view-queue','📋 View Queue (0)']]) assert.equal(await page.locator('#sb-'+id).textContent(),label);
-  await page.locator('.sb-library').screenshot({path:path.join(screenshotDir,'library-desktop.png'),animations:'disabled'});
+  if (captureVisuals) await page.locator('.sb-library').screenshot({path:path.join(screenshotDir,'library-desktop.png'),animations:'disabled'});
   await padFace.hover();
   assert.equal(await padFace.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(214, 236, 205)');
   await page.mouse.move(0,0);
-  await page.locator('.sb-sampler').screenshot({path:path.join(screenshotDir,'sampler-desktop.png'),animations:'disabled'});
+  if (captureVisuals) await page.locator('.sb-sampler').screenshot({path:path.join(screenshotDir,'sampler-desktop.png'),animations:'disabled'});
   await page.setViewportSize({width:390,height:844});
-  await page.locator('.sb-sampler').screenshot({path:path.join(screenshotDir,'sampler-mobile.png'),animations:'disabled'});
+  if (captureVisuals) await page.locator('.sb-sampler').screenshot({path:path.join(screenshotDir,'sampler-mobile.png'),animations:'disabled'});
   await page.setViewportSize({width:1100,height:850});
   await checkFooterGap('Desktop');
-  await page.screenshot({path:path.join(screenshotDir,'desktop.png'),animations:'disabled',fullPage:true});
+  if (captureVisuals) await page.screenshot({path:path.join(screenshotDir,'desktop.png'),animations:'disabled',fullPage:true});
   await page.setViewportSize({width:390,height:844});
   await checkFooterGap('Mobile');
-  await page.screenshot({path:path.join(screenshotDir,'mobile.png'),animations:'disabled',fullPage:true});
+  if (captureVisuals) await page.screenshot({path:path.join(screenshotDir,'mobile.png'),animations:'disabled',fullPage:true});
   await page.setViewportSize({width:1100,height:850});
   const tags = JSON.parse(await fs.readFile(path.join(root,'chirp/soundborb/tags.json'),'utf8'));
   const manifest = JSON.parse(await fs.readFile(path.join(root,'chirp/soundborb/clips.json'),'utf8'));
@@ -244,7 +245,7 @@ try {
   assert.equal(await page.locator('#sb-count').textContent(),'1 of 471 sounds');
   await page.evaluate(() => { document.activeElement.blur(); window.scrollTo(0,0); });
   await page.waitForFunction(() => window.scrollY === 0);
-  await page.screenshot({path:path.join(screenshotDir,'desktop-search.png'),animations:'disabled',fullPage:true});
+  if (captureVisuals) await page.screenshot({path:path.join(screenshotDir,'desktop-search.png'),animations:'disabled',fullPage:true});
   await page.locator('#sb-clips .sb-library-number').click();
   await played(1);
   assert.equal(await page.locator('#sb-normalise').isChecked(),true);
@@ -293,7 +294,7 @@ try {
   assert.equal(await page.locator('#sb-queue .sb-queue-item').count(),30);
   assert.deepEqual((await page.locator('#sb-queue .sb-queue-item .sb-queue-text').allTextContents()).slice(0,29),firstQueue.slice(1));
   await page.evaluate(() => { document.activeElement.blur(); window.scrollTo(0,0); });
-  await page.screenshot({path:path.join(screenshotDir,'desktop-queue.png'),animations:'disabled',fullPage:true});
+  if (captureVisuals) await page.screenshot({path:path.join(screenshotDir,'desktop-queue.png'),animations:'disabled',fullPage:true});
   let n = await page.evaluate(() => window.__sbPlayed.length);
   await page.locator('#sb-play-queue').click();
   await played(n+1);
@@ -376,6 +377,9 @@ try {
     await touch.locator('#sb-pads .sb-queue-add').first().tap();
     assert.equal(await touch.locator('#sb-queue-count').textContent(),'1 sound');
     assert.equal(await touch.locator('#sb-pads .sb-play').first().getAttribute('aria-pressed'),'false');
+  } catch (error) {
+    await captureFailure(touch,screenshotDir,'soundborb-touch-failure');
+    throw error;
   } finally { await touch.close(); }
   await page.setViewportSize({width:375,height:812});
 
@@ -383,6 +387,9 @@ try {
   assert.deepEqual(externalSoundRequests,[]);
   assert.deepEqual(errors,[]);
   console.log('Soundborb Chromium playback, favourites persistence, queues, Party Parrot, search and narrow layout passed.');
+} catch (error) {
+  await captureOpenPages(browser,screenshotDir,'soundborb');
+  throw error;
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));

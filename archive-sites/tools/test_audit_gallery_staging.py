@@ -136,7 +136,7 @@ class GalleryReadinessTests(unittest.TestCase):
                             in result["page_or_font_issues"]))
 
     def test_missing_fonts_and_extra_static_asset_reported(self):
-        (self.manifest.parent / "assets/fonts/korataki.woff2").unlink()
+        (self.manifest.parent / "assets/fonts/michroma/michroma-latin-400-normal.woff2").unlink()
         (self.stage / "photo-gallery/site/unplanned.html").write_text("unplanned")
         result = audit(self.stage, self.converted, TEMPLATE)
         self.assertFalse(result["technical_staging_consistent"])

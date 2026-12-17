@@ -18,7 +18,8 @@ DEFAULT_STAGE = Path.home() / 'Desktop/McRetro-R2-Staging'
 SOURCE_ROOT = 'https://raw.githubusercontent.com/NixMcRetro/mcretro.net/main/assets/fonts/'
 # Trusted Git blob IDs retrieved from mcretro.net main at implementation time.
 ASSETS = {
-    'korataki.woff2': '74a3480df62c9fe91602dc4c8e94460bec76c113',
+    'michroma/michroma-latin-400-normal.woff2': '04fefa5e05418bc73f2d997e853ca712d9c26250',
+    'michroma/OFL.txt': '2d0610cd97822b7b638c99f6e089ce664954de00',
     'montserrat/montserrat-latin-400-normal.woff2': '6fbeafa9917dd84cd0c761eeac60af8218c06f0c',
     'montserrat/montserrat-latin-700-normal.woff2': 'ff9d6a7f9979665cf6811588f174ecf9493e2655',
     'montserrat/OFL.txt': '35ae34c4c51f3836b6afcc05a95bd4bced9e7abc',

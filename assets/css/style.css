@@ -432,6 +432,7 @@ pre code {
 .site-logo {
   font-family: 'Michroma', 'Montserrat', sans-serif;
   font-weight: 300;
+  -webkit-text-stroke: .075em currentColor;
   letter-spacing: 0.15em;
   font-size: 2.2rem;
   color: var(--text);

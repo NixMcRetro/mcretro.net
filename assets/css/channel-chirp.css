@@ -197,7 +197,7 @@
 :root[data-theme="bird"] .chirp-page-intro p:last-child { margin-bottom: 0; }
 
 /* CSS-DOC: Wordmark and header: keep the logo and mobile controls aligned, with no effect on the ordinary McRetro masthead. */
-/* Michroma matches the main McRetro wordmark. The title is text-only;
+/* Korataki matches the main McRetro wordmark. The title is text-only;
  * the Bird icon remains in the theme toggle and About navigation link. */
 :root[data-theme="bird"] .site-logo--bird {
   display: inline-flex;
@@ -205,12 +205,12 @@
   gap: .45rem;
   width: fit-content;
   max-width: 100%;
-  font-family: 'Michroma', 'Montserrat', sans-serif;
+  font-family: 'Korataki', 'Montserrat', sans-serif;
   font-weight: 300;
   font-size: clamp(1.4rem, 4.8vw, 2.2rem);
   letter-spacing: .1em;
 }
-/* The Michroma Channel Chirp wordmark is wider than McRetro's title. On
+/* The Korataki Channel Chirp wordmark is wider than McRetro's title. On
  * narrow phones scale it with viewport width so the two 40px controls stay
  * beside the title, not between two wrapped lines. Desktop is unchanged. */
 @media screen and (max-width: 500px) {

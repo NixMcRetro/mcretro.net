@@ -186,7 +186,7 @@ def sample_decode(data: dict, objects: dict):
 
 
 FONT_RELATIVE_PATHS = (
-    'michroma/michroma-latin-400-normal.woff2',
+    'korataki.woff2',
     'montserrat/montserrat-latin-400-normal.woff2',
     'montserrat/montserrat-latin-700-normal.woff2',
     'merriweather/merriweather-latin-400-normal.woff2',

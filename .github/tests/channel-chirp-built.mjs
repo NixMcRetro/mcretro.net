@@ -312,7 +312,7 @@ const mobileBrandRule = birdLayout.match(
   /@media screen and \(max-width: 500px\)\s*\{\s*:root\[data-theme="bird"\] \.site-logo--bird\s*\{([^}]+)\}/)?.[1];
 assert.ok(mobileBrandRule, 'Bird mobile header must have a dedicated logo sizing rule');
 assert.match(mobileBrandRule, /font-size:\s*clamp\(\.96rem,\s*4\.65vw,\s*1\.4rem\);/,
-  'narrow screens must scale the Michroma wordmark instead of retaining its desktop minimum');
+  'narrow screens must scale the Korataki wordmark instead of retaining its desktop minimum');
 assert.match(mobileBrandRule, /white-space:\s*nowrap;/,
   'Channel Chirp title must stay on one line beside the two mobile controls');
 assert.match(mobileBrandRule, /letter-spacing:\s*\.02em;/,
@@ -543,7 +543,7 @@ assert.match(birdLayout, /\.chirp-search-field input\[type="search"\]\s*\{[^}]*h
   'Bird input stays inside the outer border and never paints over it');
 assert.ok(birdLayout.includes('.chirp-search-result[hidden],'),
   'hidden search results stay hidden regardless of CSS rules');
-assert.ok(pages.search.includes('channel-chirp.css?v=20261218-michroma'),
+assert.ok(pages.search.includes('channel-chirp.css?v=20261218-korataki-restore'),
   'search loads the newest Bird search stylesheet');
 
 
@@ -742,7 +742,7 @@ assert.match(pages.nest, /class="nav-mode-mcretro/);
 assert.match(pages.nest, /class="nav-mode-bird"/);
 assert.match(birdCss, /:root\[data-theme="bird"\] \.sidebar-mode-mcretro[\s\S]*display: none !important/);
 assert.match(birdCss, /:root:not\(\[data-theme="bird"\]\) \.sidebar-mode-bird[\s\S]*display: none !important/);
-assert.match(birdLayout, /font-family: 'Michroma'/);
+assert.match(birdLayout, /font-family: 'Korataki'/);
 // Bird navigation uses pale green for emoji readability and black labels,
 // with only thin green horizontal rules. McRetro Light/Dark stays unchanged.
 assert.match(birdCss, /--page-bg:\s*#424242;/);
@@ -857,9 +857,9 @@ assert.ok(birdLayout.includes('.chirp-archive-index > .archive-index-intro,'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs [aria-current="page"] {'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs a {'));
 assert.ok(birdLayout.includes('color: #BDF7B0;'));
-assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261218-michroma"'),
+assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261218-korataki-restore"'),
   'Bird archive loads fresh stylesheet to avoid a stale dark-on-charcoal heading');
-assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261218-michroma"'),
+assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261218-korataki-restore"'),
   'Shared template loads the same current Bird stylesheet');
 
 const birdByMonth = new Map();
@@ -970,7 +970,7 @@ assert.ok(birdLayout.includes('.chirp-archive-month .archive-blog-list .post-ent
 for (const month of birdByMonth.keys()) {
   const [year, number] = month.split('-');
   assert.ok(read('chirp/archive/' + year + '/' + number + '/index.html')
-    .includes('href="/assets/css/channel-chirp.css?v=20261218-michroma"'),
+    .includes('href="/assets/css/channel-chirp.css?v=20261218-korataki-restore"'),
     'all Bird month pages receive the updated stylesheet: ' + month);
 }
 assert.deepEqual(fs.readdirSync(path.join(site, 'chirp/archive')).sort(),

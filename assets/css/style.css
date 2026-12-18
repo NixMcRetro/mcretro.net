@@ -261,8 +261,9 @@
 }
 
 @font-face {
-  font-family: 'Michroma';
-  src: url('../fonts/michroma/michroma-latin-400-normal.woff2') format('woff2');
+  font-family: 'Korataki';
+  src: url('../fonts/korataki.woff2') format('woff2'),
+       url('../fonts/korataki.woff') format('woff');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -430,9 +431,8 @@ pre code {
   position: relative;
 }
 .site-logo {
-  font-family: 'Michroma', 'Montserrat', sans-serif;
+  font-family: 'Korataki', 'Montserrat', sans-serif;
   font-weight: 300;
-  -webkit-text-stroke: .075em currentColor;
   letter-spacing: 0.15em;
   font-size: 2.2rem;
   color: var(--text);

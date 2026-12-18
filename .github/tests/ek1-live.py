@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Check the exact hosted release, not just the HTML status code."""
+"""Verify the hosted EK-1 release and its source link."""
 import hashlib
 import json
 from pathlib import Path
 import subprocess
-import tempfile
 import time
 
 pin = json.loads(Path(".github/ek1-release.json").read_text())
 name = f"EK-1-v{pin['version']}-offline.zip"
 base = "https://mcretro.net/projects/ek-1/"
+hosted_link = f'<a href="./{name}">Source code (v{pin["version"]} ZIP)</a>'.encode()
+upstream_link = b'<a href="https://github.com/NixMcRetro/EK-1">Source code</a>'
 
 def fetch(url):
     return subprocess.check_output(["curl", "--fail", "--location", "--silent", "--show-error",
@@ -17,9 +18,12 @@ def fetch(url):
 
 def check():
     html = fetch(base)
-    assert f"v{pin['version']}".encode() in html, "Wrong live version"
     for path in pin["runtime"]:
         data = fetch(base + path)
+        if path == "index.html":
+            assert data == html, "EK-1 entry point URLs differ"
+            assert data.count(hosted_link) == 1, "Missing or duplicated EK-1 source link"
+            data = data.replace(hosted_link, upstream_link)
         assert hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest() == pin["files"][path]["git_blob"], path
     archive = fetch(base + name)
     checksum_file = fetch(base + name + ".sha256")

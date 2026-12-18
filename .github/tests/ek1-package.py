@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish only a specifically approved EK-1 release, preserving exact bytes."""
+"""Publish the pinned EK-1 release with a source link on its hosted page."""
 import hashlib
 import io
 import json
@@ -64,6 +64,11 @@ def verify_archive(archive):
         require(set(actual) == set(expected), "Incomplete corresponding source")
     return actual
 
+def hosted_index(html):
+    upstream_link = b'<a href="https://github.com/NixMcRetro/EK-1">Source code</a>'
+    require(html.count(upstream_link) == 1, "Expected one EK-1 source link")
+    return html.replace(upstream_link, f'<a href="./{NAME}">Source code (v{VERSION} ZIP)</a>'.encode())
+
 def verify_site(site):
     require(not (Path(site) / "homepages/ek-1").exists(), "Obsolete EK-1 homepage path must not be published")
     require(not (Path(site) / "goodies/ek-1").exists(), "Obsolete EK-1 path must not be published")
@@ -76,13 +81,14 @@ def verify_site(site):
     expected = set(PIN["runtime"]) | {NAME, NAME + ".sha256"}
     paths = {p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()}
     require(paths == expected, "Unexpected or missing hosted files")
+    source["index.html"] = hosted_index(source["index.html"])
     for name in PIN["runtime"]:
         require((dest / name).read_bytes() == source[name], "Hosted file differs: " + name)
     html = source["index.html"].decode()
     require(f"v{VERSION}" in html and html.startswith("<!doctype html>"), "Wrong standalone entrypoint")
     for ref in re.findall(r'(?:src|href)="(\./[^"]+)"', html):
         require(ref[2:] in expected, "Unpublished local dependency: " + ref)
-    print(f"PASS: EK-1 v{VERSION}: {len(PIN['runtime'])} exact runtime/notice files and complete corresponding source.")
+    print(f"PASS: EK-1 v{VERSION}: verified hosted files, source link and complete corresponding source.")
 
 def assemble_bundle(directory, pin):
     require(directory.is_dir() and not directory.is_symlink(), "Missing or unsafe local release directory")
@@ -160,6 +166,7 @@ def install(site):
         temp = Path(tmp)
         local_release(temp)
         data = verify_assets(temp)
+        data["index.html"] = hosted_index(data["index.html"])
         print(f"PASS: exact local EK-1 v{VERSION} release verified; no upstream download.")
         dest.mkdir(parents=True)
         for name in PIN["runtime"]:

@@ -14,8 +14,18 @@ function excerptFor(pageHtml, permalink) {
   return excerpt[1].replace(/\s+/g, ' ').trim();
 }
 
-const blog = read('blog/index.html');
-const november = excerptFor(blog, '/bits-brass-and-bugs/');
+// The blog is paginated: publishing a new article can move the fixture
+// off the first page. Locate its actual listing without weakening the
+// excerpt and caption assertions below.
+const blogPages = ['blog/index.html', ...fs.readdirSync(path.join(site, 'blog'), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && /^page\d+$/.test(entry.name))
+  .map((entry) => path.posix.join('blog', entry.name, 'index.html'))];
+const novemberPermalink = '/bits-brass-and-bugs/';
+const novemberPage = blogPages.map(read).find((html) =>
+  html.split('<article class="post-entry">').slice(1)
+    .some((part) => part.includes('href="' + novemberPermalink + '"')));
+assert.ok(novemberPage, 'Missing paginated blog listing entry for ' + novemberPermalink);
+const november = excerptFor(novemberPage, novemberPermalink);
 assert.match(november, /been a rather busy few weeks/);
 assert.doesNotMatch(november, /Somewhere between old Macs/);
 

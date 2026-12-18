@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install and verify the pinned, unmodified SU-1 release."""
+"""Install the pinned SU-1 release with a source link on its hosted page."""
 import hashlib
 import io
 import json
@@ -69,6 +69,12 @@ def verify_assets(assets):
 def local_assets():
     return {name: (LOCAL / name).read_bytes() for name in NAMES}
 
+def hosted_index(html):
+    closing_main = b"\n</main>"
+    require(html.count(closing_main) == 1, "Expected one SU-1 main closing tag")
+    link = f'\n <p><a href="./{NAME}">Source code (v{VERSION} ZIP)</a></p>'.encode()
+    return html.replace(closing_main, link + closing_main)
+
 def verify_site(site):
     require(not (site / "homepages/su-1").exists(), "Obsolete SU-1 path must not be published")
     dest = site / "projects/su-1"
@@ -77,13 +83,15 @@ def verify_site(site):
     expected = set(PIN["runtime"]) | set(NAMES)
     actual = {p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()}
     require(actual == expected, "Unexpected or missing hosted files")
+    source["index.html"] = hosted_index(source["index.html"])
     for name in PIN["runtime"]:
         require((dest / name).read_bytes() == source[name], "Changed hosted file: " + name)
-    print(f"PASS: SU-1 v{VERSION}, {len(PIN['runtime'])} unchanged runtime files, complete source and checksum")
+    print(f"PASS: SU-1 v{VERSION}, verified hosted files, source link, complete source and checksum")
 
 def install(site):
     assets = local_assets()
     source = verify_assets(assets)
+    source["index.html"] = hosted_index(source["index.html"])
     dest = site / "projects/su-1"
     require(not dest.exists(), "SU-1 destination already exists")
     for name, data in {**assets, **{p: source[p] for p in PIN["runtime"]}}.items():
@@ -101,6 +109,7 @@ def audit_upstream():
 def live():
     assets = {name: fetch(BASE + name) for name in NAMES}
     source = verify_assets(assets)
+    source["index.html"] = hosted_index(source["index.html"])
     require(fetch(BASE) == source["index.html"], "Wrong live entry point")
     for name in PIN["runtime"]:
         require(fetch(BASE + name) == source[name], "Changed live file: " + name)

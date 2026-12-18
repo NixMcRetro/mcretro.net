@@ -149,10 +149,54 @@ async function verifyLoadMore(page, button) {
   await page.mouse.move(0,0);
 }
 
+async function verifyStableScrollbarLayout() {
+  const browser = await chromium.launch({
+    headless: true,
+    ignoreDefaultArgs: ['--hide-scrollbars'],
+    args: ['--disable-features=OverlayScrollbar']
+  });
+  try {
+    const width = 1920;
+    const page = await browser.newPage({viewport: {width, height: 1080}, colorScheme: 'light', reducedMotion: 'reduce'});
+    await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await page.goto(origin + '/about/', {waitUntil: 'load'});
+    await page.evaluate(() => document.fonts.ready);
+    const collapsedHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.setViewportSize({width, height: collapsedHeight + 60});
+
+    const measure = () => page.evaluate(() => {
+      const root = document.documentElement;
+      const boxes = ['.header-inner', '.content-area'].map(selector => {
+        const {x, width} = document.querySelector(selector).getBoundingClientRect();
+        return [x, width];
+      });
+      return {boxes, overflows: root.scrollHeight > innerHeight, scrollbarWidth: innerWidth - root.clientWidth};
+    });
+    const collapsed = await measure();
+    assert.equal(collapsed.overflows, false, 'the closed About page fits the viewport');
+
+    const summary = page.locator('details.about-panel > summary').filter({hasText: 'My Internet History'});
+    await summary.click();
+    const expanded = await measure();
+    assert.ok(expanded.overflows && expanded.scrollbarWidth > 0, 'opening About creates a classic scrollbar');
+    assert.deepEqual(expanded.boxes, collapsed.boxes, 'the scrollbar preserves header and content alignment');
+
+    await summary.click();
+    const closed = await measure();
+    assert.equal(closed.overflows, false, 'closing the panel removes vertical overflow');
+    assert.deepEqual(closed.boxes, collapsed.boxes, 'closing the panel preserves header and content alignment');
+  } finally {
+    await browser.close();
+  }
+}
+
 let browser;
 let count=0;
 const differences=[];
 try{
+  if (currentOnly && websiteCaseSelected('light-about-open', websiteScope)) {
+    await verifyStableScrollbarLayout();
+  }
   browser=await chromium.launch({headless:true});
   for(const scenario of cases)for(const viewport of widths){
     if(!websiteCaseSelected(scenario.name,websiteScope))continue;
@@ -402,7 +446,8 @@ try{
           const r=el.getBoundingClientRect(), s=getComputedStyle(el);
           const paragraphs=[...el.querySelectorAll('p')];
           const footers=[...document.querySelectorAll('.site-footer')].filter(f=>getComputedStyle(f).display!=='none');
-          return {x:r.x,width:r.width,viewport:document.documentElement.clientWidth,
+          // The root box excludes any space reserved for the scrollbar.
+          return {x:r.x,width:r.width,layoutWidth:document.documentElement.getBoundingClientRect().width,
             top:r.top,bottom:r.bottom,footerBottom:Math.max(...footers.map(f=>f.getBoundingClientRect().bottom)),
             footerX:footers[0]?.getBoundingClientRect().x,footerWidth:footers[0]?.getBoundingClientRect().width,
             insideChirp:!!el.closest('.site-footer--chirp'),
@@ -422,10 +467,10 @@ try{
             lines:paragraphs.map(p=>p.textContent)};
         });
         if(bounds.insideChirp) {
-          assert.ok(Math.abs(bounds.footerX)<1&&Math.abs(bounds.footerWidth-bounds.viewport)<1,'combined Bird footer spans viewport');
+          assert.ok(Math.abs(bounds.footerX)<1&&Math.abs(bounds.footerWidth-bounds.layoutWidth)<1,'combined Bird footer spans page width');
           assert.ok(bounds.bottom<=bounds.footerBottom+1,'acknowledgement inside Bird footer');
         } else {
-          assert.ok(Math.abs(bounds.x)<1&&Math.abs(bounds.width-bounds.viewport)<1,'acknowledgement spans viewport');
+          assert.ok(Math.abs(bounds.x)<1&&Math.abs(bounds.width-bounds.layoutWidth)<1,'acknowledgement spans page width');
           assert.ok(bounds.top>=bounds.footerBottom-1,'acknowledgement follows visible footer');
           assert.equal(bounds.background,'rgb(0, 0, 0)','black closing strip in Light and Dark');
           assert.equal(bounds.color,'rgb(230, 230, 230)');
@@ -545,13 +590,13 @@ try{
               const style=getComputedStyle(el), r=el.getBoundingClientRect();
               const content=document.querySelector('.site-content');
               return {background:style.backgroundColor,color:style.color,width:r.width,
-                viewport:document.documentElement.clientWidth,
+                layoutWidth:document.documentElement.getBoundingClientRect().width,
                 gap:getComputedStyle(content).paddingBottom,
                 link:el.querySelector('a').textContent};
             });
             assert.equal(footer.background,'rgb(0, 0, 0)');
             assert.equal(footer.color,'rgb(255, 255, 255)');
-            assert.equal(footer.width,footer.viewport);
+            assert.equal(footer.width,footer.layoutWidth);
             assert.equal(footer.gap,'40px');
             assert.match(footer.link,/^\d{4} Channel Chirp$/);
           }

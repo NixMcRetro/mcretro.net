@@ -131,7 +131,7 @@ The Photo Gallery now follows the **original nested directory structure** using 
 
 ## McRetro layout and light/dark-mode compatibility
 
-The separate Photo Gallery retains its responsive image viewer and window styling, but now uses the **actual McRetro.net wordmark font (Michroma)**, the main site's header proportions, matching Montserrat and Merriweather typefaces, one slim archive utility bar, and the same sun/moon theme-toggle icon treatment. Nested folder cards, breadcrumbs, global search, and 60-photo batches remain. The standalone gallery sources are staged separately from the main site. Include Michroma's OFL notice with any approved gallery font upload.
+The separate Photo Gallery retains its responsive image viewer and window styling, but now uses the **actual McRetro.net wordmark font (Korataki)**, the main site's header proportions, matching Montserrat and Merriweather typefaces, one slim archive utility bar, and the same sun/moon theme-toggle icon treatment. Nested folder cards, breadcrumbs, global search, and 60-photo batches remain. Only the standalone gallery template changes; no Jekyll theme rebuild is required.
 
 Colours and typography are matched to the existing **main-branch** \`assets/css/style.css\` theme tokens (including cream light background #FFF8DC, dark background #191D27, light links #0009B5, dark links #93C5FD, Montserrat-style headings and Merriweather-style body fallback). The gallery uses the main site's \`mcretro-theme\` preference key and a manual light/dark button, with system preference when unset; because subdomains have separate browser storage, choices made on mcretro.net are not automatically shared with photos.mcretro.net. The button on the gallery remembers that subdomain's choice.
 
@@ -337,7 +337,7 @@ The generator writes \`~/Desktop/McRetro-R2-Staging/photo-gallery/site/index.htm
 
 ### Preview the working static folder URLs
 
-The gallery uses Michroma branding and McRetro light/dark colours but has **one slim utility bar** under the wordmark, not the full site menu or an additional window-title bar.
+The gallery retains Korataki branding and McRetro light/dark colours but has **one slim utility bar** under the wordmark, not the full site menu or an additional window-title bar.
 
 Run \`stage_gallery_theme.py\` to prepare verified font copies locally, then \`preview_mcretro_gallery.py\` as before:
 

@@ -842,7 +842,7 @@ class GalleryWebsitePublishTests(unittest.TestCase):
         parser.feed('<a href="https://mcretro.net/">Home</a>'
                     '<a href="https://files.mcretro.net/">Files</a>'
                     '<img src="/thumbs/IMG_1.jxl">'
-                    '<link href="/assets/fonts/michroma/michroma-latin-400-normal.woff2" rel="preload">')
+                    '<link href="/assets/fonts/korataki.woff2" rel="preload">')
         self.assertEqual(parser.external, [])
 
     def test_copy_uses_only_exact_keys_no_overwrite_or_sync(self):

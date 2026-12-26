@@ -219,3 +219,14 @@
 #soundborb .sb-loudness { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .65rem; margin-top: .4rem; }
 #soundborb .sb-loudness label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-size: .85rem; font-weight: 600; cursor: pointer; }
 #soundborb .sb-loudness input { accent-color: var(--link); width: 1.15rem; height: 1.15rem; margin: 0; }
+
+#soundborb .sb-modes {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#soundborb .sb-modes button,#soundborb .sb-edit-pad,#soundborb .sb-assign>* {min-height:44px;min-width:0;padding:4px;font-size:.86rem}
+#soundborb .sb-modes [aria-pressed=true] {background:var(--button-bg);color:var(--button-text)}
+#soundborb .sb-assign {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:.5rem 0;position:sticky;top:0;background:var(--panel);z-index:2}
+#soundborb .sb-assign output {min-height:auto}
+#soundborb[data-panel=listen] :is(.sb-sampler,.sb-machine),
+#soundborb[data-panel=queue] :is(.sb-sampler,.sb-library,.sb-random-toolbar),
+#soundborb[data-panel=pads] :is(.sb-machine,.sb-library,.sb-random-toolbar) {display:none}
+#soundborb .sb-pad {grid-template-rows:1fr auto auto}
+#soundborb .sb-edit-pad {width:100%;border-radius:0}

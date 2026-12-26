@@ -556,6 +556,11 @@ assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=mms1"
 for (const asset of ["studio.js","studio.css","exchange.browser.js"]) {
   assert.ok(pages.soundborb.includes("/projects/sb-1/" + asset));
   assert.ok(read("projects/sb-1/" + asset).length > 0);
+  if (asset.startsWith("studio.")) {
+    for (const model of ["su-1","ek-1"]) {
+      assert.equal(read("projects/"+model+"/"+asset),read("projects/sb-1/"+asset),model+" should ship the shared "+asset);
+    }
+  }
 }
 for (const id of ['random','surprise','party','stop','volume','now-title','progress','queue','queue-count','queue-thirty','play-queue','shuffle','clear','search','clips','empty','count','fav-count','status','bank-mode','randomise','queue-bank','save-bank','view-queue','pads','pad-count','library-category','queue-details','player','hide-player','show-player','selected-play','selected-fav','selected-add','assign','target','audio-error','device-volume']) {
   assert.ok(pages.soundborb.includes('id="sb-' + id + '"'), 'Missing Soundborb control: ' + id);

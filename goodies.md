@@ -116,11 +116,14 @@ I've photographed a ridiculous amount of retro computing gear over the years, fr
 <details class="about-panel panel--teal" markdown="1">
 <summary markdown="span"><span class="about-panel-icon" aria-hidden="true">✅</span> Projects</summary>
 
+**McRetro Music Studio (MMS-1)**<br>
+Pick your birds. Build your beat. Play your tune. Choose **Try a Bird Jam** in any of the three instruments to start with a ready-made beat. Your projects stay in this browser.
+
 **☎️ [Dial-Up Networking](/projects/modem/)**<br>
 Hear the old-school modem connection, then dial into either a randomly selected McRetro article or one of the restored historical homepages.
 
 **🎹 [Electronic Keyboard (Model EK-1)](/projects/ek-1/)**<br>
-A little electronic keyboard inspired by the home keyboards of the 1990s. Play 49 keys, experiment with FM and SoundFont instruments, jam along with the demos, or make your own songs. [Download the offline edition and source code](/projects/ek-1/EK-1-v1.0.3-offline.zip).
+Play bird sounds on C4–B4 or jam over your StepUp backing track with one of 20 built-in voices. [Download the offline edition and source code](/projects/ek-1/EK-1-v1.1.0-offline.zip).
 
 **🌐 [GeoCities Rebuild Project](/projects/geocities/)**<br>
 The story of my GeoCities archive rebuild, with original artwork, dial-up adventures, links to the worklogs, and a gateway to my private local archive.
@@ -132,13 +135,13 @@ A 64-pad browser soundboard and sequencer from 2024, with drums, effects, bass, 
 An original 1-bit groovebox running in your web browser, with an electronics project behind it. Sometimes the simplest sounds are the most entertaining!
 
 **🔊 [SoundBorb SB-1](/projects/sb-1/)**<br>
-🦜 A little bird told me you needed a sampler! Play sounds from the flock, roll the dice on a random bank, or start a Party Parrot. Export your favourite bank to StepUp SU-1 and make some borb beats.
+🦜 A little bird told me you needed a sampler! Play sounds from the flock, roll the dice on a random bank, or start a Party Parrot. Tap Make a Beat to take your pads straight to StepUp SU-1.
 
 **🎧 [SpekSlice](https://github.com/NixMcRetro/SpekSlice)**<br>
 A fresh slice of Spek, with a few improvements for Apple silicon Macs. Open an audio file and see what frequencies are hiding in there! The source code is on GitHub, with Mac downloads to follow.
 
 **🎛️ [StepUp SU-1](/projects/su-1/)**<br>
-A 12-track sequencer for making patterns with local audio and SoundBorb samples. Export matching MIDI and SoundFont files for EK-1. Version 0.9.1 is a development preview. [Download the offline edition and source code](/projects/su-1/SU-1-v0.9.1-offline.zip).
+A 12-track sequencer for making patterns with local audio and SoundBorb samples. Choose Jam Along to play over your beat in EK-1. Version 0.10.0 is a development preview. [Download the offline edition and source code](/projects/su-1/SU-1-v0.10.0-offline.zip).
 
 **🎮 [VRAMpage MD](/projects/vrampage-md/)**<br>
 Bend the bits of a Sega Mega Drive right in your browser! Load your own game ROM, experiment with video memory, work RAM and sound, and see how wonderfully strange things can get.

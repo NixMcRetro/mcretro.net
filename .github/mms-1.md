@@ -22,4 +22,4 @@ When releasing, include studio.js and studio.css in both runtime manifests. EK-1
 
 The Channel Chirp entry points use ?listen and ?pads. Keep /projects/sb-1/ as the canonical URL. The SB-1 validator comes from SU-1 (GPL-3.0-only). Its source, build script and licence are beside exchange.browser.js. Verify with `node projects/sb-1/build-exchange.mjs --check`.
 
-Before deploying, run the normal Jekyll build and approved package installers. Compare projects/sb-1/studio.js and studio.css with both installed copies. Test the hosted routes with the full theme and the approved balanced audio as well as the original profile. The existing production pins predate MMS-1. Do not deploy this branch alone.
+Before deploying, run the normal Jekyll build and approved package installers. Compare projects/sb-1/studio.js and studio.css with both installed copies. Test the hosted routes with the full theme and the approved balanced audio as well as the original profile. The first compatible pins are SU-1 v0.10.0 and EK-1 v1.1.0.

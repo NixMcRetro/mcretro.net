@@ -9,7 +9,7 @@
 <script src="exchange.browser.js" defer></script>
 <script src="studio.js" defer></script>
 <script src="sampler.js" defer></script>
-<script src="/chirp/soundborb/soundborb.js?v=2" defer></script>
+<script src="/chirp/soundborb/soundborb.js?v=3" defer></script>
 </head>
 <body>
 <main class="instrument" id="soundborb" data-manifest="/chirp/soundborb/clips.json" data-tags="/chirp/soundborb/tags.json" data-loudness="/chirp/soundborb/loudness.json" data-audio-root="/chirp/soundborb/">
@@ -18,7 +18,7 @@
     <svg viewBox="0 0 56 46" aria-hidden="true"><path fill="#ff895e" d="M1 39 19 20V14A13 13 0 0 1 44 9L55 16H44V21A18 18 0 0 1 26 39Z"/><circle cx="35" cy="11" r="3" fill="#232422"/><path fill="#383a38" d="M9 39 29 19H38L18 39Z"/><path fill="#ffce7d" d="M0 30 15 15V25L10 30Z"/></svg>
     <div><h1>SoundBorb <em>SB-1</em></h1><b>Digital sound sampler</b></div>
   </div>
-  <a class="listen" href="/chirp/listen/">Channel Chirp →</a>
+  <a class="listen" href="/chirp/soundborb/">SoundBorb →</a>
 </header>
 <div id="sb-player">
   <div class="lcd">
@@ -28,7 +28,7 @@
     <div class="progress"><div id="sb-progress"></div></div>
   </div>
   <div class="transport">
-    <div class="line"><label>Volume <input type="range" min="0" max="100" value="80" id="sb-volume"></label><span hidden id="sb-device-volume">Device volume</span>
+    <div class="line"><label>Volume <input type="range" min="0" max="100" value="100" id="sb-volume"></label><span hidden id="sb-device-volume">Device volume</span>
     <label title="Balance playback loudness"><input id="sb-normalise" type="checkbox" disabled checked>Normalise</label></div>
     <div class="row">
       <button id="sb-selected-play" data-action="play" disabled></button>
@@ -86,6 +86,6 @@
 <span id="sb-status" class="sr" role="status"></span>
 <noscript>Enable JavaScript to play sounds.</noscript>
 </main>
-<footer><a href="/goodies/">← Goodies</a><span>McRetro Music Studio</span><a href="/chirp/listen/">Listen to the flock →</a></footer>
+<footer><a href="/goodies/">← Goodies</a><span>McRetro Music Studio</span><a href="/chirp/soundborb/">SoundBorb →</a></footer>
 </body>
 </html>

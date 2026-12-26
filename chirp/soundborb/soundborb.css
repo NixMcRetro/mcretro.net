@@ -220,19 +220,18 @@
 #soundborb .sb-loudness label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-size: .85rem; font-weight: 600; cursor: pointer; }
 #soundborb .sb-loudness input { accent-color: var(--link); width: 1.15rem; height: 1.15rem; margin: 0; }
 
-#soundborb .sb-modes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-#soundborb .sb-modes button,#soundborb .sb-edit-pad,#soundborb .sb-assign>* {min-height:44px;min-width:0;padding:4px;font-size:.86rem}
-#soundborb .sb-modes [aria-pressed=true] {background:var(--button-bg);color:var(--button-text)}
+#soundborb #sb-queue-link {margin-left:auto;min-height:44px;font-weight:700}
+#soundborb #sb-machine-heading {scroll-margin-top:6rem}
+#soundborb .sb-edit-pad,#soundborb .sb-assign>* {min-height:44px;min-width:0;padding:4px;font-size:.86rem}
 #soundborb .sb-assign {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:.5rem 0;position:sticky;top:0;background:var(--panel);z-index:2}
 #soundborb .sb-assign output {min-height:auto}
-#soundborb[data-panel=listen] :is(.sb-sampler,.sb-machine),
-#soundborb[data-panel=queue] :is(.sb-sampler,.sb-library,.sb-random-toolbar),
-#soundborb[data-panel=pads] :is(.sb-machine,.sb-library,.sb-random-toolbar) {display:none}
+#soundborb[data-panel=listen] .sb-sampler {display:none}
 #soundborb .sb-pad {grid-template-rows:1fr auto auto}
 #soundborb .sb-edit-pad {width:100%;border-radius:0}
 
 #soundborb[data-panel=listen] .sb-assign {display:none}
 @media(max-width:600px){
+  #soundborb #sb-queue-link {margin-left:0;flex:auto}
   #soundborb[data-waiting] #sb-player {display:none}
   #soundborb[data-panel=listen] #sb-normalise-note {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   #soundborb[data-panel=listen] .sb-intro p {font-size:.94rem}

@@ -102,7 +102,7 @@
       if(!clip)card.className='sb-pad-empty';
       const edit=document.createElement('button');
       edit.className='sb-edit-pad';
-      edit.textContent='Pad '+(i+1)+(clip?' · Swap':' · Add');
+      edit.textContent='Pad '+(i+1)+(clip?' Swap':' Add');
       edit.onclick=()=>{
         target.value=String(i);showPanel('listen');
         $('sb-search').focus();

@@ -54,7 +54,7 @@
     return b;
   }
   function markTarget(){
-    const i=Number($('sb-target').value);
+    const i=$('sb-target').selectedIndex;
     Array.from($('sb-pads').children).forEach((b,n)=>b.classList.toggle('target',n===i));
   }
   $('sb-target').onchange=markTarget;

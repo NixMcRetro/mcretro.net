@@ -985,7 +985,7 @@ test('advisory: sidebar action links and monthly archive counts follow the activ
   assert.match(style, /\.sidebar-action-link\s*\{[^}]*color:\s*var\(--archive-filled-text\);/);
   assert.match(style, /\.sidebar-action-link:hover:not\(:disabled\)\s*\{[^}]*color:\s*var\(--archive-filled-text\);/);
   assert.match(style, /\.sidebar-action-link:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--sidebar-action-focus, var\(--focus\)\)/);
-  assert.match(overrides, /\.archive-month-count\s*\{[^}]*font: 700 1\.25rem\/1\.3 Montserrat/);
+  assert.match(overrides, /\.archive-month-count\s*\{[^}]*font: 600 1rem\/1\.3 Montserrat/);
   assert.match(dialup, /\.mcretro-modem-titlebar[\s\S]*background: #000080/);
 });
 
@@ -1230,7 +1230,7 @@ test('advisory: Recent Posts has four entries and paired More Posts / random-blo
   assert.match(overrides, /\.sidebar \.archive-all-link\s*\{[^}]*width: 100%;/);
   assert.match(overrides, /\.recent-posts-actions \.sidebar-action-link\s*\{ margin-top: 0; \}/);
   assert.match(style, /\.sidebar-action-link\s*\{[^}]*font: 700 \.85rem\/1\.4 Montserrat/);
-  assert.match(style, /\.sidebar-action-link\s*\{[^}]*border-radius:\s*4px;/);
+  assert.match(style, /\.sidebar-action-link\s*\{[^}]*border-radius:\s*0;/);
 });
 
 test('advisory: Bird inherits McRetro sidebar geometry and heading typography', () => {
@@ -1388,9 +1388,10 @@ test('advisory: monthly Archives use a matching heading/subheading, breadcrumb a
   assert.match(archive, /class="post-categories"/);
   assert.match(overrides, /\.archive-breadcrumbs \[aria-current="page"\]\s*\{\s*color: var\(--text\);\s*\}/);
   assert.match(overrides, /\.archive-month-header\s*\{[^}]*border-bottom: 0\.5px solid var\(--text\);/);
-  // Both archive landing and monthly breadcrumb trails are compact on
-  // phones; desktop and unrelated pages keep their existing spacing.
-  assert.match(overrides, /@media screen and \(max-width: 750px\) \{[^}]*\.archive-month \.archive-breadcrumbs,\s*\.archive-index > \.archive-breadcrumbs \{\s*margin-bottom: 0\.5rem;\s*\}/);
+  // Monthly archives share the compact gap above and below their breadcrumb.
+  assert.match(overrides, /--monthly-breadcrumb-gap: 0\.375rem;/);
+  assert.match(overrides, /\.archive-month \.archive-breadcrumbs \{ margin-bottom: var\(--monthly-breadcrumb-gap\); \}/);
+  assert.match(overrides, /@media screen and \(max-width: 750px\) \{[^}]*\.archive-index > \.archive-breadcrumbs \{\s*margin-bottom: 0\.5rem;\s*\}/);
   assert.match(overrides, /\.archive-index > \.post-title \{\s*margin-bottom: 0\.25rem;\s*\}/);
   assert.match(overrides, /\.archive-index > \.archive-index-intro \{\s*margin-bottom: 0\.75rem;\s*\}/);
   assert.match(overrides, /\.archive-index-years > \.archive-index-year:first-child \{\s*margin-top: 0\.5rem;\s*\}/);
@@ -1398,7 +1399,7 @@ test('advisory: monthly Archives use a matching heading/subheading, breadcrumb a
   assert.match(overrides, /\.archive-blog-list \.read-more \{\s*display: inline;\s*margin: 0;\s*\}/);
 
   assert.doesNotMatch(overrides, /\.archive-blog-list \.read-more \{[^}]*inline-block/);
-  assert.match(overrides, /\.archive-month-count\s*\{[^}]*font: 700 1\.25rem\/1\.3 Montserrat/);
+  assert.match(overrides, /\.archive-month-count\s*\{[^}]*font: 600 1rem\/1\.3 Montserrat/);
   assert.match(overrides, /\.archive-card-layout\s*\{[^}]*display: grid;[^}]*grid-template-columns: 160px minmax\(0, 1fr\);/);
   assert.match(overrides, /\.archive-card-media \.post-thumbnail-img\s*\{[^}]*object-fit: contain/);
   assert.match(overrides, /\.archive-card-layout:not\(:has\(\.archive-card-media\)\)\s*\{[^}]*grid-template-areas: "title" "meta" "excerpt";/);

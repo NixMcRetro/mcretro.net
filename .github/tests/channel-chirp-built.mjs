@@ -554,6 +554,7 @@ assert.match(pages.soundborb, /data-tags="\/chirp\/soundborb\/tags\.json"/);
 assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=2"/);
 assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=2"/);
 const sampler = read('projects/sb-1/index.html');
+assert.ok(pages.soundborb.includes('href="/goodies/" data-theme-exit="standard"'), 'Listen returns to Goodies without JavaScript');
 assert.ok(!pages.soundborb.includes('studio.js') && pages.soundborb.includes('id="open-sampler"'));
 assert.ok(!sampler.includes('sidebar') && sampler.includes('href="/chirp/listen/"'));
 for (const asset of ["studio.js","studio.css","exchange.browser.js","sampler.css","sampler.js"]) {

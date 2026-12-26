@@ -102,6 +102,29 @@ try{
       await page.waitForFunction(n=>window.__starts.length>=n+2,n,{timeout:30000});
       await page.locator('#sb-stop').tap();
       await page.close();
+      // Check the real sampler in a fresh context with the engine's native APIs.
+      const sampler=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:name==='webkit'});
+      await sampler.goto(origin+'/chirp/listen/');
+      await sampler.locator('#sb-clips button').first().tap();
+      const selected=await sampler.locator('#sb-selected-play').getAttribute('data-id');
+      assert.ok(selected);
+      await sampler.locator('#open-sampler').tap();
+      await sampler.waitForSelector('#mms:not([inert])');
+      const pads=sampler.locator('#sb-pads .sb-pad');
+      assert.equal(await pads.count(),12);
+      assert.equal(await pads.first().getAttribute('data-clip-id'),selected);
+      assert.ok(await sampler.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await sampler.evaluate(()=>{
+        const play=HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play=function(...args){
+          this.addEventListener('playing',()=>window.padPlaying=true,{once:true});
+          return play.apply(this,args);
+        };
+      });
+      await pads.first().tap();
+      await sampler.waitForFunction(()=>window.padPlaying);
+      await sampler.locator('#sb-stop').tap();
+      await sampler.close();
       const goat=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:name==='webkit'});
       await goat.addInitScript(()=>{
         window.__decoded=0;window.__sources=0;window.__decodeFail=false;

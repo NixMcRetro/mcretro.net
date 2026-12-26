@@ -94,9 +94,9 @@
     } catch (error) { /* Navigation remains functional if storage is blocked. */ }
   }
 
-  // SoundBorb is a project URL with the same Channel Chirp theme behaviour.
+  // Listening stays in Channel Chirp. The sampler has its own instrument layout.
   function isChirpDestination(path) {
-    return /^\/chirp(?:\/|$)/.test(path) || /^\/projects\/sb-1(?:\/index\.html|\/)?$/.test(path);
+    return /^\/chirp(?:\/|$)/.test(path);
   }
 
   // Keep the exact McRetro URL throughout a Bird visit in this browser tab.
@@ -310,7 +310,7 @@
       if (path === '/' || path === '/index.html') return '/chirp/';
       if (/^\/about\/?$/.test(path)) return '/chirp/about/';
       if (/^\/blog(?:\/page\d+)?\/?$/.test(path)) return '/chirp/adventures/';
-      if (/^\/goodies\/?$/.test(path)) return '/projects/sb-1/';
+      if (/^\/goodies\/?$/.test(path)) return '/chirp/listen/';
       if (/^\/search(?:\/index\.html|\/)?$/.test(path)) {
         return pairedSearchTarget('/chirp/search/', '#search input.pagefind-ui__search-input');
       }
@@ -341,7 +341,7 @@
     if (theme !== 'bird' && landing) {
       if (/^\/chirp\/?$/.test(path)) return '/';
       if (/^\/chirp\/about\/?$/.test(path)) return '/about/';
-      if (/^\/projects\/sb-1(?:\/index\.html|\/)?$/.test(path)) return '/goodies/';
+      if (/^\/chirp\/listen(?:\/index\.html|\/)?$/.test(path)) return '/goodies/';
       // Adventures and Blog are paired sections with independent pagination.
       if (/^\/chirp\/adventures(?:\/page\d+)?(?:\/index\.html|\/)?$/.test(path)) return '/blog/';
       if (/^\/chirp\/archive(?:\/\d{4}\/\d{2})?(?:\/index\.html|\/)?$/.test(path)) {

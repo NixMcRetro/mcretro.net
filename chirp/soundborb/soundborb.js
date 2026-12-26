@@ -4,6 +4,10 @@
   const root = document.getElementById('soundborb');
   if (!root) return;
   const $ = (id) => document.getElementById(id);
+  const sampler = window.Sampler;
+  if(!sampler && !location.search && matchMedia('(max-width: 600px)').matches){
+    root.dataset.waiting='true';
+  }
   const audio = new Audio();
   audio.preload = 'none';
   try { audio.volume = 0.8; } catch (_) { /* Hardware-controlled volume. */ }
@@ -98,24 +102,30 @@
     grid.replaceChildren();
     for(let i=0;i<padCount;i++){
       const clip=bank[i];
+      if(sampler){
+        grid.append(sampler.pad(clip,i,protectedPad(i),id=>playClip(id)));
+        continue;
+      }
       const card=clip?makeClipCard(clip):document.createElement('div');
       if(!clip)card.className='sb-pad-empty';
       const edit=document.createElement('button');
       edit.className='sb-edit-pad';
       edit.textContent='Pad '+(i+1)+(clip?' Swap':' Add');
       edit.onclick=()=>{
-        target.value=String(i);showPanel('listen');
+        target.value=String(i);
         $('sb-search').focus();
       };
       if(protectedPad(i)){edit.disabled=true;edit.textContent='SU-1 track '+(i+1);}
       card.append(edit);grid.append(card);
     }
+    sampler?.markTarget();
+    if(sampler && !state.selected)state.selected=bank.find(Boolean)?.id;
     const occupied=bank.filter(Boolean).length;
     $('sb-pad-count').textContent = occupied + ' / ' + padCount + ' pads';
     const note = $('sb-bank-note');
     note.textContent = occupied < padCount ? 'Only ' + humanCount(occupied) + ' available in this selection.' : '';
     note.hidden = !note.textContent;
-    $('sb-queue-bank').disabled = !$('sb-pads').querySelector('.sb-pad');
+    $('sb-queue-bank').disabled = !occupied;
     $('sb-save-bank').disabled = $('sb-queue-bank').disabled;
     updatePlayingUI();
   }
@@ -156,6 +166,12 @@
     for (const clip of clips) {
       const button = actionButton(clip, 'play', 'Play', 'sb-library-number', numberLabel(clip));
       button.title = clip.title + ' (' + clip.duration.toFixed(1) + 's)';
+      if(sampler){
+        const label=document.createElement('span'), duration=document.createElement('small');
+        label.textContent=clip.collection;
+        duration.textContent=clip.duration.toFixed(2)+'s';
+        button.append(label,duration);
+      }
       button.insertAdjacentHTML('beforeend', icon('hearted'));
       frag.append(button);
     }
@@ -177,6 +193,7 @@
       play.setAttribute('aria-label', (active ? 'Pause ' : 'Play ') + state.byId.get(card.dataset.clipId).title);
     });
     const selected = state.byId.get(state.selected);
+    if($('open-sampler'))$('open-sampler').href='/projects/sb-1/'+(selected?'?clip='+encodeURIComponent(selected.id):'');
     const active = Boolean(selected && state.playing === selected.id && !audio.paused);
     $('sb-now-label').textContent = active ? 'Now Playing' : selected ? 'Selected Sound' : 'Now Playing';
     $('sb-now-title').textContent = selected ? selected.title : 'Choose a sound';
@@ -202,14 +219,22 @@
       const clip = state.byId.get(id);
       button.setAttribute('aria-label', (playing ? 'Pause ' : 'Play ') + clip.title + (state.favourites.has(id) ? ', favourite' : ''));
     });
+    if(sampler){
+      sampler.display(selected,active);
+      for(const pad of $('sb-pads').children){
+        pad.classList.toggle('is-playing',active && pad.dataset.clipId===selected.id);
+      }
+    }
     const queuePlaying = state.machine && !audio.paused;
     $('sb-play-queue').innerHTML = icon(queuePlaying ? 'pause' : 'play') + ' <span>' + (queuePlaying ? 'Pause Queue' : 'Play Queue') + '</span>';
     const partyButton = $('sb-party');
+    if(partyButton){
     partyButton.setAttribute('aria-pressed', String(state.party));
     partyButton.classList.toggle('is-active', state.party);
     partyButton.innerHTML = state.party
       ? icon('stop') + ' <span>Stop Party Parrot</span>'
       : '🎉 Party Parrot';
+    }
     $('sb-queue-thirty').disabled = !state.clips.length;
     $('sb-queue').querySelectorAll('.sb-queue-item').forEach((li) => li.classList.toggle('is-current', state.machine && Number(li.dataset.index) === state.machineIndex));
   }
@@ -240,6 +265,7 @@
     const clip = state.byId.get(id); if (!clip) return;
     const token = ++state.requestedToken;
     playbackNotice();
+    delete root.dataset.waiting;
     audio.pause(); state.playing = id; state.selected = id;
     if (!asMachine) { state.machine = false; state.machineIndex = -1; }
     if (!asParty) { state.party = false; state.partyDeck = []; state.partyRound = 0; }
@@ -353,18 +379,18 @@
     if (state.machine) { if (index < state.machineIndex) state.machineIndex--; else if (index === state.machineIndex) { stopPlayback('Current queue item removed'); return; } }
     renderQueue();
   });
-  $('sb-random').addEventListener('click', () => { if (state.clips.length) { const id = state.clips[Math.floor(Math.random() * state.clips.length)].id; void playClip(id); } });
-  $('sb-surprise').addEventListener('click', () => { if (!state.clips.length) return; state.queue = shuffle(state.clips).slice(0, 10).map((c) => c.id); renderQueue(); playQueueFrom(0); });
+  $('sb-random')?.addEventListener('click', () => { if (state.clips.length) { const id = state.clips[Math.floor(Math.random() * state.clips.length)].id; void playClip(id); } });
+  $('sb-surprise')?.addEventListener('click', () => { if (!state.clips.length) return; state.queue = shuffle(state.clips).slice(0, 10).map((c) => c.id); renderQueue(); playQueueFrom(0); });
   $('sb-queue-thirty').addEventListener('click', fillQueueToThirty);
-  $('sb-party').addEventListener('click', toggleParty);
+  $('sb-party')?.addEventListener('click', toggleParty);
   $('sb-stop').addEventListener('click', () => stopPlayback());
   // Collapse the transport without interrupting playback or selection.
-  $('sb-hide-player').addEventListener('click', () => {
+  $('sb-hide-player')?.addEventListener('click', () => {
     $('sb-player').hidden = true;
     $('sb-show-player').hidden = false;
     $('sb-show-player').focus({preventScroll:true});
   });
-  $('sb-show-player').addEventListener('click', () => {
+  $('sb-show-player')?.addEventListener('click', () => {
     $('sb-player').hidden = false;
     $('sb-show-player').hidden = true;
     $('sb-hide-player').focus({preventScroll:true});
@@ -387,7 +413,16 @@
   });
   $('sb-library-category').addEventListener('change', renderCards);
   $('sb-search').addEventListener('input', (event) => { state.query = event.target.value.trim().toLowerCase(); renderCards(); });
-  root.querySelectorAll('[data-filter]').forEach((button) => button.addEventListener('click', () => { state.filter = button.dataset.filter; $('sb-library-category').value = 'all'; root.querySelectorAll('[data-filter]').forEach((b) => { const on = b === button; b.classList.toggle('is-active',on); b.setAttribute('aria-pressed',String(on)); }); renderCards(); }));
+  root.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
+    state.filter = sampler && state.filter === 'favourites' ? 'all' : button.dataset.filter;
+    $('sb-library-category').value = 'all';
+    root.querySelectorAll('[data-filter]').forEach(b => {
+      const on = b.dataset.filter === state.filter;
+      b.classList.toggle('is-active',on);
+      b.setAttribute('aria-pressed',String(on));
+    });
+    renderCards();
+  }));
   audio.addEventListener('timeupdate', () => { $('sb-progress').style.width = (audio.duration && Number.isFinite(audio.duration) ? 100*audio.currentTime/audio.duration : 0) + '%'; });
   audio.addEventListener('play', updatePlayingUI); audio.addEventListener('pause', updatePlayingUI);
   audio.addEventListener('ended', () => {
@@ -406,7 +441,7 @@
     button.onclick=()=>showPanel(button.dataset.panelChoice);
   });
   const params=new URLSearchParams(location.search);
-  showPanel(params.has('listen')?'listen':params.has('mms')||params.has('pads')?'pads':'all');
+  showPanel(sampler||params.has('all')?'all':'listen');
   let studioPattern;
   const protectedPad=i=>{
     const row=studioPattern?.tracks[i];
@@ -423,6 +458,7 @@
     renderBank();
     $('sb-assigned').textContent=numberLabel(clip)+' → Pad '+(index+1);
     target.value=String((index+1)%padCount);
+    sampler?.markTarget();
   };
   function startStudio(){
     window.MMS?.mount('sb',{
@@ -441,11 +477,12 @@
         studioPattern=project.pattern;
         const ids=MMS.slots(project.pattern);
         if(!ids.some(Boolean)){
-          bank=[];renderBank();showPanel('listen');
+          bank=[];state.selected=null;renderBank();
           return 'Play a recording and assign it to an empty pad.';
         }
         if(ids.some(id=>id&&!state.byId.has(id)))throw Error('Recording no longer available.');
         bank=ids.map(id=>state.byId.get(id));
+        state.selected=bank.find(Boolean)?.id;
         normalise=project.pattern.tracks.find(t=>t.sample?.source==='soundborb').sample.profile==='balanced';
         normaliseInput.checked=normalise&&balancedAvailable;
         renderBank();
@@ -486,9 +523,13 @@
       state.favourites = new Set([...state.favourites].filter(id => state.byId.has(id)));
       for (const cat of categories) { const opt = document.createElement('option'); opt.value = cat; opt.textContent = cat; $('sb-bank-mode').append(opt); const libraryOpt = opt.cloneNode(); libraryOpt.textContent = cat + ' (' + state.clips.filter(c => c.categories.includes(cat)).length + ')'; $('sb-library-category').append(libraryOpt); }
       $('sb-library-category').options[0].textContent = 'All Categories (' + state.clips.length + ')';
-      $('sb-library-category').value = categories[0]; $('sb-library-category').disabled = false;
+      $('sb-library-category').value = sampler?'all':categories[0]; $('sb-library-category').disabled = false;
       $('sb-bank-mode').disabled = false; $('sb-randomise').disabled = false;
-      renderCards(); renderQueue(); randomiseBank(); startStudio(); status(humanCount(state.clips.length) + ' ready');
+      renderCards(); renderQueue(); randomiseBank();
+      if(sampler && state.byId.has(params.get('clip')) && !params.has('mms')){
+        bank[0]=state.byId.get(params.get('clip'));state.selected=bank[0].id;renderBank();
+      }
+      startStudio(); status(humanCount(state.clips.length) + ' ready');
     } catch (error) { $('sb-clips').textContent = 'Sorry, the chirps could not load. Please refresh this page.'; $('sb-count').textContent = 'Unavailable'; $('sb-pad-count').textContent = 'Unavailable'; $('sb-bank-note').textContent = 'Unable to load the approved catalogue.'; $('sb-bank-note').hidden = false; status('Failed to load chirps: ' + error.message); }
   }
   void init();

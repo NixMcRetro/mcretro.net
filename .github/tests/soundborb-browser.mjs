@@ -43,7 +43,7 @@ try {
     };
   });
   const load = async () => {
-    await page.goto(origin + '/projects/sb-1/');
+    await page.goto(origin + '/chirp/listen/?all');
     await page.waitForFunction(() => document.querySelector('#sb-queue-thirty') && !document.querySelector('#sb-queue-thirty').disabled);
     assert.equal(await page.locator('#sb-count').textContent(), '106 of 471 sounds');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'bird');
@@ -370,7 +370,7 @@ try {
   // A separate touch-enabled context starts with independent favourites.
   const touch = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   try {
-    await touch.goto(origin+'/projects/sb-1/');
+    await touch.goto(origin+'/chirp/listen/?all');
     await touch.waitForFunction(()=>document.querySelectorAll('#sb-pads .sb-pad').length===12);
     await touch.locator('#sb-pads .sb-card-fav').first().tap();
     assert.equal(await touch.locator('#sb-pads .sb-card-fav').first().getAttribute('aria-pressed'),'true');
@@ -384,6 +384,26 @@ try {
   await page.setViewportSize({width:375,height:812});
 
   assert.ok(await page.evaluate(() => document.querySelector('#soundborb').scrollWidth <= document.querySelector('#soundborb').clientWidth + 1), 'Soundborb must fit narrow screens');
+  // Listening is independent. Carry the selected recording to the new instrument.
+  await page.goto(origin+'/chirp/listen/');
+  await page.locator('#sb-clips button').first().click();
+  await played(1);
+  assert.equal(await page.locator('#sb-pads').isVisible(), false);
+  assert.equal(await page.locator('#mms').count(), 0);
+  const chosenClip = await page.locator('#sb-selected-play').getAttribute('data-id');
+  await page.locator('#open-sampler').click();
+  await page.waitForSelector('#mms:not([inert])');
+  assert.equal(new URL(page.url()).pathname, '/projects/sb-1/');
+  const pads = page.locator('#sb-pads .sb-pad');
+  assert.equal(await pads.count(), 12);
+  assert.equal(await pads.first().getAttribute('data-clip-id'), chosenClip);
+  await pads.first().click();
+  await played(1);
+  const filter = page.locator('[data-filter="favourites"]');
+  await filter.click();
+  assert.equal(await filter.getAttribute('aria-pressed'),'true');
+  await filter.click();
+  assert.equal(await filter.getAttribute('aria-pressed'),'false');
   assert.deepEqual(externalSoundRequests,[]);
   assert.deepEqual(errors,[]);
   console.log('Soundborb Chromium playback, favourites persistence, queues, Party Parrot, search and narrow layout passed.');

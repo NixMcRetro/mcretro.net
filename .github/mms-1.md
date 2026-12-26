@@ -6,7 +6,7 @@ Each app ships a local copy of studio.js and studio.css. Serve them under /proje
 
 The mms query parameter identifies a project in the browser's McRetro Music Studio IndexedDB database (version 1, projects store). The ID is local to this origin and browser profile. No project data is sent to a server. A navigation waits for the transaction to commit. Each commit compares the saved revision inside a read/write transaction. On conflict export a copy before reloading.
 
-The portable format is JSON. Supported fields are format "mms-1", version 1, name, master (0–100), optional pattern (SU-1 stepup-pattern v1) and optional keyboard (voice menu value, FM settings, backing level 0–1, loop and take). ID, updated timestamp and revision are local bookkeeping. Imports assign a new ID. Project files are limited to 2 MiB and takes to 4096 notes. Recordings and external banks are excluded. Custom external bank voices may fall back to classic tones. Load the bird keyboard to replay a bird take.
+The portable format is JSON. Supported fields are format "mms-1", version 1, name, master (0–100), optional pattern (SU-1 stepup-pattern v1) and optional keyboard (voice menu value, FM settings, main volume and backing level, each 0–1, loop and take). ID, updated timestamp and revision are local bookkeeping. Imports assign a new ID. Project files are limited to 2 MiB and takes to 4096 notes. Recordings and external banks are excluded. Custom external bank voices may fall back to classic tones. Load the bird keyboard to replay a bird take.
 
 The pattern is the source of pad order, recording IDs and original/balanced profiles. SB-1 preserves row events and mixer settings on swaps. Randomising a partial bank retains programmed pads with no replacement. Populated MIDI rows and local samples are protected. SU-1's manual Open Bank still replaces tracks after confirmation.
 
@@ -20,6 +20,6 @@ When releasing, include studio.js and studio.css in both runtime manifests. EK-1
 
 ## Site staging
 
-The Channel Chirp listening page lives at /chirp/listen/. The old ?listen link still works. Keep /projects/sb-1/ as the canonical URL. The SB-1 validator comes from SU-1 (GPL-3.0-only). Its source, build script and licence are beside exchange.browser.js. Verify with `node projects/sb-1/build-exchange.mjs --check`.
+The Channel Chirp listening page lives at /chirp/soundborb/. Legacy /chirp/listen/ bookmarks preserve query strings and fragments. The old ?listen link still works. Keep /projects/sb-1/ as the canonical URL. The SB-1 validator comes from SU-1 (GPL-3.0-only). Its source, build script and licence are beside exchange.browser.js. Verify with `node projects/sb-1/build-exchange.mjs --check`.
 
 Before deploying, run the normal Jekyll build and approved package installers. Compare projects/sb-1/studio.js and studio.css with both installed copies. Test the hosted routes with the full theme and the approved balanced audio as well as the original profile. The native nameplates require matching future SU-1 and EK-1 releases. Update the pinned packages before deploying.

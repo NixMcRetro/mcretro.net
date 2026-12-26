@@ -39,7 +39,8 @@ const anchors = [...html.matchAll(/<a\b[^>]*\bhref\s*=\s*(["'])(.*?)\1[^>]*>([\s
 for (const name of ["modem","goatpad","lunchbeat","geocities","vrampage-md"]) {
   assert.ok(!existsSync(path.join(root, 'homepages', name)), 'Obsolete project homepage must not be published: ' + name);
 }
-assert.ok(!existsSync(path.join(root, 'chirp/soundborb/index.html')), 'Old SoundBorb page must not be published');
+assert.ok(existsSync(path.join(root, 'chirp/soundborb/index.html')), 'SoundBorb listening page must be published');
+assert.ok(html.includes('href="/chirp/soundborb/"'), 'Goodies links to SoundBorb');
 // Intentional retirement: the obsolete browser lab is no longer published.
 assert.ok(!existsSync(path.join(root, 'homepages/op-1')), 'Retired browser lab must not be published');
 for (const [href, label] of preserved) {

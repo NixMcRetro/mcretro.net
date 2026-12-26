@@ -43,7 +43,7 @@ try {
     };
   });
   const load = async () => {
-    await page.goto(origin + '/chirp/listen/?all');
+    await page.goto(origin + '/chirp/soundborb/?all');
     await page.waitForFunction(() => document.querySelector('#sb-queue-thirty') && !document.querySelector('#sb-queue-thirty').disabled);
     assert.equal(await page.locator('#sb-count').textContent(), '106 of 471 sounds');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'bird');
@@ -370,7 +370,7 @@ try {
   // A separate touch-enabled context starts with independent favourites.
   const touch = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   try {
-    await touch.goto(origin+'/chirp/listen/?all');
+    await touch.goto(origin+'/chirp/soundborb/?all');
     await touch.waitForFunction(()=>document.querySelectorAll('#sb-pads .sb-pad').length===12);
     await touch.locator('#sb-pads .sb-card-fav').first().tap();
     assert.equal(await touch.locator('#sb-pads .sb-card-fav').first().getAttribute('aria-pressed'),'true');
@@ -385,8 +385,14 @@ try {
 
   assert.ok(await page.evaluate(() => document.querySelector('#soundborb').scrollWidth <= document.querySelector('#soundborb').clientWidth + 1), 'Soundborb must fit narrow screens');
   // Listening is independent. Carry the selected recording to the new instrument.
-  await page.goto(origin+'/chirp/listen/');
+  await page.goto(origin+'/chirp/listen/?from=bookmark#soundborb');
+  await page.waitForURL(origin+'/chirp/soundborb/?from=bookmark#soundborb');
   await page.waitForSelector('#sb-clips button');
+  assert.equal(await page.locator('#sb-volume').inputValue(),'100');
+  assert.equal(await page.locator('.sb-random-toolbar button').count(),3);
+  assert.equal(await page.locator('[data-panel-choice]').count(),0);
+  await page.locator('#sb-queue-link').click();
+  assert.ok(await page.locator('#sb-queue-details').evaluate(e=>e.open));
   for (const width of [1440, 860, 375]) {
     await page.setViewportSize({width, height:850});
     const [left, right] = await page.evaluate(() => {
@@ -396,7 +402,7 @@ try {
       const sidebar = rect('.sidebar');
       return [main.left - header.left, Math.max(main.right, sidebar.right) - header.right];
     });
-    assert.ok(Math.abs(left) <= 1 && Math.abs(right) <= 1, 'Listen aligns with the masthead at '+width);
+    assert.ok(Math.abs(left) <= 1 && Math.abs(right) <= 1, 'SoundBorb aligns with the masthead at '+width);
   }
   await page.locator('#sb-clips button').first().click();
   await played(1);

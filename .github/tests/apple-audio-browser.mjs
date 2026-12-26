@@ -50,7 +50,7 @@ try{
         Object.defineProperty(Object,'hasOwn',{value:undefined,writable:true,configurable:true});
         window.__restoreHasOwn=()=>{Object.hasOwn=hasOwn;};
       });
-      await page.goto(origin+'/chirp/listen/?all');
+      await page.goto(origin+'/chirp/soundborb/?all');
       await page.waitForFunction(()=>document.querySelectorAll('#sb-pads .sb-pad').length===12);
       await page.evaluate(()=>window.__restoreHasOwn());
       // Real WebKit and Chromium use SVG, not platform-dependent glyphs.
@@ -104,7 +104,7 @@ try{
       await page.close();
       // Check the real sampler in a fresh context with the engine's native APIs.
       const sampler=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:name==='webkit'});
-      await sampler.goto(origin+'/chirp/listen/');
+      await sampler.goto(origin+'/chirp/soundborb/');
       const clip=sampler.locator('#sb-clips button').first();
       const selected=await clip.getAttribute('data-id');
       assert.ok(selected);

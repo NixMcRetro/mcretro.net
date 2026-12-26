@@ -123,7 +123,7 @@ Pick your birds. Build your beat. Play your tune. Open **Projects** and choose *
 Hear the old-school modem connection, then dial into either a randomly selected McRetro article or one of the restored historical homepages.
 
 **🎹 [Electronic Keyboard (Model EK-1)](/projects/ek-1/)**<br>
-Play bird sounds on C4–B4 or jam over your StepUp backing track with one of 20 built-in voices. [Download the offline edition and source code](/projects/ek-1/EK-1-v1.2.0-offline.zip).
+Press Play beat to jam along with your StepUp pattern, or use Bird keys to play the pads on C4–B4. [Download the offline edition and source code](/projects/ek-1/EK-1-v1.3.0-offline.zip).
 
 **🌐 [GeoCities Rebuild Project](/projects/geocities/)**<br>
 The story of my GeoCities archive rebuild, with original artwork, dial-up adventures, links to the worklogs, and a gateway to my private local archive.
@@ -135,13 +135,13 @@ A 64-pad browser soundboard and sequencer from 2024, with drums, effects, bass, 
 An original 1-bit groovebox running in your web browser, with an electronics project behind it. Sometimes the simplest sounds are the most entertaining!
 
 **🔊 [SoundBorb SB-1](/projects/sb-1/)**<br>
-🦜 A little bird told me you needed a sampler! Load 12 pads with your favourite sounds or shuffle the bank. Choose SU-1 Beats to sequence your pads. For Party Parrot and the listening queue, [listen to the flock](/chirp/listen/) on Channel Chirp.
+🦜 A little bird told me you needed a sampler! Load 12 pads with your favourite sounds or shuffle the bank. Send your pads to SU-1 to build a beat. For Party Parrot and the listening queue, visit [SoundBorb](/chirp/soundborb/) on Channel Chirp.
 
 **🎧 [SpekSlice](https://github.com/NixMcRetro/SpekSlice)**<br>
 A fresh slice of Spek, with a few improvements for Apple silicon Macs. Open an audio file and see what frequencies are hiding in there! The source code is on GitHub, with Mac downloads to follow.
 
 **🎛️ [StepUp SU-1](/projects/su-1/)**<br>
-A 12-track sequencer for making patterns with local audio and SoundBorb samples. Choose EK-1 Keyboard to play over your beat in EK-1. Version 0.11.0 is a development preview. [Download the offline edition and source code](/projects/su-1/SU-1-v0.11.0-offline.zip).
+A 12-track sequencer for making patterns with local audio and SoundBorb samples. Tap squares on a pad row, press Play, then choose Send beat to EK-1. Version 0.12.0 is a development preview. [Download the offline edition and source code](/projects/su-1/SU-1-v0.12.0-offline.zip).
 
 **🎮 [VRAMpage MD](/projects/vrampage-md/)**<br>
 Bend the bits of a Sega Mega Drive right in your browser! Load your own game ROM, experiment with video memory, work RAM and sound, and see how wonderfully strange things can get.

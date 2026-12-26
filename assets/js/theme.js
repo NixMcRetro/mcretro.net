@@ -310,7 +310,7 @@
       if (path === '/' || path === '/index.html') return '/chirp/';
       if (/^\/about\/?$/.test(path)) return '/chirp/about/';
       if (/^\/blog(?:\/page\d+)?\/?$/.test(path)) return '/chirp/adventures/';
-      if (/^\/goodies\/?$/.test(path)) return '/chirp/listen/';
+      if (/^\/goodies\/?$/.test(path)) return '/chirp/soundborb/';
       if (/^\/search(?:\/index\.html|\/)?$/.test(path)) {
         return pairedSearchTarget('/chirp/search/', '#search input.pagefind-ui__search-input');
       }
@@ -341,7 +341,7 @@
     if (theme !== 'bird' && landing) {
       if (/^\/chirp\/?$/.test(path)) return '/';
       if (/^\/chirp\/about\/?$/.test(path)) return '/about/';
-      if (/^\/chirp\/listen(?:\/index\.html|\/)?$/.test(path)) return '/goodies/';
+      if (/^\/chirp\/soundborb(?:\/index\.html|\/)?$/.test(path)) return '/goodies/';
       // Adventures and Blog are paired sections with independent pagination.
       if (/^\/chirp\/adventures(?:\/page\d+)?(?:\/index\.html|\/)?$/.test(path)) return '/blog/';
       if (/^\/chirp\/archive(?:\/\d{4}\/\d{2})?(?:\/index\.html|\/)?$/.test(path)) {

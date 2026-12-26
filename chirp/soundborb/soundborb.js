@@ -120,12 +120,28 @@
       if(protectedPad(i)){edit.disabled=true;edit.textContent='SU-1 track '+(i+1);}
       card.append(edit);grid.append(card);
     }
+    const options=Array.from(target.options);
+    options.forEach((option,i)=>option.disabled=Boolean(protectedPad(i)));
+    const reserved=options.filter(option=>option.disabled).length;
+    target.disabled=reserved===padCount;
+    $('sb-randomise').disabled=target.disabled;
+    if(target.selectedIndex<0 || options[target.selectedIndex].disabled){
+      target.selectedIndex=options.findIndex(option=>!option.disabled);
+    }
     sampler?.markTarget();
     if(sampler && !state.selected)state.selected=bank.find(Boolean)?.id;
     const occupied=bank.filter(Boolean).length;
     $('sb-pad-count').textContent = occupied + ' / ' + padCount + ' pads';
     const note = $('sb-bank-note');
-    note.textContent = occupied < padCount ? 'Only ' + humanCount(occupied) + ' available in this selection.' : '';
+    if(reserved){
+      const local=studioPattern.tracks.some(t=>t.sample?.source==='local');
+      note.textContent=reserved+(reserved===1?' pad is':' pads are')+' reserved for SU-1 tracks. '+
+        (local?'Edit those tracks in SU-1.':'Clear unwanted MIDI steps in SU-1 to free their pads.');
+    }else if(sampler){
+      note.textContent=occupied<padCount?'Tap an empty pad, choose a sound and press Set.':'';
+    }else{
+      note.textContent=occupied<padCount?'Only '+humanCount(occupied)+' available in this selection.':'';
+    }
     note.hidden = !note.textContent;
     $('sb-queue-bank').disabled = !occupied;
     $('sb-save-bank').disabled = $('sb-queue-bank').disabled;
@@ -184,7 +200,7 @@
     updatePlayingUI();
   }
   function updatePlayingUI() {
-    $('sb-assign').disabled=!state.selected;
+    $('sb-assign').disabled=!state.selected||target.disabled;
 
     root.querySelectorAll('.sb-card').forEach((card) => {
       const active = state.playing === card.dataset.clipId && !audio.paused;
@@ -464,7 +480,10 @@
     bank[index]=clip;
     renderBank();
     $('sb-assigned').textContent=numberLabel(clip)+' → Pad '+(index+1);
-    target.value=String((index+1)%padCount);
+    for(let offset=1;offset<=padCount;offset++){
+      const next=(index+offset)%padCount;
+      if(!target.options[next].disabled){target.selectedIndex=next;break;}
+    }
     sampler?.markTarget();
   };
   function startStudio(){
@@ -487,7 +506,7 @@
         const ids=MMS.slots(project.pattern);
         if(!ids.some(Boolean)){
           bank=[];state.selected=null;renderBank();
-          return 'Play a recording and assign it to an empty pad.';
+          return target.disabled?'All pads are in use by SU-1.':'Play a recording and assign it to an empty pad.';
         }
         if(ids.some(id=>id&&!state.byId.has(id)))throw Error('Recording no longer available.');
         bank=ids.map(id=>state.byId.get(id));

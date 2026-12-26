@@ -1,15 +1,15 @@
 {
-  "version": "0.12.0",
-  "source_commit": "b215b2eed3f3567b4b84ed22aa7e6eadfdeb95e8",
-  "source_tree": "85c5ee95c911b91cb6fa7ecdc92777cdb72eda90",
+  "version": "0.13.0",
+  "source_commit": "55d23a7d82048165c9d50c9bf42bf2102bd4c41c",
+  "source_tree": "b9c4ed125af9096585917677e2a1f67ca67d035b",
   "release_assets": {
-    "SU-1-v0.12.0-offline.zip": {
-      "size": 117690,
-      "sha256": "bb01735ec88b1589ec32f47485f34824eff65510b9b217f0279008c398421bf6"
+    "SU-1-v0.13.0-offline.zip": {
+      "size": 117270,
+      "sha256": "015373a3578bf03eccb477a8d61fdaa419ef1041df8b7c734d379b7502793ac8"
     },
-    "SU-1-v0.12.0-offline.zip.sha256": {
+    "SU-1-v0.13.0-offline.zip.sha256": {
       "size": 91,
-      "sha256": "a6e36ddc9474aaf644ffbf4337f8f1ddcc24bec7798dbaba50490ae6d366aa90"
+      "sha256": "53311a3a0521e01a9d298d6a48b763e0199ec3ce17b0ff538d857a214fe38e7e"
     }
   },
   "runtime": [
@@ -45,12 +45,12 @@
       "git_blob": "a44f65b0e50f21f37fa53ad6e1c50574c6393ab8"
     },
     "README.md": {
-      "size": 8319,
-      "git_blob": "29b391d89d3611b919c531d2422ae5773b2144ef"
+      "size": 8449,
+      "git_blob": "d5269657c34749c7193cf65f0ba533b4564496ac"
     },
     "RELEASE-NOTES.md": {
-      "size": 649,
-      "git_blob": "ed82259459c3a36830437e6ba54509aa62bc1cdb"
+      "size": 511,
+      "git_blob": "7196795d2358b21e733638acb2163ca7c41048ab"
     },
     "docs/EXCHANGE.md": {
       "size": 2807,
@@ -65,16 +65,16 @@
       "git_blob": "78b3807b177a49aa9ecc9f99e73e0dd289cb669a"
     },
     "index.html": {
-      "size": 11205,
-      "git_blob": "642857c06c8835c3cd29184830760853aaa02537"
+      "size": 7431,
+      "git_blob": "99de1b45368c130eeb357ade10e0643741182e5d"
     },
     "package-lock.json": {
       "size": 1222,
-      "git_blob": "615f484dc0aee7003fe1d052543cab413f53d40d"
+      "git_blob": "26336beb346497a396e058fb2272fdb9b8a27e79"
     },
     "package.json": {
       "size": 550,
-      "git_blob": "ea9efb30317ca41f50a82f47e438c5b08dfbff02"
+      "git_blob": "eeb46b89ec34a112ed3815cb3ec3464a8fe7a975"
     },
     "scripts/build-exchange.mjs": {
       "size": 936,
@@ -101,8 +101,8 @@
       "git_blob": "ba8f23926912492985f9167875e95259641413ad"
     },
     "src/interface.js": {
-      "size": 24901,
-      "git_blob": "94b2a43c04d0c206b1c8a175cbaae16324c706f1"
+      "size": 25773,
+      "git_blob": "8ba031a9e79c605f2b49aad8dc72c55fdf47d3cf"
     },
     "src/midi-export.js": {
       "size": 2305,
@@ -121,16 +121,16 @@
       "git_blob": "ad76900dba5238eaa9c923adb919502a18887cd7"
     },
     "studio.css": {
-      "size": 5658,
-      "git_blob": "16220d6d495c5ed0cda78fbb6d25489acc92dc1a"
+      "size": 7856,
+      "git_blob": "bf1f64478a457b65ed700c697c77cec7a2803946"
     },
     "studio.js": {
-      "size": 14202,
-      "git_blob": "8bad30c2089e53d0276da9eb50a420c68a3ab0b0"
+      "size": 14237,
+      "git_blob": "b608f6880293d2bd9b9210ea0e687ae3721d40e2"
     },
     "style.css": {
-      "size": 25294,
-      "git_blob": "a28f809331ccbc6345421ac1d5e17f3196ad0f36"
+      "size": 25168,
+      "git_blob": "43eea518c697346cdd278d4b07bc2d4559d23b94"
     },
     "tests/assets.test.mjs": {
       "size": 1485,
@@ -153,8 +153,8 @@
       "git_blob": "71da9af19add2dd5ced691b50897fc00aeca87eb"
     },
     "tests/interface.browser.mjs": {
-      "size": 10269,
-      "git_blob": "47b5a2af0adebfc955aacaac1cb8f75de835ce28"
+      "size": 10272,
+      "git_blob": "791d44deaf675654fa563dd9700b9bbd66ce33ee"
     },
     "tests/live-preview.test.mjs": {
       "size": 4511,
@@ -205,8 +205,8 @@
       "git_blob": "0ca8bd0df4de4ddd09e197ef2b0305397ec62f9f"
     },
     "tests/studio.py": {
-      "size": 7283,
-      "git_blob": "c4405af39e972ea4601c9f3505c9ed2cac6ef37f"
+      "size": 9119,
+      "git_blob": "236e40773d432b88f60d3fbadc00a7b875a92076"
     }
   }
 }

@@ -16,7 +16,7 @@ const pages = {
   random: read('chirp/random/index.html'),
   about: read('chirp/about/index.html'),
   search: read('chirp/search/index.html'),
-  soundborb: read('projects/sb-1/index.html'),
+  soundborb: read('chirp/listen/index.html'),
   diet: read('chirp/diet/index.html')
 };
 const conure = read('the-first-day/index.html');
@@ -214,7 +214,7 @@ assert.match(preening, /<span class="nav-label">PREVIOUS<\/span>/,
 
 for (const [route, label] of [
   ['/chirp/adventures/', 'Adventures'], ['/chirp/about/', 'About'],
-  ['/projects/sb-1/', 'SoundBorb SB-1']
+  ['/chirp/listen/', 'Listen']
 ]) {
   assert.ok(pages.nest.includes('href="' + route + '"'), label + ' is an independent Bird page');
 }
@@ -223,7 +223,7 @@ assert.doesNotMatch(pages.nest, /href="\/chirp\/soundborb\/"/, 'Retired SoundBor
 // Five desktop Bird links plus the mobile-only Search shortcut.
 const birdNavigation = [...pages.nest.matchAll(/<a class="nav-mode-bird"[^>]*>([\s\S]*?)<\/a>/g)];
 assert.deepEqual(birdNavigation.map(item => item[1].match(/class="nav-text">([^<]+)</)?.[1]),
-  ['Home', 'Adventures', 'SoundBorb SB-1', 'Random', 'Search', 'About']);
+  ['Home', 'Adventures', 'Listen', 'Random', 'Search', 'About']);
 assert.deepEqual(birdNavigation.map(item => item[1].match(/class="nav-emoji" aria-hidden="true">([^<]+)</)?.[1]),
   ['🪺', '🪶', '🔊', '🌏', '🔎', '🦜']);
 for (const html of [root, standardSearch, pages.nest, pages.search, conure]) {
@@ -239,7 +239,7 @@ assert.match(pages.nest, /href="\/chirp\/random\/" data-chirp-random-link(?:="")
 // Correct About destination is checked against the rendered nav, independent of active state.
 assert.match(birdNavigation[5][0], /href="\/chirp\/about\/"/);
 assert.match(birdNavigation[3][0], /href="\/chirp\/random\/" data-chirp-random-link/);
-assert.match(birdNavigation[2][0], /href="\/projects\/sb-1\/"/);
+assert.match(birdNavigation[2][0], /href="\/chirp\/listen\/"/);
 assert.doesNotMatch(birdNavigation.map(item => item[0]).join(' '), /href="\/chirp\/timeline\/"/);
 
 
@@ -284,7 +284,7 @@ const tabTitles = {
   random: 'Random Adventure',
   about: 'About the Flock',
   search: 'Find-a-Squawk',
-  soundborb: 'SoundBorb SB-1',
+  soundborb: 'Listen to the Flock',
   diet: 'Our Diet',
 };
 const readTabTitles = html => [...html.matchAll(/<title>([^<]*)<\/title>/g)].map(m => m[1]);
@@ -543,7 +543,7 @@ assert.match(birdLayout, /\.chirp-search-field input\[type="search"\]\s*\{[^}]*h
   'Bird input stays inside the outer border and never paints over it');
 assert.ok(birdLayout.includes('.chirp-search-result[hidden],'),
   'hidden search results stay hidden regardless of CSS rules');
-assert.ok(pages.search.includes('channel-chirp.css?v=20261218-korataki-restore'),
+assert.ok(pages.search.includes('channel-chirp.css?v=chirp-aligned-columns'),
   'search loads the newest Bird search stylesheet');
 
 
@@ -551,10 +551,14 @@ assert.doesNotMatch(pages.soundborb, /Migration in progress/);
 assert.match(pages.soundborb, /data-manifest="\/chirp\/soundborb\/clips\.json"/);
 assert.match(pages.soundborb, /data-audio-root="\/chirp\/soundborb\/"/);
 assert.match(pages.soundborb, /data-tags="\/chirp\/soundborb\/tags\.json"/);
-assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=mms1"/);
-assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=mms1"/);
-for (const asset of ["studio.js","studio.css","exchange.browser.js"]) {
-  assert.ok(pages.soundborb.includes("/projects/sb-1/" + asset));
+assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=2"/);
+assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=2"/);
+const sampler = read('projects/sb-1/index.html');
+assert.ok(pages.soundborb.includes('href="/goodies/" data-theme-exit="standard"'), 'Listen returns to Goodies without JavaScript');
+assert.ok(!pages.soundborb.includes('studio.js') && pages.soundborb.includes('id="open-sampler"'));
+assert.ok(!sampler.includes('sidebar') && sampler.includes('href="/chirp/listen/"'));
+for (const asset of ["studio.js","studio.css","exchange.browser.js","sampler.css","sampler.js"]) {
+  assert.ok(sampler.includes('"' + asset + '"'));
   assert.ok(read("projects/sb-1/" + asset).length > 0);
   if (asset.startsWith("studio.")) {
     for (const model of ["su-1","ek-1"]) {
@@ -658,7 +662,7 @@ for(const [index, html] of rollPages.entries()){
 assert.ok(pages.archive.includes('href="/archive/" data-theme-exit="standard"'), 'Archive index still returns to Archive');
 assert.ok(conure.includes('href="/the-first-day/" data-theme-exit="standard"'));
 assert.ok(pages.search.includes('href="/search/" data-theme-exit="standard"'));
-assert.match(birdLayout,/\.site-content:has\(\.chirp-search-page\)\s*\{\s*width: 100%;/);
+assert.match(birdLayout,/:root\[data-chirp-landing="true"\] body\.channel-chirp-page > \.site-content\s*\{[^}]*width:\s*100%;/);
 assert.ok(pageEntries.every(Boolean), 'every Bird Adventures page must have a main area');
 const list = pageEntries.join('\n');
 const entries = [...list.matchAll(/<article class="post-entry"/g)].length;
@@ -866,9 +870,9 @@ assert.ok(birdLayout.includes('.chirp-archive-index > .archive-index-intro,'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs [aria-current="page"] {'));
 assert.ok(birdLayout.includes('.chirp-archive-index > .archive-breadcrumbs a {'));
 assert.ok(birdLayout.includes('color: #BDF7B0;'));
-assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=20261218-korataki-restore"'),
+assert.ok(pages.archive.includes('href="/assets/css/channel-chirp.css?v=chirp-aligned-columns"'),
   'Bird archive loads fresh stylesheet to avoid a stale dark-on-charcoal heading');
-assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=20261218-korataki-restore"'),
+assert.ok(pages.nest.includes('href="/assets/css/channel-chirp.css?v=chirp-aligned-columns"'),
   'Shared template loads the same current Bird stylesheet');
 
 const birdByMonth = new Map();
@@ -979,7 +983,7 @@ assert.ok(birdLayout.includes('.chirp-archive-month .archive-blog-list .post-ent
 for (const month of birdByMonth.keys()) {
   const [year, number] = month.split('-');
   assert.ok(read('chirp/archive/' + year + '/' + number + '/index.html')
-    .includes('href="/assets/css/channel-chirp.css?v=20261218-korataki-restore"'),
+    .includes('href="/assets/css/channel-chirp.css?v=chirp-aligned-columns"'),
     'all Bird month pages receive the updated stylesheet: ' + month);
 }
 assert.deepEqual(fs.readdirSync(path.join(site, 'chirp/archive')).sort(),

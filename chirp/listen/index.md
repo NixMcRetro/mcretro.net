@@ -1,24 +1,21 @@
 ---
 layout: default
-title: SoundBorb SB-1 - McRetro Music Studio
-permalink: /projects/sb-1/
+title: Listen to the Flock
+permalink: /chirp/listen/
 channel_chirp: true
-chirp_tab_title: SoundBorb SB-1
+chirp_tab_title: Listen to the Flock
 pagefind: false
 soundborb: true
 ---
 <section class="sb" id="soundborb" aria-labelledby="sb-title" data-manifest="/chirp/soundborb/clips.json" data-tags="/chirp/soundborb/tags.json" data-loudness="/chirp/soundborb/loudness.json" data-audio-root="/chirp/soundborb/">
   <section class="chirp-page-intro sb-panel sb-intro" aria-labelledby="sb-title">
-  <h1 id="sb-title">SoundBorb SB-1</h1>
-  <p>Listen to the <a href="/chirp/">Channel Chirp</a> flock or build a 12-pad instrument.
-  </p>
-  <div class="sb-modes" role="group" aria-label="SoundBorb workspace">
+  <h1 id="sb-title">Listen to the Flock</h1>
+  <p>Tap a sound to hear the flock. Use the heart to save favourites.</p>
+  <div class="sb-modes" role="group" aria-label="Listening options">
     <button data-panel-choice="listen">Listen</button>
-    <button data-panel-choice="pads">My Pads</button>
     <button data-panel-choice="queue">Queue</button>
-    <button data-panel-choice="all">All</button>
+    <button data-panel-choice="all">All controls</button>
   </div>
-  <p class="sb-note">Play a library sound, choose a pad, then tap Set Pad.</p>
   <div class="sb-toolbar sb-random-toolbar" role="group" aria-label="Random playback">
     <button type="button" class="sb-primary" id="sb-random">🦜 Random Borb</button>
     <button type="button" id="sb-surprise">🎁 Surprise Me (10)</button>
@@ -39,7 +36,7 @@ soundborb: true
     </div>
     <div id="sb-pads" class="sb-pad-grid" aria-label="Sampler pads"></div>
     <p id="sb-bank-note" class="sb-note" aria-live="polite" hidden></p>
-    <p class="sb-note">Choose Make a Beat above to sequence these pads. Export Bank saves recording references for manual import. Programmed pads keep their sounds when a new bank is shorter.</p>
+    <p class="sb-note">Queue the whole set or save it with Export Bank.</p>
   </section>
   <section class="chirp-page-intro sb-panel sb-library" aria-labelledby="sb-library-heading">
     <div class="sb-heading-row"><h2 id="sb-library-heading">Sound Library</h2><span id="sb-count" aria-live="polite">Loading sounds…</span></div>
@@ -53,6 +50,7 @@ soundborb: true
         <select id="sb-library-category" aria-label="Category" disabled><option value="all">All Categories</option></select>
       </div>
     </div>
+    <p class="sb-note">Make music with this sound in <a id="open-sampler" href="/projects/sb-1/">SoundBorb SB-1</a>.</p>
     <div class="sb-assign">
       <select id="sb-target" aria-label="Destination pad"></select>
       <button id="sb-assign" disabled>Set Pad</button>
@@ -93,7 +91,4 @@ soundborb: true
   <noscript><p>SoundBorb SB-1 needs JavaScript to play and organise the recordings.</p></noscript>
   <p class="sb-note">More music: <a href="/projects/ek-1/">Electronic Keyboard EK-1</a>, <a href="/projects/su-1/">StepUp SU-1</a>, and <a href="/goodies/">Goodies</a>.</p>
 </section>
-<link rel="stylesheet" href="/projects/sb-1/studio.css">
-<script src="/projects/sb-1/exchange.browser.js" defer></script>
-<script src="/projects/sb-1/studio.js" defer></script>
-<script src="/chirp/soundborb/soundborb.js?v=mms1" defer></script>
+<script src="/chirp/soundborb/soundborb.js?v=2" defer></script>

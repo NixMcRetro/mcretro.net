@@ -123,7 +123,7 @@
 @media (max-width: 750px) { #soundborb { gap: 1rem; } }
 
 /* Keep the original transport accessible while scrolling without competing with the sticky site header. */
-#soundborb > .sb-player { position: sticky; bottom: 0; z-index: 2; margin: 0; background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--border); box-shadow: 0 -3px 12px #0002; }
+#soundborb > .sb-player { position: sticky; bottom: 0; z-index: 2; gap: .45rem; padding: .55rem; margin: 0; background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--border); box-shadow: 0 -3px 12px #0002; }
 #soundborb :is(button,select,input,summary) { scroll-margin-bottom: 10rem; }
 #soundborb #sb-queue-details:not([open]) .sb-queue-hide, #soundborb #sb-queue-details[open] .sb-queue-show { display: none; }
 @container (max-width: 300px) { #soundborb #sb-view-queue { grid-column: 1 / -1; } }
@@ -143,8 +143,8 @@
 #soundborb .sb-player-actions { display: flex; gap: .25rem; flex-wrap: wrap; }
 #soundborb .sb-player-actions button { min-width: 44px; min-height: 44px; padding: .3rem .45rem; }
 #soundborb #sb-selected-fav[aria-pressed="true"] { background: var(--archive-filled); color: var(--link); }
-#soundborb .sb-player .sb-now { flex: 1 1 150px; }
-@media (max-width: 520px) {
+#soundborb .sb-player .sb-now { flex: 1 1 120px; }
+@media (max-width: 580px) {
   #soundborb > .sb-player { gap: .35rem .5rem; padding: .45rem; }
   #soundborb .sb-player .sb-now { flex: 1 1 100%; }
   #soundborb .sb-player-actions { flex: 1 1 auto; }
@@ -155,7 +155,7 @@
 #soundborb #sb-hide-player { min-width: 44px; min-height: 44px; padding: .2rem; font-size: 1.35rem; }
 #soundborb #sb-show-player { position: sticky; bottom: .5rem; z-index: 2; justify-self: end; min-height: 44px; background: var(--button-bg); color: var(--button-text); border-color: var(--border); box-shadow: 0 -2px 8px #0002; }
 #soundborb #sb-show-player:hover { background: var(--button-hover); }
-@media (max-width: 520px) {
+@media (max-width: 580px) {
   #soundborb #sb-hide-player { position: absolute; top: .35rem; right: .35rem; }
   #soundborb .sb-player .sb-now { min-height: 44px; padding-right: 3rem; }
 }
@@ -220,7 +220,7 @@
 #soundborb .sb-loudness label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-size: .85rem; font-weight: 600; cursor: pointer; }
 #soundborb .sb-loudness input { accent-color: var(--link); width: 1.15rem; height: 1.15rem; margin: 0; }
 
-#soundborb .sb-modes {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#soundborb .sb-modes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #soundborb .sb-modes button,#soundborb .sb-edit-pad,#soundborb .sb-assign>* {min-height:44px;min-width:0;padding:4px;font-size:.86rem}
 #soundborb .sb-modes [aria-pressed=true] {background:var(--button-bg);color:var(--button-text)}
 #soundborb .sb-assign {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:.5rem 0;position:sticky;top:0;background:var(--panel);z-index:2}
@@ -230,3 +230,10 @@
 #soundborb[data-panel=pads] :is(.sb-machine,.sb-library,.sb-random-toolbar) {display:none}
 #soundborb .sb-pad {grid-template-rows:1fr auto auto}
 #soundborb .sb-edit-pad {width:100%;border-radius:0}
+
+#soundborb[data-panel=listen] .sb-assign {display:none}
+@media(max-width:600px){
+  #soundborb[data-waiting] #sb-player {display:none}
+  #soundborb[data-panel=listen] #sb-normalise-note {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #soundborb[data-panel=listen] .sb-intro p {font-size:.94rem}
+}

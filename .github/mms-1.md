@@ -14,12 +14,12 @@ EK-1 bundles the validation, sample loading and rendering modules from SU-1 in s
 
 ## Cross-repo test
 
-Check out matching versions of SU-1, EK-1 and mcretro.net as siblings. With Python Playwright and Chromium installed, run `python SU-1/tests/studio.py`. Set CHROMIUM to use a system executable. The test serves the SB-1 template without the surrounding Jekyll theme, intercepts catalogue requests using the repository's four original MP3s and exercises both narrow and wide viewports. It checks for drift between the studio files.
+Check out matching versions of SU-1, EK-1 and mcretro.net as siblings. With Python Playwright and Chromium installed, run `python SU-1/tests/studio.py`. Set CHROMIUM to use a system executable. The test serves the standalone SB-1 sampler, intercepts catalogue requests using the repository's four original MP3s and exercises both narrow and wide viewports. It checks for drift between the studio files.
 
 When releasing, include studio.js and studio.css in both runtime manifests. EK-1 also requires all stepup/*.js scripts referenced by its index. Keep source archives and corresponding licence notices. Update the approved site pins and bundles from the tested releases together before deploying the SB-1 integration.
 
 ## Site staging
 
-The Channel Chirp entry points use ?listen and ?pads. Keep /projects/sb-1/ as the canonical URL. The SB-1 validator comes from SU-1 (GPL-3.0-only). Its source, build script and licence are beside exchange.browser.js. Verify with `node projects/sb-1/build-exchange.mjs --check`.
+The Channel Chirp listening page lives at /chirp/listen/. The old ?listen link still works. Keep /projects/sb-1/ as the canonical URL. The SB-1 validator comes from SU-1 (GPL-3.0-only). Its source, build script and licence are beside exchange.browser.js. Verify with `node projects/sb-1/build-exchange.mjs --check`.
 
-Before deploying, run the normal Jekyll build and approved package installers. Compare projects/sb-1/studio.js and studio.css with both installed copies. Test the hosted routes with the full theme and the approved balanced audio as well as the original profile. The first compatible pins are SU-1 v0.10.0 and EK-1 v1.1.0.
+Before deploying, run the normal Jekyll build and approved package installers. Compare projects/sb-1/studio.js and studio.css with both installed copies. Test the hosted routes with the full theme and the approved balanced audio as well as the original profile. The native nameplates require matching future SU-1 and EK-1 releases. Update the pinned packages before deploying.

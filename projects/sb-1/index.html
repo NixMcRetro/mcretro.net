@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoundBorb SB-1 | McRetro Music Studio</title>
+<link rel="stylesheet" href="sampler.css">
+<link rel="stylesheet" href="studio.css">
+<script src="exchange.browser.js" defer></script>
+<script src="studio.js" defer></script>
+<script src="sampler.js" defer></script>
+<script src="/chirp/soundborb/soundborb.js?v=2" defer></script>
+</head>
+<body>
+<main class="instrument" id="soundborb" data-manifest="/chirp/soundborb/clips.json" data-tags="/chirp/soundborb/tags.json" data-loudness="/chirp/soundborb/loudness.json" data-audio-root="/chirp/soundborb/">
+<header class="nameplate">
+  <div class="identity">
+    <svg viewBox="0 0 56 46" aria-hidden="true"><path fill="#ff895e" d="M1 39 19 20V14A13 13 0 0 1 44 9L55 16H44V21A18 18 0 0 1 26 39Z"/><circle cx="35" cy="11" r="3" fill="#232422"/><path fill="#383a38" d="M9 39 29 19H38L18 39Z"/><path fill="#ffce7d" d="M0 30 15 15V25L10 30Z"/></svg>
+    <div><h1>SoundBorb <em>SB-1</em></h1><b>Digital sound sampler</b></div>
+  </div>
+  <a class="listen" href="/chirp/listen/">Channel Chirp →</a>
+</header>
+<div id="sb-player">
+  <div class="lcd">
+    <div class="line"><span id="sb-now-label">Ready</span><span id="duration"></span></div>
+    <strong id="sb-now-title">Loading sounds…</strong>
+    <canvas id="wave" width="900" height="84" aria-label="Recording waveform"></canvas>
+    <div class="progress"><div id="sb-progress"></div></div>
+  </div>
+  <div class="transport">
+    <div class="line"><label>Volume <input type="range" min="0" max="100" value="80" id="sb-volume"></label><span hidden id="sb-device-volume">Device volume</span>
+    <label title="Balance playback loudness"><input id="sb-normalise" type="checkbox" disabled checked>Normalise</label></div>
+    <div class="row">
+      <button id="sb-selected-play" data-action="play" disabled></button>
+      <button id="sb-stop">■ Stop</button>
+      <button id="sb-selected-fav" data-action="favourite" disabled></button>
+      <button id="sb-selected-add" data-action="add" disabled>+ Queue</button>
+    </div>
+    <span id="sb-normalise-note" class="sr"></span>
+  </div>
+  <div class="grille" aria-hidden="true"></div>
+</div>
+<p id="sb-audio-error" role="alert" hidden></p>
+<section class="sb-sampler">
+  <div class="deck">
+    <h2>Sample pads <span id="sb-pad-count"></span></h2>
+    <div id="sb-pads" aria-label="Sample pads"></div>
+    <div class="row bank">
+      <select id="sb-bank-mode" aria-label="Sample bank" disabled><option value="mix">All categories</option><option value="favourites">Favourites</option></select>
+      <button id="sb-randomise" disabled>Shuffle pads</button>
+      <button id="sb-save-bank" disabled>Export bank</button>
+    </div>
+    <p id="sb-bank-note" hidden></p>
+  </div>
+  <div class="browser" id="library">
+    <h2>Sound library <span id="sb-count"></span></h2>
+    <div class="row filter">
+      <select id="sb-library-category" aria-label="Category" disabled><option value="all">All categories</option></select>
+      <button data-filter="favourites" aria-pressed="false" title="Show favourites">♥ <span id="sb-fav-count">0</span></button>
+    </div>
+    <input type="search" aria-label="Search sounds" id="sb-search" placeholder="Find by name or number" autocomplete="off">
+    <div class="scroll">
+      <div id="sb-clips"></div>
+      <p id="sb-empty" hidden>No matches. Try a different category.</p>
+    </div>
+    <div class="row assign">
+      <select id="sb-target" aria-label="Destination pad"></select>
+      <button id="sb-assign" disabled>Set pad</button>
+    </div>
+    <output id="sb-assigned">Play a sound, then choose a pad.</output>
+  </div>
+</section>
+<div class="lower">
+  <button id="sb-queue-bank">Queue bank</button>
+  <button id="sb-view-queue"><span class="sb-button-label">View queue</span></button>
+  <span class="serial">SB-1 &nbsp; / &nbsp; 12 PAD &nbsp; • &nbsp; C4–B4</span>
+</div>
+<details id="sb-queue-details">
+  <summary id="sb-machine-heading">Play queue &nbsp; <span id="sb-queue-count"></span></summary>
+  <ol id="sb-queue"></ol>
+  <div class="row queue">
+    <button id="sb-play-queue">Play queue</button><button id="sb-queue-thirty">Fill to 30</button>
+    <button id="sb-shuffle">Shuffle</button><button id="sb-clear">Clear</button>
+  </div>
+</details>
+<span id="sb-status" class="sr" role="status"></span>
+<noscript>Enable JavaScript to play sounds.</noscript>
+</main>
+<footer><a href="/goodies/">← Goodies</a><span>McRetro Music Studio</span><a href="/chirp/listen/">Listen to the flock →</a></footer>
+</body>
+</html>

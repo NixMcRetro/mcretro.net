@@ -49,7 +49,7 @@ test('page-local text and links run only their existing responsive scenarios',()
     assert.deepEqual(selectSuites([p],read(files,revised)),scoped(scope));
   assert.deepEqual(selectSuites(['goodies.md','channels.md'],read(files,revised)),scoped('channels,goodies'));
   assert.deepEqual(selectSuites(['goodies.md','.github/tests/goodies-directory-built.mjs'],read(files,revised)),scoped('goodies'));
-  assert.deepEqual(selectSuites(['goodies.md','projects/sb-1/index.md'],read(files,revised)),scoped('goodies',true));
+  assert.deepEqual(selectSuites(['goodies.md','projects/sb-1/index.html'],read(files,revised)),scoped('goodies',true));
   for(const unsafe of [after.replace('layout: default','layout: post'),after+'<script src="/test.js"></script>',after+'{% include unknown.html %}','No front matter'])
     assert.deepEqual(selectSuites(['goodies.md'],read(files,{'goodies.md':unsafe})),both);
   assert.deepEqual(selectSuites(['goodies.md','_includes/header.html'],read(files,revised)),both);
@@ -70,6 +70,6 @@ test('narrow scopes preserve affected checks and exclude unrelated scenarios',()
   assert.throws(()=>websiteCaseSelected('dark-recipe','unknown'),/Unknown website scope/);
   assert.deepEqual(selectSuites(['projects/modem/index.html'],()=>{}),scoped('modem'));
   assert.deepEqual(selectSuites(['search/index.md'],()=>{}),scoped('search'));
-  assert.deepEqual(selectSuites(['projects/sb-1/index.md'],()=>{}),scoped('none',true));
+  assert.deepEqual(selectSuites(['projects/sb-1/index.html'],()=>{}),scoped('none',true));
   assert.deepEqual(selectSuites([css],read({[css]:old},{[css]:next})),scoped('archive'));
 });

@@ -25,6 +25,9 @@ def check():
             raise ValueError(f"{old}: expected 404 or 410 without redirect, got {result}")
     if status("/projects/sb-1/") != "200" or status("/chirp/soundborb/") not in ("404", "410"):
         raise ValueError("SoundBorb page migration not yet visible")
+    for path in ("/chirp/listen/", "/projects/sb-1/sampler.js", "/projects/sb-1/sampler.css"):
+        if status(path) != "200":
+            raise ValueError("Missing MMS-1 page or sampler asset: " + path)
     # The version-1 sample-bank contract remains at the established data URLs.
     for name in ("clips.json", "tags.json", "loudness.json"):
         if status("/chirp/soundborb/" + name) != "200":

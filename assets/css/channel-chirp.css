@@ -996,13 +996,10 @@
   min-height: 100dvh;
 }
 :root[data-chirp-landing="true"] body.channel-chirp-page > .site-content {
+  /* Match the header and the main site even when the content is narrow. */
+  width: 100%;
   flex: 1 0 auto;
   padding-bottom: 40px;
-}
-/* The full-height shell is a column flex container: auto side margins would
- * otherwise shrink an empty search to its intrinsic content width. */
-:root[data-chirp-landing="true"] body.channel-chirp-page > .site-content:has(.chirp-search-page) {
-  width: 100%;
 }
 /* Canonical Adventure articles can enter Bird without a reload. Give them
  * the same minimum viewport height as the Nest, but keep the existing

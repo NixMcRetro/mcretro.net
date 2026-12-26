@@ -76,7 +76,7 @@ const cases=[
   {name:'dark-search',theme:'dark',route:'/search/',search:true},
   {name:'bird-home',theme:'bird',route:'/chirp/'},
   {name:'bird-adventures',theme:'bird',route:'/chirp/adventures/'},
-  {name:'bird-soundborb',theme:'bird',route:'/projects/sb-1/',sound:true},
+  {name:'bird-soundborb',theme:'bird',route:'/chirp/listen/?all',sound:true},
   {name:'bird-article',theme:'bird',route:'/apple-chips/'},
   ...(currentOnly ? [{name:'bird-short-adventure',theme:'bird',route:'/the-very-last-goodnight-chirpies/'}] : []),
   {name:'bird-archive',theme:'bird',route:'/chirp/archive/'},
@@ -966,7 +966,7 @@ try{
           const toggle=page.locator('.nav-toggle');
           await toggle.click();
           const menuLabels=await page.locator('.nav-list .nav-text:visible').allTextContents();
-          assert.deepEqual(menuLabels,scenario.theme==='bird'?['Home','Adventures','SoundBorb SB-1','Random','Search','About']:['Home','Blog','Channels','Goodies','Random','Search','About']);
+          assert.deepEqual(menuLabels,scenario.theme==='bird'?['Home','Adventures','Listen','Random','Search','About']:['Home','Blog','Channels','Goodies','Random','Search','About']);
           const search=row.getByRole('link',{name:'Search',exact:true});
           assert.equal(await search.count(),1,'only current theme search link is accessible');
           assert.equal(await search.getAttribute('href'),destination);

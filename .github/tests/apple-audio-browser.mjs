@@ -50,7 +50,7 @@ try{
         Object.defineProperty(Object,'hasOwn',{value:undefined,writable:true,configurable:true});
         window.__restoreHasOwn=()=>{Object.hasOwn=hasOwn;};
       });
-      await page.goto(origin+'/projects/sb-1/');
+      await page.goto(origin+'/chirp/listen/?all');
       await page.waitForFunction(()=>document.querySelectorAll('#sb-pads .sb-pad').length===12);
       await page.evaluate(()=>window.__restoreHasOwn());
       // Real WebKit and Chromium use SVG, not platform-dependent glyphs.
@@ -102,6 +102,34 @@ try{
       await page.waitForFunction(n=>window.__starts.length>=n+2,n,{timeout:30000});
       await page.locator('#sb-stop').tap();
       await page.close();
+      // Check the real sampler in a fresh context with the engine's native APIs.
+      const sampler=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:name==='webkit'});
+      await sampler.goto(origin+'/chirp/listen/');
+      const clip=sampler.locator('#sb-clips button').first();
+      const selected=await clip.getAttribute('data-id');
+      assert.ok(selected);
+      // Hold playback pending to verify that the handoff only needs selection.
+      await sampler.evaluate(()=>{ HTMLMediaElement.prototype.play=()=>new Promise(()=>{}); });
+      await clip.tap();
+      await sampler.waitForFunction(id=>document.querySelector('#sb-selected-play').dataset.id===id,selected);
+      assert.equal(await sampler.locator('#open-sampler').getAttribute('href'),'/projects/sb-1/?clip='+encodeURIComponent(selected));
+      await sampler.locator('#open-sampler').tap();
+      await sampler.waitForSelector('#mms:not([inert])');
+      const pads=sampler.locator('#sb-pads .sb-pad');
+      assert.equal(await pads.count(),12);
+      assert.equal(await pads.first().getAttribute('data-clip-id'),selected);
+      assert.ok(await sampler.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await sampler.evaluate(()=>{
+        const play=HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play=function(...args){
+          this.addEventListener('playing',()=>window.padPlaying=true,{once:true});
+          return play.apply(this,args);
+        };
+      });
+      await pads.first().tap();
+      await sampler.waitForFunction(()=>window.padPlaying);
+      await sampler.locator('#sb-stop').tap();
+      await sampler.close();
       const goat=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:name==='webkit'});
       await goat.addInitScript(()=>{
         window.__decoded=0;window.__sources=0;window.__decodeFail=false;

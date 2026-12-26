@@ -95,25 +95,44 @@
   }
   function renderBank() {
     const grid = $('sb-pads');
-    grid.replaceChildren(...bank.map(clip => makeClipCard(clip)));
-    for (let i = bank.length; i < padCount; i++) {
-      const empty = document.createElement('div'); empty.className = 'sb-pad-empty'; empty.textContent = 'Empty'; grid.append(empty);
+    grid.replaceChildren();
+    for(let i=0;i<padCount;i++){
+      const clip=bank[i];
+      const card=clip?makeClipCard(clip):document.createElement('div');
+      if(!clip)card.className='sb-pad-empty';
+      const edit=document.createElement('button');
+      edit.className='sb-edit-pad';
+      edit.textContent='Pad '+(i+1)+(clip?' Swap':' Add');
+      edit.onclick=()=>{
+        target.value=String(i);showPanel('listen');
+        $('sb-search').focus();
+      };
+      if(protectedPad(i)){edit.disabled=true;edit.textContent='SU-1 track '+(i+1);}
+      card.append(edit);grid.append(card);
     }
-    $('sb-pad-count').textContent = bank.length + ' / ' + padCount + ' pads';
+    const occupied=bank.filter(Boolean).length;
+    $('sb-pad-count').textContent = occupied + ' / ' + padCount + ' pads';
     const note = $('sb-bank-note');
-    note.textContent = bank.length < padCount ? 'Only ' + humanCount(bank.length) + ' available in this selection.' : '';
+    note.textContent = occupied < padCount ? 'Only ' + humanCount(occupied) + ' available in this selection.' : '';
     note.hidden = !note.textContent;
     $('sb-queue-bank').disabled = !$('sb-pads').querySelector('.sb-pad');
     $('sb-save-bank').disabled = $('sb-queue-bank').disabled;
     updatePlayingUI();
   }
-  function randomiseBank() { bank = chooseBank($('sb-bank-mode').value); renderBank(); status('Sampler bank randomised'); }
+  function randomiseBank() {
+    const chosen=chooseBank($('sb-bank-mode').value);
+    bank=Array.from({length:padCount},(_,i)=>{
+      if(protectedPad(i))return undefined;
+      return chosen.shift() || (studioPattern?.tracks[i]?.events.length ? bank[i] : undefined);
+    });
+    renderBank(); status('Sampler bank randomised');
+  }
   function addToQueue(ids) {
     state.queue.push(...ids.filter(id => state.byId.has(id)));
     renderQueue(); status(humanCount(ids.length) + ' added to queue');
   }
   function saveBank() {
-    if (!bank.length) return;
+    if (!bank.some(Boolean)) return;
     const payload = { format: 'soundborb-sample-bank', version: 1, catalogue: 'https://mcretro.net/chirp/soundborb/tags.json', manifest: 'https://mcretro.net/chirp/soundborb/clips.json', slots: Array.from({length: padCount}, (_, i) => bank[i]?.id || null) };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2) + '\n'], {type: 'application/json'}));
     const link = document.createElement('a'); link.href = url; link.download = 'soundborb-bank.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -147,6 +166,8 @@
     updatePlayingUI();
   }
   function updatePlayingUI() {
+    $('sb-assign').disabled=!state.selected;
+
     root.querySelectorAll('.sb-card').forEach((card) => {
       const active = state.playing === card.dataset.clipId && !audio.paused;
       card.classList.toggle('is-playing', active);
@@ -322,9 +343,9 @@
   });
   $('sb-randomise').addEventListener('click', randomiseBank);
   $('sb-bank-mode').addEventListener('change', randomiseBank);
-  $('sb-queue-bank').addEventListener('click', () => addToQueue(bank.map(c => c.id)));
+  $('sb-queue-bank').addEventListener('click', () => addToQueue(bank.filter(Boolean).map(c => c.id)));
   $('sb-save-bank').addEventListener('click', saveBank);
-  $('sb-view-queue').addEventListener('click', () => { $('sb-queue-details').open = true; $('sb-machine-heading').scrollIntoView({block:'start'}); $('sb-queue-details').querySelector('summary').focus({preventScroll:true}); });
+  $('sb-view-queue').addEventListener('click', () => { if(root.dataset.panel!=='all')showPanel('queue'); $('sb-queue-details').open = true; $('sb-machine-heading').scrollIntoView({block:'start'}); $('sb-queue-details').querySelector('summary').focus({preventScroll:true}); });
   $('sb-queue').addEventListener('click', (event) => {
     const button = event.target.closest('button[data-remove-index]'); if (!button) return;
     const index = Number(button.dataset.removeIndex);
@@ -375,6 +396,63 @@
     else stopPlayback(state.machine ? 'Queue finished' : 'Chirp finished');
   });
   audio.addEventListener('error', () => { if (audio.src && audio.error) handlePlaybackError(state.requestedToken, audio.error); });
+  function showPanel(mode) {
+    root.dataset.panel=mode;
+    for(const button of root.querySelectorAll('[data-panel-choice]')){
+      button.setAttribute('aria-pressed', String(button.dataset.panelChoice===mode));
+    }
+  }
+  root.querySelectorAll('[data-panel-choice]').forEach(button=>{
+    button.onclick=()=>showPanel(button.dataset.panelChoice);
+  });
+  const params=new URLSearchParams(location.search);
+  showPanel(params.has('listen')?'listen':params.has('mms')||params.has('pads')?'pads':'all');
+  let studioPattern;
+  const protectedPad=i=>{
+    const row=studioPattern?.tracks[i];
+    return row && row.sample?.source!=='soundborb' && (row.sample || row.events.length);
+  };
+  const target=$('sb-target');
+  for(let i=1;i<=padCount;i++)target.add(new Option('Pad '+i,String(i-1)));
+  $('sb-assign').onclick=()=>{
+    const clip=state.byId.get(state.selected);
+    if(!clip){status('Play a sound to select it first');return;}
+    const index=Number(target.value);
+    if(protectedPad(index)){$('sb-assigned').textContent='Choose an empty pad. SU-1 uses that row.';return;}
+    bank[index]=clip;
+    renderBank();
+    $('sb-assigned').textContent=numberLabel(clip)+' → Pad '+(index+1);
+    target.value=String((index+1)%padCount);
+  };
+  function startStudio(){
+    window.MMS?.mount('sb',{
+      read(project){
+        const ids=Array.from({length:padCount},(_,i)=>bank[i]?.id||null);
+        const profile=normaliseInput.checked?'balanced':'original';
+        if(!ids.some(Boolean))return;
+        const next=MMS.build(project.pattern,ids,profile);
+        next.tracks.forEach(t=>{
+          if(t.sample?.source==='soundborb' && t.name===t.sample.id)
+            t.name=state.byId.get(t.sample.id).title.slice(0,80);
+        });
+        project.pattern=StepUpExchange.importPattern(JSON.stringify(next));
+      },
+      load(project){
+        studioPattern=project.pattern;
+        const ids=MMS.slots(project.pattern);
+        if(!ids.some(Boolean)){
+          bank=[];renderBank();showPanel('listen');
+          return 'Play a recording and assign it to an empty pad.';
+        }
+        if(ids.some(id=>id&&!state.byId.has(id)))throw Error('Recording no longer available.');
+        bank=ids.map(id=>state.byId.get(id));
+        normalise=project.pattern.tracks.find(t=>t.sample?.source==='soundborb').sample.profile==='balanced';
+        normaliseInput.checked=normalise&&balancedAvailable;
+        renderBank();
+        return 'Your beat stays in place when you swap a sound.';
+      }
+    });
+  }
   async function init() {
     try {
       const optionalLoudness = fetch(root.dataset.loudness, {cache:'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -410,7 +488,7 @@
       $('sb-library-category').options[0].textContent = 'All Categories (' + state.clips.length + ')';
       $('sb-library-category').value = categories[0]; $('sb-library-category').disabled = false;
       $('sb-bank-mode').disabled = false; $('sb-randomise').disabled = false;
-      renderCards(); renderQueue(); randomiseBank(); status(humanCount(state.clips.length) + ' ready');
+      renderCards(); renderQueue(); randomiseBank(); startStudio(); status(humanCount(state.clips.length) + ' ready');
     } catch (error) { $('sb-clips').textContent = 'Sorry, the chirps could not load. Please refresh this page.'; $('sb-count').textContent = 'Unavailable'; $('sb-pad-count').textContent = 'Unavailable'; $('sb-bank-note').textContent = 'Unable to load the approved catalogue.'; $('sb-bank-note').hidden = false; status('Failed to load chirps: ' + error.message); }
   }
   void init();

@@ -17,6 +17,7 @@ pagefind: false
   </figure>
   <div class="chirp-home-copy">
     <p>Welcome to our homepage! We are the most adorable <strong>green-cheeked conures</strong> in Australia! Thank you for taking the time to visit and be sure to check out <a href="/chirp/adventures/">our adventures</a>, a <a href="/chirp/random/" data-chirp-random-link>random post</a>, or our <a href="https://www.youtube.com/playlist?list=PLJAZP-TLMPj50jY6ytY53J3bQkgPIbeYP">YouTube playlist</a>.</p>
+    <p><a href="/projects/sb-1/?listen">Listen to the flock</a> or <a href="/projects/sb-1/?pads">make a beat with our sounds</a> in McRetro Music Studio.</p>
     <p>❤️ 🦜 ❤️ 🦜 ❤️ 🦜 ❤️</p>
   </div>
 </section>

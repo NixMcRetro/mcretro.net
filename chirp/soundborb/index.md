@@ -1,27 +1,24 @@
 ---
 layout: default
-title: Listen to the Flock
-permalink: /chirp/listen/
+title: SoundBorb
+permalink: /chirp/soundborb/
 channel_chirp: true
-chirp_tab_title: Listen to the Flock
+chirp_tab_title: SoundBorb
 pagefind: false
 soundborb: true
 ---
 <section class="sb" id="soundborb" aria-labelledby="sb-title" data-manifest="/chirp/soundborb/clips.json" data-tags="/chirp/soundborb/tags.json" data-loudness="/chirp/soundborb/loudness.json" data-audio-root="/chirp/soundborb/">
   <section class="chirp-page-intro sb-panel sb-intro" aria-labelledby="sb-title">
-  <h1 id="sb-title">Listen to the Flock</h1>
+  <h1 id="sb-title">SoundBorb</h1>
   <p>Tap a sound to hear the flock. Use the heart to save favourites.</p>
-  <div class="sb-modes" role="group" aria-label="Listening options">
-    <button data-panel-choice="listen">Listen</button>
-    <button data-panel-choice="queue">Queue</button>
-    <button data-panel-choice="all">All controls</button>
-  </div>
   <div class="sb-toolbar sb-random-toolbar" role="group" aria-label="Random playback">
     <button type="button" class="sb-primary" id="sb-random">🦜 Random Borb</button>
     <button type="button" id="sb-surprise">🎁 Surprise Me (10)</button>
     <button type="button" id="sb-party" aria-pressed="false">🎉 Party Parrot</button>
   </div>
-  <div class="sb-loudness"><label><input type="checkbox" id="sb-normalise" aria-describedby="sb-normalise-note" checked disabled> Normalise Loudness</label><span class="sb-note" id="sb-normalise-note">Checking balanced audio…</span></div>
+  <div class="sb-loudness"><label><input type="checkbox" id="sb-normalise" aria-describedby="sb-normalise-note" checked disabled> Normalise Loudness</label><span class="sb-note" id="sb-normalise-note">Checking balanced audio…</span>
+    <button type="button" id="sb-queue-link" aria-controls="sb-queue-details">View Queue (0)</button>
+  </div>
   </section>
   <section class="chirp-page-intro sb-panel sb-sampler" aria-labelledby="sb-sampler-heading">
     <div class="sb-heading-row"><h2 id="sb-sampler-heading">Borb Sampler</h2><span id="sb-pad-count" aria-live="polite">Loading…</span></div>
@@ -50,7 +47,7 @@ soundborb: true
         <select id="sb-library-category" aria-label="Category" disabled><option value="all">All Categories</option></select>
       </div>
     </div>
-    <p class="sb-note">Make music with this sound in <a id="open-sampler" href="/projects/sb-1/">SoundBorb SB-1</a>.</p>
+    <p class="sb-note"><a id="open-sampler" href="/projects/sb-1/">Make music in the SB-1 sampler →</a></p>
     <div class="sb-assign">
       <select id="sb-target" aria-label="Destination pad"></select>
       <button id="sb-assign" disabled>Set Pad</button>
@@ -81,14 +78,14 @@ soundborb: true
       <button type="button" id="sb-selected-add" data-action="add" disabled aria-label="Add selected sound to queue"><svg class="sb-icon" data-icon="plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
       <button type="button" id="sb-stop"><svg class="sb-icon" data-icon="stop" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/></svg> <span>Stop</span></button>
     </div>
-    <label class="sb-volume">Volume <input id="sb-volume" type="range" min="0" max="100" value="80"></label>
+    <label class="sb-volume">Volume <input id="sb-volume" type="range" min="0" max="100" value="100"></label>
     <span id="sb-device-volume" class="sb-note" hidden>Use device volume</span>
     <button type="button" id="sb-hide-player" aria-label="Hide player" title="Hide player" aria-controls="sb-player"><svg class="sb-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   </section>
   <button type="button" id="sb-show-player" aria-controls="sb-player" hidden>Show Player</button>
   <p id="sb-audio-error" role="alert" hidden></p>
   <p class="sb-status visually-hidden" id="sb-status" role="status" aria-live="polite"></p>
-  <noscript><p>SoundBorb SB-1 needs JavaScript to play and organise the recordings.</p></noscript>
-  <p class="sb-note">More music: <a href="/projects/ek-1/">Electronic Keyboard EK-1</a>, <a href="/projects/su-1/">StepUp SU-1</a>, and <a href="/goodies/">Goodies</a>.</p>
+  <noscript><p>SoundBorb needs JavaScript to play and organise the recordings.</p></noscript>
+  <p class="sb-note"><a href="?all">All controls</a>, <a href="/projects/ek-1/">Electronic Keyboard EK-1</a>, <a href="/projects/su-1/">StepUp SU-1</a>, and <a href="/goodies/">Goodies</a>.</p>
 </section>
-<script src="/chirp/soundborb/soundborb.js?v=2" defer></script>
+<script src="/chirp/soundborb/soundborb.js?v=3" defer></script>

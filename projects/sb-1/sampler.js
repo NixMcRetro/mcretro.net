@@ -2,7 +2,7 @@
 (() => {
   const $=id=>document.getElementById(id);
   if(new URLSearchParams(location.search).has('listen')){
-    location.replace('/chirp/listen/');
+    location.replace('/chirp/soundborb/');
     return;
   }
   const keys=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];

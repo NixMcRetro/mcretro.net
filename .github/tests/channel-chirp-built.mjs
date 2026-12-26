@@ -16,7 +16,7 @@ const pages = {
   random: read('chirp/random/index.html'),
   about: read('chirp/about/index.html'),
   search: read('chirp/search/index.html'),
-  soundborb: read('chirp/listen/index.html'),
+  soundborb: read('chirp/soundborb/index.html'),
   diet: read('chirp/diet/index.html')
 };
 const conure = read('the-first-day/index.html');
@@ -214,16 +214,16 @@ assert.match(preening, /<span class="nav-label">PREVIOUS<\/span>/,
 
 for (const [route, label] of [
   ['/chirp/adventures/', 'Adventures'], ['/chirp/about/', 'About'],
-  ['/chirp/listen/', 'Listen']
+  ['/chirp/soundborb/', 'SoundBorb']
 ]) {
   assert.ok(pages.nest.includes('href="' + route + '"'), label + ' is an independent Bird page');
 }
-assert.doesNotMatch(pages.nest, /href="\/chirp\/soundborb\/"/, 'Retired SoundBorb page is not linked');
+assert.ok(!pages.nest.includes('href="/chirp/listen/"'), 'Use the canonical SoundBorb link');
 
 // Five desktop Bird links plus the mobile-only Search shortcut.
 const birdNavigation = [...pages.nest.matchAll(/<a class="nav-mode-bird"[^>]*>([\s\S]*?)<\/a>/g)];
 assert.deepEqual(birdNavigation.map(item => item[1].match(/class="nav-text">([^<]+)</)?.[1]),
-  ['Home', 'Adventures', 'Listen', 'Random', 'Search', 'About']);
+  ['Home', 'Adventures', 'SoundBorb', 'Random', 'Search', 'About']);
 assert.deepEqual(birdNavigation.map(item => item[1].match(/class="nav-emoji" aria-hidden="true">([^<]+)</)?.[1]),
   ['🪺', '🪶', '🔊', '🌏', '🔎', '🦜']);
 for (const html of [root, standardSearch, pages.nest, pages.search, conure]) {
@@ -239,7 +239,7 @@ assert.match(pages.nest, /href="\/chirp\/random\/" data-chirp-random-link(?:="")
 // Correct About destination is checked against the rendered nav, independent of active state.
 assert.match(birdNavigation[5][0], /href="\/chirp\/about\/"/);
 assert.match(birdNavigation[3][0], /href="\/chirp\/random\/" data-chirp-random-link/);
-assert.match(birdNavigation[2][0], /href="\/chirp\/listen\/"/);
+assert.match(birdNavigation[2][0], /href="\/chirp\/soundborb\/"/);
 assert.doesNotMatch(birdNavigation.map(item => item[0]).join(' '), /href="\/chirp\/timeline\/"/);
 
 
@@ -284,7 +284,7 @@ const tabTitles = {
   random: 'Random Adventure',
   about: 'About the Flock',
   search: 'Find-a-Squawk',
-  soundborb: 'Listen to the Flock',
+  soundborb: 'SoundBorb',
   diet: 'Our Diet',
 };
 const readTabTitles = html => [...html.matchAll(/<title>([^<]*)<\/title>/g)].map(m => m[1]);
@@ -551,12 +551,12 @@ assert.doesNotMatch(pages.soundborb, /Migration in progress/);
 assert.match(pages.soundborb, /data-manifest="\/chirp\/soundborb\/clips\.json"/);
 assert.match(pages.soundborb, /data-audio-root="\/chirp\/soundborb\/"/);
 assert.match(pages.soundborb, /data-tags="\/chirp\/soundborb\/tags\.json"/);
-assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=2"/);
-assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=2"/);
+assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=3"/);
+assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=3"/);
 const sampler = read('projects/sb-1/index.html');
-assert.ok(pages.soundborb.includes('href="/goodies/" data-theme-exit="standard"'), 'Listen returns to Goodies without JavaScript');
+assert.ok(pages.soundborb.includes('href="/goodies/" data-theme-exit="standard"'), 'SoundBorb returns to Goodies without JavaScript');
 assert.ok(!pages.soundborb.includes('studio.js') && pages.soundborb.includes('id="open-sampler"'));
-assert.ok(!sampler.includes('sidebar') && sampler.includes('href="/chirp/listen/"'));
+assert.ok(!sampler.includes('sidebar') && sampler.includes('href="/chirp/soundborb/"'));
 for (const asset of ["studio.js","studio.css","exchange.browser.js","sampler.css","sampler.js"]) {
   assert.ok(sampler.includes('"' + asset + '"'));
   assert.ok(read("projects/sb-1/" + asset).length > 0);

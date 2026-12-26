@@ -271,7 +271,9 @@
     if (!asParty) { state.party = false; state.partyDeck = []; state.partyRound = 0; }
     balancedSource = balancedAvailable && normalise && !originalFallback;
     audio.src = fullUrl(balancedSource ? 'audio-balanced-v1/' + clip.id + '.mp3' : clip.src); audio.load();
-    $('sb-now-title').textContent = clip.title; $('sb-progress').style.width = '0%';
+    // The listener can open SB-1 or save a favourite before playback starts.
+    $('sb-progress').style.width = '0%';
+    updatePlayingUI();
     try {
       await audio.play();
       if (token !== state.requestedToken) return;

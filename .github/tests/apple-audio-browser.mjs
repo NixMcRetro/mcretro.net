@@ -105,9 +105,14 @@ try{
       // Check the real sampler in a fresh context with the engine's native APIs.
       const sampler=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:name==='webkit'});
       await sampler.goto(origin+'/chirp/listen/');
-      await sampler.locator('#sb-clips button').first().tap();
-      const selected=await sampler.locator('#sb-selected-play').getAttribute('data-id');
+      const clip=sampler.locator('#sb-clips button').first();
+      const selected=await clip.getAttribute('data-id');
       assert.ok(selected);
+      // Hold playback pending to verify that the handoff only needs selection.
+      await sampler.evaluate(()=>{ HTMLMediaElement.prototype.play=()=>new Promise(()=>{}); });
+      await clip.tap();
+      await sampler.waitForFunction(id=>document.querySelector('#sb-selected-play').dataset.id===id,selected);
+      assert.equal(await sampler.locator('#open-sampler').getAttribute('href'),'/projects/sb-1/?clip='+encodeURIComponent(selected));
       await sampler.locator('#open-sampler').tap();
       await sampler.waitForSelector('#mms:not([inert])');
       const pads=sampler.locator('#sb-pads .sb-pad');

@@ -386,6 +386,18 @@ try {
   assert.ok(await page.evaluate(() => document.querySelector('#soundborb').scrollWidth <= document.querySelector('#soundborb').clientWidth + 1), 'Soundborb must fit narrow screens');
   // Listening is independent. Carry the selected recording to the new instrument.
   await page.goto(origin+'/chirp/listen/');
+  await page.waitForSelector('#sb-clips button');
+  for (const width of [1440, 860, 375]) {
+    await page.setViewportSize({width, height:850});
+    const [left, right] = await page.evaluate(() => {
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      const header = rect('.logo-area');
+      const main = rect('#soundborb');
+      const sidebar = rect('.sidebar');
+      return [main.left - header.left, Math.max(main.right, sidebar.right) - header.right];
+    });
+    assert.ok(Math.abs(left) <= 1 && Math.abs(right) <= 1, 'Listen aligns with the masthead at '+width);
+  }
   await page.locator('#sb-clips button').first().click();
   await played(1);
   assert.equal(await page.locator('#sb-pads').isVisible(), false);

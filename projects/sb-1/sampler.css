@@ -88,10 +88,10 @@ output{font-size:13px;color:#e1e4d9}
 .serial{margin-left:auto;color:#c6c8bc}
 #sb-queue-details{margin-top:12px}
 summary{padding-block:8px}
-ol{list-style:none;padding:0;max-height:200px;overflow:auto}
-li{display:flex;align-items:center;gap:10px;padding:4px}
-li button{margin-left:auto}
-li.is-current{background:#232524}
+#sb-queue{list-style:none;padding:0;max-height:200px;overflow:auto}
+#sb-queue li{display:flex;align-items:center;gap:10px;padding:4px}
+#sb-queue li button{margin-left:auto}
+#sb-queue li.is-current{background:#232524}
 .queue{flex-wrap:wrap;justify-content:flex-start}
 #sb-audio-error,#sb-bank-note{color:#ffd3bc}
 footer{font-size:13px;padding:22px 4px}

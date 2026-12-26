@@ -551,7 +551,7 @@ assert.doesNotMatch(pages.soundborb, /Migration in progress/);
 assert.match(pages.soundborb, /data-manifest="\/chirp\/soundborb\/clips\.json"/);
 assert.match(pages.soundborb, /data-audio-root="\/chirp\/soundborb\/"/);
 assert.match(pages.soundborb, /data-tags="\/chirp\/soundborb\/tags\.json"/);
-assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=3"/);
+assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=4"/);
 assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=3"/);
 const sampler = read('projects/sb-1/index.html');
 assert.ok(pages.soundborb.includes('href="/goodies/" data-theme-exit="standard"'), 'SoundBorb returns to Goodies without JavaScript');

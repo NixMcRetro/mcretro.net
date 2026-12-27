@@ -148,7 +148,9 @@ function show(auto=false){
     options($('category'),state.groups,r.category);
     if(playing!==i){
       player.pause();playing=i;
-      player.src='data:audio/mpeg;base64,'+library.audio[i];
+      const bytes = Uint8Array.from(atob(library.audio[i]), c => c.charCodeAt(0));
+      if (player.src) URL.revokeObjectURL(player.src);
+      player.src = URL.createObjectURL(new Blob([bytes], {type:'audio/mpeg'}));
       draw();
     }
     if(auto){player.currentTime=0;play();}

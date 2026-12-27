@@ -3,159 +3,192 @@ layout: default
 title: Goodies
 ---
 
-## Goodies
+<h2 id="goodies">Goodies</h2>
 
 <figure class="goodies-floppy-art">
   <div class="goodies-floppy-frame">
-    <img src="/assets/images/goodies/floppy-download.gif" width="50" height="40" alt="Animated rotating blue floppy disk with a red downward arrow">
+    <img src="/assets/images/goodies/floppy-download.gif" width="50" height="40" alt="Animated rotating blue floppy disk with a red downward arrow" />
   </div>
 </figure>
 
-Welcome to the Goodies page! This is where I keep all sorts of bits and pieces that don't quite fit anywhere else. There's a mix of old favourites, restored pages and experiments I've tinkered with over the years.
+<p>This is where I keep the bits and pieces that don’t quite fit anywhere else. There are a few games I’ve been working on, some of my old homepages and even my recipe for garlic roast potatoes.</p>
 
-<details class="about-panel panel--teal" markdown="1">
-<summary markdown="span"><span class="about-panel-icon" aria-hidden="true">🔗</span> Cool Links</summary>
+<details id="links" class="about-panel panel--teal">
+  <summary><span class="about-panel-icon" aria-hidden="true">🔗</span> Cool Links</summary>
 
-Below are some of the coolest links I've amassed over the years. Who knows, there might be something of use for you here!
+  <h3>Hardware, Software and Repairs</h3>
+  <ul style="list-style: none; padding-left: 0">
+    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🛠️</span> <strong><a href="https://web.archive.org/web/20180202174959/https://assemblergames.com/">ASSEMbler Games</a></strong><br />
+      Rare hardware and repair tips from the old forums.</li>
+    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🍎</span> <strong><a href="https://macintoshgarden.org/">Macintosh Garden</a></strong><br />
+      Software for classic Macs of all ages.</li>
+    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🖼️</span> <strong><a href="https://www.thecoverproject.net/">The Cover Project</a></strong><br />
+      Replacement game covers for DVD cases.</li>
+    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">💾</span> <strong><a href="https://web.archive.org/web/20160219035811/http://themacarchive.net/">The Vintage Computing Files Archive</a></strong><br />
+      An archived collection of hard-to-find files.</li>
+    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">💻</span> <strong><a href="https://www.vogonsdrivers.com/">VOGONS Vintage Driver Library</a></strong><br />
+      Drivers for that mystery card in your old PC.</li>
+    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🎮</span> <strong><a href="https://web.archive.org/web/20160219035811/http://xboxarchive.co.uk/">Xbox Archive</a></strong><br />
+      A wiki dedicated to the original Xbox.</li>
+  </ul>
 
-🛠️ **[ASSEMblergames.com](https://web.archive.org/web/20180202174959/https://assemblergames.com/)**<br>
-Great place to learn about rare hardware, help others and get help with repairs.
-
-🍎 **[Macintosh Garden](https://macintoshgarden.org/)**<br>
-Great software archive for the classic Macs of all ages.
-
-🎞️ **[Peter H. S. Madsen's Animated GIF Archive](https://web.archive.org/web/20180202174959/http://madsenworld.dk/anigif/frameset.htm)**<br>
-What can I say, animated GIFs make me weak at the knees.
-
-🎶 **[Pippi Longstocking Theme Song](https://www.youtube.com/watch?v=8ulG3-QJeAA)**<br>
-A relic of a song I once heard while playing on a Commodore 64. Relevant right?
-
-🎢 **[Sega World Sydney](https://web.archive.org/web/20110721034955/http://gaming.chronomagister.com/fanums/sws/archived/segaworld/index.html)**<br>
-Get Out of the House! A look back at what Sega World Sydney was all about before their demise.
-
-🥋 **[Segata Sanshiro Music Video](https://web.archive.org/web/20180202174959/https://www.youtube.com/watch?v=hhZWB_KfBLs)**<br>
-Chuck Norris doesn't stand a chance.
-
-🎵 **[Ship to Shore Theme Music](https://www.youtube.com/watch?v=q6tZpuQPfko)**<br>
-Don't even ask about this one, very catchy tune though...
-
-🖼️ **[The Cover Project](https://www.thecoverproject.net/)**<br>
-Lots of covers for most consoles for DVD shaped cases.
-
-💾 **[The Vintage Computing Files Archive](https://web.archive.org/web/20160219035811/http://themacarchive.net/)**<br>
-The VCFA's mission was to ensure that hard-to-find files remained easy to find and accessible to everyone. (Archived copy.)
-
-💻 **[VOGONS Vintage Driver Library](https://www.vogonsdrivers.com/)**<br>
-Drivers for old computer hardware.
-
-🎮 **[XBOX Archive](https://web.archive.org/web/20160219035811/http://xboxarchive.co.uk/)**<br>
-A wiki for true XBOX enthusiasts who wish to collect valuable information about the XBOX system from Microsoft.
-
+  <h3>Old Web Favourites</h3>
+  <ul style="list-style: none; padding-left: 0">
+    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🎞️</span> <strong><a href="https://web.archive.org/web/20180202174959/http://madsenworld.dk/anigif/frameset.htm">Peter H. S. Madsen’s Animated GIF Archive</a></strong><br />
+      Animated GIFs still make me weak at the knees.</li>
+    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🎶</span> <strong><a href="https://www.youtube.com/watch?v=8ulG3-QJeAA">Pippi Longstocking Theme Song</a></strong><br />
+      I remember hearing this one on a Commodore 64.</li>
+    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🎢</span> <strong><a href="https://web.archive.org/web/20110721034955/http://gaming.chronomagister.com/fanums/sws/archived/segaworld/index.html">Sega World Sydney</a></strong><br />
+      A look back at Sydney’s indoor Sega theme park.</li>
+    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🥋</span> <strong><a href="https://web.archive.org/web/20180202174959/https://www.youtube.com/watch?v=hhZWB_KfBLs">Segata Sanshiro Music Video</a></strong><br />
+      Chuck Norris doesn’t stand a chance.</li>
+    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🎵</span> <strong><a href="https://www.youtube.com/watch?v=q6tZpuQPfko">Ship to Shore Theme Music</a></strong><br />
+      Don’t even ask about this one. Very catchy tune though…</li>
+  </ul>
 </details>
 
-<details class="about-panel panel--teal" markdown="1">
-<summary markdown="span"><span class="about-panel-icon" aria-hidden="true">🗄️</span> File Server</summary>
+<details id="files" class="about-panel panel--teal">
+  <summary><span class="about-panel-icon" aria-hidden="true">🗄️</span> File Server</summary>
 
-Some of the best bits of computer history aren't articles or photographs. They're the old drivers, firmware, utilities, and odd little files that went with the hardware. I'm putting together a separate, browsable archive so they don't have to hide among the blog posts. The virtual filing cabinet is taking shape, but the doors aren't open just yet! The link currently leads to a 404 page.
+  <p>My virtual filing cabinet for old drivers, firmware, utilities and the odd little files that came with the hardware.</p>
 
-<p class="goodies-archive-actions">
-  <a class="goodies-archive-button" href="https://files.mcretro.net/index.html" target="_blank" rel="noopener noreferrer">🗄️ Visit File Server (Coming Soon)</a>
-</p>
-
+  <p class="goodies-archive-actions">
+    <a class="goodies-archive-button" href="https://files.mcretro.net/index.html" target="_blank" rel="noopener noreferrer">🗄️ Visit File Server</a>
+  </p>
 </details>
 
-<details class="about-panel panel--teal" markdown="1">
-<summary markdown="span"><span class="about-panel-icon" aria-hidden="true">🕹️</span> Games</summary>
+<details id="games" class="about-panel panel--teal">
+  <summary><span class="about-panel-icon" aria-hidden="true">🕹️</span> Games</summary>
 
-A few little games to play right in your web browser.
+  <section aria-labelledby="asteroids-multiverse">
+    <h3 id="asteroids-multiverse"><span aria-hidden="true">☄️</span> Asteroids Multiverse</h3>
+    <ul style="list-style: none; padding-inline-start: 1.5rem; margin-block: 0.65rem 1.15rem">
+      <li style="margin-bottom: 0.8rem">
+        <strong><a href="/games/asteroids-multiverse/" aria-label="Browser Version of Asteroids Multiverse">Browser Version</a></strong><br />
+        Blast your way through nine worlds with a keyboard, gamepad or touch screen. Keep an eye out for the power-ups. You’ll need them for the bosses!
+      </li>
+      <li>
+        <strong>Sega Mega Drive Version</strong><br />
+        I’m still working on getting those asteroids onto the Mega Drive.
+      </li>
+    </ul>
+  </section>
 
-**☄️ [Asteroids Multiverse](/games/asteroids-multiverse/)**<br>
-Blast your way through nine visual worlds in this arcade-inspired space shooter, with boss battles, power-ups, original procedural music, and keyboard, touch, and gamepad controls. Version 1.4.2.
-
+  <h3><span aria-hidden="true">🐈‍⬛</span> <a href="/homepages/void/">Meow Meow (Void)</a></h3>
+  <p>Tap Void for a meow. What happens when you get to 100?</p>
 </details>
 
-<details class="about-panel panel--teal" markdown="1">
-<summary markdown="span"><span class="about-panel-icon" aria-hidden="true">🗃️</span> Homepages</summary>
+<details id="homepages" class="about-panel panel--teal">
+  <summary><span class="about-panel-icon" aria-hidden="true">🗃️</span> Homepages</summary>
 
-A collection of standalone websites, including some of my old homepages. The restored sites retain their original HTML and artwork, with just the paths fixed where necessary.
+  <p>I’ve put a few of my old homepages back online. I’ve kept the original HTML and artwork and fixed the paths where necessary.</p>
 
-**🐟 [Fish Tank World](/homepages/fishtankworld/)**<br>
-The original aquarium homepage, with fish biographies, tank readings, animated artwork, and a restored [photo gallery](/homepages/fishtankworld/gallery/). Splash!
+  <p><strong>🐟 <a href="/homepages/fishtankworld/">Fish Tank World</a></strong><br />
+The original aquarium homepage, with fish biographies, tank readings, animated artwork, and a restored <a href="/homepages/fishtankworld/gallery/">photo gallery</a>. Splash!</p>
 
-**🐍 [Frank the Snake](/homepages/frank/)**<br>
-Frank's own homepage, snake facts and an original [photo gallery](/homepages/frank/gallery.html). A big snake with a big heart!
+  <p><strong>🐍 <a href="/homepages/frank/">Frank the Snake</a></strong><br />
+Frank’s own homepage, snake facts and an original <a href="/homepages/frank/gallery.html">photo gallery</a>. A big snake with a big heart!</p>
 
-**🐶 [Pepper the Dog Blog](/homepages/pepper/)**<br>
-Hello, I am Pepper the Dog! The original sausage dog homepage, complete with photographs, adventures and entries dating from 2016 to 2018. Woof!
+  <p><strong>🐶 <a href="/homepages/pepper/">Pepper the Dog Blog</a></strong><br />
+Hello, I am Pepper the Dog! The original sausage dog homepage, complete with photographs, adventures and entries dating from 2016 to 2018. Woof!</p>
 
-**🦔 [Sonic the Hedgehog Homepage](/homepages/sonic/)**<br>
-One of my earliest websites, dedicated to the Sonic the Hedgehog Saturday morning cartoon. Character biographies, original images, MIDI files and even a downloadable theme song. The guestbook link is a historical placeholder, and modern browsers may block automatic music playback.
+  <p><strong>🦔 <a href="/homepages/sonic/">Sonic the Hedgehog Homepage</a></strong><br />
+One of my earliest websites, devoted to the Saturday morning cartoon. Meet the characters, browse the artwork and listen to a few MIDI tunes.</p>
 
-**🪐 [Space / Planets Webpage](/homepages/space/)**<br>
-Travel back to 1996 with a page full of planets, animated graphics and some wonderfully brief astronomical descriptions.
+  <p><strong>🪐 <a href="/homepages/space/">Space / Planets Webpage</a></strong><br />
+Travel back to 1996 with a page full of planets, animated graphics and some wonderfully brief astronomical descriptions.</p>
 
-**🌳 [Super Nature World](/homepages/nature/)**<br>
-An old-fashioned nature homepage featuring a frog, a lizard and a few original placeholder pictures. Apparently not a place for fish or birds!
+  <p><strong>🌳 <a href="/homepages/nature/">Super Nature World</a></strong><br />
+An old-fashioned nature homepage featuring a frog, a lizard and a few original placeholder pictures. Apparently not a place for fish or birds!</p>
 
-**🎳 [The Cyber Lanes](/homepages/bowling/)**<br>
-Bowling league scores, averages, and a leaderboard. Check out those lanes!
-
+  <p><strong>🎳 <a href="/homepages/bowling/">The Cyber Lanes</a></strong><br />
+It’s 1997 down at the bowling alley! See who’s ahead on the Average-O-Meter, compare bowler cards and sign the guestbook on your way out.</p>
 </details>
 
-<details class="about-panel panel--teal" markdown="1">
-<summary markdown="span"><span class="about-panel-icon" aria-hidden="true">📸</span> Photo Gallery</summary>
+<details id="photos" class="about-panel panel--teal">
+  <summary><span class="about-panel-icon" aria-hidden="true">📸</span> Photo Gallery</summary>
 
-I've photographed a ridiculous amount of retro computing gear over the years, from game consoles and modems to obscure accessories, repair projects, and the occasional bit of nature. Now those thousands of photos have a home of their own. Browse the collections, find that odd piece of hardware, and zoom in on all the little details. Apparently I never knew when to put the camera down! :)
+  <p>I’ve photographed a ridiculous amount of retro computing gear over the years. You’ll find consoles, modems, obscure accessories, repair jobs and the occasional bit of nature in amongst it all.</p>
 
-<p class="goodies-archive-actions">
-  <a class="goodies-archive-button" href="https://photos.mcretro.net/index.html" target="_blank" rel="noopener noreferrer">📸 Browse the Photo Gallery</a>
-</p>
-
+  <p class="goodies-archive-actions">
+    <a class="goodies-archive-button" href="https://photos.mcretro.net/index.html" target="_blank" rel="noopener noreferrer">📸 Browse the Photo Gallery</a>
+  </p>
 </details>
 
-<details class="about-panel panel--teal" markdown="1">
-<summary markdown="span"><span class="about-panel-icon" aria-hidden="true">✅</span> Projects</summary>
+<details id="projects" class="about-panel panel--teal">
+  <summary><span class="about-panel-icon" aria-hidden="true">✅</span> Projects</summary>
 
-**McRetro Music Studio (MMS-1)**<br>
-Pick your birds. Build your beat. Play your tune. Open **Projects** and choose **Try a Bird Jam** in any instrument for 12 new sounds and a different beat each time. Find recordings by number or sound across 11 categories. Projects are saved in this browser. Keep them, delete them or set an expiry after the last edit.
+  <h3><span aria-hidden="true">☎️</span> <a href="/projects/modem/">Dial-Up Networking</a></h3>
+  <p>Remember that noise the modem made when it connected? Dial in and see which of my articles or old homepages you end up at.</p>
 
-**☎️ [Dial-Up Networking](/projects/modem/)**<br>
-Hear the old-school modem connection, then dial into either a randomly selected McRetro article or one of the restored historical homepages.
+  <h3><span aria-hidden="true">🌐</span> <a href="/projects/geocities/">GeoCities Rebuild Project</a></h3>
+  <p>I’ve been piecing my GeoCities archive back together. Have a look through the worklogs and the original artwork.</p>
 
-**🎹 [Electronic Keyboard (Model EK-1)](/projects/ek-1/)**<br>
-Press Play beat to jam along with your StepUp pattern, or use Bird keys to play the pads on C4–B4. [Download the offline edition and source code](/projects/ek-1/EK-1-v1.6.0-offline.zip).
+  <h3><span aria-hidden="true">🐐</span> <a href="/projects/goatpad/">GOATPAD 1337</a></h3>
+  <p>A 64-pad soundboard and sequencer I put together in 2024. Drums, bass, sound effects and, of course, GOAT SOUL!</p>
 
-**🌐 [GeoCities Rebuild Project](/projects/geocities/)**<br>
-The story of my GeoCities archive rebuild, with original artwork, dial-up adventures, links to the worklogs, and a gateway to my private local archive.
+  <h3><span aria-hidden="true">🎵</span> <a href="/projects/lunchbeat/">Lunchbeat</a></h3>
+  <p>An original 1-bit groovebox running in your web browser, with an electronics project behind it. Sometimes the simplest sounds are the most entertaining!</p>
 
-**🐐 [GOATPAD 1337](/projects/goatpad/)**<br>
-A 64-pad browser soundboard and sequencer from 2024, with drums, effects, bass, GOAT SOUL, and melodies. A strange little musical time capsule!
+  <section aria-labelledby="mms-1">
+    <h3 id="mms-1"><span aria-hidden="true">🎼</span> McRetro Music Studio MMS-1</h3>
+    <p>Pick your birds, build a beat and play along. All three instruments run in your browser.</p>
+    <ul style="list-style: none; padding-inline-start: 1.5rem; margin-block: 0.65rem 1.15rem">
+      <li style="margin-bottom: 0.8rem">
+        <strong><span aria-hidden="true">🔊</span> <a href="/projects/sb-1/">SoundBorb SB-1</a></strong><br />
+        Load up the 12 pads with your favourite bird calls or shuffle the lot and see who turns up.
+      </li>
+      <li style="margin-bottom: 0.8rem">
+        <strong><span aria-hidden="true">🎛️</span> <a href="/projects/su-1/">StepUp SU-1</a></strong><br />
+        A 12-track step sequencer for making beats with your SoundBorb samples or your own recordings.
+      </li>
+      <li>
+        <strong><span aria-hidden="true">🎹</span> <a href="/projects/ek-1/">Electronic Keyboard EK-1</a></strong><br />
+        Play along with your StepUp beat or try Bird Keys. Each key plays a different SoundBorb sample.
+      </li>
+    </ul>
+  </section>
 
-**🎵 [Lunchbeat](/projects/lunchbeat/)**<br>
-An original 1-bit groovebox running in your web browser, with an electronics project behind it. Sometimes the simplest sounds are the most entertaining!
+  <h3><span aria-hidden="true">🎧</span> <a href="https://github.com/NixMcRetro/SpekSlice">SpekSlice</a></h3>
+  <p>A fresh slice of Spek for Apple silicon Macs. Open an audio file and see which frequencies are hiding in there!</p>
 
-**🔊 [SoundBorb SB-1](/projects/sb-1/)**<br>
-🦜 A little bird told me you needed a sampler! Load 12 pads with your favourite sounds or shuffle the bank. Send your pads to SU-1 to build a beat. For Party Parrot and the listening queue, visit [SoundBorb](/chirp/soundborb/) on Channel Chirp.
-
-**🎧 [SpekSlice](https://github.com/NixMcRetro/SpekSlice)**<br>
-A fresh slice of Spek, with a few improvements for Apple silicon Macs. Open an audio file and see what frequencies are hiding in there! The source code is on GitHub, with Mac downloads to follow.
-
-**🎛️ [StepUp SU-1](/projects/su-1/)**<br>
-A 12-track sequencer for making patterns with local audio and SoundBorb samples. Press Example for a beat. Press it again to shuffle the rhythm. Tap squares to change it, then choose Send beat to EK-1. Version 0.15.0 is a development preview. [Download the offline edition and source code](/projects/su-1/SU-1-v0.15.0-offline.zip).
-
-**🎮 [VRAMpage MD](/projects/vrampage-md/)**<br>
-Bend the bits of a Sega Mega Drive right in your browser! Load your own game ROM, experiment with video memory, work RAM and sound, and see how wonderfully strange things can get.
-
+  <h3><span aria-hidden="true">🎮</span> <a href="/projects/vrampage-md/">VRAMpage MD</a></h3>
+  <p>Bend the bits of a Sega Mega Drive right in your browser! Load your own game ROM, experiment with video memory, work RAM and sound, and see how wonderfully strange things can get.</p>
 </details>
 
-<details class="about-panel panel--teal" markdown="1">
-<summary markdown="span"><span class="about-panel-icon" aria-hidden="true">🥔</span> Super Secret Recipes</summary>
+<details id="recipes" class="about-panel panel--teal">
+  <summary><span class="about-panel-icon" aria-hidden="true">🥔</span> Super Secret Recipes</summary>
 
-A few old favourites from the kitchen. I've finally dug up some of the original recipes!
+  <p>I’ve finally dug up a few of my old recipes!</p>
 
-- [Garlic Roast Potatoes](/recipes/garlic-roast-potatoes/)
-- [Mars Bar Slice](/recipes/mars-bar-slice/)
-- [Quick Mix Chocolate Cake](/recipes/quick-mix-chocolate-cake/)
-- [Soft Pretzels](https://sallysbakingaddiction.com/easy-homemade-soft-pretzels/)
-
+  <ul>
+    <li><a href="/recipes/garlic-roast-potatoes/">Garlic Roast Potatoes</a></li>
+    <li><a href="/recipes/mars-bar-slice/">Mars Bar Slice</a></li>
+    <li><a href="/recipes/quick-mix-chocolate-cake/">Quick Mix Chocolate Cake</a></li>
+    <li><a href="https://sallysbakingaddiction.com/easy-homemade-soft-pretzels/">Soft Pretzels</a></li>
+  </ul>
 </details>
+
+<script>
+(() => {
+  function openGoodiesPanel() {
+    const panel = document.getElementById(location.hash.slice(1));
+    if (!panel?.matches('details.about-panel')) return;
+
+    panel.open = true;
+    const heading = panel.querySelector('summary');
+    heading.focus({ preventScroll: true });
+    // Allow the mobile header to condense after the browser follows the fragment.
+    requestAnimationFrame(() => {
+      if (location.hash !== '#' + panel.id || !panel.open) return;
+      const header = document.querySelector('.site-header.has-sticky-navigation');
+      const offset = header ? header.offsetHeight + parseFloat(getComputedStyle(header).top) : 0;
+      panel.style.scrollMarginTop = Math.max(0, offset) + 16 + 'px';
+      panel.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  }
+
+  window.addEventListener('hashchange', openGoodiesPanel);
+  document.addEventListener('DOMContentLoaded', openGoodiesPanel);
+})();
+</script>

@@ -15,7 +15,7 @@
             justify-content: center;
             background: linear-gradient(135deg, #0a0014 0%, #1a0033 50%, #0a0014 100%);
             font-family: 'Arial', sans-serif;
-            overflow: hidden;
+            overflow-x: hidden;
             position: relative;
         }
 
@@ -35,28 +35,40 @@
             50% { opacity: 0.8; transform: scale(1.5); }
         }
 
-        /* Flying bats */
-        .bat {
+        /* Cats and paw prints travel nose-first from right to left */
+        .sky {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .wanderer {
             position: absolute;
             font-size: 2.5rem;
             opacity: 0.7;
-            animation: fly 10s infinite linear;
-            z-index: 100;
+            left: 100%;
+            white-space: nowrap;
+            animation: crossSky 10s linear infinite, bob 5s ease-in-out infinite;
+            z-index: 1;
+            pointer-events: none;
             filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.5));
         }
 
-        .bat:nth-child(1) { top: 15%; animation-delay: 0s; font-size: 3rem; }
-        .bat:nth-child(2) { top: 40%; animation-delay: 2.5s; font-size: 2rem; }
-        .bat:nth-child(3) { top: 65%; animation-delay: 5s; font-size: 2.8rem; }
-        .bat:nth-child(4) { top: 25%; animation-delay: 7.5s; font-size: 2.2rem; }
-        .bat:nth-child(5) { top: 80%; animation-delay: 3s; font-size: 2.6rem; }
+        .wanderer:nth-child(1) { top: 6%; animation-delay: -1s; font-size: 3rem; }
+        .wanderer:nth-child(2) { top: 40%; animation-delay: -2s; font-size: 2rem; }
+        .wanderer:nth-child(3) { top: 50%; animation-delay: -4s; font-size: 2.8rem; }
+        .wanderer:nth-child(4) { top: 43%; animation-delay: -6s; font-size: 2.2rem; }
+        .wanderer:nth-child(5) { bottom: 2%; animation-delay: -8s; font-size: 2.6rem; }
 
-        @keyframes fly {
-            0% { left: -10%; transform: translateY(0) rotate(0deg); }
-            25% { transform: translateY(-15px) rotate(-5deg); }
-            50% { transform: translateY(10px) rotate(5deg); }
-            75% { transform: translateY(-10px) rotate(-3deg); }
-            100% { left: 110%; transform: translateY(0) rotate(0deg); }
+        @keyframes crossSky {
+            from { transform: translateX(0); }
+            to { transform: translateX(calc(-100vw - 100%)); }
+        }
+
+        @keyframes bob {
+            0%, 100% { translate: 0 0; }
+            50% { translate: 0 -15px; }
         }
 
         .container {
@@ -181,53 +193,70 @@
             .moon { font-size: 2rem; top: 10px; right: 10px; }
         }
 
+        .container { margin: auto; }
+        .instruction, .counter, a, h1 { text-shadow: 0 0 4px #10001d, 0 0 10px #10001d; }
+        @media (max-height: 600px) {
+            .wanderer:nth-child(1), .wanderer:nth-child(5) { top: 48%; bottom: auto; }
+        }
+        h1 { margin-bottom: 3.5rem; }
+        .instruction, a { color: #e1cbff; }
+        .counter { color: #ffbe69; font-size: 1rem; margin-bottom: 1.5rem; }
+        a { display: inline-block; padding: 12px; }
+        :focus-visible { outline: 3px solid #ffbe69; outline-offset: 5px; border-radius: 12px; }
+        .speech-bubble { z-index: 2; }
+
         @media (prefers-reduced-motion: reduce) {
-            .bat, .star, .meow-button.clicked img, .speech-bubble, .toast {
+            .wanderer, .star, .meow-button.clicked img, .speech-bubble, .toast {
                 animation: none !important;
                 transition: none !important;
             }
+            .wanderer { display: none; }
+            .meow-button { transform: none !important; transition: none; }
         }
     </style>
 </head>
 <body>
-    <div class="bat">🐈‍⬛</div>
-    <div class="bat">🐾</div>
-    <div class="bat">🐈‍⬛</div>
-    <div class="bat">🐾</div>
-    <div class="bat">🐈‍⬛</div>
-    <div class="moon">🌙</div>
+    <div class="sky" aria-hidden="true">
+        <div class="wanderer">🐈‍⬛</div>
+        <div class="wanderer">🐾</div>
+        <div class="wanderer">🐈‍⬛</div>
+        <div class="wanderer">🐾</div>
+        <div class="wanderer">🐈‍⬛</div>
+        <div class="moon">🌙</div>
+    </div>
 
     <div class="container">
         <h1>Meow Meow</h1>
         
-        <button class="meow-button" id="meowBtn" aria-label="Meow button">
-            <div class="speech-bubble" id="bubble">Meow!</div>
+        <button class="meow-button" id="meowBtn" aria-label="Make Void meow">
+            <span class="speech-bubble" id="bubble">Meow!</span>
             <img src="cat.webp" alt="Black cat with Halloween theme" id="catImage">
         </button>
 
-        <p class="instruction">Tap to hear the me(ow)</p>
-        <p class="counter" id="counter">0 meows</p>
+        <p class="instruction">Tap Void for a meow!</p>
+        <p class="counter" id="counter" role="status">0 meows</p>
+        <a href="/goodies/#games">← Back to Goodies</a>
     </div>
 
-    <div class="toast" id="toast"></div>
+    <div class="toast" id="toast" role="status"></div>
 
     <script>
         // Audio setup
         const meowAudio = new Audio('meow.mp3');
         let meowCount = 0;
-        let bubbleTimeout;
+        let bubbleTimeout, toastTimeout;
 
         // Milestones
         const milestones = {
             10: "Getting warmed up! 🐾",
             25: "Meow master! 🎃",
-            50: "The bats are impressed! 🦇",
+            50: "The void meows back! 🐈‍⬛",
             100: "LEGENDARY MEOWER! 👑"
         };
 
         // Generate stars
         function createStars() {
-            const body = document.body;
+            const sky = document.querySelector('.sky');
             for (let i = 0; i < 40; i++) {
                 const star = document.createElement('div');
                 star.className = 'star';
@@ -235,7 +264,7 @@
                 star.style.top = Math.random() * 100 + '%';
                 star.style.animationDelay = Math.random() * 3 + 's';
                 star.style.width = star.style.height = (Math.random() * 2 + 1) + 'px';
-                body.appendChild(star);
+                sky.appendChild(star);
             }
         }
 
@@ -252,7 +281,8 @@
             const toast = document.getElementById('toast');
             toast.textContent = msg;
             toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 2500);
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 2500);
         }
 
         // Handle meow
@@ -260,7 +290,9 @@
             // Audio with subtle pitch variation
             meowAudio.playbackRate = 0.88 + Math.random() * 0.24;
             meowAudio.currentTime = 0;
-            meowAudio.play().catch(() => {});
+            meowAudio.play().catch(error => {
+                if (error.name !== 'AbortError') showToast('Sound unavailable. Silent meows still count!');
+            });
 
             // Haptic feedback (mobile)
             if (navigator.vibrate) navigator.vibrate(40);
@@ -280,21 +312,13 @@
         // Event listeners
         document.getElementById('meowBtn').addEventListener('click', triggerMeow);
         
-        // Keyboard support
-        document.addEventListener('keydown', (e) => {
-            if (e.code === 'Space' || e.code === 'Enter') {
-                e.preventDefault();
-                triggerMeow();
+        // Keep the shortcut when the page itself has focus.
+        document.addEventListener('keydown', event => {
+            if (event.target === document.body && ['Space', 'Enter'].includes(event.code)) {
+                event.preventDefault();
+                if (!event.repeat) triggerMeow();
             }
         });
-
-        // Preload audio on first interaction
-        document.addEventListener('click', () => {
-            meowAudio.preload = 'auto';
-            meowAudio.load();
-        }, { once: true });
-
-        // Init
         createStars();
     </script>
 </body>

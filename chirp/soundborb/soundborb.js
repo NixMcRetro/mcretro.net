@@ -539,7 +539,7 @@
         const label=sound?.label || tag.categories.join(' / ');
         const prefix=numberLabel(tag);
         approved.push({...clip, number: tag.number, label, name:prefix+' '+label,
-          categories:sound?[sound.group]:tag.categories, legacyTags:tag.categories.join(' '), title:prefix+' - '+label});
+          categories:sound?[sound.group]:tag.categories, legacyTags:[...tag.categories,...(sound?.aliases||[])].join(' '), title:prefix+' - '+label});
       }
       if (!approved.length) throw Error('No playable clips');
       const used=new Set(approved.flatMap(c=>c.categories));

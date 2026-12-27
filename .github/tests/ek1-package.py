@@ -14,6 +14,8 @@ import zipfile
 
 PIN = json.loads(Path(".github/ek1-release.json").read_text())
 VERSION = PIN["version"]
+if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", VERSION):
+    raise ValueError("Use a final release number such as 1.2.3")
 COMMIT = PIN["source_commit"]
 NAME = f"EK-1-v{VERSION}-offline.zip"
 PREFIX = f"EK-1-v{VERSION}/"
@@ -65,9 +67,11 @@ def verify_archive(archive):
     return actual
 
 def hosted_index(html):
-    upstream_link = b'<a href="https://github.com/NixMcRetro/EK-1">Source code</a>'
+    # Retain the release's own capitalisation, including earlier packages.
+    label = 'Source Code' if b'>Source Code</a>' in html else 'Source code'
+    upstream_link = f'<a href="https://github.com/NixMcRetro/EK-1">{label}</a>'.encode()
     require(html.count(upstream_link) == 1, "Expected one EK-1 source link")
-    return html.replace(upstream_link, f'<a href="./{NAME}">Source code (v{VERSION} ZIP)</a>'.encode())
+    return html.replace(upstream_link, f'<a href="./{NAME}">{label} (v{VERSION} ZIP)</a>'.encode())
 
 def verify_site(site):
     require(not (Path(site) / "homepages/ek-1").exists(), "Obsolete EK-1 homepage path must not be published")

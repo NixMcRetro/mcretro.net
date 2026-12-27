@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; img-src data:">
+<title>SoundBorb | Sound Review</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3.8Q6 2 7.6 3L21 11Q22.6 12 21 13L7.6 21Q6 22 6 20Z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="5" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M3 15v5h18v-5"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11c5 0 7 3 7 9"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 21l5-1L21 7l-4-4L4 16ZM14 6l4 4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 56 46" aria-hidden="true"><path fill="#f27746" d="M1 39 19 20V14A13 13 0 0 1 44 9L55 16H44V21A18 18 0 0 1 26 39Z"/><circle cx="35" cy="11" r="3" fill="#fff"/><path fill="#173e36" d="M9 39 29 19H38L18 39Z"/></svg>SoundBorb</div>
+<div class="actions"><span id="storage" role="status"></span><button id="open"><svg><use href="#i-open"/></svg>Open Review</button>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<button class="primary" id="export"><svg><use href="#i-save"/></svg>Export Review</button></div>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><div class="line"><h1>Sound Review</h1><a id="jump" href="#library">Sound Library</a></div><p>Listen, check the name and category, then mark the sound as reviewed.</p></div>
+<div class="progress"><div><span id="count"></span><strong id="percent"></strong></div><progress aria-label="Review progress" id="progress"></progress></div></div>
+<div class="workspace">
+<aside id="library" aria-label="Recordings">
+<div class="filters"><div class="line"><h2>Sound Library</h2><span id="total"></span></div>
+<div class="search"><svg><use href="#i-search"/></svg><input type="search" id="query" placeholder="Find a sound or number" aria-label="Find a sound or number"></div>
+<div class="row"><select aria-label="Filter by category" id="filter"></select><select id="status" aria-label="Filter by review status"><option value="">All Sounds</option><option value="todo">To Review</option><option value="done">Reviewed</option><option value="changed">Edited</option></select></div>
+</div>
+<div id="list" tabindex="0" aria-label="Matching sounds"></div>
+</aside>
+<section class="editor" id="editor" aria-label="Review a recording">
+<div id="panel">
+<div class="deck">
+<svg class="scene" aria-hidden="true" viewBox="0 0 350 148">
+<circle cx="233" cy="80" r="65" fill="#f4bb64"/>
+<path fill="#659987" d="M0 131Q50 68 110 97T222 90T350 69V148H0Z"/>
+<path fill="#33675d" d="M0 137Q65 90 119 114T232 110T350 84V148H0Z"/>
+<path stroke="#133a32" stroke-width="5" fill="none" d="M350 88Q236 117 148 103M313 96q-12-15-14-31M324 93l17-29"/>
+<g fill="#133a32">
+<path d="M299 73q-15-9-13-27 15 9 13 27m1-5q-3-16 10-25 2 16-10 25m27 20q-6-15 3-30 8 13-3 30m7-8q4-15 21-16-4 13-21 16M177 105q-18 1-28-15 18 1 28 15m-4 1q-12 15-33 10 13-15 33-10"/>
+<path d="m256 79 43 49-16-3-43-37"/>
+<path d="M203 58q-2-24 19-24 15-1 23 17l28 48-35-4q-37 1-35-37"/>
+<path d="M206 47q-17 4-13 16l14-6M221 92l-4 15h4l5-15m9 0 1 14h4l-1-14"/>
+</g>
+<path fill="#f79252" d="M205 54q-2 27 24 38-3-26 3-34-11 7-27-4"/>
+<path fill="#6ba88b" d="M226 54q17-4 31 29-27-5-31-29"/>
+<circle cx="215" cy="46" r="3.5" fill="#fff3cb"/><circle cx="215" cy="46" r="1.8" fill="#153b35"/>
+<path d="M117 47q11-3 17 4 2-9 15-11M99 69q7-3 12 2 2-7 10-8" fill="none" stroke="#98c0a7" stroke-width="2.5"/>
+</svg>
+<div class="info"><span id="number"></span><h2 id="title"></h2><span id="source"></span></div>
+<div class="player"><button id="play" aria-label="Play" title="Play or pause (Space)"><svg><use href="#i-play"/></svg></button>
+<div class="wave"><canvas id="wave"></canvas><input aria-label="Recording position" type="range" min="0" max="1000" value="0" id="seek"></div>
+<span id="duration"></span><button id="loop" aria-label="Repeat recording" title="Repeat recording" aria-pressed="false"><svg><use href="#i-loop"/></svg></button></div>
+<audio id="audio" preload="auto"></audio>
+</div>
+<div class="fields">
+<div class="line"><h2>Sound Details</h2><button class="text" id="undo" disabled><svg><use href="#i-undo"/></svg>Undo</button></div>
+<div class="inputs"><label>Sound Name<input id="name" autocomplete="off" maxlength="40" required></label>
+<label>Category<select id="category"></select></label></div>
+<div class="line secondary"><span id="original"></span><button class="text" id="manage"><svg><use href="#i-sliders"/></svg>Manage Categories</button></div>
+<p id="error" role="alert" hidden></p>
+<div class="bottom"><div class="row"><button id="prev" title="Previous sound" aria-label="Previous sound"><svg><use href="#i-prev"/></svg></button><button id="next" title="Next sound" aria-label="Next sound"><svg><use href="#i-next"/></svg></button></div>
+<label class="auto"><input type="checkbox" id="autoplay">Autoplay</label>
+<button title="Mark this sound as reviewed and go to the next one" class="primary" id="done"><svg><use href="#i-check"/></svg><span>Mark Reviewed</span></button></div>
+</div></div>
+<div id="empty" hidden><h2>No Matching Sounds</h2><p id="none"></p><button id="clear">Show All Sounds</button></div>
+<p class="tip" id="message" role="status"></p>
+<p class="hint">Use <b>Export Review</b> to back up your edits or send them back for all three instruments. Open the JSON file with <b>Open Review</b> to continue.</p>
+</section>
+</div>
+</main>
+<dialog id="dialog" aria-labelledby="manageTitle">
+<div class="line"><h2 id="manageTitle">Manage Categories</h2><button id="close" class="text">Close</button></div>
+<form id="add"><label>New Category<input id="new" placeholder="Category name" required maxlength="40"></label><button class="primary">Add</button></form>
+<p class="hint">Adding a category assigns it to the current sound.</p>
+<hr>
+<label>Category to Change<select id="from"></select></label>
+<form id="rename"><label>New Name<input id="replacement" required maxlength="40"></label><button>Rename</button></form>
+<form id="merge"><label>Merge Into<select id="target"></select></label><button>Merge</button></form>
+<p id="impact"></p><p id="dialogError" role="alert"></p>
+</dialog>
+<script type="application/json" id="data">/*LIBRARY*/</script>
+<script>/*JS*/</script>
+</body></html>

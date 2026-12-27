@@ -18,14 +18,14 @@
 <header class="nameplate">
   <div class="identity">
     <svg viewBox="0 0 56 46" aria-hidden="true"><path fill="#ff895e" d="M1 39 19 20V14A13 13 0 0 1 44 9L55 16H44V21A18 18 0 0 1 26 39Z"/><circle cx="35" cy="11" r="3" fill="#232422"/><path fill="#383a38" d="M9 39 29 19H38L18 39Z"/><path fill="#ffce7d" d="M0 30 15 15V25L10 30Z"/></svg>
-    <div><h1>SoundBorb <span>SB-1</span></h1><p>Digital sound sampler</p></div>
+    <div><h1>SoundBorb <span>SB-1</span></h1><p>Digital Sound Sampler</p></div>
   </div>
   <a class="listen" href="/chirp/soundborb/">SoundBorb →</a>
 </header>
 <div id="sb-player">
   <div class="lcd">
     <div class="line"><span id="sb-now-label">Ready</span><span id="duration"></span></div>
-    <strong id="sb-now-title">Loading sounds…</strong>
+    <strong id="sb-now-title">Loading sounds...</strong>
     <canvas id="wave" width="900" height="84" aria-label="Recording waveform"></canvas>
     <div class="progress"><div id="sb-progress"></div></div>
   </div>
@@ -48,7 +48,7 @@
     <h2>Sample pads <span id="sb-pad-count"></span></h2>
     <div id="sb-pads" aria-label="Sample pads"></div>
     <div class="row bank">
-      <select id="sb-bank-mode" aria-label="Sample bank" disabled><option value="mix">All categories</option><option value="favourites">Favourites</option></select>
+      <select id="sb-bank-mode" aria-label="Sample bank" disabled><option value="mix">All Categories</option><option value="favourites">Favourites</option></select>
       <button id="sb-randomise" disabled>Shuffle pads</button>
       <button id="sb-save-bank" disabled>Export bank</button>
     </div>
@@ -57,7 +57,7 @@
   <div class="browser" id="library">
     <h2>Sound library <span id="sb-count"></span></h2>
     <div class="row filter">
-      <select id="sb-library-category" aria-label="Category" disabled><option value="all">All categories</option></select>
+      <select id="sb-library-category" aria-label="Category" disabled><option value="all">All Categories</option></select>
       <button data-filter="favourites" aria-pressed="false" title="Show favourites">♥ <span id="sb-fav-count">0</span></button>
     </div>
     <input type="search" aria-label="Search sounds" id="sb-search" placeholder="Find by name or number" autocomplete="off">
@@ -75,7 +75,7 @@
 <div class="lower">
   <button id="sb-queue-bank">Queue bank</button>
   <button id="sb-view-queue"><span class="sb-button-label">View queue</span></button>
-  <span class="serial">SB-1 &nbsp; / &nbsp; 12 PAD &nbsp; • &nbsp; C4–B4</span>
+  <span class="serial">SB-1 &nbsp; / &nbsp; 12 PAD &nbsp; / &nbsp; C4 to B4</span>
 </div>
 </div>
 <section class="utilities" aria-label="Sampler tools and help">
@@ -91,16 +91,20 @@
   <ol>
     <li>Tap a <b>pad</b> to hear its sound.</li>
     <li>Pick a library sound. Press <b>Set</b> to swap it in.</li>
-    <li><b>Send pads to SU-1</b>, then press <b>Example</b>.</li>
+    <li><b>Send Pads to SU-1</b>, then press <b>Example</b>.</li>
   </ol>
 </details>
 </section>
 <footer>
-  <span>SoundBorb SB-1 · McRetro Music Studio</span>
-  <a href="/goodies/">Goodies</a>
+  <span>SoundBorb SB-1 (McRetro Music Studio)</span>
+  <nav class="related-instruments" aria-label="Related instruments">
+    <a href="https://mcretro.net/goodies/">Goodies</a>
+    <a href="https://mcretro.net/projects/su-1/">StepUp SU-1</a>
+    <a href="https://mcretro.net/projects/ek-1/">Electronic Keyboard EK-1</a>
+  </nav>
   <a href="/chirp/soundborb/">SoundBorb</a>
-  <a href="https://github.com/NixMcRetro/mcretro.net/tree/main/projects/sb-1">Source code</a>
-  <a href="COPYING.txt">Validator licence</a>
+  <a href="https://github.com/NixMcRetro/mcretro.net/tree/main/projects/sb-1">Source Code</a>
+  <a href="COPYING.txt">Validator Licence</a>
 </footer>
 <span id="sb-status" class="sr" role="status"></span>
 <noscript>Enable JavaScript to play sounds.</noscript>

@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 from pathlib import Path, PurePosixPath
+import re
 import stat
 import subprocess
 import sys
@@ -13,6 +14,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 PIN = json.loads((ROOT / ".github/su1-release.json").read_text())
 VERSION = PIN["version"]
+if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", VERSION):
+    raise ValueError("Use a final release number such as 1.2.3")
 NAME = f"SU-1-v{VERSION}-offline.zip"
 NAMES = (NAME, NAME + ".sha256")
 LOCAL = ROOT / ".github/assets" / f"su1-v{VERSION}"

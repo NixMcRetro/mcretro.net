@@ -35,3 +35,7 @@ Before deploying, run the normal Jekyll build and approved package installers. C
 ## SoundBorb Review
 
 See the [SoundBorb review handover](tools/sound-review/README.md) for the catalogue version, backup and recovery steps, and how to apply an exported review across all three repositories. The review belongs to the offline reviewer. Studio projects have their own storage and expiry settings.
+
+## Releases
+
+Every SB-1, SU-1 and EK-1 release is final. Use numeric versions such as 1.2.3. Publish the verified package as the latest release and use the same version on McRetro.net.

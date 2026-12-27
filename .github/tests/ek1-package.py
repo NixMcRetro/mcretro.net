@@ -14,6 +14,8 @@ import zipfile
 
 PIN = json.loads(Path(".github/ek1-release.json").read_text())
 VERSION = PIN["version"]
+if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", VERSION):
+    raise ValueError("Use a final release number such as 1.2.3")
 COMMIT = PIN["source_commit"]
 NAME = f"EK-1-v{VERSION}-offline.zip"
 PREFIX = f"EK-1-v{VERSION}/"

@@ -1,15 +1,15 @@
 {
-  "version": "0.15.1",
-  "source_commit": "01494f79921aaaf86c8bb5428dfa351d82b2bcc2",
-  "source_tree": "244014370562b7c8e72ee78d9051dedc57bb0ff2",
+  "version": "0.15.2",
+  "source_commit": "e29a9b1599ffa80f7d5de145a15e5692dc439b9b",
+  "source_tree": "cbdb0103497869c27b4a2ff8fefe3e34d47c0773",
   "release_assets": {
-    "SU-1-v0.15.1-offline.zip": {
-      "size": 128825,
-      "sha256": "789bced29ff5022a3f26f55a2a5178c5f13ca48e8e813813b79275e3ab6e21ef"
+    "SU-1-v0.15.2-offline.zip": {
+      "size": 128891,
+      "sha256": "e2b7ea226bc2530634134b1854f9880d279463be20463f9cea351d585828faa6"
     },
-    "SU-1-v0.15.1-offline.zip.sha256": {
+    "SU-1-v0.15.2-offline.zip.sha256": {
       "size": 91,
-      "sha256": "fd1b36fd9d610c67d4e5e0448d9f37b6415fbef5cacfc976a2632957a7fc6421"
+      "sha256": "08a5e6dde90420214a835a38156fe490ea2734c3932021080cdc7779d494566d"
     }
   },
   "runtime": [
@@ -30,8 +30,8 @@
   ],
   "files": {
     ".github/workflows/foundations.yml": {
-      "size": 6363,
-      "git_blob": "c1ee6ec0d786c879ab846c4b33eb0457cc88107c"
+      "size": 6343,
+      "git_blob": "159d12557650467e10a97a42da3fe6a43fe105e6"
     },
     ".gitignore": {
       "size": 25,
@@ -42,28 +42,28 @@
       "git_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7"
     },
     "MMS-1.md": {
-      "size": 4289,
-      "git_blob": "349c19ca26a75f06d66be371b8908770b6b67f3c"
+      "size": 4475,
+      "git_blob": "7244a38dfd224f71432b123431391b5778d2a754"
     },
     "README.md": {
-      "size": 8884,
-      "git_blob": "e1ee030fcc3d684d794167f1d2138f8938a78d0e"
+      "size": 8831,
+      "git_blob": "a133f77aadff6a55d077cfc741cc92dc2b4e5591"
     },
     "RELEASE-NOTES.md": {
-      "size": 607,
-      "git_blob": "4f96f8a1b033439593a899a8677ff14d68bb3929"
+      "size": 680,
+      "git_blob": "4d197e17fd1488db49022accd5179f9a80fbc1a8"
     },
     "docs/EXCHANGE.md": {
-      "size": 2807,
-      "git_blob": "67d67867128177697faefcad03b8f25e4e17951b"
+      "size": 2796,
+      "git_blob": "f2e8aa20931cd075d58bd2c21dc95b84762ee0f6"
     },
     "docs/INTERFACE.md": {
-      "size": 12881,
-      "git_blob": "42d217b4dbb68f8b3995388d191b01bb59e8872c"
+      "size": 12818,
+      "git_blob": "a5bb1cef51514a1efa7aa1284b5082999975e18b"
     },
     "docs/VALIDATION.md": {
-      "size": 4023,
-      "git_blob": "78b3807b177a49aa9ecc9f99e73e0dd289cb669a"
+      "size": 4014,
+      "git_blob": "02e15c78b62e6c49a417ce17aee5c99149ed3cdc"
     },
     "index.html": {
       "size": 7703,
@@ -71,11 +71,11 @@
     },
     "package-lock.json": {
       "size": 1222,
-      "git_blob": "5d6e4bc17c7a713de7a63a28a3b0d15ec9ac08ce"
+      "git_blob": "dfafa0c5196228ca25aa7f11abfd09e0fea01f11"
     },
     "package.json": {
       "size": 550,
-      "git_blob": "a070ea19c2af0145e633069afa737986ad6e25ac"
+      "git_blob": "da80749f1a330351645dc22252fc09509817448a"
     },
     "scripts/build-exchange.mjs": {
       "size": 936,

@@ -22,8 +22,11 @@ def check():
     for path in pin["runtime"]:
         data = fetch(base + path)
         if path == "index.html":
+            icons = b"<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/assets/favicon/tab-32.png?v=rounded1\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/assets/favicon/apple-touch-icon.png?v=rounded1\">\n"
             assert data == html, "EK-1 entry point URLs differ"
             assert data.count(hosted_link) == 1, "Missing or duplicated EK-1 source link"
+            assert data.count(icons + b"</head>") == 1, "Missing hosted EK-1 icons"
+            data = data.replace(icons + b"</head>", b"</head>")
             data = data.replace(hosted_link, upstream_link)
             projects_link = b'href="https://mcretro.net/goodies/#projects"'
             assert data.count(projects_link) == 1, "Incorrect EK-1 return link"

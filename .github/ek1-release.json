@@ -1,15 +1,15 @@
 {
-  "version": "1.6.2",
-  "source_commit": "25945664e8ee1f57e798efa87c93a3b34e0dd840",
-  "source_tree": "685cec2f038592f2815ec1c9ae2a720ec6270c16",
+  "version": "1.7.0",
+  "source_commit": "35378b8cf36848d20208d75ea8892d17909fd307",
+  "source_tree": "1be5b2ca19760135963cf81306f65a91dfc840a9",
   "release_assets": {
-    "EK-1-v1.6.2-offline.zip": {
-      "size": 6366435,
-      "sha256": "1a6beb26573fb0f7e4ada69f865cfbb995cd1a93d143f8796b2507b90c43aea7"
+    "EK-1-v1.7.0-offline.zip": {
+      "size": 6366798,
+      "sha256": "97e4143cce32aca49758850e2f963b80ba18f1463a150c499a6a845fb3301768"
     },
-    "EK-1-v1.6.2-offline.zip.sha256": {
+    "EK-1-v1.7.0-offline.zip.sha256": {
       "size": 90,
-      "sha256": "b200fed82cbc226a535b1f6fcc4d34e0efe34ee85af8f62ba41bc60601909132"
+      "sha256": "530eb7c5ae26ba3117c551e738f517bee13b9bb27dee197e48d92d0c05346125"
     }
   },
   "runtime": [
@@ -162,8 +162,8 @@
       "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
     },
     "CHANGELOG.md": {
-      "size": 13755,
-      "git_blob": "dccb29b6755266adc8940bf8ec636d84bf72eaef"
+      "size": 14046,
+      "git_blob": "cfe225b5ae42a1e649e43fb1a49ff7ebe7f92f92"
     },
     "DESIGN.md": {
       "size": 3101,
@@ -183,15 +183,15 @@
     },
     "README.md": {
       "size": 5038,
-      "git_blob": "e29622844d3c083bcccfb304c7f40c0f9eef9298"
+      "git_blob": "1c4640b70b99848398a5617cc12ad6eb8d30e722"
     },
     "RELEASE-NOTES.md": {
-      "size": 690,
-      "git_blob": "8655b2b5c8bfb209feebccbeb506f9c9ea8c29cd"
+      "size": 467,
+      "git_blob": "5a986269ff9d0febd48852b0035602e5e0ef1a31"
     },
     "START-HERE.txt": {
       "size": 2312,
-      "git_blob": "8dd6f1f7961be52b7d648b51a63d488987ff09bb"
+      "git_blob": "4210b61e10c27726c083f554936d7d3c3c67d76d"
     },
     "TEST-REPORT.txt": {
       "size": 3732,
@@ -199,15 +199,15 @@
     },
     "THIRD-PARTY-NOTICES.txt": {
       "size": 3786,
-      "git_blob": "8e92ff03d9d9a79f7e52725f332dfd45e1447569"
+      "git_blob": "a4997f41f32e02f410c1c57f6f8d6b69fcf46d25"
     },
     "USER-GUIDE.md": {
-      "size": 9683,
-      "git_blob": "384652d748075683d6b76c2b6f8eaa09817ba7c4"
+      "size": 9908,
+      "git_blob": "9bbb97f83bcadb62f74c860689b6f08a247c7a2d"
     },
     "app.js": {
-      "size": 79258,
-      "git_blob": "d6fcd149152bf686db2c312d68403cb212427199"
+      "size": 80132,
+      "git_blob": "72d164818805ea1b861bb5988a7fabb0a0e61fd8"
     },
     "audio-export.js": {
       "size": 7968,
@@ -227,7 +227,7 @@
     },
     "index.html": {
       "size": 18416,
-      "git_blob": "f407e76e35bec096a9c2daeeccb57c382167b9c2"
+      "git_blob": "c580981f7021d6c6fa39e14581e3f7105e633605"
     },
     "levels.js": {
       "size": 2822,
@@ -295,11 +295,11 @@
     },
     "package-lock.json": {
       "size": 1210,
-      "git_blob": "a4aded0f59adfe3e0d7240a39b319dae55dad1bc"
+      "git_blob": "736fe7df32fc6e24247fe2b028194d147d96c73e"
     },
     "package.json": {
       "size": 1037,
-      "git_blob": "440074263b5db45801fd032f5b39fe572b8e910f"
+      "git_blob": "cc33138cd8c0756ba2cde28627bba48607db9ae2"
     },
     "preferences.js": {
       "size": 1327,

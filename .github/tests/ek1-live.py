@@ -25,6 +25,9 @@ def check():
             assert data == html, "EK-1 entry point URLs differ"
             assert data.count(hosted_link) == 1, "Missing or duplicated EK-1 source link"
             data = data.replace(hosted_link, upstream_link)
+            projects_link = b'href="https://mcretro.net/goodies/#projects"'
+            assert data.count(projects_link) == 1, "Incorrect EK-1 return link"
+            data = data.replace(projects_link, b'href="https://mcretro.net/goodies/"')
         assert hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest() == pin["files"][path]["git_blob"], path
     archive = fetch(base + name)
     checksum_file = fetch(base + name + ".sha256")

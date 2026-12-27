@@ -60,19 +60,11 @@ title: Goodies
 <details id="games" class="about-panel panel--teal">
   <summary><span class="about-panel-icon" aria-hidden="true">🕹️</span> Games</summary>
 
-  <section aria-labelledby="asteroids-multiverse">
-    <h3 id="asteroids-multiverse"><span aria-hidden="true">☄️</span> Asteroids Multiverse</h3>
-    <ul style="list-style: none; padding-inline-start: 1.5rem; margin-block: 0.65rem 1.15rem">
-      <li style="margin-bottom: 0.8rem">
-        <strong><a href="/games/asteroids-multiverse/" aria-label="Browser Version of Asteroids Multiverse">Browser Version</a></strong><br />
-        Blast your way through nine worlds with a keyboard, gamepad or touch screen. Keep an eye out for the power-ups. You’ll need them for the bosses!
-      </li>
-      <li>
-        <strong>Sega Mega Drive Version</strong><br />
-        I’m still working on getting those asteroids onto the Mega Drive.
-      </li>
-    </ul>
-  </section>
+  <h3 id="asteroid-assault-199x"><span aria-hidden="true">🕹️</span> Asteroid Assault 199X</h3>
+  <p>I’m working on this one for the Sega Mega Drive and Genesis. Rotate your ship, give it a bit of thrust and press A to fire!</p>
+
+  <h3 id="asteroids-multiverse"><span aria-hidden="true">☄️</span> <a href="/games/asteroids-multiverse/">Asteroids Multiverse</a></h3>
+  <p>Blast your way through nine worlds in your browser with a keyboard, gamepad or touch screen. Keep an eye out for the power-ups. You’ll need them for the bosses!</p>
 
   <h3><span aria-hidden="true">🐈‍⬛</span> <a href="/homepages/void/">Meow Meow (Void)</a></h3>
   <p>Tap Void for a meow. What happens when you get to 100?</p>
@@ -188,6 +180,18 @@ It’s 1997 down at the bowling alley! See who’s ahead on the Average-O-Meter,
     });
   }
 
+  // Remember the section for Back, including visits to standalone and external sites.
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey) return;
+    const link = event.target.closest('details.about-panel[id] a[href]');
+    if (!link || link.target || link.hasAttribute('download')) return;
+    const hash = '#' + link.closest('details').id;
+    if (location.hash !== hash) history.replaceState(history.state, '', hash);
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) openGoodiesPanel();
+  });
   window.addEventListener('hashchange', openGoodiesPanel);
   document.addEventListener('DOMContentLoaded', openGoodiesPanel);
 })();

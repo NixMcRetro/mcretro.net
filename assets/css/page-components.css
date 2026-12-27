@@ -281,6 +281,37 @@ body[data-recipe-page="true"] .content-area > p.media-caption:has(+ p:not(.media
 }
 
 
+/* Match the Goodies directory titles to its accordion labels. */
+#goodies ~ .about-panel h3,
+#goodies ~ .about-panel li > strong,
+#goodies ~ .about-panel li > a {
+  font-family: 'Montserrat', 'Helvetica Neue', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#goodies ~ .about-panel h3 {
+  margin-block: 1rem .25rem;
+}
+#goodies ~ .about-panel h3 + p {
+  margin-top: 0;
+}
+.goodies-entries {
+  list-style: none;
+  padding-inline-start: 0;
+}
+.goodies-entries > li + li {
+  margin-top: 1rem;
+}
+.goodies-entries > li > strong {
+  display: block;
+  margin-bottom: .25rem;
+}
+.goodies-instruments {
+  padding-inline-start: 1.5rem;
+}
+
 /* Goodies' independent File Server and Photo Gallery collections.
    Use the same accessible Archive-blue palette in Light and Dark modes. */
 .goodies-archive-actions {

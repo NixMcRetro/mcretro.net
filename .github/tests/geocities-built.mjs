@@ -58,7 +58,7 @@ for (const [file, expected] of breadcrumbCases) {
   assert.deepEqual(labels, expected, 'Incorrect GeoCities breadcrumb hierarchy: ' + file);
   assert.equal((breadcrumb.match(/aria-current="page"/g) || []).length, 1,
     'Exactly one current breadcrumb per page: ' + file);
-  assert.match(breadcrumb, /<a href="\/goodies\/">Goodies<\/a>/,
+  assert.match(breadcrumb, /<a href="\/goodies\/#projects">Goodies<\/a>/,
     'Every GeoCities page links back through Goodies');
 }
 for (const section of ['neighborhoods', 'news', 'cool', 'artwork']) {

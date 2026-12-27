@@ -67,6 +67,9 @@ def verify_archive(archive):
     return actual
 
 def hosted_index(html):
+    # Keep the offline package intact and return from the hosted instrument to Projects.
+    html = html.replace(b'href="https://mcretro.net/goodies/"',
+                        b'href="https://mcretro.net/goodies/#projects"')
     # Retain the release's own capitalisation, including earlier packages.
     label = 'Source Code' if b'>Source Code</a>' in html else 'Source code'
     upstream_link = f'<a href="https://github.com/NixMcRetro/EK-1">{label}</a>'.encode()

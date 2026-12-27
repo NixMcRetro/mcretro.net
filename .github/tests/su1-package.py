@@ -70,6 +70,11 @@ def local_assets():
     return {name: (LOCAL / name).read_bytes() for name in NAMES}
 
 def hosted_index(html):
+    source_link = b'<a href="https://github.com/NixMcRetro/SU-1">Source code</a>'
+    if source_link in html:
+        require(html.count(source_link) == 1, "Expected one SU-1 source link")
+        return html.replace(source_link, f'<a href="./{NAME}">Source code (v{VERSION} ZIP)</a>'.encode())
+    # Older releases have no source link in the footer.
     closing_main = b"\n</main>"
     require(html.count(closing_main) == 1, "Expected one SU-1 main closing tag")
     link = f'\n <p><a href="./{NAME}">Source code (v{VERSION} ZIP)</a></p>'.encode()

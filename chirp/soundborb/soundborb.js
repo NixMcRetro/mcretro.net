@@ -488,6 +488,7 @@
   };
   function startStudio(){
     window.MMS?.mount('sb',{
+      catalogue:()=>state.clips,
       read(project){
         const ids=Array.from({length:padCount},(_,i)=>bank[i]?.id||null);
         const profile=normaliseInput.checked?'balanced':'original';

@@ -117,7 +117,7 @@ I've photographed a ridiculous amount of retro computing gear over the years, fr
 <summary markdown="span"><span class="about-panel-icon" aria-hidden="true">✅</span> Projects</summary>
 
 **McRetro Music Studio (MMS-1)**<br>
-Pick your birds. Build your beat. Play your tune. Open **Projects** and choose **Try a Bird Jam** in any instrument to start with a 12-sound beat. Projects are saved in this browser. Keep them, delete them or set an expiry after the last edit.
+Pick your birds. Build your beat. Play your tune. Open **Projects** and choose **Try a Bird Jam** in any instrument for 12 new sounds and a different beat each time. Projects are saved in this browser. Keep them, delete them or set an expiry after the last edit.
 
 **☎️ [Dial-Up Networking](/projects/modem/)**<br>
 Hear the old-school modem connection, then dial into either a randomly selected McRetro article or one of the restored historical homepages.

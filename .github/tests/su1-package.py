@@ -70,14 +70,16 @@ def local_assets():
     return {name: (LOCAL / name).read_bytes() for name in NAMES}
 
 def hosted_index(html):
-    source_link = b'<a href="https://github.com/NixMcRetro/SU-1">Source code</a>'
+    # Retain the release's own capitalisation, including earlier packages.
+    label = 'Source Code' if b'>Source Code</a>' in html else 'Source code'
+    source_link = f'<a href="https://github.com/NixMcRetro/SU-1">{label}</a>'.encode()
     if source_link in html:
         require(html.count(source_link) == 1, "Expected one SU-1 source link")
-        return html.replace(source_link, f'<a href="./{NAME}">Source code (v{VERSION} ZIP)</a>'.encode())
+        return html.replace(source_link, f'<a href="./{NAME}">{label} (v{VERSION} ZIP)</a>'.encode())
     # Older releases have no source link in the footer.
     closing_main = b"\n</main>"
     require(html.count(closing_main) == 1, "Expected one SU-1 main closing tag")
-    link = f'\n <p><a href="./{NAME}">Source code (v{VERSION} ZIP)</a></p>'.encode()
+    link = f'\n <p><a href="./{NAME}">{label} (v{VERSION} ZIP)</a></p>'.encode()
     return html.replace(closing_main, link + closing_main)
 
 def verify_site(site):

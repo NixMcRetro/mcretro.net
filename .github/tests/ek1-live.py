@@ -9,8 +9,6 @@ import time
 pin = json.loads(Path(".github/ek1-release.json").read_text())
 name = f"EK-1-v{pin['version']}-offline.zip"
 base = "https://mcretro.net/projects/ek-1/"
-hosted_link = f'<a href="./{name}">Source code (v{pin["version"]} ZIP)</a>'.encode()
-upstream_link = b'<a href="https://github.com/NixMcRetro/EK-1">Source code</a>'
 
 def fetch(url):
     return subprocess.check_output(["curl", "--fail", "--location", "--silent", "--show-error",
@@ -18,6 +16,9 @@ def fetch(url):
 
 def check():
     html = fetch(base)
+    label = "Source Code" if b">Source Code (v" in html else "Source code"
+    hosted_link = f'<a href="./{name}">{label} (v{pin["version"]} ZIP)</a>'.encode()
+    upstream_link = f'<a href="https://github.com/NixMcRetro/EK-1">{label}</a>'.encode()
     for path in pin["runtime"]:
         data = fetch(base + path)
         if path == "index.html":

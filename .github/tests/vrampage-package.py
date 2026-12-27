@@ -119,7 +119,7 @@ def verify(site, pin_path):
     if pin.get('hosted_icons_checksums_sha256'):
         # Check the hosted list, then reproduce the pinned upstream list by
         # removing only the two exact icon declarations from each HTML page.
-        require(digest(checksums) == pin['hosted_icons_checksums_sha256'], 'Unexpected hosted checksums')
+        require(digest(checksums) == pin['hosted_icons_checksums_sha256'], 'Hosted package checksums differ from reviewed pin')
         icons = b"\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/assets/favicon/tab-32.png?v=rounded1\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/assets/favicon/apple-touch-icon.png?v=rounded1\">"
         for name in ('index.html', 'source-and-licences.html'):
             page = (site / name).read_bytes()

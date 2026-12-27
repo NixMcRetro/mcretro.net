@@ -88,4 +88,5 @@ soundborb: true
   <noscript><p>SoundBorb needs JavaScript to play and organise the recordings.</p></noscript>
   <p class="sb-note"><a href="?all">All controls</a>, <a href="/projects/ek-1/">Electronic Keyboard EK-1</a>, <a href="/projects/su-1/">StepUp SU-1</a>, and <a href="/goodies/">Goodies</a>.</p>
 </section>
-<script src="/chirp/soundborb/soundborb.js?v=4" defer></script>
+<script src="/projects/sb-1/sounds.js" defer></script>
+<script src="/chirp/soundborb/soundborb.js?v=5" defer></script>

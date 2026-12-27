@@ -70,7 +70,7 @@
     const number = document.createElement('span'); number.className = 'sb-pad-number'; number.textContent = numberLabel(clip);
     const duration = document.createElement('span'); duration.className = 'sb-pad-duration'; duration.textContent = clip.duration.toFixed(1) + 's';
     top.append(number, duration);
-    const label = document.createElement('span'); label.className = 'sb-pad-category'; label.textContent = clip.categories.join(' / ');
+    const label = document.createElement('span'); label.className = 'sb-pad-category'; label.textContent = clip.label;
     const playIcon = document.createElement('span'); playIcon.className = 'sb-play-icon'; playIcon.setAttribute('aria-hidden', 'true'); setIcon(playIcon, "play");
     play.append(top, playIcon, label);
     const actions = document.createElement('div'); actions.className = 'sb-card-actions';
@@ -170,7 +170,7 @@
     return state.clips.filter(clip => {
       if (state.filter === 'favourites' && !state.favourites.has(clip.id)) return false;
       const numeric = /^#?\d+$/.test(state.query);
-      return numeric ? Number(state.query.replace('#','')) === clip.number : (numberLabel(clip) + ' ' + clip.categories.join(' ') + ' ' + clip.collection + ' ' + clip.id + ' ' + (clip.source || '')).toLowerCase().includes(state.query);
+      return numeric ? Number(state.query.replace('#','')) === clip.number : (clip.title + ' ' + clip.legacyTags + ' ' + clip.categories.join(' ') + ' ' + clip.collection + ' ' + clip.id + ' ' + (clip.source || '')).toLowerCase().includes(state.query);
     });
   }
   function renderCards() {
@@ -186,7 +186,7 @@
       button.title = clip.title + ' (' + clip.duration.toFixed(1) + 's)';
       if(sampler){
         const label=document.createElement('span'), duration=document.createElement('small');
-        label.textContent=clip.collection;
+        label.textContent=clip.label;
         duration.textContent=clip.duration.toFixed(2)+'s';
         button.append(label,duration);
       }
@@ -497,7 +497,7 @@
         next.tracks.forEach(t=>{
           if(t.sample?.source==='soundborb' && t.name===t.sample.id){
             const clip=state.byId.get(t.sample.id);
-            t.name=(numberLabel(clip)+' '+clip.collection).slice(0,80);
+            t.name=clip.name;
           }
         });
         project.pattern=StepUpExchange.importPattern(JSON.stringify(next));
@@ -535,10 +535,17 @@
         numbers.add(tag.number);
         if (tag.disposition === 'exclude') { if (tag.categories.length) throw Error('Excluded sound has tags'); continue; }
         if (!tag.categories.length || clip.src !== 'audio/' + clip.id + '.mp3' || !Number.isFinite(clip.duration) || clip.duration <= 0 || !Array.isArray(clip.waveform) || !clip.waveform.length || clip.waveform.some(w => !Number.isFinite(w) || w < 0)) throw Error('Invalid playable clip');
-        approved.push({...clip, number: tag.number, categories: tag.categories, title: '#' + String(tag.number).padStart(3,'0') + ' - ' + tag.categories.join(' / ')});
+        const sound=window.SoundBorbNames?.lookup(clip.id,tag.number);
+        const label=sound?.label || tag.categories.join(' / ');
+        const prefix=numberLabel(tag);
+        approved.push({...clip, number: tag.number, label, name:prefix+' '+label,
+          categories:sound?[sound.group]:tag.categories, legacyTags:tag.categories.join(' '), title:prefix+' - '+label});
       }
       if (!approved.length) throw Error('No playable clips');
-      categories.push(...tags.categories); state.clips = approved.sort((a,b) => a.number - b.number);
+      const used=new Set(approved.flatMap(c=>c.categories));
+      const order=[...(window.SoundBorbNames?.groups||[]),...tags.categories];
+      categories.push(...[...new Set(order)].filter(cat=>used.has(cat)));
+      state.clips = approved.sort((a,b) => a.number - b.number);
       state.byId = new Map(state.clips.map((c) => [c.id,c]));
       const loudness = await optionalLoudness;
       balancedAvailable = Boolean(loudness && loudness.version === 1 && loudness.profile === 'balanced' &&

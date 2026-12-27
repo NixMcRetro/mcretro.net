@@ -22,7 +22,7 @@
   let current;
   function display(clip,active){
     $('sb-now-label').textContent=active?'► Playing':clip?'Sample select':'Ready';
-    $('sb-now-title').textContent=clip?'#'+String(clip.number).padStart(3,'0')+'  '+clip.collection:'Select a sound';
+    $('sb-now-title').textContent=clip?'#'+String(clip.number).padStart(3,'0')+'  '+clip.label:'Select a sound';
     $('duration').textContent=clip?clip.duration.toFixed(2)+' SEC':'';
     if(current!==clip){waveform($('wave'),clip);current=clip;}
     $('sb-assign').textContent=clip?'Set #'+String(clip.number).padStart(3,'0'):'Set pad';
@@ -37,7 +37,7 @@
     b.querySelector('small').dataset.id=clip?'#'+String(clip.number).padStart(3,'0'):keys[i]+'4';
     if(clip)b.querySelector('small').append('  #'+String(clip.number).padStart(3,'0'));
     b.disabled=!!locked;
-    const label=locked?'SU-1 track':clip?clip.collection:'Add sound';
+    const label=locked?'SU-1 track':clip?clip.label:'Add sound';
     b.querySelector('strong').textContent=label;
     b.setAttribute('aria-label','Pad '+n+' '+(clip?clip.title:label));
     if(clip){

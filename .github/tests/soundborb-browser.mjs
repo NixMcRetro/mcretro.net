@@ -45,7 +45,7 @@ try {
   const load = async () => {
     await page.goto(origin + '/chirp/soundborb/?all');
     await page.waitForFunction(() => document.querySelector('#sb-queue-thirty') && !document.querySelector('#sb-queue-thirty').disabled);
-    assert.equal(await page.locator('#sb-count').textContent(), '106 of 471 sounds');
+    assert.equal(await page.locator('#sb-count').textContent(), '137 of 471 sounds');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'bird');
   };
   const stop = async () => { await page.locator('#sb-stop').click(); await page.waitForFunction(() => document.querySelector('#sb-now-label').textContent === 'Selected Sound' && !document.querySelector('#soundborb .is-playing')); };
@@ -205,11 +205,22 @@ try {
   const tags = JSON.parse(await fs.readFile(path.join(root,'chirp/soundborb/tags.json'),'utf8'));
   const manifest = JSON.parse(await fs.readFile(path.join(root,'chirp/soundborb/clips.json'),'utf8'));
   const byId = new Map(manifest.clips.map(c=>[c.id,c]));
+  const catalogue = await page.evaluate(tags => Object.fromEntries(Object.entries(tags.clips)
+    .map(([id,t]) => [id, SoundBorbNames.lookup(id,t.number)])), tags);
+  const groups = await page.evaluate(()=>SoundBorbNames.groups);
+  assert.equal(groups.length,11);
+  for (const [id,t] of Object.entries(tags.clips)) {
+    if (t.disposition==='exclude') assert.equal(catalogue[id],null);
+    else {
+      assert.ok(groups.includes(catalogue[id].group));
+      assert.match(catalogue[id].name,/^#\d{3} [A-Za-z]+ [A-Za-z]+$/);
+    }
+  }
   const verifyPadLabels = async () => {
     const cards = await page.locator('#sb-pads .sb-pad').evaluateAll(pads=>pads.map(p=>({id:p.dataset.clipId,number:p.querySelector('.sb-pad-number').textContent,duration:p.querySelector('.sb-pad-duration').textContent,category:p.querySelector('.sb-pad-category').textContent})));
     for (const p of cards) {
       assert.equal(p.number,'#'+String(tags.clips[p.id].number).padStart(3,'0'));
-      assert.equal(p.category,tags.clips[p.id].categories.join(' / '));
+      assert.equal(p.category,catalogue[p.id].label);
       assert.equal(p.duration,byId.get(p.id).duration.toFixed(1)+'s');
     }
   };
@@ -220,12 +231,12 @@ try {
     assert.equal(ids.length,12);
     assert.equal(new Set(ids).size,12);
     assert.ok(ids.every(id => tags.clips[id].disposition === 'keep'));
-    assert.deepEqual([...new Set(ids.flatMap(id => tags.clips[id].categories))].sort(), [...tags.categories].sort());
+    assert.deepEqual([...new Set(ids.map(id => catalogue[id].group))].sort(), [...groups].sort());
   };
   await verifyMix();
   for (let i=0;i<5;i++) { await page.locator('#sb-randomise').click(); await verifyMix(); }
   await page.locator('#sb-bank-mode').selectOption('Chirps');
-  assert.ok((await bankIds()).every(id => tags.clips[id].categories.includes('Chirps')));
+  assert.ok((await bankIds()).every(id => catalogue[id].group==='Chirps'));
   await page.locator('#sb-queue-bank').click();
   assert.equal(await page.locator('#sb-queue-count').textContent(),'12 sounds');
   assert.equal(await page.locator('#sb-view-queue').textContent(),'📋 View Queue (12)');
@@ -233,13 +244,15 @@ try {
   assert.equal(await page.locator('#sb-queue-count').textContent(),'12 sounds','Randomisation preserves queue');
   await page.locator('#sb-view-queue').click();
   await page.locator('#sb-clear').click();
-  assert.equal(await page.locator('#sb-clips .sb-library-number').count(),106);
+  assert.equal(await page.locator('#sb-clips .sb-library-number').count(),137);
   await page.locator('#sb-library-category').selectOption('all');
   assert.equal(await page.locator('#sb-clips .sb-library-number').count(),471);
   assert.equal(await page.locator('#sb-count').textContent(),'471 sounds');
   const excluded = Object.values(tags.clips).find(tag => tag.disposition === 'exclude');
   await page.locator('#sb-search').fill('#' + excluded.number);
   assert.equal(await page.locator('#sb-clips .sb-library-number').count(),0);
+  await page.locator('#sb-search').fill('double kiss');
+  assert.equal(await page.locator('#sb-clips [data-id="chirperz-101"]').count(),1);
   await page.locator('#sb-search').fill('beep-boop-001');
   await page.waitForFunction(() => document.querySelectorAll('#sb-clips .sb-library-number').length === 1);
   assert.equal(await page.locator('#sb-count').textContent(),'1 of 471 sounds');

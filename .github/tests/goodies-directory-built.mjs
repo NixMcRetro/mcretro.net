@@ -14,9 +14,10 @@ const source = readFileSync(new URL('../../goodies.md', import.meta.url), 'utf8'
 // Link names and destinations are preservation contracts. New entries and
 // different layouts are welcome; silently losing an old project is not.
 const preserved = new Map([
-  ['/games/asteroids-multiverse/', 'Asteroids Multiverse'],
+  ['/games/asteroids-multiverse/', 'Browser Version'],
+  ['/homepages/void/', 'Meow Meow (Void)'],
   ['/projects/modem/', 'Dial-Up Networking'],
-  ['/projects/ek-1/', 'Electronic Keyboard (Model EK-1)'],
+  ['/projects/ek-1/', 'Electronic Keyboard EK-1'],
   ['/projects/sb-1/', 'SoundBorb SB-1'],
   ['/projects/su-1/', 'StepUp SU-1'],
   ['/projects/geocities/', 'GeoCities Rebuild Project'],
@@ -80,29 +81,20 @@ assert.match(source, /Homepages<\/summary>/, 'Homepages accordion heading is mis
 assert.match(source, /Cool Links<\/summary>/, 'Goodies Cool Links accordion is missing');
 assert.doesNotMatch(source, /Still Under Construction/, 'Obsolete construction accordion remains');
 const coolLinkNames = [
-  'ASSEMblergames.com',
+  'ASSEMbler Games',
   'Sega World Sydney',
   'Segata Sanshiro Music Video',
   'Ship to Shore Theme Music',
   'The Cover Project',
-  'XBOX Archive',
+  'Xbox Archive',
   'Macintosh Garden',
   'Pippi Longstocking Theme Song',
   'The Vintage Computing Files Archive',
   'VOGONS Vintage Driver Library',
   "Peter H. S. Madsen's Animated GIF Archive"
 ];
-for (const name of coolLinkNames) {
-  assert.equal(source.split('**[' + name + '](').length - 1, 1,
-    'Cool Links must contain exactly one entry for ' + name);
-  // Jekyll may encode an apostrophe as an HTML entity or a curly quote.
-  const normaliseApostrophes = text => text.replace(/&#(?:0*39|0*8217);|&#x(?:0*27|0*2019);|&(?:apos|rsquo);|[\u2018\u2019]/gi, "'");
-  assert.ok(anchors.some(link => normaliseApostrophes(link.text).includes(name)),
-    'Cool Links entry is not visible in built HTML: ' + name);
-}
-
-const panelSections = [...source.matchAll(/<details class="about-panel panel--teal" markdown="1">([\s\S]*?)<\/details>/g)]
-  .map(match => match[1]);
+const panels = [...html.matchAll(/<details\b([^>]*class="about-panel panel--teal"[^>]*)>([\s\S]*?)<\/details>/g)];
+const panelSections = panels.map(match => match[2]);
 const panelHeading = panel => panel.match(/<\/span>\s*([^<]+)<\/summary>/)?.[1];
 const expectedSections = [
   'Cool Links', 'File Server', 'Games', 'Homepages',
@@ -114,14 +106,28 @@ assert.deepEqual(expectedSections, [...expectedSections].sort(sectionCollator.co
 assert.deepEqual(panelSections.map(panelHeading), expectedSections,
   'Goodies sections are independent accordions sorted alphabetically');
 const panelByName = name => panelSections[expectedSections.indexOf(name)];
-assert.match(panelByName('Games'), /\[Asteroids Multiverse\]\(\/games\/asteroids-multiverse\/\)/,
-  'Asteroids Multiverse must appear in the Games accordion');
-assert.match(panelByName('Homepages'), /\[The Cyber Lanes\]\(\/homepages\/bowling\/\)/, 'The Cyber Lanes belongs in Homepages');
-assert.doesNotMatch(panelByName('Projects'), /\[The Cyber Lanes\]/, 'Bowling is not a software project');
-assert.doesNotMatch(panelByName('Projects'), /\[File Server\]|\[Photo Gallery\]/,
-  'Files and photos must not appear among interactive projects');
+const slugs = ['links', 'files', 'games', 'homepages', 'photos', 'projects', 'recipes'];
+for (const [i, slug] of slugs.entries()) {
+  const opening = panels[i][1];
+  assert.ok(opening.includes('id="' + slug + '"'), 'Missing Goodies target for ' + slug);
+  const destination = ['photos', 'files'].includes(slug)
+    ? 'https://' + slug + '.mcretro.net/index.html' : '/goodies/#' + slug;
+  const redirect = readFileSync(path.join(root, slug, 'index.html'), 'utf8');
+  assert.ok(redirect.includes('content="0; url=' + destination + '"'), 'Incorrect redirect for ' + slug);
+  assert.ok(redirect.includes('href="' + destination + '"'), 'Missing fallback link for ' + slug);
+}
+const games = panelByName('Games');
+assert.match(games, /Asteroids Multiverse<\/h3>[\s\S]*href="\/games\/asteroids-multiverse\/"[\s\S]*Sega Mega Drive Version/);
+assert.ok(games.includes('href="/homepages/void/"'), 'Void belongs in Games');
+assert.ok(panelByName('Homepages').includes('href="/homepages/bowling/"'), 'The Cyber Lanes belongs in Homepages');
+const projects = panelByName('Projects');
+assert.doesNotMatch(projects, /The Cyber Lanes|File Server|Photo Gallery|offline\.zip|source code/i);
+const studio = projects.match(/McRetro Music Studio MMS-1<\/h3>([\s\S]*?)<\/section>/)?.[1];
+for (const model of ['sb-1', 'su-1', 'ek-1']) {
+  assert.ok(studio?.includes('href="/projects/' + model + '/"'), 'Missing instrument ' + model);
+}
 const externalArchives = [
-  ['File Server', 'https://files.mcretro.net/index.html', 'Visit File Server (Coming Soon)'],
+  ['File Server', 'https://files.mcretro.net/index.html', 'Visit File Server'],
   ['Photo Gallery', 'https://photos.mcretro.net/index.html', 'Browse the Photo Gallery']
 ];
 for (const [panelName, href, label] of externalArchives) {
@@ -136,29 +142,37 @@ for (const [panelName, href, label] of externalArchives) {
 }
 assert.doesNotMatch(panelByName('File Server'), /<button\b[^>]*disabled/,
   'File Server is intentionally a live link to its current 404 until launch');
-assert.match(panelByName('File Server'), /404 page/,
-  'File Server explicitly describes its current 404 destination');
+assert.doesNotMatch(panelByName('File Server'), /404 page|Coming Soon/i,
+  'The File Server listing should remain current when the archive opens');
 const goodiesStyles = readFileSync(new URL('../../assets/css/page-components.css', import.meta.url), 'utf8');
 assert.match(goodiesStyles, /\.goodies-archive-actions\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/,
   'Both archive buttons must span their accordion');
 assert.match(goodiesStyles, /\.goodies-archive-button\s*\{[^}]*width:\s*100%;/,
   'Archive action links fill their grid');
-// Only sort the leading bold item titles, not secondary links within
-// descriptions (such as historical homepages' own photo galleries).
-const entryNames = panel => panel.split('\n')
-  .filter(line => /\*\*[^\n]*\[([^\]]+)\]\(/.test(line))
-  .map(line => line.match(/\[([^\]]+)\]\(/)?.[1])
-  .filter(Boolean);
-const collator = new Intl.Collator('en', {sensitivity:'base'});
-for (const section of ['Cool Links', 'Games', 'Homepages', 'Projects']) {
-  const names = entryNames(panelByName(section));
-  assert.deepEqual(names, [...names].sort(collator.compare),
-    section + ' must list entries alphabetically by name');
+// Check visible names within each group, excluding secondary links in descriptions.
+const collator = new Intl.Collator('en', {sensitivity: 'base'});
+const linkNames = body => [...body.matchAll(/<a\b[^>]*>([^<]+)<\/a>/g)].map(match => match[1]);
+function checkOrder(group, names) {
+  assert.ok(names.length, 'Missing entries for ' + group);
+  assert.deepEqual(names, [...names].sort(collator.compare), group + ' entries must be alphabetical');
 }
-const recipeNames = [...panelByName('Super Secret Recipes').matchAll(/^- \[([^\]]+)\]/gm)].map(match => match[1]);
-assert.deepEqual(recipeNames, [...recipeNames].sort(collator.compare),
-  'Recipes must list items alphabetically by name');
-
+const coolLinks = panelByName('Cool Links');
+const normaliseApostrophes = text => text.replace(/&#(?:0*39|0*8217);|&#x(?:0*27|0*2019);|&(?:apos|rsquo);|[\u2018\u2019]/gi, "'");
+const visibleLinks = linkNames(coolLinks).map(normaliseApostrophes);
+for (const name of coolLinkNames) {
+  assert.equal(visibleLinks.filter(label => label === name).length, 1, 'Expected one Cool Link for ' + name);
+}
+const groups = [...coolLinks.matchAll(/<ul\b[^>]*>([\s\S]*?)<\/ul>/g)];
+assert.ok(groups.length >= 2);
+for (const group of groups) checkOrder('Cool Links', linkNames(group[1]));
+for (const name of ['Games', 'Projects']) {
+  const titles = [...panelByName(name).matchAll(/<h3\b[^>]*>(.*?)<\/h3>/g)]
+    .map(match => match[1].replace(/<span[^>]*>.*?<\/span>|<[^>]*>/g, '').trim());
+  checkOrder(name, titles);
+}
+const homepages = [...panelByName('Homepages').matchAll(/<strong>(.*?)<\/strong>/g)];
+checkOrder('Homepages', homepages.flatMap(match => linkNames(match[1])));
+checkOrder('Recipes', linkNames(panelByName('Super Secret Recipes')));
 
 // Goodies now features the rotating floppy; keep its original file-copy GIF
 // as an archived asset. Both must survive the published Jekyll build.

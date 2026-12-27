@@ -466,9 +466,27 @@
   const params=new URLSearchParams(location.search);
   if(!sampler) root.dataset.panel=params.has('all')?'all':'listen';
   let studioPattern;
+  // SU-1's stock MIDI sketch predates generated flags. Only convert its
+  // unedited parts, leaving custom notes and local recordings protected.
+  const sketchNames=['Kick sketch','Snare sketch','Hat sketch','Percussion','Bass line','Chords','Lead','Accent'];
+  function sketchRow(row,i){
+    return row?.type==='midi' && row.id==='t'+(i+1) && row.name===sketchNames[i] &&
+      row.program===0 && row.channel===i+1 && row.events.length>0 &&
+      row.events.every(e=>e.note===36+i*5 && e.velocity===100 && e.gateTicks===60 && e.tick%120===0);
+  }
+  function fillSketch(){
+    if(!studioPattern?.tracks.some(sketchRow))return;
+    const used=new Set(bank.filter(Boolean).map(c=>c.id));
+    const percussion=['Clicks','Crunches','Rustles'];
+    const pool=shuffle(state.clips.filter(c=>c.duration<=1.5 && !used.has(c.id) &&
+      c.categories.some(group=>percussion.includes(group))));
+    for(let i=0;i<padCount;i++){
+      if(!bank[i] && !protectedPad(i) && pool.length)bank[i]=pool.pop();
+    }
+  }
   const protectedPad=i=>{
     const row=studioPattern?.tracks[i];
-    return row && row.sample?.source!=='soundborb' && (row.sample || row.events.length);
+    return row && !sketchRow(row,i) && row.sample?.source!=='soundborb' && (row.sample || row.events.length);
   };
   const target=$('sb-target');
   for(let i=1;i<=padCount;i++)target.add(new Option('Pad '+i,String(i-1)));
@@ -478,6 +496,7 @@
     const index=Number(target.value);
     if(protectedPad(index)){$('sb-assigned').textContent='Choose an empty pad. SU-1 uses that row.';return;}
     bank[index]=clip;
+    fillSketch();
     renderBank();
     $('sb-assigned').textContent=numberLabel(clip)+' → Pad '+(index+1);
     for(let offset=1;offset<=padCount;offset++){
@@ -493,7 +512,17 @@
         const ids=Array.from({length:padCount},(_,i)=>bank[i]?.id||null);
         const profile=normaliseInput.checked?'balanced':'original';
         if(!ids.some(Boolean))return;
-        const next=MMS.build(project.pattern,ids,profile);
+        const source=structuredClone(project.pattern);
+        source?.tracks.forEach((row,i)=>{
+          if(!ids[i] || !sketchRow(row,i))return;
+          row.events=row.events.map(({tick,velocity})=>({tick,velocity,generated:true}));
+          delete row.channel;
+          delete row.program;
+          row.type='sample';
+          row.sample={source:'soundborb',id:ids[i],profile};
+          row.name=ids[i];
+        });
+        const next=MMS.build(source,ids,profile);
         next.tracks.forEach(t=>{
           if(t.sample?.source==='soundborb' && t.name===t.sample.id){
             const clip=state.byId.get(t.sample.id);
@@ -507,6 +536,7 @@
         const ids=MMS.slots(project.pattern);
         if(!ids.some(Boolean)){
           bank=[];state.selected=null;renderBank();
+          if(studioPattern?.tracks.some(sketchRow))return 'Set a sound to fill the other pads with percussion and keep your beat.';
           return target.disabled?'All pads are in use by SU-1.':'Play a recording and assign it to an empty pad.';
         }
         if(ids.some(id=>id&&!state.byId.has(id)))throw Error('Recording no longer available.');

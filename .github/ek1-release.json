@@ -1,15 +1,15 @@
 {
-  "version": "1.8.0",
-  "source_commit": "b632f453025ad9a50427b4230e9c190465da459a",
-  "source_tree": "edd1952ff0a5a8da8e79e476379b365e7df21432",
+  "version": "1.8.1",
+  "source_commit": "85fc5491e4b131d0b03cc273605a80b329bb937e",
+  "source_tree": "f188dbff4d8e96ae4446d820177ef22069b3bbe5",
   "release_assets": {
-    "EK-1-v1.8.0-offline.zip": {
-      "size": 6367629,
-      "sha256": "de9b7433155978a4500d3ae025c9345ce925852233e6efa310200d3d72a7bb4c"
+    "EK-1-v1.8.1-offline.zip": {
+      "size": 6367541,
+      "sha256": "6d0bb68d414dbcc5c78282824a15d53365edccf13bb3f094208b4f96f36f1ec9"
     },
-    "EK-1-v1.8.0-offline.zip.sha256": {
+    "EK-1-v1.8.1-offline.zip.sha256": {
       "size": 90,
-      "sha256": "ff0b1b8fcfce2be60404a5ac44f873dac52b4f96f1307f8d1b20a35571ad059e"
+      "sha256": "1c1a4e01ca9621996bba8f6ba6480a6bd2e3c6222eb62fab74e3863094fc2003"
     }
   },
   "runtime": [
@@ -82,8 +82,8 @@
       "git_blob": "b6d90c1a912480cd23733015a706d7ac59db12a8"
     },
     ".github/tests/ek1-browser-smoke.mjs": {
-      "size": 15084,
-      "git_blob": "bee995ab4301375a799722973f8fe46d0a042b44"
+      "size": 15095,
+      "git_blob": "7c1d126ecc9311d7850cd4a8067f87f733b6d747"
     },
     ".github/tests/ek1-composition-browser.mjs": {
       "size": 7569,
@@ -151,7 +151,7 @@
     },
     ".github/workflows/ek1-browser-tests.yml": {
       "size": 6663,
-      "git_blob": "f905e36555453d6d64ebc9ce5579bc8d032dabaa"
+      "git_blob": "76a108d59e4090d92b02cd029f2fd70abaa0342f"
     },
     ".gitignore": {
       "size": 62,
@@ -162,8 +162,8 @@
       "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
     },
     "CHANGELOG.md": {
-      "size": 14229,
-      "git_blob": "65b0801d9f2b602b9f68e6f98844c24f3a78c196"
+      "size": 14334,
+      "git_blob": "93a3cf36a7f14f248e97f5104d65818721c52dde"
     },
     "DESIGN.md": {
       "size": 3101,
@@ -183,15 +183,15 @@
     },
     "README.md": {
       "size": 5038,
-      "git_blob": "487b13a384d9598d17b2f85e602ea88aeae43cd3"
+      "git_blob": "b33397cbe3af63b44911b5ca380a3f33da3d1f68"
     },
     "RELEASE-NOTES.md": {
-      "size": 538,
-      "git_blob": "2722c60050610889a546f0868e411f472044da08"
+      "size": 313,
+      "git_blob": "3cb21a3c5fa0e52c4b6f8a52a961776b189ea21e"
     },
     "START-HERE.txt": {
       "size": 2312,
-      "git_blob": "7c727e59e9d58c14586eb248231bd5fd4ba9b70a"
+      "git_blob": "55685bb7556f85e4223c0a016114036b909bd255"
     },
     "TEST-REPORT.txt": {
       "size": 3732,
@@ -199,15 +199,15 @@
     },
     "THIRD-PARTY-NOTICES.txt": {
       "size": 3786,
-      "git_blob": "0cedbb606d3421ef772bdd0c509f67205e01fe1b"
+      "git_blob": "65463d5b5ceb9664c01c313602f497ba365917bc"
     },
     "USER-GUIDE.md": {
       "size": 9908,
-      "git_blob": "73186185927093fe46c46456b13b5fd39b99825f"
+      "git_blob": "af682463587644d4b66e097b415fc222b5e3616e"
     },
     "app.js": {
       "size": 80132,
-      "git_blob": "73935b99d146fb2b8110f38cd0031dd330f53403"
+      "git_blob": "5caa6416f27115845001158f7951e02d84294510"
     },
     "audio-export.js": {
       "size": 7968,
@@ -226,8 +226,8 @@
       "git_blob": "f10ffbccf4413dcf24f9f0c4249b9a59931f9b88"
     },
     "index.html": {
-      "size": 18416,
-      "git_blob": "72fd41afe551ebe82990dd63ef911b882289e3d9"
+      "size": 18432,
+      "git_blob": "a3391e50ac3f848f72c7b76ca32fbc8884fa7b5a"
     },
     "levels.js": {
       "size": 2822,
@@ -295,11 +295,11 @@
     },
     "package-lock.json": {
       "size": 1210,
-      "git_blob": "5086e013ee724ad3247cc0925880f68892040227"
+      "git_blob": "41eaebfda8b1f828dd6d8d0f2610d12850166a0b"
     },
     "package.json": {
       "size": 1037,
-      "git_blob": "4a9eceb2afdce4610ff857a48bed86396170b348"
+      "git_blob": "b1f2d356466bf35436a7bd68c39fae9e66f7fe99"
     },
     "preferences.js": {
       "size": 1327,
@@ -350,8 +350,8 @@
       "git_blob": "f36624675cc6d461450f4fbb12052cde788feebd"
     },
     "studio.js": {
-      "size": 20217,
-      "git_blob": "6f8d44808753750395bf751474e4e2e4cf5dfba5"
+      "size": 20133,
+      "git_blob": "1b759c8007b184344bf97e896a6c0d7688f2e261"
     },
     "style.css": {
       "size": 38174,

@@ -18,9 +18,9 @@ EK-1 bundles the validation, sample loading and rendering modules from SU-1 in s
 
 ## Shared Tempo
 
-The project stores its tempo once in `pattern.tempo`. A new studio session starts at 120 BPM. SU-1 and EK-1 accept 30 to 300 BPM. SU-1 also supports exact decimal entry. SB-1 keeps the tempo when you swap pads and plays the original recordings at their natural speed.
+The project stores its tempo once in `pattern.tempo`. A new studio session starts at 120 BPM. SU-1 and EK-1 accept 30 to 300 BPM. Both instruments use a slider and a read-only BPM display. SB-1 keeps the tempo when you swap pads and plays the original recordings at their natural speed.
 
-To check a release, set the speed in SU-1, send a beat to EK-1 and change the tempo during playback. Stop and restart the beat, swap a pad in SB-1 and return to SU-1. The new speed should appear in the display, the number field and the exported project. Changing the speed of an EK-1 demo or imported MIDI file should leave the project tempo alone.
+To check a release, set the speed in SU-1, send a beat to EK-1 and change the tempo during playback. Stop and restart the beat, swap a pad in SB-1 and return to SU-1. The new speed should appear in the BPM readout and the exported project. Changing the speed of an EK-1 demo or imported MIDI file should leave the project tempo alone.
 
 ## Sound Labels
 

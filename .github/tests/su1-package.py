@@ -70,6 +70,9 @@ def local_assets():
     return {name: (LOCAL / name).read_bytes() for name in NAMES}
 
 def hosted_index(html):
+    # Only the hosted instrument links to the Projects accordion.
+    html = html.replace(b'href="https://mcretro.net/goodies/"',
+                        b'href="https://mcretro.net/goodies/#projects"')
     source_link = b'<a href="https://github.com/NixMcRetro/SU-1">Source code</a>'
     if source_link in html:
         require(html.count(source_link) == 1, "Expected one SU-1 source link")

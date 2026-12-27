@@ -14,7 +14,7 @@ const source = readFileSync(new URL('../../goodies.md', import.meta.url), 'utf8'
 // Link names and destinations are preservation contracts. New entries and
 // different layouts are welcome; silently losing an old project is not.
 const preserved = new Map([
-  ['/games/asteroids-multiverse/', 'Browser Version'],
+  ['/games/asteroids-multiverse/', 'Asteroids Multiverse'],
   ['/homepages/void/', 'Meow Meow (Void)'],
   ['/projects/modem/', 'Dial-Up Networking'],
   ['/projects/ek-1/', 'Electronic Keyboard EK-1'],
@@ -117,7 +117,9 @@ for (const [i, slug] of slugs.entries()) {
   assert.ok(redirect.includes('href="' + destination + '"'), 'Missing fallback link for ' + slug);
 }
 const games = panelByName('Games');
-assert.match(games, /Asteroids Multiverse<\/h3>[\s\S]*href="\/games\/asteroids-multiverse\/"[\s\S]*Sega Mega Drive Version/);
+assert.match(games, /Asteroid Assault 199X<\/h3>[\s\S]*?Mega Drive and Genesis/);
+assert.match(games, /<h3[^>]*>.*href="\/games\/asteroids-multiverse\/">Asteroids Multiverse<\/a><\/h3>/);
+assert.doesNotMatch(games, /Sega Mega Drive Version/);
 assert.ok(games.includes('href="/homepages/void/"'), 'Void belongs in Games');
 assert.ok(panelByName('Homepages').includes('href="/homepages/bowling/"'), 'The Cyber Lanes belongs in Homepages');
 const projects = panelByName('Projects');
@@ -173,6 +175,24 @@ for (const name of ['Games', 'Projects']) {
 const homepages = [...panelByName('Homepages').matchAll(/<strong>(.*?)<\/strong>/g)];
 checkOrder('Homepages', homepages.flatMap(match => linkNames(match[1])));
 checkOrder('Recipes', linkNames(panelByName('Super Secret Recipes')));
+
+// Check return links in the generated pages, including hosted instruments and
+// shared navigation. Historical standalone pages may have no Goodies link.
+const requiredReturns = new Set([
+  '/projects/modem/', '/projects/lunchbeat/', '/projects/sb-1/', '/projects/su-1/',
+  '/projects/geocities/', '/homepages/void/'
+]);
+for (const href of new Set(authored)) {
+  const section = href.split('/')[1];
+  if (!href.startsWith('/') || !['games', 'homepages', 'projects', 'recipes'].includes(section)) continue;
+  const page = readFileSync(path.join(root, href, href.endsWith('/') ? 'index.html' : ''), 'utf8');
+  const links = [...page.matchAll(/<a\b[^>]*\bhref=["'](?:https?:\/\/mcretro\.net)?\/goodies\/?([#?][^"']*)?["']/gi)];
+  if (requiredReturns.has(href) || section === 'recipes') {
+    assert.ok(links.length, 'Missing Goodies link on ' + href);
+  }
+  const expected = href === '/homepages/void/' ? 'games' : section;
+  for (const link of links) assert.equal(link[1], '#' + expected, 'Incorrect Goodies return on ' + href);
+}
 
 // Goodies now features the rotating floppy; keep its original file-copy GIF
 // as an archived asset. Both must survive the published Jekyll build.

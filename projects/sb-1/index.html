@@ -7,16 +7,18 @@
 <link rel="stylesheet" href="sampler.css">
 <link rel="stylesheet" href="studio.css">
 <script src="exchange.browser.js" defer></script>
+<script defer src="sounds.js"></script>
 <script src="studio.js" defer></script>
 <script src="sampler.js" defer></script>
-<script src="/chirp/soundborb/soundborb.js?v=4" defer></script>
+<script src="/chirp/soundborb/soundborb.js?v=5" defer></script>
 </head>
 <body>
-<main class="instrument" id="soundborb" data-manifest="/chirp/soundborb/clips.json" data-tags="/chirp/soundborb/tags.json" data-loudness="/chirp/soundborb/loudness.json" data-audio-root="/chirp/soundborb/">
+<main id="soundborb" data-manifest="/chirp/soundborb/clips.json" data-tags="/chirp/soundborb/tags.json" data-loudness="/chirp/soundborb/loudness.json" data-audio-root="/chirp/soundborb/">
+<div class="instrument">
 <header class="nameplate">
   <div class="identity">
     <svg viewBox="0 0 56 46" aria-hidden="true"><path fill="#ff895e" d="M1 39 19 20V14A13 13 0 0 1 44 9L55 16H44V21A18 18 0 0 1 26 39Z"/><circle cx="35" cy="11" r="3" fill="#232422"/><path fill="#383a38" d="M9 39 29 19H38L18 39Z"/><path fill="#ffce7d" d="M0 30 15 15V25L10 30Z"/></svg>
-    <div><h1>SoundBorb <em>SB-1</em></h1><b>Digital sound sampler</b></div>
+    <div><h1>SoundBorb <span>SB-1</span></h1><p>Digital sound sampler</p></div>
   </div>
   <a class="listen" href="/chirp/soundborb/">SoundBorb →</a>
 </header>
@@ -75,7 +77,9 @@
   <button id="sb-view-queue"><span class="sb-button-label">View queue</span></button>
   <span class="serial">SB-1 &nbsp; / &nbsp; 12 PAD &nbsp; • &nbsp; C4–B4</span>
 </div>
-<details id="sb-queue-details">
+</div>
+<section class="utilities" aria-label="Sampler tools and help">
+<details class="utility-panel" id="sb-queue-details">
   <summary id="sb-machine-heading">Play Queue <span id="sb-queue-count"></span></summary>
   <ol id="sb-queue"></ol>
   <div class="row queue">
@@ -83,16 +87,23 @@
     <button id="sb-shuffle">Shuffle</button><button id="sb-clear">Clear</button>
   </div>
 </details>
-<details class="quick-start"><summary>Quick Start</summary>
+<details class="quick-start utility-panel"><summary>Quick Start</summary>
   <ol>
     <li>Tap a <b>pad</b> to hear its sound.</li>
     <li>Pick a library sound. Press <b>Set</b> to swap it in.</li>
     <li><b>Send pads to SU-1</b>, then press <b>Example</b>.</li>
   </ol>
 </details>
+</section>
+<footer>
+  <span>SoundBorb SB-1 · McRetro Music Studio</span>
+  <a href="/goodies/">Goodies</a>
+  <a href="/chirp/soundborb/">SoundBorb</a>
+  <a href="https://github.com/NixMcRetro/mcretro.net/tree/main/projects/sb-1">Source code</a>
+  <a href="COPYING.txt">Validator licence</a>
+</footer>
 <span id="sb-status" class="sr" role="status"></span>
 <noscript>Enable JavaScript to play sounds.</noscript>
 </main>
-<footer><a href="/goodies/">← Goodies</a><span>McRetro Music Studio</span><a href="/chirp/soundborb/">SoundBorb →</a></footer>
 </body>
 </html>

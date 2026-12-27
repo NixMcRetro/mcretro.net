@@ -17,32 +17,32 @@ title: Goodies
   <summary><span class="about-panel-icon" aria-hidden="true">🔗</span> Cool Links</summary>
 
   <h3>Hardware, Software and Repairs</h3>
-  <ul style="list-style: none; padding-left: 0">
-    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🛠️</span> <strong><a href="https://web.archive.org/web/20180202174959/https://assemblergames.com/">ASSEMbler Games</a></strong><br />
+  <ul class="goodies-entries">
+    <li><strong><span aria-hidden="true">🛠️</span> <a href="https://web.archive.org/web/20180202174959/https://assemblergames.com/">ASSEMbler Games</a></strong>
       Rare hardware and repair tips from the old forums.</li>
-    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🍎</span> <strong><a href="https://macintoshgarden.org/">Macintosh Garden</a></strong><br />
+    <li><strong><span aria-hidden="true">🍎</span> <a href="https://macintoshgarden.org/">Macintosh Garden</a></strong>
       Software for classic Macs of all ages.</li>
-    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🖼️</span> <strong><a href="https://www.thecoverproject.net/">The Cover Project</a></strong><br />
+    <li><strong><span aria-hidden="true">🖼️</span> <a href="https://www.thecoverproject.net/">The Cover Project</a></strong>
       Replacement game covers for DVD cases.</li>
-    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">💾</span> <strong><a href="https://web.archive.org/web/20160219035811/http://themacarchive.net/">The Vintage Computing Files Archive</a></strong><br />
+    <li><strong><span aria-hidden="true">💾</span> <a href="https://web.archive.org/web/20160219035811/http://themacarchive.net/">The Vintage Computing Files Archive</a></strong>
       An archived collection of hard-to-find files.</li>
-    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">💻</span> <strong><a href="https://www.vogonsdrivers.com/">VOGONS Vintage Driver Library</a></strong><br />
+    <li><strong><span aria-hidden="true">💻</span> <a href="https://www.vogonsdrivers.com/">VOGONS Vintage Driver Library</a></strong>
       Drivers for that mystery card in your old PC.</li>
-    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🎮</span> <strong><a href="https://web.archive.org/web/20160219035811/http://xboxarchive.co.uk/">Xbox Archive</a></strong><br />
+    <li><strong><span aria-hidden="true">🎮</span> <a href="https://web.archive.org/web/20160219035811/http://xboxarchive.co.uk/">Xbox Archive</a></strong>
       A wiki dedicated to the original Xbox.</li>
   </ul>
 
   <h3>Old Web Favourites</h3>
-  <ul style="list-style: none; padding-left: 0">
-    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🎞️</span> <strong><a href="https://web.archive.org/web/20180202174959/http://madsenworld.dk/anigif/frameset.htm">Peter H. S. Madsen’s Animated GIF Archive</a></strong><br />
+  <ul class="goodies-entries">
+    <li><strong><span aria-hidden="true">🎞️</span> <a href="https://web.archive.org/web/20180202174959/http://madsenworld.dk/anigif/frameset.htm">Peter H. S. Madsen’s Animated GIF Archive</a></strong>
       Animated GIFs still make me weak at the knees.</li>
-    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🎶</span> <strong><a href="https://www.youtube.com/watch?v=8ulG3-QJeAA">Pippi Longstocking Theme Song</a></strong><br />
+    <li><strong><span aria-hidden="true">🎶</span> <a href="https://www.youtube.com/watch?v=8ulG3-QJeAA">Pippi Longstocking Theme Song</a></strong>
       I remember hearing this one on a Commodore 64.</li>
-    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🎢</span> <strong><a href="https://web.archive.org/web/20110721034955/http://gaming.chronomagister.com/fanums/sws/archived/segaworld/index.html">Sega World Sydney</a></strong><br />
+    <li><strong><span aria-hidden="true">🎢</span> <a href="https://web.archive.org/web/20110721034955/http://gaming.chronomagister.com/fanums/sws/archived/segaworld/index.html">Sega World Sydney</a></strong>
       A look back at Sydney’s indoor Sega theme park.</li>
-    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🥋</span> <strong><a href="https://web.archive.org/web/20180202174959/https://www.youtube.com/watch?v=hhZWB_KfBLs">Segata Sanshiro Music Video</a></strong><br />
+    <li><strong><span aria-hidden="true">🥋</span> <a href="https://web.archive.org/web/20180202174959/https://www.youtube.com/watch?v=hhZWB_KfBLs">Segata Sanshiro Music Video</a></strong>
       Chuck Norris doesn’t stand a chance.</li>
-    <li style="margin-bottom: 0.8rem"><span aria-hidden="true">🎵</span> <strong><a href="https://www.youtube.com/watch?v=q6tZpuQPfko">Ship to Shore Theme Music</a></strong><br />
+    <li><strong><span aria-hidden="true">🎵</span> <a href="https://www.youtube.com/watch?v=q6tZpuQPfko">Ship to Shore Theme Music</a></strong>
       Don’t even ask about this one. Very catchy tune though…</li>
   </ul>
 </details>
@@ -75,26 +75,26 @@ title: Goodies
 
   <p>I’ve put a few of my old homepages back online. I’ve kept the original HTML and artwork and fixed the paths where necessary.</p>
 
-  <p><strong>🐟 <a href="/homepages/fishtankworld/">Fish Tank World</a></strong><br />
-The original aquarium homepage, with fish biographies, tank readings, animated artwork, and a restored <a href="/homepages/fishtankworld/gallery/">photo gallery</a>. Splash!</p>
+  <h3><span aria-hidden="true">🐟</span> <a href="/homepages/fishtankworld/">Fish Tank World</a></h3>
+  <p>The original aquarium homepage, with fish biographies, tank readings, animated artwork, and a restored <a href="/homepages/fishtankworld/gallery/">photo gallery</a>. Splash!</p>
 
-  <p><strong>🐍 <a href="/homepages/frank/">Frank the Snake</a></strong><br />
-Frank’s own homepage, snake facts and an original <a href="/homepages/frank/gallery.html">photo gallery</a>. A big snake with a big heart!</p>
+  <h3><span aria-hidden="true">🐍</span> <a href="/homepages/frank/">Frank the Snake</a></h3>
+  <p>Frank’s own homepage, snake facts and an original <a href="/homepages/frank/gallery.html">photo gallery</a>. A big snake with a big heart!</p>
 
-  <p><strong>🐶 <a href="/homepages/pepper/">Pepper the Dog Blog</a></strong><br />
-Hello, I am Pepper the Dog! The original sausage dog homepage, complete with photographs, adventures and entries dating from 2016 to 2018. Woof!</p>
+  <h3><span aria-hidden="true">🐶</span> <a href="/homepages/pepper/">Pepper the Dog Blog</a></h3>
+  <p>Hello, I am Pepper the Dog! The original sausage dog homepage, complete with photographs, adventures and entries dating from 2016 to 2018. Woof!</p>
 
-  <p><strong>🦔 <a href="/homepages/sonic/">Sonic the Hedgehog Homepage</a></strong><br />
-One of my earliest websites, devoted to the Saturday morning cartoon. Meet the characters, browse the artwork and listen to a few MIDI tunes.</p>
+  <h3><span aria-hidden="true">🦔</span> <a href="/homepages/sonic/">Sonic the Hedgehog Homepage</a></h3>
+  <p>One of my earliest websites, devoted to the Saturday morning cartoon. Meet the characters, browse the artwork and listen to a few MIDI tunes.</p>
 
-  <p><strong>🪐 <a href="/homepages/space/">Space / Planets Webpage</a></strong><br />
-Travel back to 1996 with a page full of planets, animated graphics and some wonderfully brief astronomical descriptions.</p>
+  <h3><span aria-hidden="true">🪐</span> <a href="/homepages/space/">Space / Planets Webpage</a></h3>
+  <p>Travel back to 1996 with a page full of planets, animated graphics and some wonderfully brief astronomical descriptions.</p>
 
-  <p><strong>🌳 <a href="/homepages/nature/">Super Nature World</a></strong><br />
-An old-fashioned nature homepage featuring a frog, a lizard and a few original placeholder pictures. Apparently not a place for fish or birds!</p>
+  <h3><span aria-hidden="true">🌳</span> <a href="/homepages/nature/">Super Nature World</a></h3>
+  <p>An old-fashioned nature homepage featuring a frog, a lizard and a few original placeholder pictures. Apparently not a place for fish or birds!</p>
 
-  <p><strong>🎳 <a href="/homepages/bowling/">The Cyber Lanes</a></strong><br />
-It’s 1997 down at the bowling alley! See who’s ahead on the Average-O-Meter, compare bowler cards and sign the guestbook on your way out.</p>
+  <h3><span aria-hidden="true">🎳</span> <a href="/homepages/bowling/">The Cyber Lanes</a></h3>
+  <p>It’s 1997 down at the bowling alley! See who’s ahead on the Average-O-Meter, compare bowler cards and sign the guestbook on your way out.</p>
 </details>
 
 <details id="photos" class="about-panel panel--teal">
@@ -125,17 +125,17 @@ It’s 1997 down at the bowling alley! See who’s ahead on the Average-O-Meter,
   <section aria-labelledby="mms-1">
     <h3 id="mms-1"><span aria-hidden="true">🎼</span> McRetro Music Studio MMS-1</h3>
     <p>Pick your birds, build a beat and play along. All three instruments run in your browser.</p>
-    <ul style="list-style: none; padding-inline-start: 1.5rem; margin-block: 0.65rem 1.15rem">
-      <li style="margin-bottom: 0.8rem">
-        <strong><span aria-hidden="true">🔊</span> <a href="/projects/sb-1/">SoundBorb SB-1</a></strong><br />
+    <ul class="goodies-entries goodies-instruments">
+      <li>
+        <strong><span aria-hidden="true">🔊</span> <a href="/projects/sb-1/">SoundBorb SB-1</a></strong>
         Load up the 12 pads with your favourite bird calls or shuffle the lot and see who turns up.
       </li>
-      <li style="margin-bottom: 0.8rem">
-        <strong><span aria-hidden="true">🎛️</span> <a href="/projects/su-1/">StepUp SU-1</a></strong><br />
+      <li>
+        <strong><span aria-hidden="true">🎛️</span> <a href="/projects/su-1/">StepUp SU-1</a></strong>
         A 12-track step sequencer for making beats with your SoundBorb samples or your own recordings.
       </li>
       <li>
-        <strong><span aria-hidden="true">🎹</span> <a href="/projects/ek-1/">Electronic Keyboard EK-1</a></strong><br />
+        <strong><span aria-hidden="true">🎹</span> <a href="/projects/ek-1/">Electronic Keyboard EK-1</a></strong>
         Play along with your StepUp beat or try Bird Keys. Each key plays a different SoundBorb sample.
       </li>
     </ul>

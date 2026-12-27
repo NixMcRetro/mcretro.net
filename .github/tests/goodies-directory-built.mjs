@@ -167,13 +167,11 @@ for (const name of coolLinkNames) {
 const groups = [...coolLinks.matchAll(/<ul\b[^>]*>([\s\S]*?)<\/ul>/g)];
 assert.ok(groups.length >= 2);
 for (const group of groups) checkOrder('Cool Links', linkNames(group[1]));
-for (const name of ['Games', 'Projects']) {
+for (const name of ['Games', 'Homepages', 'Projects']) {
   const titles = [...panelByName(name).matchAll(/<h3\b[^>]*>(.*?)<\/h3>/g)]
     .map(match => match[1].replace(/<span[^>]*>.*?<\/span>|<[^>]*>/g, '').trim());
   checkOrder(name, titles);
 }
-const homepages = [...panelByName('Homepages').matchAll(/<strong>(.*?)<\/strong>/g)];
-checkOrder('Homepages', homepages.flatMap(match => linkNames(match[1])));
 checkOrder('Recipes', linkNames(panelByName('Super Secret Recipes')));
 
 // Check return links in the generated pages, including hosted instruments and

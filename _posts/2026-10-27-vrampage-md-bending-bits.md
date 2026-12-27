@@ -65,25 +65,25 @@ We checked the core with small original test programs that produce known picture
 
 ## Try the Test Pattern
 
-![Screenshot of the VRAMpage MD v0.5.0 workbench, with a multicoloured diagnostic tile pattern on the left and controls for VRAM, SRAM, FM, and PSG faults on the right. All faults are off.](/assets/images/2026/10/vrampage-md/01-workbench.jxl)
+![Screenshot of the VRAMpage MD workbench, with a multicoloured diagnostic tile pattern on the left and controls for VRAM, SRAM, FM, and PSG faults on the right. All faults are off.](/assets/images/2026/10/vrampage-md/01-workbench.jxl)
 
 *The Colour Test running in VRAMpage MD with all the faults switched off.*
 {: .media-caption }
 
 Want to give it a go? [Open VRAMpage MD](https://mcretro.net/projects/vrampage-md/) and select **Choose Cartridge**. I’d start with the **Colour Test**. There’s no scrolling, no enemies trying to kill you and, more importantly, you know exactly what the picture should look like.
 
-With the faults switched off, select **Save Checkpoint**. In the VRAM section of the **Patchbay**, choose **Cut / Reconnect** and select **AD3** to force it low. Have a look at the screen and compare the result with the middle picture above. Select **AD3** again to reconnect it. Did all the squares come back?
+With the faults switched off, select **Save Checkpoint**. In the VRAM section of the **Patchbay**, choose **Cut / Reconnect** and select **AD3** to force it low. Compare the result with the middle panel of the VRAM comparison in Part 2. Select **AD3** again to reconnect it. Did all the squares come back?
 
-If the wrong data made it into VRAM, removing the connection won’t put the original data back. Select **Restore Checkpoint** and choose **Bridge Pair**. Select **AD2** followed by **AD5** and compare the result with the picture on the right.
+If the wrong data made it into VRAM, removing the connection won’t put the original data back. Select **Restore Checkpoint** and choose **Bridge Pair**. Select **AD2** followed by **AD5** and compare the result with the right-hand panel in Part 2.
 
-The Colour Test is silent, so you can bend the sound chip inputs all day and you won’t hear a thing. For that, choose the **Demo Cart** and switch the sound on. Try the FM and PSG controls separately so you can hear what each one does.
+The Colour Test is silent, so you can bend the sound chip inputs all day and you won’t hear a thing. Choose the **Demo Cart** instead and switch the sound on. Try the FM and PSG controls separately so you can hear what each one does.
 
 ## Trying Your Own ROMs
 
 Select **Load Your Own ROM** to try a compatible Mega Drive ROM. The file stays in your browser. If you’d like to compare the earlier experiments with the built-in cartridges, I’ve kept the original downloads here.
 
 - **[Colour Test](/assets/downloads/2026/10/vrampage-md/VRAMpage-MD-Colour-Test.bin)** shows the pattern pictured above. You can also [download the ROM with its Python source](/assets/downloads/2026/10/vrampage-md/VRAMpage-MD-Colour-Test.zip).
-- **[Demo Cart With Chroma Reactor](/assets/downloads/2026/10/vrampage-md/VRAMpage-MD-Demo-Cart-v0.3.5.bin)** lets you bend the picture in the Chroma Reactor scene with **A** and **C**. Press **B** to restore it.
+- **[Demo Cart with Chroma Reactor](/assets/downloads/2026/10/vrampage-md/VRAMpage-MD-Demo-Cart-v0.3.5.bin)** lets you bend the picture in the Chroma Reactor scene with **A** and **C**. Press **B** to restore it.
 - **[Six-Scene Demo Cart](/assets/downloads/2026/10/vrampage-md/VRAMpage-MD-Demo-Cart-v0.3.8.bin)** runs for three minutes with original FM and PSG music.
 
 The [project source and complete browser downloads](https://github.com/NixMcRetro/VRAMpage-MD) are on GitHub too. No soldering iron required this time.

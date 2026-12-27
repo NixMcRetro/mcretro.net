@@ -73,6 +73,9 @@ def local_assets():
     return {name: (LOCAL / name).read_bytes() for name in NAMES}
 
 def hosted_index(html):
+    icons = b"<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/assets/favicon/tab-32.png?v=rounded1\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/assets/favicon/apple-touch-icon.png?v=rounded1\">\n"
+    require(html.count(b"</head>") == 1, "Expected one instrument head")
+    html = html.replace(b"</head>", icons + b"</head>")
     # Keep the offline package intact and return from the hosted instrument to Projects.
     html = html.replace(b'href="https://mcretro.net/goodies/"',
                         b'href="https://mcretro.net/goodies/#projects"')

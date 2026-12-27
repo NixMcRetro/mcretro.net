@@ -116,6 +116,18 @@ def verify(site, pin_path):
             paths.add(file.relative_to(site).as_posix())
     require(paths == RUNTIME | approved_paths | {source_name}, 'Missing or unexpected website files, including unapproved ROMs')
     checksums = (site / 'SHA256SUMS.txt').read_bytes()
+    if pin.get('hosted_icons_checksums_sha256'):
+        # Check the hosted list, then reproduce the pinned upstream list by
+        # removing only the two exact icon declarations from each HTML page.
+        require(digest(checksums) == pin['hosted_icons_checksums_sha256'], 'Hosted package checksums differ from reviewed pin')
+        icons = b"\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/assets/favicon/tab-32.png?v=rounded1\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/assets/favicon/apple-touch-icon.png?v=rounded1\">"
+        for name in ('index.html', 'source-and-licences.html'):
+            page = (site / name).read_bytes()
+            require(page.count(icons) == 1, 'Missing hosted icons in ' + name)
+            entry = (digest(page) + '  ' + name).encode()
+            original = (digest(page.replace(icons, b'')) + '  ' + name).encode()
+            require(checksums.count(entry) == 1, 'Missing hosted checksum for ' + name)
+            checksums = checksums.replace(entry, original)
     approved = pin.get('stylesheet_documentation')
     if approved:
         # The hosted variant may differ from the reviewed release only by

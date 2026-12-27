@@ -12,9 +12,13 @@ The mms query parameter identifies a project in the browser's McRetro Music Stud
 
 The portable format is JSON. Supported fields are format "mms-1", version 1, name, master (0 to 100), optional pattern (SU-1 stepup-pattern v1) and optional keyboard (voice menu value, FM settings, main volume and backing level, each 0 to 1, loop and take). ID, updated timestamp and revision are local bookkeeping. Imports assign a new ID. Project files are limited to 2 MiB and takes to 4096 notes. Recordings and external banks are excluded. Custom external bank voices may fall back to classic tones. Load the bird keyboard to replay a bird take.
 
-The pattern is the source of pad order, recording IDs and original/balanced profiles. SB-1 preserves row events and mixer settings on swaps. Randomising a partial bank retains programmed pads with no replacement. Populated MIDI rows and local samples are protected. SB-1 skips those rows when assigning pads. Example adds steps to loaded pads without replacing their recordings, timing or existing hits. Without samples it loads a MIDI demo. SU-1's manual Open Bank still replaces tracks after confirmation.
+The pattern is the source of pad order, recording IDs and original/balanced profiles. SB-1 preserves row events and mixer settings on swaps. Randomising a partial bank retains programmed pads with no replacement. Populated MIDI rows and local samples are protected. SB-1 skips those rows when assigning pads. Example shuffles generated pad hits in the active loop. It keeps recordings, hand-placed hits and unmarked hits from older projects in place. Without samples it loads a MIDI demo. SU-1's manual Open Bank still replaces tracks after confirmation.
 
 EK-1 bundles the validation, sample loading and rendering modules from SU-1 in stepup/. The original performance export defaults remain unchanged. Live pad mode includes additional bird keys without adding MIDI events. The backing is a sample performance. Audible MIDI rows and local files need the manual export workflow. The loop includes natural tails and can run longer than the grid.
+
+## Shorter Loops
+
+SU-1 uses `lengthTicks` for the active loop and `storedTicks` for any longer saved pattern. A shorter loop silences grey steps in the sequencer, in exports and on the keyboard. Lengthen the loop to restore the saved hits. Clear Steps removes them too. Keep all three readers in sync when publishing. Older versions may reject projects with `storedTicks` or the `generated` flag on sample hits.
 
 ## Shared Tempo
 

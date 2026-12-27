@@ -60,7 +60,10 @@
           <a class="nav-mode-bird" href="/chirp/soundborb/" {% if page.url == "/chirp/soundborb/" %}aria-current="page"{% endif %}><span class="nav-emoji" aria-hidden="true">🔊</span> <span class="nav-text">SoundBorb</span></a>
         </li>
         <li>
-          <a class="nav-mode-mcretro{% if page.url contains "/goodies/" %} active{% endif %}" href="/goodies/"><span class="nav-emoji" aria-hidden="true">💾</span> <span class="nav-text">Goodies</span></a>
+          {% assign page_parts = page.url | split: '/' %}
+          {% assign goodies_section = page_parts[1] %}
+          {% assign goodies_sections = 'projects,games,homepages,recipes' | split: ',' %}
+          <a class="nav-mode-mcretro{% if page.url contains "/goodies/" %} active{% endif %}" href="/goodies/{% if goodies_sections contains goodies_section %}#{{ goodies_section }}{% endif %}"><span class="nav-emoji" aria-hidden="true">💾</span> <span class="nav-text">Goodies</span></a>
           <a class="nav-mode-bird" href="/chirp/random/" data-chirp-random-link aria-label="Open a random released Channel Chirp adventure"><span class="nav-emoji" aria-hidden="true">🌏</span> <span class="nav-text">Random</span></a>
         </li>
         <li class="nav-item--mcretro-only">

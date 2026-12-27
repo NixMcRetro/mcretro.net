@@ -120,12 +120,13 @@ def live():
     assets = {name: fetch(BASE + name) for name in NAMES}
     source = verify_assets(assets)
     source["index.html"] = hosted_index(source["index.html"])
-    require(fetch(BASE) == source["index.html"], "Wrong live entry point")
+    entry = fetch(BASE)
+    require(entry == source["index.html"], "Wrong live entry point")
     for name in PIN["runtime"]:
         require(fetch(BASE + name) == source[name], "Changed live file: " + name)
     goodies = fetch("https://mcretro.net/goodies/").decode()
     require('href="/projects/su-1/"' in goodies, "Missing live Goodies link")
-    require(f'href="/projects/su-1/{NAME}"' in goodies, "Missing live source link")
+    require(f'href="./{NAME}"'.encode() in entry, "Missing source link on the live SU-1 page")
     require('href="/homepages/su-1/' not in goodies, "Obsolete Goodies link")
     old_status = subprocess.check_output(["curl", "--silent", "--show-error", "--output", "/dev/null",
                                           "--write-out", "%{http_code}", "--connect-timeout", "15",

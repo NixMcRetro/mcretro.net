@@ -14,7 +14,7 @@ What started as a YouTube channel about retro computers back in 2012 somehow gre
 These channels have become something of a video scrapbook, complete with questionable camera work, plenty of rambling, and the occasional useful bit of footage. I'm gradually bringing the old videos and their stories together here on McRetro.net. Have a look around! :)
 
 <details class="about-panel panel--teal" markdown="1">
-<summary markdown="span">🎸 Nix McRetro</summary>
+<summary markdown="span"><span class="about-panel-icon" aria-hidden="true">🎸</span> Nix McRetro</summary>
 
 <div class="channels-art channels-art--section channels-art--nix" role="img" aria-label="Watercolour illustration of a compact vintage Macintosh, floppy disk, circuit board, soldering iron, and potted plant connected by a winding vine."></div>
 
@@ -28,7 +28,7 @@ Homepage: [https://mcretro.net](https://mcretro.net)
 </details>
 
 <details class="about-panel panel--teal" markdown="1">
-<summary markdown="span">👾 McRetro Gaming</summary>
+<summary markdown="span"><span class="about-panel-icon" aria-hidden="true">👾</span> McRetro Gaming</summary>
 
 <div class="channels-art channels-art--section channels-art--gaming" role="img" aria-label="Watercolour illustration of retro gaming equipment, including a small screen, controller, handheld console, and CRT monitor along a winding vine."></div>
 
@@ -42,7 +42,7 @@ Homepage: [https://mcretro.net](https://mcretro.net)
 </details>
 
 <details class="about-panel panel--teal" markdown="1">
-<summary markdown="span">🪲 Super Nature World</summary>
+<summary markdown="span"><span class="about-panel-icon" aria-hidden="true">🪲</span> Super Nature World</summary>
 
 <div class="channels-art channels-art--section channels-art--supernature" role="img" aria-label="Watercolour illustration of a green cicada, skink, snail, mushroom, and miniature terrarium linked by a winding vine."></div>
 
@@ -56,7 +56,7 @@ Homepage: [https://mcretro.net](https://mcretro.net)
 </details>
 
 <details class="about-panel panel--teal" markdown="1">
-<summary markdown="span">🦜 Channel Chirp</summary>
+<summary markdown="span"><span class="about-panel-icon" aria-hidden="true">🦜</span> Channel Chirp</summary>
 
 <div class="channels-art channels-art--section channels-art--chirp" role="img" aria-label="Watercolour illustration of two green-cheeked conures on a winding perch, with a hanging bead toy and food bowl."></div>
 

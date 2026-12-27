@@ -551,16 +551,16 @@ assert.doesNotMatch(pages.soundborb, /Migration in progress/);
 assert.match(pages.soundborb, /data-manifest="\/chirp\/soundborb\/clips\.json"/);
 assert.match(pages.soundborb, /data-audio-root="\/chirp\/soundborb\/"/);
 assert.match(pages.soundborb, /data-tags="\/chirp\/soundborb\/tags\.json"/);
-assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=4"/);
+assert.match(pages.soundborb, /src="\/chirp\/soundborb\/soundborb\.js\?v=5"/);
 assert.match(pages.soundborb, /href="\/chirp\/soundborb\/soundborb\.css\?v=3"/);
 const sampler = read('projects/sb-1/index.html');
 assert.ok(pages.soundborb.includes('href="/goodies/" data-theme-exit="standard"'), 'SoundBorb returns to Goodies without JavaScript');
 assert.ok(!pages.soundborb.includes('studio.js') && pages.soundborb.includes('id="open-sampler"'));
 assert.ok(!sampler.includes('sidebar') && sampler.includes('href="/chirp/soundborb/"'));
-for (const asset of ["studio.js","studio.css","exchange.browser.js","sampler.css","sampler.js"]) {
+for (const asset of ["studio.js","studio.css","sounds.js","exchange.browser.js","sampler.css","sampler.js"]) {
   assert.ok(sampler.includes('"' + asset + '"'));
   assert.ok(read("projects/sb-1/" + asset).length > 0);
-  if (asset.startsWith("studio.")) {
+  if (asset.startsWith("studio.") || asset==="sounds.js") {
     for (const model of ["su-1","ek-1"]) {
       assert.equal(read("projects/"+model+"/"+asset),read("projects/sb-1/"+asset),model+" should ship the shared "+asset);
     }
